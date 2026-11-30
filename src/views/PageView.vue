@@ -100,6 +100,7 @@
             placeholder="circle a b c"
             @hover="h => (editorHover = h)"
             @open="openByName"
+            @reading="line => ws.setReadingLine(line)"
           />
         </div>
         <ol v-if="planSteps.length" class="steps">
@@ -158,22 +159,22 @@
           </div>
           <div v-if="shownGroup" class="cards">
             <button
-              v-for="p in shownGroup.items" :key="p.name" class="card"
-              :class="{ current: ws.selectedPred.value === p.name && ws.selectedNamespace.value === shownGroup.ns }"
-              @click="go(() => ws.openPredicate(p.name, shownGroup!.ns))"
-            >
-              <FigureThumb :thumbnail="thumbnails.get(p.name)" :fallback="p.args.join(' ')" />
-              <span class="card-name">{{ p.name }}</span>
-              <span class="card-args">{{ p.args.join(' ') }}</span>
-            </button>
-            <button
-              v-if="!shownGroup.items.length && shownGroup.ns !== 'user'" class="card page-card"
+              v-if="shownGroup.ns !== 'user'" class="card page-card"
               :class="{ current: ws.mode.value === 'page' && ws.selectedNamespace.value === shownGroup.ns }"
               @click="go(() => ws.openPage(shownGroup!.ns))"
             >
               <FigureThumb :thumbnail="pageAbout(shownGroup.ns) ? thumbnails.get(pageAbout(shownGroup.ns)!) : undefined" fallback="" />
               <span class="card-name">the page as written</span>
-              <span class="card-args">it owns no words of its own: its axioms are about {{ pageAbout(shownGroup.ns) ?? 'others' }}</span>
+              <span class="card-args">{{ shownGroup.items.length ? 'read it through: the figure follows the text' : `it owns no words of its own: its axioms are about ${pageAbout(shownGroup.ns) ?? 'others'}` }}</span>
+            </button>
+            <button
+              v-for="p in shownGroup.items" :key="p.name" class="card"
+              :class="{ current: ws.mode.value === 'predicate' && ws.selectedPred.value === p.name && ws.selectedNamespace.value === shownGroup.ns }"
+              @click="go(() => ws.openPredicate(p.name, shownGroup!.ns))"
+            >
+              <FigureThumb :thumbnail="thumbnails.get(p.name)" :fallback="p.args.join(' ')" />
+              <span class="card-name">{{ p.name }}</span>
+              <span class="card-args">{{ p.args.join(' ') }}</span>
             </button>
             <button v-if="shownGroup.ns === 'user'" class="card add" @click="addUser">+ new predicate</button>
           </div>
@@ -347,7 +348,7 @@ watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
   if (browse.value !== 'chapters') request(ws.kb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
   else if (shownGroup.value) {
     const about = pageAbout(shownGroup.value.ns)
-    const forPage = !shownGroup.value.items.length && about ? ws.predicates.value.filter(p => p.name === about) : []
+    const forPage = about ? ws.predicates.value.filter(p => p.name === about && !shownGroup.value!.items.includes(p)) : []
     request(ws.kb.value, [...shownGroup.value.items, ...forPage])
   }
 })
@@ -404,7 +405,10 @@ const sourceLines = computed(() => {
     const line = unconstructedFacts.value[factHover.value]?.line
     return line ? [line - 1] : []
   }
-  return elementInfo.value?.lines ?? []
+  if (elementInfo.value?.lines?.length) return elementInfo.value.lines
+  // A page as written: the clause the figure is drawing.
+  const drawn = ws.mode.value === 'page' ? ws.drawnClause.value?.sourceRef : undefined
+  return drawn ? Array.from({ length: drawn.endLine - drawn.startLine + 1 }, (_, i) => drawn.startLine - 1 + i) : []
 })
 
 /**

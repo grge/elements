@@ -2,7 +2,8 @@ import { ref, computed, shallowRef, watch } from 'vue'
 import { settings } from './useSettings'
 import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
 import { buildRuntimeState, type RuntimeState } from '../kb/runtime'
-import { KnowledgeBase } from '../kb/inference'
+import { KnowledgeBase, type GroundPredicate } from '../kb/inference'
+import { showRule } from '../kb/rules'
 import { extract } from '../geometry/extraction'
 import { drawFigure, type Figure } from '../geometry/figure'
 import { marksNow, mergedMarks } from './useClosure'
@@ -108,6 +109,7 @@ export function useWorkspace() {
     const p = bookPage(id)
     if (!p) return
     mode.value = 'page'
+    readingLine.value = 0
     selectedPred.value = p.about ?? ''
     selectedNamespace.value = id
     clause.value = p.source
@@ -150,7 +152,46 @@ export function useWorkspace() {
   /** The page's items, as last parsed (none while it does not parse). */
   const items = computed<TopLevel[]>(() => 'items' in parsed.value ? parsed.value.items : [])
 
-  const pageKey = () => `${mode.value}:${selectedNamespace.value}:${selectedPred.value}`
+  /**
+   * A page as written draws the clause being read, not one word: the reading line (0-based, set by the
+   * editor as scrolling settles) picks the last clause at or above it that is worth drawing.
+   *   a definition   its word, as the word's page draws it;
+   *   a lemma        its hypotheses, its claim marked once it checks;
+   *   an axiom       its conditions, its conclusion marked by the axiom itself.
+   * Clauses with nothing to draw (no conditions, a symmetry, the exchange of equal points) keep the
+   * figure before them. Before the first drawable clause, the first one after.
+   */
+  const readingLine = ref(0)
+  function setReadingLine(line: number) { readingLine.value = line }
+  const drawable = (item: TopLevel): GroundPredicate[] | null => {
+    const eq = (p: { name: string }) => p.name === 'eq-point'
+    if (item.kind === 'lemma') {
+      return item.lemma.hypotheses.length ? item.lemma.hypotheses.map(h => ({ name: h.name, args: [...h.args] })) : null
+    }
+    if (item.kind !== 'rule') return null
+    const r = item.rule
+    const status = kb.value.definitions().get(r.head.name)
+    if (status?.kind === 'definition' && showRule(status.clause) === showRule(r)) return [{ name: r.head.name, args: [...r.head.args] }]
+    if (!r.body.length || r.body.some(eq) || r.body.every(b => b.name === r.head.name)) return null
+    return r.body.map(b => ({ name: b.name, args: [...b.args] }))
+  }
+  /** The index, among the page's items, of the clause drawn: a number, so the figure changes only with it. */
+  const drawnIndex = computed<number>(() => {
+    if (mode.value !== 'page') return -1
+    const list = items.value
+    const at = readingLine.value + 1
+    let found = -1, first = -1
+    list.forEach((item, i) => {
+      if (!drawable(item)) return
+      if (first < 0) first = i
+      if ((item.sourceRef?.startLine ?? Infinity) <= at) found = i
+    })
+    return found >= 0 ? found : first
+  })
+  /** The clause a page as written is drawing, if any. */
+  const drawnClause = computed(() => drawnIndex.value >= 0 ? items.value[drawnIndex.value] : null)
+
+  const pageKey = () => `${mode.value}:${selectedNamespace.value}:${selectedPred.value}:${drawnIndex.value}`
 
   // While the text does not parse (a line half typed), the page keeps its last figure.
   let lastGood: { page: string; runtime: RuntimeState | null } | null = null
@@ -168,6 +209,12 @@ export function useWorkspace() {
     try {
       if (mode.value === 'scratchpad') return buildRuntimeState(kb.value, parsed)
       if (!clause.value.trim()) return null
+      if (mode.value === 'page') {
+        const rt = buildRuntimeState(kb.value, parsed.filter(i => i.kind !== 'rule'))
+        const item = drawnClause.value
+        if (item) rt.configuration.addFacts(drawable(item) ?? [])
+        return rt
+      }
       const isUser = selectedNamespace.value === 'user'
       const base = isUser
         ? new KnowledgeBase(kb.value.allRules().filter(r => r.head.name !== selectedPred.value))
@@ -305,5 +352,6 @@ export function useWorkspace() {
     mode, selectedPred, selectedNamespace, readOnly, text, signature,
     parseError, items, runtime, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
+    readingLine, setReadingLine, drawnClause,
   }
 }

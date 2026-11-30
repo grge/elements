@@ -58,8 +58,9 @@ clauses, kept in the browser. Each page is a module (`kb/modules.ts`): a page of
 constructions and propositions. Logically it is one set of clauses; the modules schedule searches in
 strata. On a predicate's page the app shows its clauses and the propositions about it: a lemma belongs
 to the predicate it mentions that is defined latest in the book, and a predicate to the page that first
-defines it, so its word page gathers what later pages say about it (`useKB.ts`). A page that owns no
-words (the parallel postulate) opens as written instead (`openPage` in `useWorkspace.ts`).
+defines it, so its word page gathers what later pages say about it (`useKB.ts`). Every page also
+opens as written (`openPage` in `useWorkspace.ts`), its figure following the clause at the reading
+line.
 
 Two analyses of the rules run lazily and are cached by the rules' content:
 

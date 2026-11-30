@@ -75,6 +75,12 @@ const emit = defineEmits<{
   hover: [target: EditorHover]
   /** A predicate name was Cmd- or Ctrl-clicked. */
   open: [name: string]
+  /**
+   * The line (0-based) at the reading position, a third of the way down the text, whenever scrolling
+   * settles: what a page as written draws (useWorkspace, `readingLine`). The last line once the end is
+   * in view, so the last clauses can be reached.
+   */
+  reading: [line: number]
 }>()
 
 const host = ref<HTMLDivElement | null>(null)
@@ -603,7 +609,35 @@ onMounted(() => {
   view.dispatch({ effects: [setMarks.of(props.marks ?? []), setKnown.of(props.known ?? null), setError.of(props.error ?? null)] })
 })
 
-onBeforeUnmount(() => view?.destroy())
+// The reading position, reported when scrolling settles (any scroll: the editor's, or the page's on a phone).
+let readingTimer: ReturnType<typeof setTimeout> | undefined
+function reportReading() {
+  if (!view) return
+  const s = view.scrollDOM, rect = s.getBoundingClientRect()
+  const top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, window.innerHeight)
+  const atEnd = s.scrollTop + s.clientHeight >= s.scrollHeight - 4 && view.documentTop + view.contentHeight <= bottom + 4
+  const line = atEnd
+    ? view.state.doc.lines - 1
+    : view.state.doc.lineAt(view.lineBlockAtHeight(top + (bottom - top) / 3 - view.documentTop).from).number - 1
+  emit('reading', line)
+}
+function onScroll() {
+  clearTimeout(readingTimer)
+  readingTimer = setTimeout(reportReading, 180)
+}
+onMounted(() => {
+  document.addEventListener('scroll', onScroll, true)
+  window.addEventListener('resize', onScroll)
+  onScroll()
+})
+watch(() => props.modelValue, () => onScroll())
+
+onBeforeUnmount(() => {
+  document.removeEventListener('scroll', onScroll, true)
+  window.removeEventListener('resize', onScroll)
+  clearTimeout(readingTimer)
+  view?.destroy()
+})
 
 watch(() => props.modelValue, v => {
   if (view && v !== view.state.doc.toString()) {

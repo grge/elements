@@ -74,6 +74,49 @@ describe('a book lemma on its page', () => {
     }
   })
 
+  it('on every page as written, every lemma is ✓', () => {
+    for (const c of chapters.filter(c => pageFiles.includes(`${c.id}.geo`))) {
+      ws.openPage(c.id)
+      const lines = ws.text.value.split('\n')
+      const marks: PageMark[] = []
+      checkPage({ text: ws.text.value, rules: ws.kb.value.allRules() }, new KeptProofs(), m => marks.push(m))
+      expect(marks.length, c.id).toBe(lines.filter(l => l.trimStart().startsWith('?')).length)
+      for (const m of marks) expect(m.type, `${c.id}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
+    }
+  })
+
+  it('a page as written draws the clause at the reading line', () => {
+    ws.openPage('parallelograms')
+    const lines = ws.text.value.split('\n')
+    const at = (start: string) => lines.findIndex(l => l.startsWith(start))
+    const drawn = () => ws.runtime.value!.configuration.allFacts().map(f => `${f.name} ${f.args.join(' ')}`)
+    // Before any clause: the first drawable one, the parallelogram's definition.
+    ws.setReadingLine(0)
+    expect(drawn()).toEqual(['parallelogram a b c d'])
+    // A lemma: its hypotheses.
+    ws.setReadingLine(at('? eq-lines a b c d: parallelogram a b c d'))
+    expect(ws.drawnClause.value?.kind).toBe('lemma')
+    expect(drawn()).toEqual(['parallelogram a b c d'])
+    // A definition further down: its own word.
+    ws.setReadingLine(at('rectangle a b c d:'))
+    expect(drawn()).toEqual(['rectangle a b c d'])
+    // Section rules are reflowed to their titles.
+    expect(lines.some(l => /^# ══ .*═$/.test(l))).toBe(false)
+  })
+
+  it('an axiom draws its conditions; a symmetry keeps the figure before it', () => {
+    ws.openPage('direction')
+    const lines = ws.text.value.split('\n')
+    const at = (start: string) => lines.findIndex(l => l.startsWith(start))
+    const drawn = () => ws.runtime.value!.configuration.allFacts().map(f => f.name)
+    ws.setReadingLine(at('parallel a b a c: collinear a b c, distinct a b, distinct a c'))
+    expect(drawn()).toEqual(['collinear', 'distinct', 'distinct'])
+    // The exchange of equal points draws nothing of its own: the clause before it stays.
+    ws.setReadingLine(at('parallel x b c d: parallel a b c d, eq-point x a'))
+    expect(ws.drawnClause.value?.kind).toBe('rule')
+    expect(drawn()).not.toContain('eq-point')
+  })
+
   it('a page that owns no words opens as written, and its lemmas are ✓', () => {
     ws.openPage('parallels')
     expect(ws.mode.value).toBe('page')

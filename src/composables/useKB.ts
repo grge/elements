@@ -93,7 +93,9 @@ export function bookPage(id: Namespace): { title: string; source: string; about?
 function reflowComments(source: string): string {
   const out: string[] = []
   const prose = (l: string) => /^# \S/.test(l) && !/^# (══|──)/.test(l)
-  for (const line of source.split('\n')) {
+  for (const raw of source.split('\n')) {
+    // A section rule's trailing ═ fills the file's width; in the editor it would wrap onto lines of its own.
+    const line = raw.replace(/^(# ══ .*?)\s*═+\s*$/, '$1')
     const last = out[out.length - 1]
     if (prose(line) && last !== undefined && prose(last)) out[out.length - 1] = `${last} ${line.slice(2)}`
     else out.push(line)
