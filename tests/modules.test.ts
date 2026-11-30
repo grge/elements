@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/kb/inference'
 import { analyseModules, inModule, needs, showProblem } from '../src/kb/modules'
-import { modulesOf, saturate } from '../src/kb/saturate'
+import { modulesOf, prepare, saturate } from '../src/kb/saturate'
 import { checkLemma } from '../src/kb/checker'
 import { unfold } from '../src/kb/inference'
 import { FreshNames } from '../src/kb/names'
@@ -52,6 +52,18 @@ describe('module analysis', () => {
     expect(cycle.problems.map(showProblem)).toEqual(['a cycle among a, b'])
   })
 
+  it('lets a module extend a word another module mostly owns, and brings it in with its owner', () => {
+    // The parallel postulate as Playfair: an own rule of parallel, in a module of its own.
+    const a = analyse({
+      direction: 'parallel a b a b: -\nparallel c d a b: parallel a b c d\nparallel b a c d: parallel a b c d',
+      parallels: 'parallel a b e f: parallel a b c d, parallel c d e f',
+    })
+    expect(a.owner.get('parallel')).toBe('direction')
+    expect([...a.extensions.get('parallels')!]).toEqual(['parallel'])
+    expect(a.problems).toEqual([])
+    expect([...needs(a, ['parallel'])].sort()).toEqual(['direction', 'parallels'])
+  })
+
   it('gives a defined word to the module holding its definition', () => {
     const a = analyse({ length: files.length, shapes: 'midpoint m a b: between a m b, eq-lines a m m b' }, ['midpoint'])
     expect(a.owner.get('midpoint')).toBe('shapes')
@@ -88,6 +100,15 @@ describe('strata', () => {
     const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l x y')
     expect(s.holds({ name: 'eq-area', args: ['a', 'b', 'd', 'f', 'b', 'c'] })).toBe(true)
     expect(s.level).toBe(0)
+  })
+
+  it('keeps each knowledge base\'s own modules, though their rules read alike', () => {
+    // Prepared rules are shared between knowledge bases; the levels read each rule's module from them.
+    const source = 'p y x: p x y\nq y x: q x y\nq x y: p x y'
+    const one = new KnowledgeBase(inModule(parseRules(source), 'one'))
+    const split = new KnowledgeBase(parseRules(source).map((r, i) => ({ ...r, module: i === 0 ? 'p' : 'q' })))
+    expect(prepare(one)).not.toBe(prepare(split))
+    expect(new Set(prepare(split).rules.concat(prepare(split).axioms).map(r => r.module))).not.toContain('one')
   })
 
   it('goes on to the rest of the book when those modules fall short', () => {

@@ -24,7 +24,7 @@ import type { GroundPredicate, KnowledgeBase } from './inference'
 import { analyseStructure, type Difference, type Equivalence, type Structure, type Sum } from './structure'
 import { Lattice, type Vector } from './lattice'
 import { ruleSymmetries, type SymmetryBreak } from './symmetry'
-import { fingerprint, Lru, showRule } from './rules'
+import { Lru, showRule } from './rules'
 import type { Proof } from './proof'
 import { explain, GIVEN, type Cause, type ExplainStore, type Recorded, type SolverCause } from './explain'
 import { Core, CoreRefused } from './core'
@@ -145,7 +145,8 @@ export function prepare(kb: KnowledgeBase, abbreviate = true): Prepared {
   const [byKB, byRules] = abbreviate ? [preparedByKB, preparedByRules] : [plainByKB, plainByRules]
   const hit = byKB.get(kb)
   if (hit) return hit
-  const key = fingerprint(kb.allRules())
+  // By text and module: a search's levels read each rule's module from the prepared rules (`original`).
+  const key = kb.allRules().map(r => `${r.module ?? ''}\u0002${showRule(r)}`).sort().join('\n')
   const shared = byRules.get(key)
   if (shared) { byKB.set(kb, shared); return shared }
   const structure = analyseStructure(kb.allRules())
@@ -1335,7 +1336,7 @@ const SEARCHES_KEPT = 8
 
 /**
  * The modules of a knowledge base's rules (modules.ts): of the rules as written, every one, by their
- * text and module (prepared rules are shared between knowledge bases by text alone).
+ * text and module, as `prepare` keys the rule sets it shares between knowledge bases.
  */
 const analysesByKB = new WeakMap<KnowledgeBase, ModuleAnalysis>()
 const analysesByRules = new Lru<ModuleAnalysis>(16)

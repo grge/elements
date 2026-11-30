@@ -38,6 +38,11 @@ export interface ModuleAnalysis {
   /** The modules, in an order the uses respect (ties by name). */
   modules: string[]
   owner: Map<string, string>
+  /**
+   * Modules adding own rules to a word another module owns (a spike, foundations.md, *Theory modules*):
+   * by module, the words it extends. The word's owner is the module with most of its own rules.
+   */
+  extensions: Map<string, Set<string>>
   uses: Map<string, Set<string>>
   crossings: Crossing[]
   problems: ModuleProblem[]
@@ -55,8 +60,9 @@ export function analyseModules(rules: readonly Rule[], options: ModuleOptions): 
   const moduled = rules.filter((r): r is Rule & { module: string } => !!r.module)
   const names = [...new Set(moduled.map(r => r.module))].sort()
 
-  // Own rules: a definition's clause, or a rule mentioning only its head's word and logic.
-  const homes = new Map<string, Set<string>>()
+  // Own rules: a definition's clause, or a rule mentioning only its head's word and logic. Counted per
+  // module, so that a module with a lone own rule for a word another module mostly owns extends it.
+  const homes = new Map<string, Map<string, number>>()
   const concludedIn = new Map<string, Set<string>>()
   for (const r of moduled) {
     const w = r.head.name
@@ -64,17 +70,26 @@ export function analyseModules(rules: readonly Rule[], options: ModuleOptions): 
     if (!concludedIn.has(w)) concludedIn.set(w, new Set())
     concludedIn.get(w)!.add(r.module)
     if (defined.has(w) || r.body.every(b => b.name === w || logic.has(b.name))) {
-      if (!homes.has(w)) homes.set(w, new Set())
-      homes.get(w)!.add(r.module)
+      if (!homes.has(w)) homes.set(w, new Map())
+      homes.get(w)!.set(r.module, (homes.get(w)!.get(r.module) ?? 0) + 1)
     }
   }
   const owner = new Map<string, string>()
+  const extensions = new Map<string, Set<string>>()
   const problems: ModuleProblem[] = []
   for (const [w, ms] of concludedIn) {
     const h = homes.get(w)
-    if (!h) problems.push({ kind: 'no home', word: w, modules: [...ms].sort() })
-    else if (h.size > 1) problems.push({ kind: 'two homes', word: w, modules: [...h].sort() })
-    else owner.set(w, [...h][0])
+    if (!h) { problems.push({ kind: 'no home', word: w, modules: [...ms].sort() }); continue }
+    const ranked = [...h].sort((a, b) => b[1] - a[1])
+    if (ranked.length > 1 && (defined.has(w) || ranked[0][1] === ranked[1][1])) {
+      problems.push({ kind: 'two homes', word: w, modules: [...h.keys()].sort() })
+      continue
+    }
+    owner.set(w, ranked[0][0])
+    for (const [m] of ranked.slice(1)) {
+      if (!extensions.has(m)) extensions.set(m, new Set())
+      extensions.get(m)!.add(w)
+    }
   }
 
   const uses = new Map(names.map(m => [m, new Set<string>()]))
@@ -99,20 +114,28 @@ export function analyseModules(rules: readonly Rule[], options: ModuleOptions): 
     }
     for (const m of ready.sort()) { order.push(m); left.delete(m) }
   }
-  return { modules: order, owner, uses, crossings, problems }
+  return { modules: order, owner, extensions, uses, crossings, problems }
 }
 
-/** The modules that words need: those owning them, and every module those use. */
+/**
+ * The modules that words need: those owning them, every module those use, and every module extending
+ * a word one of them owns (with what it uses).
+ */
 export function needs(analysis: ModuleAnalysis, words: Iterable<string>): Set<string> {
   const out = new Set<string>(), todo: string[] = []
   for (const w of words) { const o = analysis.owner.get(w); if (o) todo.push(o) }
-  while (todo.length) {
-    const m = todo.pop()!
-    if (out.has(m)) continue
-    out.add(m)
-    todo.push(...analysis.uses.get(m) ?? [])
+  for (;;) {
+    while (todo.length) {
+      const m = todo.pop()!
+      if (out.has(m)) continue
+      out.add(m)
+      todo.push(...analysis.uses.get(m) ?? [])
+    }
+    for (const [m, ws] of analysis.extensions ?? []) {
+      if (!out.has(m) && [...ws].some(w => out.has(analysis.owner.get(w)!))) todo.push(m)
+    }
+    if (!todo.length) return out
   }
-  return out
 }
 
 /** A problem, as a line for a report or a test. */

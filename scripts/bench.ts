@@ -35,13 +35,17 @@ import { RELATIONS } from '../src/geometry/relations'
 import { numericEvidence } from '../src/geometry/evidence'
 import { checkWrittenProof } from '../src/kb/checker'
 import { checkConstruction } from '../src/geometry/constructionStep'
+import { theoryFlag, theoryRules } from './prototypes/theory-modules'
 
 const bookDir = resolve(__dirname, '../src/language/book')
 const files = readdirSync(bookDir).filter(f => f.endsWith('.geo')).sort()
 const source = (f: string) => readFileSync(resolve(bookDir, f), 'utf8')
 // Each file a module (kb/modules.ts), as the app loads the book.
-const bookRules = files.flatMap(f => inModule(parseRules(source(f)), f.replace(/\.geo$/, '')))
+const fileRules = files.flatMap(f => inModule(parseRules(source(f)), f.replace(/\.geo$/, '')))
 const args = process.argv.slice(2)
+// The theory-modules spike (scripts/prototypes/theory-modules.ts): the same rules, in theory modules.
+const variant = theoryFlag(args)
+const bookRules = variant ? await theoryRules(fileRules, variant) : fileRules
 const flag = (name: string) => args.includes(name)
 const only = args.find(a => a.startsWith('--only='))?.slice(7)
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
@@ -50,7 +54,7 @@ const FALSE: GroundPredicate = { name: 'false', args: [] }
 
 // Every assertion is a derivation; the ones that return true added a fact.
 let derived = 0, added = 0
-let secondLevel = 0, lastSearch: object | null = null
+let secondLevel = 0, lastSearch: object | null = null, totalWork = 0
 const assert = Saturation.prototype.assert
 Saturation.prototype.assert = function (f: GroundPredicate) {
   derived++
@@ -69,6 +73,7 @@ function saturateFrom(kb: KnowledgeBase, frontier: GroundPredicate[], goal: Grou
   sat.run()
   if (sat.level > 0) secondLevel++
   lastSearch = { work: sat.work, level: sat.level }
+  totalWork += sat.work
   return { ms: performance.now() - t, holds: sat.holds(goal), exhausted: sat.exhausted, derived, added }
 }
 
@@ -120,6 +125,7 @@ function checking() {
   const d = rows.reduce((t, r) => t + r.derived, 0), a = rows.reduce((t, r) => t + r.added, 0)
   console.log(`derivations ${d}, of which added a fact ${a} (${(100 * a / d).toFixed(1)}%)`)
   if (!flag('--one-level')) console.log(`searches that reached the second level: ${secondLevel}`)
+  console.log(`work in searches ${(totalWork / 1e6).toFixed(2)}M`)
 }
 
 function pages() {

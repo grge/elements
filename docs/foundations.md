@@ -629,6 +629,122 @@ pieces included) were put in as a file of their own:
   words. That is how the first build's full rules become affordable without changing how the engine
   stores facts.
 
+## Theory modules: a first split
+
+November 2026, a spike for *What next* steps 4 and 5, with other geometries in mind but nothing about
+sharing decided. No line of the book moved. `scripts/prototypes/theory-modules.ts` gives each rule to
+a theory module, and `--theory` runs the bench and `scripts/modules.ts` on that split:
+- a rule goes to the highest theory whose word it mentions;
+- definitions stay in their chapter, so a chapter file is left holding constructions and lemmas;
+- the equality's own rules belong to no module.
+
+| Module | Words | Rules | Uses |
+|---|---|---|---|
+| incidence | `collinear` `distinct` `triangle` | 16 | – |
+| order | `between` `same-side` `opposite` | 31 | incidence |
+| length | `eq-lines` | 17 | order, incidence |
+| angle | `eq-angle` `supp`, with the triangle criteria | 27 | length, order, incidence |
+| direction | `parallel`, with I.27 | 11 | angle, order, incidence |
+| parallels | extends `parallel`: Playfair (I.30) and I.29 | 2 | direction, order, incidence |
+| turns | `eq-turn` | 22 | direction, angle, length, order, incidence |
+| area | `eq-area` | 17 | direction, angle, length, order, incidence |
+| quadrance | `quad-sum` | 10 | turns, angle, length, order, incidence |
+| circle | `cyclic` | 7 | turns, length, incidence |
+| ratio | `eq-ratio` | 28 | turns, direction, length, order, incidence |
+
+Order is Hilbert's group II with Pasch's half in it: along a line, and a line's two sides. The triangle
+criteria go with angle, as side-angle-side is Hilbert's III.5.
+
+**It fits.** No problems and no cycles. The order derived from the uses is incidence, order, length,
+angle, direction, then parallels, turns and area, then quadrance, circle and ratio. Every axiom
+left its chapter. The chapters hold definitions and lemmas only, so "constructions into their own
+files" is mostly done by the split itself.
+
+**Same verdicts, a little less work.** The bench, goal first, with numeric witnesses:
+
+| | Proved | Goal time | Work | Second level |
+|---|---|---|---|---|
+| chapters as modules | 75 | 11.2 s | 3.11M | 27 |
+| theory modules | 75 | 10.0 s | 2.98M | 27 |
+| theory modules, the postulate deferred | 75 | 12.4 s | 3.81M | 39 |
+
+The same 27 searches reach the second level, and no lemma changes level. The windmill falls from 250k
+to 198k. The smaller first levels cost nothing, because the crossings a proof makes are the ones
+chapter modules made too.
+
+**The parallel postulate extends a word.** Playfair, as the transitivity of `parallel`, mentions only
+`parallel`, so it is one of that word's own rules. A parallels module would give `parallel` two homes.
+The spike's rule (modules.ts):
+- a word's owner is the module with most of its own rules;
+- a module with fewer of them *extends* the word;
+- goal first brings in an extension with the word's owner.
+
+Kept apart instead, as a module of crossings that owns nothing (Playfair left in direction, I.29
+alone), the postulate waits for the second level. That costs a quarter more work, and chapter 3 takes
+twice as long. So the postulate has to run with direction. It also cannot be deferred in fact: the
+engine reads Playfair into `parallel`'s equivalence, whichever module holds it.
+
+To decide: whether "most own rules" is the rule. An alternative is that the owner holds the rules
+that make the word's structure, and an extension adds one rule of that kind.
+
+**The uses graph does not know what is Euclidean.** Leaving out parallels drops no other module.
+Turns, area, quadrance, circle and ratio mention only neutral words, but their own axioms are
+Euclidean: turns' bridges and solver, the shear (I.37), the median (I.38), Pythagoras in quadrances,
+the intercept theorem, and similarity by turns. Measured with `scripts/prototypes/without.ts`:
+- **Parallels left out:** 69 of the 96 lemmas still prove. They include chapter 3's parallelograms,
+  rectangles and midpoints, through turns.
+- **The neutral modules only** (incidence, order, length, angle, direction):
+  - chapters 1 and 2 prove in full (37 lemmas);
+  - chapter 3 proves 1 of 17;
+  - among the failures are I.28's two forms, corresponding angles and angles on the same side making
+    parallels. They hold in the hyperbolic plane, but in this book they prove only through turns.
+
+So "whatever uses a left-out module drops out with it" cannot keep a hyperbolic book sound by itself.
+Three ways:
+1. **A book names what it leaves out.** The hyperbolic book omits parallels, turns, area,
+   quadrance, circle and ratio by name, and the second model audits it. Nothing new is declared.
+2. **A module names the modules whose axioms it assumes.** Turns would say parallels. That is a
+   declaration, which the design avoids.
+3. **The dependence made syntactic.** A turns rule would have to mention a word only parallels owns,
+   and there is no such word.
+
+The first is enough for the proof of concept. The second is worth revisiting when a third geometry
+makes the lists easy to get wrong.
+
+**Where other geometries would split modules** (for when sharing is decided):
+- **Spherical:** angle would split, because angle-angle-side fails on the sphere.
+- **Affine:**
+  - parallels would split: Playfair holds, but I.29 is about angles;
+  - ratio would need a form along lines without lengths or turns.
+- **Hyperbolic area:** area would split into a neutral part (congruence, cutting) and a Euclidean
+  part (the shear, the median).
+- **Spherical, elliptic and projective:** order is replaced by separation.
+
+The hyperbolic proof of concept needs none of these. Its one split, parallels, is the one above.
+
+**An engine bug, found and fixed.** Prepared rule sets were shared between knowledge bases by rule text
+alone, and a search's levels read each rule's module from the prepared rules. So a knowledge base marked
+with other modules got the first one's levels. Nothing hit it while every caller marked the same text
+the same way, but a book of theory modules would have. The key now includes the module (saturate.ts,
+`prepare`), with a test.
+
+**What is left to decide before the move:**
+- **The extension rule** (above).
+- **How a book names its modules:** an author's list, with the left-out modules named.
+- **Where the axioms' prose goes.** Each chapter opens with its axioms and their comments, and the
+  rules take that prose with them into the theory files. Two options:
+  - a chapter page shows the axioms of the modules whose words it first uses, read from the theory
+    files (derived, nothing declared);
+  - a chapter keeps a paragraph and points to them.
+- **I.28 proved neutrally,** in direction, so that the neutral book has it.
+
+The move itself:
+- theory files with the axioms and their prose;
+- chapters keeping definitions, lemmas and prose;
+- a word's page in the chapter that first uses it;
+- one loader for the app, the tests, the bench and the scripts. Today four places each read the
+  book directory themselves.
+
 ## What next
 
 The plan, agreed November 2026 (*Modules and strata: the design*). Steps 1 and 2 of *Sides, step by
@@ -643,7 +759,8 @@ step* are done: the `false` option reverted, and the narrow experiment.
    checker, the pages and the marks use them. Same verdicts, a third less work, and the suite takes
    about 150 s against 270 s. Still open: a budget policy per level, and per-level diagnostics
    beyond the bench's count of searches reaching the second level.
-4. **A book as a set of modules,** the order derived, in the app, the tests and the bench.
+4. **A book as a set of modules,** the order derived, in the app, the tests and the bench. Spiked
+   with step 5 (*Theory modules: a first split*); four decisions wait before the move.
 5. **Rules into theory modules,** the first half of the reorganisation:
    - order first (`between`, `collinear`, `triangle`, the side words), with Pasch's pieces as a
      module of their own that owns no words;
