@@ -11,7 +11,7 @@ import { modulesOf, prepare, saturate } from '../src/kb/saturate'
 import { checkLemma } from '../src/kb/checker'
 import { unfold } from '../src/kb/inference'
 import { FreshNames } from '../src/kb/names'
-import { bookRules, chapterFiles } from './book'
+import { bookRules, pageFiles } from './book'
 
 const logic = new Set(['false', 'eq-point'])
 const analyse = (files: Record<string, string>, defined: string[] = []) =>
@@ -73,7 +73,7 @@ describe('module analysis', () => {
 
 describe('the book as modules', () => {
   const analysis = modulesOf(new KnowledgeBase(bookRules))
-  const files = chapterFiles.map(f => f.replace(/\.geo$/, ''))
+  const files = pageFiles.map(f => f.replace(/\.geo$/, ''))
 
   it('has every word in one home, and no cycle', () => {
     expect(analysis.problems.map(showProblem)).toEqual([])

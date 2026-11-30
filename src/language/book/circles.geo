@@ -1,109 +1,8 @@
-# Chapter 1 — Length
+# Circles and the first constructions
 #
-# When are two points the same, when do two segments have the same length, and when does a point
-# lie between two others? From these, circles, and the first constructions: the equilateral
-# triangle, the rhombus, the midpoint, doubling and marching a segment, the regular hexagon. Then
-# constructions built from those: reflection, Euclid's I.2 and I.3, the midpoint with a compass
-# alone, the circumcentre.
-#
-# The chapter opens with its axioms, as Euclid's Book I opens with postulates and common notions.
-# They are ordinary clauses. The engine recognises their structure (equality of points, equality
-# of segments as an equivalence on unordered pairs, the symmetries of between and collinear) and
-# uses it to run them fast; see docs/architecture.md.
-
-# ══ Axioms ═══════════════════════════════════════════════════════════════════════════════════════
-
-# ── equal points
-
-# Two names for the same point.
-eq-point a a: -
-eq-point b a: eq-point a b
-eq-point a c: eq-point a b, eq-point b c
-
-# ── equal segments: an equivalence on unordered pairs of points
-
-# The segments a-b and c-d have the same length.
-eq-lines a b b a: -
-eq-lines a b e f: eq-lines a b c d, eq-lines c d e f
-eq-lines c d a b: eq-lines a b c d
-eq-lines a b c d: eq-lines b a c d
-eq-lines a b c d: eq-lines a b d c
-
-# A segment of no length joins a point to itself.
-eq-lines a b c c: eq-point a b
-eq-point a b: eq-lines a b c c
-
-# ── order and collinearity
-
-# b lies on the segment from a to c.
-between c b a: between a b c
-between a a b: -
-between a b b: -
-
-# a, b and c lie on one line.
-collinear b a c: collinear a b c
-collinear a b c: collinear c a b
-collinear a a b: -
-collinear a b c: between a b c
-collinear a b c: between b c a
-collinear a b c: between c a b
-
-# Order on a line.
-between a b d: between a b c, between a c d
-between a c d: between a b d, between b c d
-
-# The only point between a point and itself is that point.
-eq-point a b: between a b a
-
-# ── equal points may be exchanged
-
-eq-lines x b c d: eq-lines a b c d, eq-point x a
-eq-lines a x c d: eq-lines a b c d, eq-point x b
-eq-lines a b x d: eq-lines a b c d, eq-point x c
-eq-lines a b c x: eq-lines a b c d, eq-point x d
-between x b c: between a b c, eq-point x a
-between a x c: between a b c, eq-point x b
-between a b x: between a b c, eq-point x c
-collinear x b c: collinear a b c, eq-point x a
-collinear a x c: collinear a b c, eq-point x b
-collinear a b x: collinear a b c, eq-point x c
-
-# ── length along a line
-
-# A point strictly between two others is nearer to each than they are to each other.
-eq-point b c: between a b c, eq-lines a b a c
-eq-point a b: between a b c, eq-lines a c b c
-
-# Common notion 2, equals added to equals: if a-b-c and d-e-f, ab = de and bc = ef, then ac = df.
-eq-lines a c d f: between a b c, between d e f, eq-lines a b d e, eq-lines b c e f
-
-# Common notion 3, equals taken from equals: if d-a-l and d-b-g, da = db and dl = dg, then al = bg.
-eq-lines a l b g: between d a l, between d b g, eq-lines d a d b, eq-lines d l d g
-
-# ── distinct points
-
-# a and b are different points. Nothing is both equal and distinct: `false` marks a contradiction,
-# and a lemma whose hypotheses lead to it holds vacuously.
-distinct b a: distinct a b
-distinct x b: distinct a b, eq-point x a
-false: eq-point a b, distinct a b
-
-# A segment as long as one joining distinct points joins distinct points.
-distinct a b: eq-lines a b c d, distinct c d
-
-# Past a point distinct from a, every point is distinct from a.
-distinct a c: between a b c, distinct a b
-
-# Two distinct points determine a line (Euclid's first postulate).
-collinear a c d: collinear a b c, collinear a b d, distinct a b
-
-# Order on a line, when the inner points differ.
-between a b d: between a b c, between b c d, distinct b c
-between a c d: between a b c, between b c d, distinct b c
-
-# A point on the line through distinct points a and c, and between a and some point of that line,
-# lies on it too.
-? collinear a b d: between a b c, collinear a c d, distinct a c
+# Circles, and the first constructions: the equilateral triangle, the rhombus, the midpoint, doubling
+# and marching a segment, the regular hexagon. Then constructions built from those: reflection,
+# Euclid's I.2 and I.3, the midpoint with a compass alone, the circumcentre.
 
 # ══ Circles ══════════════════════════════════════════════════════════════════════════════════════
 
@@ -152,7 +51,7 @@ vesica a b c d:
 ? eq-lines c a c b: vesica a b c d
 
 # The midpoint of a-b. It is where a-b meets the rhombus's other diagonal c-d; proving that needs
-# angles (chapter 2).
+# angles (Angle).
 midpoint m a b:
     between a m b
     eq-lines a m m b
@@ -247,7 +146,7 @@ cut a b c d e:
 # The midpoint of a-b with a compass alone (Mohr and Mascheroni). Step the radius three times around
 # the circle about b to c, opposite a. The circle about c through a meets the circle about a through
 # b at d and e; the circles about d and e through a meet again at m, the midpoint. Proving that
-# needs similar triangles (chapter 6); for now, see it.
+# needs similar triangles (Proportion); for now, see it.
 compass-midpoint a b m:
     eq-triangle b a p
     eq-triangle b p q
@@ -264,7 +163,7 @@ compass-midpoint a b m:
     distinct m a
 
 # Where the second diagonals of the rhombuses on a-b and on b-c meet: the centre of the circle through
-# a, b and c. That o is as far from a as from b needs congruent triangles (chapter 2); drag a, b or c and
+# a, b and c. That o is as far from a as from b needs congruent triangles (Angle); drag a, b or c and
 # watch it hold.
 circumcentre a b c o:
     vesica a b p q

@@ -53,9 +53,14 @@ It also fits the reader: each chapter answers a question ("when are two figures 
 chapter 3. So the book has a natural fork: a hyperbolic or spherical book would share chapters 1–2
 and replace chapter 3 onwards (with its own drawing layer).
 
-**Each chapter is a `.geo` file** in `src/language/book/`: its axioms, its constructions (definitions,
-which the planner draws) and its propositions (`?` lemmas, checked live). In the app, a construction's
-page shows its definition together with the propositions about it, each with its ✓.
+**Each page is a `.geo` file** in `src/language/book/`, and a module (foundations.md, *Theory modules:
+a first split*). Since November 2026 the chapters below are split into eighteen pages, listed in order
+in `book/contents.json`: pages of axioms (Points and lines, Order, Length, Angle, Direction, The parallel
+postulate, Turns, Area, Quadrance, Four points on a circle, Ratio) and pages of constructions and
+propositions (Circles and the first constructions, Constructions with angles, Parallelograms,
+Pythagoras and squaring a figure, Chords and tangents, Proportion, Regular figures). The chapters
+here remain the plan's grouping and the record of how each was written. In the app, a construction's
+word page shows its definition together with the propositions about it, each with its ✓.
 
 ### Choices that depart from Euclid
 
@@ -72,7 +77,7 @@ page shows its definition together with the propositions about it, each with its
 
 ## Chapter by chapter
 
-### 1. Length  *(exists: `book/01-length.geo`)*
+### 1. Length  *(exists: pages Points and lines, Order, Length, Circles and the first constructions)*
 
 Points, equality of points, equal segments as an equivalence on unordered pairs, order on a line
 (`between`), collinearity, Euclid's common notions 2 and 3 (adding and taking away equal segments),
@@ -89,7 +94,7 @@ stepping the radius around a circle, each vertex "the other intersection". That 
 sixth side is a radius too) shows in the figure but needs angles to prove: a first task for chapters 2
 and 3.
 
-### 2. Angle  *(exists: `book/02-angle.geo`; sections 1–4, spreads set aside)*
+### 2. Angle  *(exists: pages Angle, Constructions with angles; sections 1–4, spreads set aside)*
 
 Euclid Book I's results that need no parallel postulate, for an engine with equalities but no sums or
 inequalities. Angles are the main thread; spreads close the chapter.
@@ -136,7 +141,7 @@ the angle bisector as loci, so that figures stated with equal angles construct (
 angle's square mark;
 symmetry recognition for six-place relations such as `supp` (it stops at five today).
 
-### 3. Direction  *(exists: `book/03-direction.geo`)*
+### 3. Direction  *(exists: pages Direction, The parallel postulate, Parallelograms, Turns)*
 
 `parallel a b c d`: the lines a-b and c-d have the same direction, parallel or one line. Taking the
 same line as parallel to itself makes `parallel` an equivalence, like `eq-lines` and `eq-angle`, so
@@ -222,7 +227,7 @@ the figure knows to be parallel (stated, or proven by a lemma, as I.31's are on 
 arrows, one more for each class, as ticks mark equal segments (design.md, *Marks*). Byrne marks
 parallels by colour; arrows are the schoolbook convention, which reads in one colour.
 
-### 4. Area  *(exists: `book/04-area.geo`)*
+### 4. Area  *(exists: pages Area, Pythagoras and squaring a figure, Quadrance)*
 
 Euclid never measures an area: he cuts figures into pieces and puts them together again. So the book
 does too, with triangles as the pieces, and no arithmetic (decided November 2026; see the roadmap's *Open questions*).

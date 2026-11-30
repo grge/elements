@@ -1,20 +1,21 @@
 /**
  * useKB — the knowledge base: the bundled book plus the user's own clauses.
  *
- * The book is every `.geo` file in src/language/book/, one chapter per file in file-name order; a
- * chapter's title is its first comment line. The user's clauses live in the browser.
+ * The book is its pages, the `.geo` files of src/language/book/ in the order of its contents.json
+ * (language/book.ts); a page's title is its first comment line. The user's clauses live in the browser.
  *
- * Each clause belongs to a namespace (a chapter's id, or 'user'). A rule belongs to the predicate of
+ * Each clause belongs to a namespace (a page's id, or 'user'). A rule belongs to the predicate of
  * its head. A lemma belongs to the predicate it is about: of the predicates it mentions, the one
  * defined latest in the book (so `? eq-lines a c b d: vesica a b c d` belongs to vesica).
  */
 
 import { inModule } from '../kb/modules'
+import { bookPages } from '../language/book'
 import { ref, computed } from 'vue'
 import { parseRules, parseSource, parseGeoFile, validateConsistentArities, type Lemma, type Rule, type TopLevel, type SourceRef } from '../language/parser'
 import { KnowledgeBase } from '../kb/inference'
 
-/** A chapter's id (its file name without `.geo`), or 'user'. */
+/** A page's id (its file name without `.geo`), or 'user'. */
 export type Namespace = string
 export type { Lemma, SourceRef }
 
@@ -53,7 +54,7 @@ export interface ClauseItem {
   doc?: string
 }
 
-const chapterSources = import.meta.glob('../language/book/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const pageSources = import.meta.glob('../language/book/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 /**
  * Chapters after the book that are not part of it (`extra/`: the stress test). Their pages are pages
  * like any other, and their lemmas are checked on them, but never taken as proven for the figure's
@@ -61,16 +62,14 @@ const chapterSources = import.meta.glob('../language/book/*.geo', { query: '?raw
  */
 const extraSources = import.meta.glob('../language/extra/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-const chapterOf = (extra: boolean) => ([path, source]: [string, string]) => {
+const extraOf = ([path, source]: [string, string]) => {
   const file = path.split('/').pop()!
   const id = file.replace(/\.geo$/, '')
-  const title = source.match(/^#\s*(.+)$/m)?.[1].trim() ?? id
-  return { id, title, file, source, extra, items: parseGeoFile(source, file) }
+  return { id, title: source.match(/^#\s*(.+)$/m)?.[1].trim() ?? id, file, source }
 }
-const byPath = ([a]: [string, string], [b]: [string, string]) => a.localeCompare(b)
 const loaded = [
-  ...Object.entries(chapterSources).sort(byPath).map(chapterOf(false)),
-  ...Object.entries(extraSources).sort(byPath).map(chapterOf(true)),
+  ...bookPages(pageSources).map(p => ({ ...p, extra: false, items: parseGeoFile(p.source, p.file) })),
+  ...Object.entries(extraSources).sort(([a], [b]) => a.localeCompare(b)).map(extraOf).map(p => ({ ...p, extra: true, items: parseGeoFile(p.source, p.file) })),
 ]
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
 
@@ -82,10 +81,10 @@ export function pageLemmas(name: string): Lemma[] {
 }
 
 export const bookLemmas: Lemma[] = loaded.filter(c => !c.extra).flatMap(c => c.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []))
-// Each file a module (kb/modules.ts): its rules marked with it.
+// Each page a module (kb/modules.ts): its rules marked with it.
 const bookRules: Rule[] = loaded.flatMap(c => inModule(parseRules(c.source), c.id))
 
-// Where each predicate is first defined in the book (chapter, then position), for ordering.
+// Where each predicate is first defined in the book (page, then position), for ordering.
 const definedAt = new Map<string, number>()
 loaded.forEach((c, ci) => c.items.forEach((item, ii) => {
   if (item.kind === 'rule' && !definedAt.has(item.rule.head.name)) definedAt.set(item.rule.head.name, ci * 100_000 + ii)
@@ -96,8 +95,8 @@ function owner(lemma: Lemma): string {
   return mentioned.reduce((best, n) => definedAt.get(n)! > definedAt.get(best)! ? n : best, mentioned[0] ?? lemma.head.name)
 }
 
-// The chapter that first defines each predicate: its home. Clauses and lemmas about a predicate in later
-// chapters (side-angle-side concludes eq-lines) show on its page, not as a card of their own there.
+// The page that first defines each predicate: its home. Clauses and lemmas about a predicate on later
+// pages (side-angle-side concludes eq-lines) show on its word page, not as a card of their own there.
 const homeOf = new Map<string, Namespace>()
 loaded.forEach(c => c.items.forEach(item => {
   if (item.kind === 'rule' && !homeOf.has(item.rule.head.name)) homeOf.set(item.rule.head.name, c.id)

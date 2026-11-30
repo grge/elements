@@ -5,7 +5,7 @@
       <span><i class="key leaf" /> open: rests on nothing</span>
       <span><i class="key defined" /> defined</span>
       <span><i class="key plane" /> a word of the plane</span>
-      <span class="hint">Arrows between chapters show on hover. Hover a word to trace what it rests on <i class="swatch down" /> and what rests on it <i class="swatch up" /></span>
+      <span class="hint">Arrows between pages show on hover. Hover a word to trace what it rests on <i class="swatch down" /> and what rests on it <i class="swatch up" /></span>
     </p>
 
     <div class="scroller">

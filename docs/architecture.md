@@ -5,7 +5,7 @@ it is built this way. For the language itself see [language.md](language.md); fo
 see [design.md](design.md). For what it is for and where it is going, see the [README](../README.md) and the [roadmap](roadmap.md).
 
 ```
- the book (src/language/book/*.geo) · user clauses · the text on the page
+ the book (src/language/book/*.geo, in the order of contents.json) · user clauses · the text on the page
                          │  parse (src/language)
                          ▼
                    KnowledgeBase ── definitions.ts   which clause defines each predicate (iff)
@@ -52,12 +52,13 @@ see [design.md](design.md). For what it is for and where it is going, see the [R
 
 ## The knowledge base
 
-The knowledge base is the book (one chapter per file in `src/language/book/`, each with its axioms,
-constructions and propositions; see [book.md](book.md)) plus the user's own clauses, kept in the
-browser. Chapters are only for browsing: logically it is one flat set of clauses. On a predicate's page
-the app shows its clauses and the propositions about it: a lemma belongs to the predicate it mentions
-that is defined latest in the book, and a predicate to the chapter that first defines it, so its page
-gathers what later chapters say about it (`useKB.ts`).
+The knowledge base is the book (its pages, one `.geo` file each in `src/language/book/`, in the order
+of `book/contents.json`, read by `language/book.ts`; see [book.md](book.md)) plus the user's own
+clauses, kept in the browser. Each page is a module (`kb/modules.ts`): a page of axioms, or of
+constructions and propositions. Logically it is one set of clauses; the modules schedule searches in
+strata. On a predicate's page the app shows its clauses and the propositions about it: a lemma belongs
+to the predicate it mentions that is defined latest in the book, and a predicate to the page that first
+defines it, so its word page gathers what later pages say about it (`useKB.ts`).
 
 Two analyses of the rules run lazily and are cached by the rules' content:
 

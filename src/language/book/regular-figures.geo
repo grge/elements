@@ -1,12 +1,12 @@
-# Chapter 7 — Regular figures
+# Regular figures
 #
 # Euclid's fourth book: figures inscribed in a circle and about it, and the ruler-and-compass arithmetic
 # of his sixth that the pentagon needs. The square and the hexagon's triangle come from the circle's
-# chords (chapter 5); dividing a segment and the fourth proportional from the intercept theorem
-# (chapter 6); the golden section from a tangent and its secant. The pentagon itself (IV.10 to IV.11)
+# chords (Chords and tangents); dividing a segment and the fourth proportional from the intercept
+# theorem (Ratio); the golden section from a tangent and its secant. The pentagon itself (IV.10 to IV.11)
 # and the fifteen-gon (IV.16) are not here yet: the golden triangle's proof needs III.37, that a line
 # whose square is the rectangle of a secant's parts is a tangent, and runs past its budget (Beyond the
-# book, chapter 7's debts).
+# book, the debts of Regular figures).
 
 # ══ In a circle ══════════════════════════════════════════════════════════════════════════════════
 
@@ -24,14 +24,14 @@ inscribed-square o a b c d:
 ? eq-lines a b b c: inscribed-square o a b c d
 ? eq-turn b a b c b c b a: inscribed-square o a b c d
 
-# The triangle in a circle (IV.2, the equilateral case): every other corner of the hexagon (chapter 1).
+# The triangle in a circle (IV.2, the equilateral case): every other corner of the hexagon (Circles).
 inscribed-triangle o a b c d e f:
     hexagon o a b c d e f
 
 # Its sides are equal: each stands on two of the hexagon's equal triangles at the centre.
 ? eq-lines a c c e: inscribed-triangle o a b c d e f
 
-# ══ The arithmetic of ruler and compass ════════════════════════════════════════════════════════
+# ══ The arithmetic of ruler and compass ══════════════════════════════════════════════════════════
 
 # A segment a-b cut in three (VI.9): from a, three equal steps a-x, x-y, y-z along another line, then
 # parallels to z-b through x and y.

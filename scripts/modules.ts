@@ -5,21 +5,12 @@
  *   npx vite-node scripts/modules.ts [--crossings]
  */
 
-import { readdirSync, readFileSync } from 'fs'
-import { resolve } from 'path'
-import { parseRules } from '../src/language/parser'
 import { KnowledgeBase } from '../src/kb/inference'
-import { inModule, showProblem } from '../src/kb/modules'
+import { showProblem } from '../src/kb/modules'
 import { modulesOf, prepare } from '../src/kb/saturate'
 import { showRule } from '../src/kb/rules'
-import { theoryFlag, theoryRules } from './prototypes/theory-modules'
+import { bookRules as rules } from '../tests/book'
 
-const bookDir = resolve(__dirname, '../src/language/book')
-const files = readdirSync(bookDir).filter(f => f.endsWith('.geo')).sort()
-const fileRules = files.flatMap(f => inModule(parseRules(readFileSync(resolve(bookDir, f), 'utf8')), f.replace(/\.geo$/, '')))
-// The theory-modules spike (scripts/prototypes/theory-modules.ts): the same rules, in theory modules.
-const variant = theoryFlag(process.argv)
-const rules = variant ? await theoryRules(fileRules, variant) : fileRules
 const kb = new KnowledgeBase(rules), prep = prepare(kb)
 const a = modulesOf(kb)
 

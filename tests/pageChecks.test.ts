@@ -1,16 +1,17 @@
 /**
  * Lemmas as their pages check them: the page's text (useWorkspace, from useKB's clauses) through
- * `checkPage`, which the checking worker runs. The book's tests check the chapter files; these check
+ * `checkPage`, which the checking worker runs. The book's tests check the page files; these check
  * what a reader sees, which once differed:
  * - a written proof's steps were dropped from its page, so the page checked the bare lemma (III.32
  *   showed ?);
- * - a page checked its lemmas with every rule of the book, and one search, so chapter 3's parallelogram
- *   was proved through chapter 6's similar triangles. It is still checked with every rule, as the
+ * - a page checked its lemmas with every rule of the book, and one search, so the parallelogram was
+ *   proved through Ratio's similar triangles. It is still checked with every rule, as the
  *   book's tests check it, but in strata (kb/modules.ts): the modules its words need first.
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
 import { chapters } from '../src/composables/useKB'
+import { pageFiles } from './book'
 import { checkPage, KeptProofs, type PageMark } from '../src/geometry/pageCheck'
 
 // The workspace's marks closure runs in a worker of its own, which is not wanted here.
@@ -36,7 +37,7 @@ const checked = (name: string, ns: string) => {
 
 describe('a written proof on its page', () => {
   it('III.32 is shown with its construction step, and proves', () => {
-    const { text, at } = checked('tangent-chord', '05-circle')
+    const { text, at } = checked('tangent-chord', 'chords-and-tangents')
     expect(text).toContain('    ? double a o e            # the diameter through a, to e')
     expect(at('? eq-turn a t a b c a c b:')?.type).toBe('verified')
     expect(at('    ? double a o e')?.message).toMatch(/^constructs e/)
@@ -53,12 +54,12 @@ describe('a written proof on its page', () => {
 })
 
 describe('a book lemma on its page', () => {
-  it("chapter 3's parallelogram is proved by the modules its words need, not through chapter 6's similar triangles", () => {
-    const { at } = checked('parallelogram', '03-direction')
+  it("the parallelogram is proved by the modules its words need, not through Ratio's similar triangles", () => {
+    const { at } = checked('parallelogram', 'parallelograms')
     const m = at('? eq-lines a b c d: parallelogram a b c d')!
     expect(m.type).toBe('verified')
     const modules = new Set(m.proof!.steps.flatMap(s => s.by.kind === 'rule' && s.by.rule.module ? [s.by.rule.module] : []))
-    expect([...modules].every(x => ['01-length', '02-angle', '03-direction'].includes(x)), [...modules].join(', ')).toBe(true)
+    expect([...modules].every(x => pageFiles.indexOf(`${x}.geo`) < pageFiles.indexOf('turns.geo')), [...modules].join(', ')).toBe(true)
     expect(m.proof!.steps.every(s => s.fact.name !== 'eq-ratio')).toBe(true)
   })
 

@@ -4,9 +4,9 @@ import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '
 import { analyseStructure } from '../src/kb/structure'
 import { prepare, saturate } from '../src/kb/saturate'
 import { showRule } from '../src/kb/rules'
-import { chapterSource } from './book'
+import { pageSource } from './book'
 
-const core = parseRules(chapterSource('01-length.geo'))
+const core = parseRules(['points-and-lines.geo', 'order.geo', 'length.geo'].map(pageSource).join('\n'))
 const g = (s: string): GroundPredicate => { const [name, ...args] = s.split(' '); return { name, args } }
 
 describe('structure recognised by proof in chapter 1', () => {
@@ -118,6 +118,6 @@ same c d e f: other a b c d, other a b e f
   })
 
   it('finds supplements as the flip of equal angles in the book', () => {
-    expect(analyseStructure(parseRules(chapterSource('01-length.geo') + '\n' + chapterSource('02-angle.geo'))).flips.get('supp')).toEqual({ of: 'eq-angle' })
+    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(pageSource).join('\n'))).flips.get('supp')).toEqual({ of: 'eq-angle' })
   })
 })

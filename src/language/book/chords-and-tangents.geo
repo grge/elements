@@ -1,38 +1,9 @@
-# Chapter 5 — The circle
+# Chords and tangents
 #
-# Euclid's third book: chords, tangents, and the angles a circle makes. Its heart is that a chord is
-# seen at one angle from every point of the circle (III.21), and Euclid gets there by halving the angle
-# at the centre, which needs to know which side of the chord the centre lies on. Here the circle's
-# angles are turns (chapter 3), directed, which need no sides; and the circle's lengths come by
-# quadrance (chapter 4), which needs no comparing of sizes. So each proposition below is said as Euclid
-# says it, in equal lengths and right angles, or as a turn where Euclid's angle would need a side.
-
-# ══ Axioms ═══════════════════════════════════════════════════════════════════════════════════════
-
-# ── four points on one circle
-
-# Four points on one circle: a, b, c and d are cyclic. Said without its centre, since the circles
-# a proof finds (two corners and the feet of two altitudes, standing on one side) have none the figure
-# names. A circle about a centre makes its points cyclic, in any order.
-cyclic a b c d: eq-lines o a o b, eq-lines o a o c, eq-lines o a o d
-cyclic b a c d: cyclic a b c d
-cyclic a c b d: cyclic a b c d
-cyclic a b d c: cyclic a b c d
-
-# Three points not on a line fix a circle: two that share them are one.
-cyclic a b d e: cyclic a b c d, cyclic a b c e, triangle a b c
-
-# Angles in the same segment (III.21), as turns: from any point of a circle, a chord a-b is seen at
-# one turn. Directed, there is no "same segment": from the other arc the angle is the supplement, and
-# the turn is the same. Euclid proves it from the angle at the centre (III.20), halving the angle there,
-# which needs to know which side of the chord the centre lies. With turns that halving is not sound
-# (twice a quarter turn and twice no turn are both no turn), and sides cannot be said. So here it is
-# taken as an axiom of turns, as the full-angle method takes it: a theorem in Euclid, given here.
-eq-turn c a c b d a d b: cyclic a b c d, distinct c a, distinct c b, distinct d a, distinct d b
-
-# And its converse (III.21's, which Euclid leaves unsaid until III.22 and the circle through three
-# points): where a chord is seen at one turn from two points off its line, the four are on a circle.
-cyclic a b c d: eq-turn c a c b d a d b, triangle a b c, triangle a b d
+# Euclid's third book: chords, tangents, and the angles a circle makes. The circle's angles are turns
+# (Four points on a circle) and its lengths come by quadrance (Quadrance), which needs no comparing of
+# sizes. So each proposition below is said as Euclid says it, in equal lengths and right angles, or as a
+# turn where Euclid's angle would need a side.
 
 # ══ Chords ═══════════════════════════════════════════════════════════════════════════════════════
 
@@ -107,7 +78,7 @@ bisector-feet a b c i e f:
 # feet make triangles with two angles and a side equal (angle-angle-side).
 ? eq-lines i e i f: bisector-feet a b c i e f
 
-# ══ Turns in a circle ═══════════════════════════════════════════════════════════════════════════
+# ══ Turns in a circle ════════════════════════════════════════════════════════════════════════════
 
 # Two right angles standing on one side put their vertices on one circle with its ends (the circle on
 # that side as diameter, III.31's converse): the right angles are alike quarter turns, so the side is
@@ -124,7 +95,8 @@ inscribed o a b c d:
     circle o a c
     circle o a d
 
-# Angles in the same segment (III.21), the axiom above said of a circle about a centre.
+# Angles in the same segment (III.21), the axiom of Four points on a circle, said of a circle about a
+# centre.
 ? eq-turn c a c b d a d b: inscribed o a b c d
 
 # The opposite angles of a quadrilateral in a circle (III.22), as turns: seen from b and from d, the

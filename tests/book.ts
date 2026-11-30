@@ -3,15 +3,17 @@
 import { readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { inModule } from '../src/kb/modules'
+import { bookPages, lemmasOf, rulesOf } from '../src/language/book'
 
 const bookDir = resolve(__dirname, '../src/language/book')
 
-export const chapterFiles = readdirSync(bookDir).filter(f => f.endsWith('.geo')).sort()
-export const chapterSource = (file: string) => readFileSync(resolve(bookDir, file), 'utf8')
-/** The book's rules, each file a module (kb/modules.ts), as the app loads them. */
-export const bookRules = chapterFiles.flatMap(f => inModule(parseRules(chapterSource(f)), f.replace(/\.geo$/, '')))
-export const bookLemmas = chapterFiles.flatMap(f => parseLemmas(chapterSource(f)))
+/** The book's pages, in the order of its contents (language/book.ts), as the app loads them. */
+export const pages = bookPages(Object.fromEntries(readdirSync(bookDir).filter(f => f.endsWith('.geo')).map(f => [f, readFileSync(resolve(bookDir, f), 'utf8')])))
+export const pageFiles = pages.map(p => p.file)
+export const pageSource = (file: string) => pages.find(p => p.file === file)!.source
+/** The book's rules, each page a module (kb/modules.ts). */
+export const bookRules = rulesOf(pages)
+export const bookLemmas = lemmasOf(pages)
 
 const fixture = (name: string) => readFileSync(resolve(__dirname, 'fixtures', name), 'utf8')
 /**

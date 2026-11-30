@@ -7,7 +7,7 @@
  * Checking runs each lemma as the checker does (unfold the hypotheses, saturate until the goal), then,
  * if it is proved, saturates again from the start looking for `false`, the second phase of a check.
  * (The checker skips that phase when `false` cannot be reached from the hypotheses' kinds of facts at
- * all; here it always runs, which makes chapter 1 a few seconds dearer than the checker.) Derivations
+ * all; here it always runs, which makes the first pages a few seconds dearer than the checker.) Derivations
  * are counted in all, and those that added a fact (searches by `Saturation`; a written proof's run on
  * the core, and are not counted). `--witness` checks as the app does: a figure of the
  * hypotheses (evidence.ts) shows them consistent, and the search for `false` runs only without one.
@@ -19,12 +19,11 @@
  *
  * Times vary by a tenth or so between runs; counts do not.
  */
-import { readdirSync, readFileSync } from 'fs'
-import { resolve } from 'path'
-import { parseLemmas, parseRules, type Lemma } from '../src/language/parser'
+import { parseLemmas, type Lemma } from '../src/language/parser'
 import { KnowledgeBase, unfold, type GroundPredicate } from '../src/kb/inference'
 import { Saturation, prepare, relevant, strata } from '../src/kb/saturate'
-import { inModule } from '../src/kb/modules'
+import { lemmasOf } from '../src/language/book'
+import { pages as book, bookRules } from '../tests/book'
 import { FreshNames } from '../src/kb/names'
 import { extract } from '../src/geometry/extraction'
 import { buildModel, plan, realise } from '../src/geometry/construction'
@@ -35,17 +34,10 @@ import { RELATIONS } from '../src/geometry/relations'
 import { numericEvidence } from '../src/geometry/evidence'
 import { checkWrittenProof } from '../src/kb/checker'
 import { checkConstruction } from '../src/geometry/constructionStep'
-import { theoryFlag, theoryRules } from './prototypes/theory-modules'
 
-const bookDir = resolve(__dirname, '../src/language/book')
-const files = readdirSync(bookDir).filter(f => f.endsWith('.geo')).sort()
-const source = (f: string) => readFileSync(resolve(bookDir, f), 'utf8')
 // Each file a module (kb/modules.ts), as the app loads the book.
-const fileRules = files.flatMap(f => inModule(parseRules(source(f)), f.replace(/\.geo$/, '')))
 const args = process.argv.slice(2)
-// The theory-modules spike (scripts/prototypes/theory-modules.ts): the same rules, in theory modules.
-const variant = theoryFlag(args)
-const bookRules = variant ? await theoryRules(fileRules, variant) : fileRules
+
 const flag = (name: string) => args.includes(name)
 const only = args.find(a => a.startsWith('--only='))?.slice(7)
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
@@ -77,7 +69,7 @@ function saturateFrom(kb: KnowledgeBase, frontier: GroundPredicate[], goal: Grou
   return { ms: performance.now() - t, holds: sat.holds(goal), exhausted: sat.exhausted, derived, added }
 }
 
-const allLemmas = files.flatMap(f => parseLemmas(source(f)))
+const allLemmas = lemmasOf(book)
 function writtenFrom(kb: KnowledgeBase, lemma: Lemma) {
   derived = added = 0
   const t = performance.now()
@@ -88,11 +80,11 @@ function writtenFrom(kb: KnowledgeBase, lemma: Lemma) {
 }
 
 function checking() {
-  const rows: { chapter: number; goalMs: number; falseMs: number; witnessMs: number; witnessed: boolean; exhausted: boolean; derived: number; added: number; proved: boolean }[] = []
+  const rows: { page: number; goalMs: number; falseMs: number; witnessMs: number; witnessed: boolean; exhausted: boolean; derived: number; added: number; proved: boolean }[] = []
   const kb = new KnowledgeBase(bookRules)
   prepare(kb) // the structure analysis, once, outside the timings
-  files.forEach((file, chapter) => {
-    for (const lemma of parseLemmas(source(file))) {
+  book.forEach((page, index) => {
+    for (const lemma of parseLemmas(page.source)) {
       if (only && !show(lemma).includes(only)) continue
       const fresh = new FreshNames()
       const seeds = lemma.hypotheses.map(h => ({ name: h.name, args: h.args }))
@@ -108,19 +100,19 @@ function checking() {
       const witnessMs = flag('--witness') && goal.holds ? performance.now() - t : 0
       const contra = goal.holds && !witnessed ? saturateFrom(kb, frontier, FALSE) : null
       const row = {
-        chapter: chapter + 1, goalMs: goal.ms, falseMs: contra?.ms ?? 0, witnessMs, witnessed, exhausted: contra?.exhausted ?? false,
+        page: index + 1, goalMs: goal.ms, falseMs: contra?.ms ?? 0, witnessMs, witnessed, exhausted: contra?.exhausted ?? false,
         derived: goal.derived + (contra?.derived ?? 0), added: goal.added + (contra?.added ?? 0), proved: goal.holds,
       }
       rows.push(row)
       if (flag('--json')) console.log(JSON.stringify({ lemma: show(lemma), ...row, goalMs: Math.round(row.goalMs), falseMs: Math.round(row.falseMs), search: lemma.steps ? null : lastSearch }))
     }
   })
-  console.log('chapter  lemmas  proved  goal      witness   witnessed  false     out of budget')
+  console.log('page                 lemmas  proved  goal      witness   witnessed  false     out of budget')
   const line = (label: string, rs: typeof rows) => console.log(
-    `${label.padEnd(9)}${String(rs.length).padStart(6)}${String(rs.filter(r => r.proved).length).padStart(8)}  ` +
+    `${label.padEnd(21)}${String(rs.length).padStart(6)}${String(rs.filter(r => r.proved).length).padStart(8)}  ` +
     `${s(rs.reduce((t, r) => t + r.goalMs, 0)).padEnd(10)}${s(rs.reduce((t, r) => t + r.witnessMs, 0)).padEnd(10)}` +
     `${String(rs.filter(r => r.witnessed).length).padEnd(11)}${s(rs.reduce((t, r) => t + r.falseMs, 0)).padEnd(10)}${rs.filter(r => r.exhausted).length}`)
-  files.forEach((_, i) => line(String(i + 1), rows.filter(r => r.chapter === i + 1)))
+  book.forEach((p, i) => line(p.id, rows.filter(r => r.page === i + 1)))
   line('all', rows)
   const d = rows.reduce((t, r) => t + r.derived, 0), a = rows.reduce((t, r) => t + r.added, 0)
   console.log(`derivations ${d}, of which added a fact ${a} (${(100 * a / d).toFixed(1)}%)`)
@@ -130,7 +122,7 @@ function checking() {
 
 function pages() {
   const kb = new KnowledgeBase(bookRules)
-  const lemmas = files.flatMap(f => parseLemmas(source(f)))
+  const lemmas = lemmasOf(book)
   const properties = [...RELATIONS.values()].flatMap(r => r.mark && typeof r.arity === 'number' ? [{ name: r.name, arity: r.arity }] : [])
   console.log('page                        points  plan     realise  figure        marks closure')
   for (const [name, status] of kb.definitions()) {

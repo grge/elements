@@ -26,14 +26,10 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       left out explicitly.
 
       Done: the module analysis (`src/kb/modules.ts`) and strata in the engine, goal first (the same
-      75 lemmas with a third less work; architecture.md, *Searches run in strata*). Spiked: the
-      book's rules in eleven theory modules, same verdicts and a little less work; I.28 made
-      neutral; one decision open before the move (foundations.md, *Theory modules: a first
-      split*). Next:
-      1. a book as a set of modules, in the app, the tests and the bench (chapter scoping is gone:
-         every lemma is checked with the whole book, in strata);
-      2. rules into theory modules, order first (Pasch's pieces a module of their own), and
-         constructions into their own files.
+      75 lemmas with a third less work; architecture.md, *Searches run in strata*); and the book as
+      eighteen pages, each a module, listed in `book/contents.json` (foundations.md, *Pages as
+      modules: the move*). I.28 is now neutral. Next: a view of a page as written, for pages that
+      own no words (the parallel postulate).
    2. **The order module grows:** Pasch's other half, `inside`/`outside` for circles, negations as
       paired words, contrapositives written by hand, then the rest of the six workarounds and the
       blocked list. Then checking by module: set aside chosen clauses and see whether a lemma still

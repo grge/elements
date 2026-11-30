@@ -129,7 +129,7 @@
           <div class="contents-head">
             <button class="entry scratch" @click="go(() => ws.openScratchpad())">Scratch</button>
             <div class="views" role="radiogroup" aria-label="Browse by">
-              <button role="radio" :class="{ current: browse === 'chapters' }" :aria-checked="browse === 'chapters'" @click="setBrowse('chapters')">chapters</button>
+              <button role="radio" :class="{ current: browse === 'chapters' }" :aria-checked="browse === 'chapters'" @click="setBrowse('chapters')">pages</button>
               <button role="radio" :class="{ current: browse === 'index' }" :aria-checked="browse === 'index'" @click="setBrowse('index')">index</button>
               <button role="radio" :class="{ current: browse === 'graph' }" :aria-checked="browse === 'graph'" @click="setBrowse('graph')">graph</button>
             </div>

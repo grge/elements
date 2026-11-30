@@ -115,7 +115,7 @@ type Key = 'name' | 'chapter' | 'defined' | CapKey | 'measured' | 'convention' |
 
 const COLUMNS: { key: Key; label: string; help: string; filter: boolean }[] = [
   { key: 'name', label: 'Word', help: 'The word, with its arguments', filter: false },
-  { key: 'chapter', label: 'Chapter', help: 'Where it is first defined', filter: true },
+  { key: 'chapter', label: 'Page', help: 'The page that first defines it', filter: true },
   { key: 'defined', label: 'Defined', help: 'Defined: the book gives it a definition the engine may unfold. Open: only rules about it.', filter: true },
   { key: 'constructs', label: 'Constructs', help: 'The planner reads it when placing points', filter: true },
   { key: 'draws', label: 'Draws', help: 'The figure draws ink for it', filter: true },

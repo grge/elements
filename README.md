@@ -94,7 +94,7 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
   step) shows the loci that placed it. If the figure cannot be built in its current position (two
   circles that no longer meet), the failing step is marked and the reason shown. A figure the planner
   cannot construct is drawn by a numerical solver instead, and the page says which points it placed.
-- **Contents**: click `ELEMENTS` or the title to browse the book chapter by chapter, as cards with a
+- **Contents**: click `ELEMENTS` or the title to browse the book page by page, as cards with a
   miniature of each figure, or add predicates of your own (stored in your browser). A construction's
   page shows its definition with the propositions about it.
 - **Themes**: the swatches top right; with *shuffle* on, the colours change each time you open
@@ -116,7 +116,7 @@ by the forward closure. See [docs/architecture.md](docs/architecture.md).
 
 ```
 src/
-  language/     lexer, parser; book/ holds the bundled book, one chapter per .geo file
+  language/     lexer, parser; book/ holds the bundled book, one page per .geo file (contents.json)
   kb/           inference: definitions, recognised structure, forward closure, checking
   geometry/     from facts to figures: the relation table, extraction, the construction planner, the
                 figure and its marks, the numerical fallback

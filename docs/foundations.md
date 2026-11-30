@@ -638,6 +638,9 @@ a theory module, and `--theory` runs the bench and `scripts/modules.ts` on that 
 - definitions stay in their chapter, so a chapter file is left holding constructions and lemmas;
 - the equality's own rules belong to no module.
 
+(The prototype and its `--theory` flags went once the pages were cut: the pages are now the split,
+*Pages as modules: the move*. `scripts/prototypes/without.ts` reads the pages.)
+
 | Module | Words | Rules | Uses |
 |---|---|---|---|
 | incidence | `collinear` `distinct` `triangle` | 16 | – |
@@ -740,18 +743,48 @@ the same way, but a book of theory modules would have. The key now includes the 
 - **A book lists the modules it includes.** The hyperbolic book's list leaves out the Euclidean ones.
   A listed module that uses an unlisted one is an error, not dropped quietly.
 - **I.28 proved neutrally:** done (above).
-- **Open: where the axioms' prose goes.** Each chapter opens with its axioms and their comments, and the
-  rules take that prose with them into the theory files. Two options:
-  - a chapter page shows the axioms of the modules whose words it first uses, read from the theory
-    files (derived, nothing declared);
-  - a chapter keeps a paragraph and points to them.
+- **No chapters: a file is a page and a module.** Pages of axioms and pages of constructions are
+  both just pages; there is no grouping of files above them. So the axioms' prose stays with its
+  rules, on their page.
 
-The move itself:
-- theory files with the axioms and their prose;
-- chapters keeping definitions, lemmas and prose;
-- a word's page in the chapter that first uses it;
-- one loader for the app, the tests, the bench and the scripts. Today four places each read the
-  book directory themselves.
+## Pages as modules: the move
+
+November 2026. The seven chapter files became eighteen pages, cut from the old files by line range so
+that every comment travels with its clause (rules and lemmas unchanged, checked clause for clause).
+`book/contents.json` lists them in order; it is the book's list of modules and its table of contents,
+and `language/book.ts` reads it for the app, the tests, the bench and the scripts.
+
+| Page | Owns | Kind |
+|---|---|---|
+| points-and-lines | `collinear` `distinct` `triangle` | axioms |
+| order | `between` `same-side` `opposite`, defines `inside` | axioms |
+| length | `eq-lines` | axioms |
+| circles | `circle` and the first constructions | constructions |
+| angle | `eq-angle` `supp`, defines `right` | axioms, the triangle criteria, I.5, I.15 |
+| angle-constructions | bisections, perpendiculars, `copy-angle` | constructions, and the first constructions' debts |
+| direction | `parallel`, defines `parallel-through` | axioms (I.27), I.28, I.31 |
+| parallels | extends `parallel` | the postulate (I.30, I.29) |
+| parallelograms | `parallelogram` `rectangle` `square` `midline` | constructions |
+| turns | `eq-turn` | axioms |
+| area | `eq-area`, defines `complements` | axioms, I.34-I.43 |
+| squaring | the windmill and squaring | constructions |
+| quadrance | `quad-sum`, defines `right-triangles` | axioms, hypotenuse-leg |
+| cyclic | `cyclic` | axioms (III.21) |
+| chords-and-tangents | chords, tangents, turns in a circle | constructions |
+| ratio | `eq-ratio` | axioms |
+| proportion | the sixth book's figures | constructions |
+| regular-figures | the fourth book's figures | constructions |
+
+Same verdicts, the module analysis has no problems, and every page uses only earlier pages. The app
+shows the pages as the contents' groups (titled by their first comment line), and the word pages in
+each, as it showed chapters.
+
+**Open: a page that owns no words.** The parallel postulate owns none: its axioms and lemmas are about
+`parallel`, whose word page is in Direction, so the postulate's group in the contents is empty, and its
+lemmas show on `parallel`'s page. Four pages have lemmas like that (the postulate, Parallelograms'
+I.33, Squaring, Chords and tangents); the page test allows a lemma whose page owns none of its words.
+The real answer is probably a view of a page as written, its axioms, constructions and lemmas in
+order, beside the word pages. That is a design for the app, still to decide.
 
 ## What next
 
@@ -768,7 +801,7 @@ step* are done: the `false` option reverted, and the narrow experiment.
    about 150 s against 270 s. Still open: a budget policy per level, and per-level diagnostics
    beyond the bench's count of searches reaching the second level.
 4. **A book as a set of modules,** the order derived, in the app, the tests and the bench. Spiked
-   with step 5 (*Theory modules: a first split*); one decision waits before the move.
+   with step 5 (*Theory modules: a first split*), then done (*Pages as modules: the move*).
 5. **Rules into theory modules,** the first half of the reorganisation:
    - order first (`between`, `collinear`, `triangle`, the side words), with Pasch's pieces as a
      module of their own that owns no words;
