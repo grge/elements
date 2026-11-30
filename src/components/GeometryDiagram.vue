@@ -135,6 +135,12 @@ const props = defineProps<{
   focus?: { facts: GroundPredicate[]; points: string[]; marks?: string[] } | null
   /** A point touched from outside the figure (a construction step hovered): its route is shown. */
   touch?: string | null
+  /**
+   * Draw each new figure by its construction, quickly: the plan's steps in order, each point arriving
+   * with the loci that place it, and every element once its points are there. A transition, for
+   * read-only pages; not while editing, where every keystroke would replay it.
+   */
+  animate?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -276,11 +282,11 @@ const hovered = ref<string | null>(null)
 const touched = computed(() => dragging.value ?? hovered.value ?? props.touch ?? null)
 
 /** The loci the construction used to place the touched point, at the current positions. */
-function helpersFor(coords: Map<string, Point>): Helper[] {
-  if (!planning.value || !touched.value) return []
+function helpersFor(coords: Map<string, Point>, point = touched.value): Helper[] {
+  if (!planning.value || !point) return []
   const out: Helper[] = []
   for (const step of local.value!.plan.steps) {
-    if (step.point !== touched.value) continue
+    if (step.point !== point) continue
     const loci = step.kind === 'on' ? [step.locus] : step.kind === 'meet' ? step.loci : []
     for (const locus of loci) {
       const curve = curveNear(locus, coords, coords.get(step.point)!)
@@ -293,12 +299,52 @@ function helpersFor(coords: Map<string, Point>): Helper[] {
   return out
 }
 
+// ── the construction, animated (prop `animate`) ──
+
+/** While animating, how many of the plan's steps are drawn (the last one with its loci); null when done. */
+const revealed = ref<number | null>(null)
+let revealTimer: ReturnType<typeof setInterval> | null = null
+/** Each step's time, in ms, and the most a whole construction may take. */
+const STEP_MS = 140, MAX_MS = 1400
+function stopReveal() {
+  if (revealTimer) clearInterval(revealTimer)
+  revealTimer = null
+  revealed.value = null
+}
+function startReveal() {
+  stopReveal()
+  // The incoming construction's steps: this runs before the construction reaches `local`.
+  const count = () => props.construction?.plan.steps.length ?? 0
+  const steps = count()
+  if (!props.animate || !props.usePlanner || steps < 2) return
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  revealed.value = 1
+  revealTimer = setInterval(() => {
+    if (revealed.value === null || revealed.value >= count()) { stopReveal(); return }
+    revealed.value++
+  }, Math.min(STEP_MS, MAX_MS / steps))
+}
+// A new construction (by its steps, not a recomputation with the same ones) is drawn afresh.
+watch(() => props.construction?.plan.steps.map(s => s.point).join(' ') ?? '', (key, old) => {
+  if (key && key !== old) startReveal()
+  else if (!key) stopReveal()
+})
+
 const scene = computed(() => {
   const witness = activeWitness.value, t = displayTransform.value
   if (!props.figure || !witness || !t) return null
+  let coords = witness.coords
   let helpers: Helper[] = []
-  try { helpers = helpersFor(witness.coords) } catch { /* a step whose points are missing: draw without */ }
-  const base = buildScene(props.figure, witness.coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers)
+  const shown = revealed.value
+  if (shown !== null && planning.value && !dragging.value) {
+    // The points placed so far, and the loci that place the newest.
+    const steps = local.value!.plan.steps.slice(0, shown)
+    coords = new Map(steps.flatMap(s => witness.coords.has(s.point) ? [[s.point, witness.coords.get(s.point)!] as [string, Point]] : []))
+    try { helpers = helpersFor(witness.coords, steps[steps.length - 1]?.point) } catch { /* draw without */ }
+  } else {
+    try { helpers = helpersFor(witness.coords) } catch { /* a step whose points are missing: draw without */ }
+  }
+  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers)
   const points = base.points.map(p => {
     const kind = kindOf(p.name)
     return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: `${displayName(p.name)}: ${TITLES[kind]}` }
@@ -326,6 +372,7 @@ function animateToTransform(from: RenderTransform, to: RenderTransform, duration
 
 function startInteraction(e: PointerEvent) {
   if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+  stopReveal()
   const target = (e.target as Element | null)?.closest('[data-point]') as SVGGElement | null
   const point = target?.dataset.point
   const witness = activeWitness.value
@@ -403,6 +450,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopReveal()
   resizeObserver?.disconnect()
   if (animationFrame) cancelAnimationFrame(animationFrame)
 })

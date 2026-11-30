@@ -213,6 +213,17 @@ Built (November 2026): the route is drawn thin, dashed and in the accent colour,
 figure, for the point hovered or dragged, or the point of the construction step hovered in the list
 under the source. A ray at a copied angle is drawn as a half-line.
 
+### A new figure is drawn by its construction
+
+On a read-only page (a word's page, or a page as written), each new figure plays its plan, quickly:
+the steps in order, about 140 ms each and at most 1.4 s in all, each point arriving with its route
+(the loci that place it, dashed), and every line, circle and mark once its points are there. It
+serves as the transition between figures, and it shows how the figure is made. Built November 2026
+(GeometryDiagram.vue, `animate`). Not while editing, where every keystroke would replay it; not for a
+figure the solver places (no plan to play); not under reduced motion; a drag cuts it short. Clauses
+of a page as written that share a construction (a definition, then its lemmas) keep the figure, so
+they do not replay it.
+
 ### Marks: from statements and proofs
 
 Tick marks and angle arcs mark equalities, arrows mark parallels, hatching marks equal areas, and

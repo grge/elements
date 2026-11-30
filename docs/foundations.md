@@ -790,9 +790,9 @@ the way down the text, once scrolling settles (`readingLine`, `drawnClause`), is
 - a clause with nothing to draw (no conditions, a symmetry, the exchange of equal points) keeps the
   figure before it.
 
-For the parallel postulate, which owns no words, this is the only page it has. Not yet done: point
-positions kept between clauses that share points, and a crossfade; each clause's figure is planned
-afresh.
+For the parallel postulate, which owns no words, this is the only page it has. A new figure plays its
+construction quickly as the transition (design.md, *A new figure is drawn by its construction*);
+clauses sharing one construction keep it.
 
 ## What next
 

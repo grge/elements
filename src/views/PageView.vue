@@ -79,6 +79,7 @@
         :padding="48"
         :focus="figureFocus"
         :touch="stepHover"
+        :animate="ws.readOnly.value"
         @update:construction="ws.setConstruction"
         @hover-point="p => (pointHover = p)"
         @hover-element="e => (elementHover = e)"
