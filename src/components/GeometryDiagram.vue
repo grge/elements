@@ -39,12 +39,13 @@
         <path v-for="(a, i) in scene.arcs" :key="`ga${i}`" :d="a.d" :style="look(a.level, 'arcs', i)" />
       </g>
 
-      <g class="crisp" :mask="`url(#${uid}-crisp)`">
+      <g class="crisp" :class="{ pen: pen }" :mask="`url(#${uid}-crisp)`" :style="{ '--pen-ms': `${penMs}ms` }">
         <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
           :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
-        <line v-for="(l, i) in scene.lines" :key="`l${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'lines', i)" />
-        <circle v-for="(c, i) in scene.circles" :key="`c${i}`" :cx="c[0]" :cy="c[1]" :r="c[2]" :style="look(c[3], 'circles', i)" />
-        <line v-for="(l, i) in scene.segments" :key="`s${i}`" class="segment" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', i)" />
+        <!-- Keyed by what they are drawn through, so a new element is a new node, and the pen draws it. -->
+        <line v-for="(l, i) in penLines" :key="keys.lines[i]" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'lines', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
+        <circle v-for="(c, i) in scene.circles" :key="keys.circles[i]" :cx="c[0]" :cy="c[1]" :r="c[2]" :style="inked(look(c[3], 'circles', i), 2 * Math.PI * c[2])" />
+        <line v-for="(l, i) in scene.segments" :key="keys.segments[i]" class="segment" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'segments', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
         <line v-for="(l, i) in scene.ticks" :key="`k${i}`" class="tick" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', scene.meta.ticks[i])" />
         <path v-for="(a, i) in scene.arcs" :key="`a${i}`" class="arc" :class="a.kind" :d="a.d" :style="look(a.level, 'arcs', i)" />
         <template v-for="(r, i) in scene.route" :key="`r${i}`">
@@ -330,6 +331,47 @@ watch(() => props.construction?.plan.steps.map(s => s.point).join(' ') ?? '', (k
   else if (!key) stopReveal()
 })
 
+// ── the pen: a new line, circle or segment is drawn as a pen would draw it ──
+
+/**
+ * On read-only pages, as the construction animation; its stroke takes most of a step. Kept while
+ * dragging (the dash follows each stroke's length): turning it off and on would redraw every stroke.
+ */
+const pen = computed(() => !!props.animate)
+const penMs = computed(() => {
+  const steps = props.construction?.plan.steps.length ?? 0
+  return revealed.value !== null && steps ? Math.round(0.9 * Math.min(STEP_MS, MAX_MS / steps)) : 320
+})
+/** A stroke's style with its length, which the pen's dash runs along (CSS `--len`). */
+function inked(style: Record<string, string> | undefined, len: number) {
+  return { ...(style ?? {}), '--len': `${Math.max(1, len).toFixed(1)}` }
+}
+/** Names for the elements, unique: two arms continued past one vertex share a name otherwise. */
+const keys = computed(() => {
+  const unique = (xs: readonly string[]) => {
+    const seen = new Map<string, number>()
+    return xs.map(x => { const n = seen.get(x) ?? 0; seen.set(x, n + 1); return n ? `${x}#${n}` : x })
+  }
+  const k = scene.value?.meta.keys
+  return { lines: unique(k?.lines ?? []), circles: unique(k?.circles ?? []), segments: unique(k?.segments ?? []) }
+})
+/**
+ * The lines, cut to the view (with a margin): they run far past it, so that a pen drawing the whole
+ * of one would spend most of its stroke off the page.
+ */
+const penLines = computed(() => (scene.value?.lines ?? []).map(l => clipToView(l)))
+function clipToView(l: number[]): number[] {
+  const m = 40, [x0, y0, x1, y1] = l, dx = x1 - x0, dy = y1 - y0
+  let lo = 0, hi = 1
+  for (const [p, q] of [[-dx, x0 + m], [dx, viewportWidth.value + m - x0], [-dy, y0 + m], [dy, viewportHeight.value + m - y0]]) {
+    if (p === 0) { if (q < 0) return l; continue }
+    const r = q / p
+    if (p < 0) lo = Math.max(lo, r); else hi = Math.min(hi, r)
+  }
+  if (lo >= hi) return l
+  return [x0 + lo * dx, y0 + lo * dy, x0 + hi * dx, y0 + hi * dy, ...l.slice(4)]
+}
+
 const scene = computed(() => {
   const witness = activeWitness.value, t = displayTransform.value
   if (!props.figure || !witness || !t) return null
@@ -505,6 +547,20 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
 /* Arrows along parallel lines: chevrons with a rounded tip. */
 .crisp .arc.arrow { stroke-linejoin: round; }
 /* Supplements not side by side: open, dotted arcs, which never mean equal. */
+
+/* The pen: a new stroke is drawn from one end to the other (its dash, as long as the stroke, slides
+   into place). Only on insertion: an element already drawn keeps its node, so it is not redrawn. */
+.crisp.pen line:not(.tick), .crisp.pen > circle {
+  stroke-dasharray: var(--len) var(--len);
+  animation: pen var(--pen-ms, 320ms) ease-out both;
+}
+@keyframes pen {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crisp.pen line, .crisp.pen > circle { animation: none; stroke-dasharray: none; }
+}
 
 /* The route: the loci that placed the touched point. Not the figure, so drawn apart: thin, dashed,
    in the accent colour. */

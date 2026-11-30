@@ -224,6 +224,13 @@ figure the solver places (no plan to play); not under reduced motion; a drag cut
 of a page as written that share a construction (a definition, then its lemmas) keep the figure, so
 they do not replay it.
 
+Each new line, circle and segment is drawn as a pen draws it, from one end round or along to the
+other, in most of a step's time (CSS: a dash as long as the stroke slides into place). Elements are
+keyed by the points they are drawn through (scene.ts, `meta.keys`), so only what is new is drawn: an
+element already there keeps its node as points move and marks arrive. Lines are cut to the view so the
+pen does not spend its stroke off the page. Marks (ticks, arcs) and the dashed route appear without a
+pen.
+
 ### Marks: from statements and proofs
 
 Tick marks and angle arcs mark equalities, arrows mark parallels, hatching marks equal areas, and

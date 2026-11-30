@@ -53,6 +53,12 @@ export interface Scene {
     fills: { facts: string[]; mark: { mark: number; member: number } }[]
     /** The segment each tick is on. */
     ticks: number[]
+    /**
+     * A name for each line, circle and segment from the points it is drawn through: the same element
+     * keeps its name as points move and marks arrive, so a renderer can tell what is new (the pen,
+     * GeometryDiagram.vue).
+     */
+    keys: { lines: string[]; circles: string[]; segments: string[] }
   }
 }
 
@@ -93,7 +99,7 @@ export function buildScene(
   /** How much fainter a line drawn only as the continuation of finite straight lines is. */
   const FAINT = 2
 
-  const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [] }
+  const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
   const lines: number[][] = []
   for (const line of figure.lines) {
     const pts = line.points.map(at).filter((p): p is Point => !!p)
@@ -104,6 +110,7 @@ export function buildScene(
     const [ux, uy] = [(bx - ax) / len, (by - ay) / len]
     lines.push([ax - ux * reach, ay - uy * reach, ax + ux * reach, ay + uy * reach, level(line.depth) + (line.faint ? FAINT : 0)])
     meta.lines.push(line.facts)
+    meta.keys.lines.push(`line ${line.points.join(' ')}`)
   }
 
   const circles: number[][] = []
@@ -113,6 +120,7 @@ export function buildScene(
     const [c, r] = [at.c, at.r]
     circles.push([tx(c[0]), ty(c[1]), r * t.scale, level(circle.depth)])
     meta.circles.push(circle.facts)
+    meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
   }
 
   // The route: loci the construction used to place the touched point. Not part of the figure; drawn
@@ -146,6 +154,7 @@ export function buildScene(
     if (!p || !q || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return null
     segments.push([p[0], p[1], q[0], q[1], lv])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
+    meta.keys.segments.push(`segment ${k}`)
     segmentAt.set(k, segments.length - 1)
     return segments.length - 1
   }
@@ -195,6 +204,7 @@ export function buildScene(
       if (!virtual.has(name) || outer < 2) continue
       segments.push([b[0], b[1], b[0] + outer * Math.cos(u), b[1] + outer * Math.sin(u), lv])
       meta.segments.push({ ends: [nb, name], facts: [...facts], mark: null })
+      meta.keys.segments.push(`arm ${nb} ${name}`)
     }
   }
   // Angles drawn as themselves: a right angle's square.
@@ -342,6 +352,7 @@ export function buildScene(
         for (const dir of [from, end]) {
           segments.push([x[0], x[1], x[0] + outer * 1.15 * Math.cos(dir), x[1] + outer * 1.15 * Math.sin(dir), lv])
           meta.segments.push({ ends: [pa, pc], facts: [...facts], mark: null })
+          meta.keys.segments.push(`arm ${pa} ${pc}`)
         }
       }
       return
