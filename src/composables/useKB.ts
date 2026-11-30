@@ -74,6 +74,32 @@ const loaded = [
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
 
 export const chapters: Chapter[] = loaded.map(({ id, title }) => ({ id, title }))
+
+/**
+ * A page of the book as written, for a page that owns no words (the parallel postulate): its text
+ * (its title line, which the masthead shows, left out), and the word it is about, the head of its first rule, whose figure it draws.
+ */
+export function bookPage(id: Namespace): { title: string; source: string; about?: string } | undefined {
+  const c = loaded.find(p => p.id === id)
+  if (!c) return undefined
+  const first = c.items.find(i => i.kind === 'rule')
+  return { title: c.title, source: reflowComments(c.source.replace(/^#[^\n]*\n(#\n)?/, '')), about: first?.kind === 'rule' ? first.rule.head.name : undefined }
+}
+
+/**
+ * A file's comments as the editor shows a doc comment: each paragraph on one line, which the editor
+ * wraps. Section rules (`# ══`, `# ──`) and indented comments, in a written proof, are kept as written.
+ */
+function reflowComments(source: string): string {
+  const out: string[] = []
+  const prose = (l: string) => /^# \S/.test(l) && !/^# (══|──)/.test(l)
+  for (const line of source.split('\n')) {
+    const last = out[out.length - 1]
+    if (prose(line) && last !== undefined && prose(last)) out[out.length - 1] = `${last} ${line.slice(2)}`
+    else out.push(line)
+  }
+  return out.join('\n')
+}
 /** The book's lemmas. All are ✓ (the tests require it), so the figure takes their marks as proven. */
 /** The book's lemmas shown on a predicate's page (its `?` lines), by predicate. */
 export function pageLemmas(name: string): Lemma[] {

@@ -6,12 +6,14 @@
       </button>
       <h1 class="title" @click="contentsOpen = true">
         <template v-if="ws.mode.value === 'scratchpad'">Scratch</template>
+        <template v-else-if="ws.mode.value === 'page'">{{ pageTitle }}</template>
         <template v-else>
           {{ ws.selectedPred.value }}
           <span v-for="(a, i) in headArgs" :key="i" class="arg">{{ a }}</span>
         </template>
       </h1>
       <span v-if="ws.mode.value === 'predicate'" class="ns">{{ namespaceLabel }}</span>
+      <span v-else-if="ws.mode.value === 'page'" class="ns">the page as written</span>
       <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="ws.deleteSelected()">delete</button>
 
       <div class="themes" role="group" aria-label="Colour theme">
@@ -164,6 +166,15 @@
               <span class="card-name">{{ p.name }}</span>
               <span class="card-args">{{ p.args.join(' ') }}</span>
             </button>
+            <button
+              v-if="!shownGroup.items.length && shownGroup.ns !== 'user'" class="card page-card"
+              :class="{ current: ws.mode.value === 'page' && ws.selectedNamespace.value === shownGroup.ns }"
+              @click="go(() => ws.openPage(shownGroup!.ns))"
+            >
+              <FigureThumb :thumbnail="pageAbout(shownGroup.ns) ? thumbnails.get(pageAbout(shownGroup.ns)!) : undefined" fallback="" />
+              <span class="card-name">the page as written</span>
+              <span class="card-args">it owns no words of its own: its axioms are about {{ pageAbout(shownGroup.ns) ?? 'others' }}</span>
+            </button>
             <button v-if="shownGroup.ns === 'user'" class="card add" @click="addUser">+ new predicate</button>
           </div>
           </template>
@@ -193,7 +204,7 @@ import { vocabulary } from '../geometry/vocabulary'
 import { useThumbnails } from '../composables/useThumbnails'
 import { describeFact, describeLocus, type Step } from '../geometry/construction'
 import { displayName } from '../kb/names'
-import type { Namespace } from '../composables/useKB'
+import { bookPage, type Namespace } from '../composables/useKB'
 
 const ws = useWorkspace()
 const contentsOpen = ref(false)
@@ -305,7 +316,7 @@ const shownGroup = computed(() => groups.value.find(g => g.ns === shownChapter.v
 const { thumbnails, request } = useThumbnails()
 watch(contentsOpen, open => {
   if (!open) return
-  const here = ws.mode.value === 'predicate' ? ws.selectedNamespace.value : ''
+  const here = ws.mode.value !== 'scratchpad' ? ws.selectedNamespace.value : ''
   shownChapter.value = groups.value.some(g => g.ns === here) ? here : groups.value[0].ns
 })
 // Or as an index: every word the knowledge base knows, with what it can do (vocabulary.ts); or as the
@@ -334,8 +345,16 @@ const indexRows = computed<IndexRow[]>(() => {
 watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
   if (!contentsOpen.value) return
   if (browse.value !== 'chapters') request(ws.kb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
-  else if (shownGroup.value) request(ws.kb.value, shownGroup.value.items)
+  else if (shownGroup.value) {
+    const about = pageAbout(shownGroup.value.ns)
+    const forPage = !shownGroup.value.items.length && about ? ws.predicates.value.filter(p => p.name === about) : []
+    request(ws.kb.value, [...shownGroup.value.items, ...forPage])
+  }
 })
+
+/** For a page that owns no words, the word it is about (its first rule's head), whose figure it draws. */
+const pageAbout = (ns: Namespace) => bookPage(ns)?.about
+const pageTitle = computed(() => bookPage(ws.selectedNamespace.value)?.title ?? '')
 
 const namespaceLabel = computed(() =>
   ws.chapters.find(c => c.id === ws.selectedNamespace.value)?.title ?? 'your predicate')
@@ -365,7 +384,7 @@ function lineOf(f: GroundPredicate): number | null {
   for (const item of ws.items.value) {
     if (item.kind === 'goal' && same(item.pred)) return item.sourceRef?.startLine ?? null
   }
-  if (ws.mode.value === 'predicate' && f.name === ws.selectedPred.value) {
+  if (ws.mode.value !== 'scratchpad' && f.name === ws.selectedPred.value) {
     const def = ws.items.value.find(i => i.kind === 'rule' && i.rule.head.name === f.name)
     return def?.sourceRef?.startLine ?? null
   }
@@ -481,7 +500,7 @@ const figureFocus = computed(() => {
   if (lemma) return lemmaFocus(lemma)
   if (h.kind === 'line') return null
   // The page's own predicate with its signature is the whole figure: nothing to single out.
-  if (ws.mode.value === 'predicate' && h.name === ws.selectedPred.value) return null
+  if (ws.mode.value !== 'scratchpad' && h.name === ws.selectedPred.value) return null
   const rt = ws.runtime.value
   if (!rt) return null
   try {
@@ -830,6 +849,7 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 }
 .card:hover .card-name, .card.current .card-name { color: var(--accent); }
 .card-args { font: 0.8rem var(--font-mono); color: var(--accent); letter-spacing: 0.2em; }
+.page-card .card-args { letter-spacing: 0.02em; line-height: 1.4; }
 .card.add {
   justify-content: center; align-items: center; min-height: 8rem;
   font: 0.95rem var(--font-mono); color: var(--soft);

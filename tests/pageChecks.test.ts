@@ -64,10 +64,26 @@ describe('a book lemma on its page', () => {
   })
 
   it('on every page of the book, every lemma is ✓', () => {
-    const book = chapters.filter(c => /^\d+-/.test(c.id))
-    for (const p of ws.predicates.value.filter(p => book.some(c => c.id === p.namespace))) {
+    const book = chapters.filter(c => pageFiles.includes(`${c.id}.geo`))
+    expect(book.length).toBe(pageFiles.length)
+    const words = ws.predicates.value.filter(p => book.some(c => c.id === p.namespace))
+    expect(words.length).toBeGreaterThan(50)
+    for (const p of words) {
       const { lines, marks } = checked(p.name, p.namespace)
       for (const m of marks) expect(m.type, `${p.namespace} ${p.name}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
     }
+  })
+
+  it('a page that owns no words opens as written, and its lemmas are ✓', () => {
+    ws.openPage('parallels')
+    expect(ws.mode.value).toBe('page')
+    expect(ws.readOnly.value).toBe(true)
+    expect(ws.signature.value).toEqual(['a', 'b', 'c', 'd'])   // parallel's figure
+    expect(ws.text.value).not.toMatch(/^# The parallel postulate/)
+    const marks: PageMark[] = []
+    checkPage({ text: ws.text.value, rules: ws.kb.value.allRules() }, new KeptProofs(), m => marks.push(m))
+    const lemmas = marks.filter(m => m.type === 'verified')
+    expect(lemmas.length).toBe(3)
+    expect(marks.every(m => m.type === 'verified'), JSON.stringify(marks.map(m => [m.line, m.type]))).toBe(true)
   })
 }, 600_000)

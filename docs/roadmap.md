@@ -28,8 +28,9 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       Done: the module analysis (`src/kb/modules.ts`) and strata in the engine, goal first (the same
       75 lemmas with a third less work; architecture.md, *Searches run in strata*); and the book as
       eighteen pages, each a module, listed in `book/contents.json` (foundations.md, *Pages as
-      modules: the move*). I.28 is now neutral. Next: a view of a page as written, for pages that
-      own no words (the parallel postulate).
+      modules: the move*). I.28 is now neutral. A page that owns no words (the parallel postulate) opens
+      as written. Next: rules into theory modules where a page still mixes them, as the order
+      module grows (below).
    2. **The order module grows:** Pasch's other half, `inside`/`outside` for circles, negations as
       paired words, contrapositives written by hand, then the rest of the six workarounds and the
       blocked list. Then checking by module: set aside chosen clauses and see whether a lemma still

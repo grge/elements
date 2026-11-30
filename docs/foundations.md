@@ -779,12 +779,13 @@ Same verdicts, the module analysis has no problems, and every page uses only ear
 shows the pages as the contents' groups (titled by their first comment line), and the word pages in
 each, as it showed chapters.
 
-**Open: a page that owns no words.** The parallel postulate owns none: its axioms and lemmas are about
-`parallel`, whose word page is in Direction, so the postulate's group in the contents is empty, and its
-lemmas show on `parallel`'s page. Four pages have lemmas like that (the postulate, Parallelograms'
-I.33, Squaring, Chords and tangents); the page test allows a lemma whose page owns none of its words.
-The real answer is probably a view of a page as written, its axioms, constructions and lemmas in
-order, beside the word pages. That is a design for the app, still to decide.
+**A page that owns no words** (the parallel postulate: its axioms and lemmas are about `parallel`,
+whose word page is in Direction) opens as written: the contents show a card for the page itself, and
+the page is its file, read-only, comments reflowed, its lemmas checked like any page's, drawing the
+figure of the word it is about (`openPage`, useWorkspace.ts). Three other pages have a few lemmas
+filed on an earlier word's page (Parallelograms' I.33, Squaring, Chords and tangents); the page test
+allows a lemma whose page owns none of its words. Whether every page should also open as written,
+beside its word pages, is open.
 
 ## What next
 

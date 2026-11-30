@@ -10,7 +10,7 @@ import { buildModel, execute, plan as planConstruction, realise, unconstructed, 
 import { solve, type WitnessModel } from '../geometry/solver'
 import { relationOf } from '../geometry/relations'
 import { factKey, type DrawableFact } from '../geometry/extraction'
-import { useKB, bookLemmas, type Namespace } from './useKB'
+import { useKB, bookLemmas, bookPage, type Namespace } from './useKB'
 
 /** The current construction of the figure: the planned program and its parameters. */
 export interface ConstructionState {
@@ -64,14 +64,15 @@ export function useWorkspace() {
   const kbApi = useKB()
   const { kb, predicates, userClauses, clausesForPredicate, chapters } = kbApi
 
-  const mode = ref<'scratchpad' | 'predicate'>('scratchpad')
+  /** The scratchpad, a word's page, or a page of the book as written (`openPage`). */
+  const mode = ref<'scratchpad' | 'predicate' | 'page'>('scratchpad')
   const selectedPred = ref('')
   const selectedNamespace = ref<Namespace | ''>('')
   const scratch = ref(DEFAULT_SCRATCH)
   const clause = ref('')
 
   const readOnly = computed(() =>
-    mode.value === 'predicate' && selectedNamespace.value !== 'user')
+    mode.value === 'page' || (mode.value === 'predicate' && selectedNamespace.value !== 'user'))
 
   /** The text shown in (and edited by) the editor. */
   const text = computed({
@@ -99,6 +100,19 @@ export function useWorkspace() {
     clause.value = joinClauses(clausesForPredicate(name, ns))
   }
 
+  /**
+   * A page of the book as it is written, read-only: for a page that owns no words, whose rules and
+   * lemmas no word page is its own (the parallel postulate). Its figure is the word it is about.
+   */
+  function openPage(id: Namespace) {
+    const p = bookPage(id)
+    if (!p) return
+    mode.value = 'page'
+    selectedPred.value = p.about ?? ''
+    selectedNamespace.value = id
+    clause.value = p.source
+  }
+
   function newUserPredicate(name: string): boolean {
     if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(name)) return false
     // A clause that parses and draws, to be rewritten: an empty body is a syntax error now.
@@ -120,6 +134,7 @@ export function useWorkspace() {
    * `eq-lines a b b a` and draw nothing worth seeing.
    */
   const signature = computed(() => {
+    if (mode.value === 'page') return predicates.value.find(p => p.name === selectedPred.value)?.args ?? null
     if (mode.value !== 'predicate') return null
     return predicates.value.find(p => p.name === selectedPred.value && p.namespace === selectedNamespace.value)?.args ?? null
   })
@@ -289,6 +304,6 @@ export function useWorkspace() {
     kb, predicates, userClauses, chapters,
     mode, selectedPred, selectedNamespace, readOnly, text, signature,
     parseError, items, runtime, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
-    openScratchpad, openPredicate, newUserPredicate, deleteSelected,
+    openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
   }
 }

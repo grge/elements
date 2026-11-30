@@ -1,5 +1,5 @@
 /**
- * The spike's test: fastcore.ts against saturate.ts on chapters 1 to 4 without the words that need a
+ * The spike's test: fastcore.ts against saturate.ts on the pages that were chapters 1 to 4, without the words that need a
  * solver (eq-turn, quad-sum, eq-ratio, cyclic). For every lemma, both engines get the same prepared
  * rules and the same unfolded hypotheses, and
  *   - full: where saturate's closure completes within --full-work (default 3 million), both closures,
@@ -9,21 +9,20 @@
  *
  *   npx vite-node scripts/prototypes/fastcore-compare.ts [part of a lemma] [--full-work=N] [--goal-work=N] [--no-full]
  */
-import { readdirSync, readFileSync } from 'fs'
-import { resolve } from 'path'
 import { parseLemmas, parseRules, type Lemma } from '../../src/language/parser'
 import { KnowledgeBase, unfold, type GroundPredicate } from '../../src/kb/inference'
 import { FreshNames } from '../../src/kb/names'
 import { Saturation, prepare, relevant } from '../../src/kb/saturate'
 import { Core } from './fastcore'
+import { pages } from '../../tests/book'
 
-const dir = resolve(__dirname, '../../src/language/book')
-const files = readdirSync(dir).filter(f => /^0[1-4]/.test(f)).sort()
+// The pages that were chapters 1 to 4 (points and lines to quadrance), in the book's order.
+const first = pages.slice(0, pages.findIndex(p => p.id === 'quadrance') + 1)
 const BANNED = new Set(['eq-turn', 'quad-sum', 'eq-ratio', 'cyclic'])
 const uses = (names: string[]) => names.some(n => BANNED.has(n))
-const rules = files.flatMap(f => parseRules(readFileSync(resolve(dir, f), 'utf8'))).filter(r => !uses([r.head.name, ...r.body.map(b => b.name)]))
+const rules = first.flatMap(p => parseRules(p.source)).filter(r => !uses([r.head.name, ...r.body.map(b => b.name)]))
 const kb = new KnowledgeBase(rules)
-const lemmas = files.flatMap(f => parseLemmas(readFileSync(resolve(dir, f), 'utf8')).map(l => ({ l, chapter: Number(f.slice(0, 2)) })))
+const lemmas = first.flatMap((p, i) => parseLemmas(p.source).map(l => ({ l, chapter: i + 1 })))
   .filter(({ l }) => !uses([l.head.name, ...l.hypotheses.map(h => h.name)]))
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => h.name + ' ' + h.args.join(' ')).join(', ')}`
 const args = process.argv.slice(2)
