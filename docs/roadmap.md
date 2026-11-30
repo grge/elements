@@ -27,8 +27,9 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
 
       Done: the module analysis (`src/kb/modules.ts`) and strata in the engine, goal first (the same
       75 lemmas with a third less work; architecture.md, *Searches run in strata*). Spiked: the
-      book's rules in eleven theory modules, same verdicts and a little less work, with four
-      decisions to make before the move (foundations.md, *Theory modules: a first split*). Next:
+      book's rules in eleven theory modules, same verdicts and a little less work; I.28 made
+      neutral; one decision open before the move (foundations.md, *Theory modules: a first
+      split*). Next:
       1. a book as a set of modules, in the app, the tests and the bench (chapter scoping is gone:
          every lemma is checked with the whole book, in strata);
       2. rules into theory modules, order first (Pasch's pieces a module of their own), and

@@ -690,14 +690,21 @@ that make the word's structure, and an extension adds one rule of that kind.
 **The uses graph does not know what is Euclidean.** Leaving out parallels drops no other module.
 Turns, area, quadrance, circle and ratio mention only neutral words, but their own axioms are
 Euclidean: turns' bridges and solver, the shear (I.37), the median (I.38), Pythagoras in quadrances,
-the intercept theorem, and similarity by turns. Measured with `scripts/prototypes/without.ts`:
-- **Parallels left out:** 69 of the 96 lemmas still prove. They include chapter 3's parallelograms,
-  rectangles and midpoints, through turns.
+the intercept theorem, and similarity by turns. Measured with `scripts/prototypes/without.ts`, each
+lemma checked as its page checks it (with distinct names where the plain search falls short):
+- **Parallels left out:** 93 of the 96 lemmas still prove. Only Playfair's form and I.29's two
+  lemmas fail in chapter 3; the parallelograms, rectangles and midpoints prove through turns.
 - **The neutral modules only** (incidence, order, length, angle, direction):
   - chapters 1 and 2 prove in full (37 lemmas);
-  - chapter 3 proves 1 of 17;
-  - among the failures are I.28's two forms, corresponding angles and angles on the same side making
-    parallels. They hold in the hyperbolic plane, but in this book they prove only through turns.
+  - in chapter 3, I.28's two forms and I.31 prove; the rest is Euclid's;
+  - 46 of the 66 lemmas whose words remain prove.
+
+  I.28 needed one neutral axiom (below). Before it, I.28's proofs went through Playfair to call the
+  line f-x by the name f-d.
+
+**I.28 made neutral** (November 2026). Direction's lines section has a new axiom: a line runs the same
+way whichever two of its points name it (`parallel a b c e: parallel a b c d, collinear c d e, distinct
+c d, distinct c e`). With the postulate it follows from Playfair; without it, nothing said it.
 
 So "whatever uses a left-out module drops out with it" cannot keep a hyperbolic book sound by itself.
 Three ways:
@@ -728,15 +735,16 @@ with other modules got the first one's levels. Nothing hit it while every caller
 the same way, but a book of theory modules would have. The key now includes the module (saturate.ts,
 `prepare`), with a test.
 
-**What is left to decide before the move:**
-- **The extension rule** (above).
-- **How a book names its modules:** an author's list, with the left-out modules named.
-- **Where the axioms' prose goes.** Each chapter opens with its axioms and their comments, and the
+**Decided, and left to decide** (November 2026, George):
+- **The extension rule** stands: the owner has most of a word's own rules.
+- **A book lists the modules it includes.** The hyperbolic book's list leaves out the Euclidean ones.
+  A listed module that uses an unlisted one is an error, not dropped quietly.
+- **I.28 proved neutrally:** done (above).
+- **Open: where the axioms' prose goes.** Each chapter opens with its axioms and their comments, and the
   rules take that prose with them into the theory files. Two options:
   - a chapter page shows the axioms of the modules whose words it first uses, read from the theory
     files (derived, nothing declared);
   - a chapter keeps a paragraph and points to them.
-- **I.28 proved neutrally,** in direction, so that the neutral book has it.
 
 The move itself:
 - theory files with the axioms and their prose;
@@ -760,7 +768,7 @@ step* are done: the `false` option reverted, and the narrow experiment.
    about 150 s against 270 s. Still open: a budget policy per level, and per-level diagnostics
    beyond the bench's count of searches reaching the second level.
 4. **A book as a set of modules,** the order derived, in the app, the tests and the bench. Spiked
-   with step 5 (*Theory modules: a first split*); four decisions wait before the move.
+   with step 5 (*Theory modules: a first split*); one decision waits before the move.
 5. **Rules into theory modules,** the first half of the reorganisation:
    - order first (`between`, `collinear`, `triangle`, the side words), with Pasch's pieces as a
      module of their own that owns no words;

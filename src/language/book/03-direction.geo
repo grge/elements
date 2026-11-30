@@ -33,6 +33,11 @@ parallel a b c x: parallel a b c d, eq-point x d
 # Any two points of a line name it.
 parallel a b a c: collinear a b c, distinct a b, distinct a c
 
+# So a line runs the same way whichever two of its points name it: c-d and c-e, with e on the line c-d,
+# are one line. In Euclid's plane this follows from the rule above and I.30 (the postulate, below);
+# without the postulate nothing would say it, so it is said here, and holds in the hyperbolic plane too.
+parallel a b c e: parallel a b c d, collinear c d e, distinct c d, distinct c e
+
 # Two lines through one point that run the same way are one line.
 collinear a b c: parallel a b a c
 
@@ -99,8 +104,8 @@ eq-angle a e f d f e:
     distinct f d
     distinct f x
 
-# The converses (I.28). Euclid proves them from I.27, without the postulate; the engine's proofs pass
-# through I.30 only to call the line f-x by the name f-d.
+# The converses (I.28). Euclid proves them from I.27, without the postulate, and so does the engine: I.27
+# makes e-a run the same way as f-x, and f-x is the line f-d (the lines section above).
 ? parallel e a f d:
     eq-angle a e f d f g
     between e f g

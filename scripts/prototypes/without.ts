@@ -2,17 +2,18 @@
  * Checking by module, a first look (roadmap, *Foundations*; foundations.md, *Theory modules: a first
  * split*). The book's rules in theory modules (theory-modules.ts), with some modules left out: every
  * module using a left-out module drops out with it, by the uses graph, and so does every lemma whose
- * words need a dropped module. The rest are searched as the bench searches them (goal first, strata).
+ * words need a dropped module. The rest are checked as their pages check them: `checkLemma`, with
+ * distinct names where the plain search falls short (goal first, strata).
  *
  *   npx vite-node scripts/prototypes/without.ts parallels [more modules]
  */
 import { readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { parseLemmas, parseRules } from '../../src/language/parser'
-import { KnowledgeBase, unfold, type GroundPredicate } from '../../src/kb/inference'
-import { FreshNames } from '../../src/kb/names'
+import { KnowledgeBase, type GroundPredicate } from '../../src/kb/inference'
+import { checkLemma } from '../../src/kb/checker'
 import { inModule } from '../../src/kb/modules'
-import { Saturation, modulesOf, prepare, relevant, strata } from '../../src/kb/saturate'
+import { modulesOf, prepare } from '../../src/kb/saturate'
 import { theoryRules } from './theory-modules'
 
 const left = new Set(process.argv.slice(2))
@@ -46,19 +47,8 @@ files.forEach(file => {
   const lost: string[] = []
   for (const l of parseLemmas(readFileSync(resolve(dir, file), 'utf8'))) {
     if (l.steps || ![l.head, ...l.hypotheses].every(x => keptWord(x.name))) { s++; continue }
-    const fresh = new FreshNames()
-    const seeds = l.hypotheses.map(h => ({ name: h.name, args: h.args }))
-    const frontier: GroundPredicate[] = [
-      ...seeds.flatMap(f => unfold(f, kb, new Set(), { fresh }).frontier),
-      ...l.head.args.filter(x => !seeds.some(f => f.args.includes(x))).map(x => ({ name: '__object__', args: [x] })),
-    ]
-    const goal = { name: l.head.name, args: l.head.args }
-    const levels = strata(kb, [goal.name, ...frontier.map(f => f.name)])
-    const sat = new Saturation(relevant(prepare(kb), [goal.name]), { goal, maxDerivations: 200_000, levelOf: levels?.levelOf })
-    for (const f of frontier) sat.assert(f)
-    sat.run()
     c++
-    if (sat.holds(goal)) p++
+    if (checkLemma(l, kb, undefined, { distinctNames: true }).result === 'verified') p++
     else lost.push(show(l.head, l.hypotheses))
   }
   console.log(`${file.padEnd(18)} checked ${String(c).padStart(3)}  proved ${String(p).padStart(3)}  skipped ${s}`)
