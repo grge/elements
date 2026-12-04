@@ -810,12 +810,12 @@ step* are done: the `false` option reverted, and the narrow experiment.
    beyond the bench's count of searches reaching the second level.
 4. **A book as a set of modules,** the order derived, in the app, the tests and the bench. Spiked
    with step 5 (*Theory modules: a first split*), then done (*Pages as modules: the move*).
-5. **Rules into theory modules,** the first half of the reorganisation:
-   - order first (`between`, `collinear`, `triangle`, the side words), with Pasch's pieces as a
-     module of their own that owns no words;
-   - constructions into their own files;
-   - chapters keep their lemmas and prose until pages share by reference.
-6. **The order module grows:**
+5. **Rules into theory modules,** the first half of the reorganisation: done with the move. Every
+   axiom is on the page of the latest word it mentions, or on a page extending a word it mentions
+   (the parallel postulate); `tests/modules.test.ts` holds the book to it. Constructions have their
+   own pages. Lemmas stay where they read, since a lemma is no rule and makes no module. Pasch's
+   pieces as a module owning no words moves to step 6, where they are written.
+6. **The order module grows** (Pasch's pieces, from the first build, as a module owning no words):
    - `same-side`/`opposite` and `inside`/`outside`, with Pasch's other half;
    - negations paired with their positives;
    - contrapositives written by hand, with their guards;

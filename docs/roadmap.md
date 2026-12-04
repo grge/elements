@@ -29,8 +29,11 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       75 lemmas with a third less work; architecture.md, *Searches run in strata*); and the book as
       eighteen pages, each a module, listed in `book/contents.json` (foundations.md, *Pages as
       modules: the move*). I.28 is now neutral. Every page opens as written, its figure following the
-      clause being read; word pages stay alongside while the final navigation is undecided. Next: rules into theory modules where a page still mixes them, as the order
-      module grows (below).
+      clause being read; word pages stay alongside while the final navigation is undecided. Rules into
+      theory modules is done too: every axiom is on its theory's page (the page of the latest word it
+      mentions; the parallel postulate's two, which extend `parallel`, excepted), and a test keeps it
+      so. Lemmas stay where they read best (I.5 beside side-angle-side), since lemmas make no module.
+      Still open from the engine side: a budget policy per level, and per-level diagnostics.
    2. **The order module grows:** Pasch's other half, `inside`/`outside` for circles, negations as
       paired words, contrapositives written by hand, then the rest of the six workarounds and the
       blocked list. Then checking by module: set aside chosen clauses and see whether a lemma still

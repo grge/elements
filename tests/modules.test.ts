@@ -11,6 +11,7 @@ import { modulesOf, prepare, saturate } from '../src/kb/saturate'
 import { checkLemma } from '../src/kb/checker'
 import { unfold } from '../src/kb/inference'
 import { FreshNames } from '../src/kb/names'
+import { showRule } from '../src/kb/rules'
 import { bookRules, pageFiles } from './book'
 
 const logic = new Set(['false', 'eq-point'])
@@ -83,6 +84,19 @@ describe('the book as modules', () => {
     for (const [m, uses] of analysis.uses) {
       for (const u of uses) expect(files.indexOf(u), `${m} uses ${u}`).toBeLessThan(files.indexOf(m))
     }
+  })
+
+  it('keeps each axiom with its theory: on the page of the latest word it mentions, or one extending a word it mentions', () => {
+    const defined = prepare(new KnowledgeBase(bookRules)).defined
+    const off: string[] = []
+    for (const r of bookRules) {
+      if (!r.module || defined.has(r.head.name)) continue
+      const words = [r.head, ...r.body].map(a => a.name).filter(w => analysis.owner.has(w))
+      const latest = words.map(w => analysis.owner.get(w)!).sort((a, b) => files.indexOf(b) - files.indexOf(a))[0]
+      const extending = words.some(w => analysis.extensions.get(r.module!)?.has(w))
+      if (latest && latest !== r.module && !extending) off.push(`${r.module}, belongs on ${latest}: ${showRule(r)}`)
+    }
+    expect(off).toEqual([])
   })
 })
 
