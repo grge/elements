@@ -16,9 +16,8 @@ bisect-angle a b c d:
 # Bisecting the segment a-b (I.10): the second diagonal of the rhombus on a-b cuts it at m.
 bisect a b m:
     vesica a b c d
-    between c m d
+    collinear c m d
     between a m b
-    distinct c m
 
 # This is the midpoint of the first constructions (Circles), now constructed: the rhombus's halves
 # have equal angles at c (three equal sides), so the triangles a-c-m and b-c-m have two sides and the

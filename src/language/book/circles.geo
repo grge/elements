@@ -39,11 +39,11 @@ eq-triangle a b c:
 ? eq-triangle a b c: eq-lines a b a c, eq-lines a b b c
 ? eq-triangle b c a: eq-triangle a b c
 
-# Two equilateral triangles on a-b. Drawn on opposite sides (the clauses allow either), they make
-# a rhombus a-c-b-d.
+# Two equilateral triangles on a-b, on opposite sides of it: they make a rhombus a-c-b-d.
 vesica a b c d:
     eq-triangle a b c
     eq-triangle a b d
+    opposite c d a b
 
 # Its four sides are equal.
 ? eq-lines a c b d: vesica a b c d

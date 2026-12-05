@@ -28,8 +28,9 @@ describe('the vocabulary', () => {
     expect(row('right')).toMatchObject({ defined: true, draws: { source: 'itself' }, measured: { source: 'itself' } })
     expect(row('right').constructs).toMatchObject({ source: 'definition' })
     expect(row('right').constructs.detail).toContain('eq-angle')
-    // a vesica has nothing of its own: it is drawn as circles, the planner reads equal lengths
-    expect(row('vesica')).toMatchObject({ plane: false, defined: true, draws: { source: 'definition', detail: ['circle'] }, constructs: { source: 'definition', detail: ['eq-lines'] } })
+    // a vesica has nothing of its own: it is drawn as circles and its sides, the planner reads equal
+    // lengths and which side each apex is on
+    expect(row('vesica')).toMatchObject({ plane: false, defined: true, draws: { source: 'definition', detail: ['circle', 'opposite'] }, constructs: { source: 'definition', detail: ['eq-lines', 'opposite'] } })
   })
 
   it('measures a claim as numeric evidence does', () => {

@@ -906,8 +906,12 @@ things, each a decision:
 3. **existence**, as construction steps in written proofs that become rules: angle-side-angle,
    `right` from a quarter turn.
 
-Small cleanups remain within order: the vesica says its two triangles stand on opposite sides of a-b
-(the planner now guesses), and `bisect` loses its crossing.
+**The vesica says its sides.** Its definition said two equilateral triangles on a-b, "drawn on
+opposite sides (the clauses allow either)". Now it says `opposite c d a b`, so the planner no longer
+guesses. `bisect` says `collinear c m d` where it said `between c m d` and `distinct c m`: Pasch
+places m between c and d. It keeps `between a m b`: that a and b are across c-d from each other is
+the rhombus's symmetry, not order. The vesica's lemmas take about three times the work (15k to 51k),
+the bench 10.80M against 10.46M, all 75 still proved.
 
 ## What next
 

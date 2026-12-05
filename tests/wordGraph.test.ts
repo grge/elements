@@ -17,7 +17,7 @@ describe('the word graph', () => {
   it('reads dependencies from definitions: open words rest on nothing', () => {
     const row = (n: string) => rows.find(r => r.name === n)!
     expect(row('eq-lines').dependsOn).toEqual([])
-    expect(row('vesica').dependsOn).toEqual(['eq-triangle'])
+    expect(row('vesica').dependsOn).toEqual(['eq-triangle', 'opposite'])
     expect(new Set(row('right').dependsOn)).toEqual(new Set(['between', 'distinct', 'eq-angle']))
   })
 
