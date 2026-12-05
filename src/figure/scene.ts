@@ -19,7 +19,7 @@ import type { RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
+import { circumcircle, clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
 import { apply, derivative, image, isIdentity, mul } from '../planes/mobius'
 import type { Model } from '../planes/plane'
 
@@ -153,7 +153,7 @@ export function buildScene(
         return M(pointAt(inside.curve, u + inward * 0.1 * (hi - lo)))
       }
       const [p, q, mid] = [end(lo, 1), end(hi, -1), M(pointAt(inside.curve, (lo + hi) / 2))]
-      const b = inside.curve.kind === 'circle' || mapped ? bulge(p, q, mid) * t.scale : 0
+      const b = mapped ? bulgeThrough(p, q, mid) * t.scale : inside.curve.kind === 'circle' ? bulge(p, q, mid) * t.scale : 0
       lines.push([tx(p[0]), ty(p[1]), tx(q[0]), ty(q[1]), level(line.depth) + (line.faint ? FAINT : 0), ...(b ? [b] : [])])
       meta.lines.push(line.facts)
       meta.keys.lines.push(`line ${line.points.join(' ')}`)
@@ -215,7 +215,8 @@ export function buildScene(
     const [wa, wb] = [coords.get(a), coords.get(b)]
     const arc = wa && wb ? plane.pens.segment(wa, wb) : null
     const middle = arc && (arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point)
-    const off = arc && (arc.curve.kind === 'circle' || mapped) ? bulge(M(arc.from), M(arc.to), M(middle!)) * t.scale : 0
+    const off = !arc ? 0 : mapped ? bulgeThrough(M(arc.from), M(arc.to), M(middle!)) * t.scale
+      : arc.curve.kind === 'circle' ? bulge(arc.from, arc.to, middle!) * t.scale : 0
     segments.push([p[0], p[1], q[0], q[1], lv, ...(off ? [off] : [])])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
     meta.keys.segments.push(`segment ${k}`)
@@ -575,6 +576,22 @@ function bulge(p: Point, q: Point, middle: Point): number {
   const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy)
   if (len < 1e-12) return 0
   return ((middle[0] - (p[0] + q[0]) / 2) * -dy + (middle[1] - (p[1] + q[1]) / 2) * dx) / len
+}
+
+/**
+ * The bulge of the arc from p to q through m, any point of it: a map's image of an arc's middle is no
+ * longer its middle, so the bulge is taken at the middle of the arc through the three.
+ */
+function bulgeThrough(p: Point, q: Point, m: Point): number {
+  const circle = circumcircle(p, q, m)
+  if (!circle) return 0
+  const angle = (z: Point) => Math.atan2(z[1] - circle.c[1], z[0] - circle.c[0])
+  const tau = 2 * Math.PI, round = (x: number) => ((x % tau) + tau) % tau
+  const [ap, aq, am] = [angle(p), angle(q), angle(m)]
+  // Anticlockwise from p, is m reached before q? Then the arc runs that way.
+  const way = round(am - ap) < round(aq - ap) ? round(aq - ap) : -round(ap - aq)
+  const middle: Point = [circle.c[0] + circle.r * Math.cos(ap + way / 2), circle.c[1] + circle.r * Math.sin(ap + way / 2)]
+  return bulge(p, q, middle)
 }
 
 /** The middle of an arc on a circle, the way it runs. */

@@ -10,7 +10,10 @@
  *   strata (logic/modules.ts): the modules its words need first.
  */
 
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
+
+// Its first check also loads the workspace and the library: past the default 5 s when the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 })
 import { chapters } from '../src/composables/useKB'
 import { moduleFiles } from './library'
 import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'

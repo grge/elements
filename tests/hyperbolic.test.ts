@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { along, angle, area, distance, geodesic, meet, measures, offLine } from '../src/planes/hyperbolic/measure'
 import { apply, compose, derivative, inverse, mul, rotation, toOrigin } from '../src/planes/mobius'
-import { clipToRim, offCurve, paramOf, pointAt, type Curve } from '../src/planes/substrate'
+import { circumcircle, clipToRim, offCurve, paramOf, pointAt, type Curve } from '../src/planes/substrate'
 import { holds, meaningOf, WORDS } from '../src/figure/words'
 import { DEFAULT_PLANE, PLANES } from '../src/planes'
 import type { Point } from '../src/planes/plane'
@@ -276,4 +276,40 @@ describe('the half-plane, a second model', () => {
     }
     for (const l of s.lines) for (const i of [1, 3]) expect(Math.abs(l[i] - edgeY)).toBeLessThan(2)
   })
+})
+
+describe('the half-plane\'s lines, as drawn', () => {
+  /** The circle a scene's arc entry is drawn on (from its chord and bulge), or null for a straight one. */
+  const drawnCircle = ([x1, y1, x2, y2, , bulge]: number[]) => {
+    if (!bulge) return null
+    const len = Math.hypot(x2 - x1, y2 - y1), n: Point = [-(y2 - y1) / len, (x2 - x1) / len]
+    const middle: Point = [(x1 + x2) / 2 + n[0] * bulge, (y1 + y2) / 2 + n[1] * bulge]
+    return circumcircle([x1, y1], [x2, y2], middle)
+  }
+  const kb = new KnowledgeBase(libraryRules)
+
+  for (const name of ['line-line-intersection', 'circumcentre', 'perpendicular']) {
+    it(`pass through their points: ${name}`, () => {
+      const def = kb.definitionOf(name)!
+      const x = extract(kb, [{ name, args: def.head.args }])
+      const r = realise(plan(buildModel(x.constraints, def.head.args), { plane: PLANES.hyperbolic }))
+      const figure = drawFigure(kb, x, [])!
+      const model = PLANES.hyperbolic.models[1]
+      const t = computeRenderTransform({ coords: r.drawing.coords, energy: 0 }, 400, 400, 30, figure, 0, 0, PLANES.hyperbolic, model)!
+      const s = buildScene(figure, r.drawing.coords, t, 400, 400, 7, [], PLANES.hyperbolic, model)
+      const shown = new Map(s.points.map(p => [p.name, [p.x, p.y] as Point]))
+      const through = (entry: number[], names: string[]) => {
+        const circle = drawnCircle(entry)
+        for (const n of names) {
+          const p = shown.get(n)
+          if (!p) continue
+          const off = circle ? Math.abs(Math.hypot(p[0] - circle.c[0], p[1] - circle.c[1]) - circle.r)
+            : Math.abs((entry[2] - entry[0]) * (p[1] - entry[1]) - (entry[3] - entry[1]) * (p[0] - entry[0])) / Math.hypot(entry[2] - entry[0], entry[3] - entry[1])
+          expect(off, `${name}: ${n}`).toBeLessThan(1e-3)
+        }
+      }
+      s.lines.forEach((l, i) => through(l, s.meta.keys.lines[i].split(' ').slice(1)))
+      s.segments.forEach((l, i) => through(l, s.meta.segments[i].ends))
+    })
+  }
 })
