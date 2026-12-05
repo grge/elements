@@ -2,10 +2,10 @@
 
 import { describe, it, expect } from 'vitest'
 import { tokenize, TokenType } from '../src/language/lexer'
-import { bookRules } from './book'
+import { libraryRules } from './library'
 import { ParseError, parseSource, parseRules, parseGeoFile, validateConsistentArities } from '../src/language/parser'
 
-const foundationRules = bookRules
+const foundationRules = libraryRules
 
 // ── Lexer ──────────────────────────────────────────────────────────────
 

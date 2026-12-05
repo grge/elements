@@ -85,7 +85,7 @@ same shape: a turn equal to its own reverse is a quarter turn, or nothing. If bo
 classes, the ledger's "a quarter turn cannot conclude `right`" may come down to one bridge between
 odd classes, and that item blocks two of *Beyond*'s nine. A conjecture, to be tried when the flip
 structure is designed (engine.md already asks about "an equivalence and its image under an
-involution"). `ParityUnionFind` (src/geometry/classes.ts) is the data structure.
+involution"). `ParityUnionFind` (src/figure/classes.ts) is the data structure.
 
 **The new core: convincing as a spike.** Identical closures, agreeing verdicts, 10 to 12×, and the
 unmeasured 30 to 50× labelled as an estimate. Two risks:

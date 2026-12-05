@@ -3,7 +3,7 @@
 # The quadrance of a segment is its length squared (Wildberger's word). Quadrances add where lengths
 # do not: Pythagoras says the quadrances of a right triangle's legs make its hypotenuse's. So equal
 # lengths follow by adding and taking away quadrances, which the engine does with a solver once it has
-# recognised, from the rules below, that quad-sum is a sum (kb/structure.ts). quad-sum is machinery:
+# recognised, from the rules below, that quad-sum is a sum (logic/structure.ts). quad-sum is machinery:
 # what follows is said in equal lengths, as Euclid says it.
 
 # quad-sum a b c d e f: the quadrances of a-b and c-d together make that of e-f. The parts may be

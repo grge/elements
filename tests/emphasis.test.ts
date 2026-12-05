@@ -2,16 +2,16 @@
 
 import { describe, it, expect } from 'vitest'
 import { parseSource } from '../src/language/parser'
-import { KnowledgeBase } from '../src/kb/inference'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { drawFigure } from '../src/geometry/figure'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { computeRenderTransform } from '../src/geometry/view'
-import { buildScene, emphasise } from '../src/geometry/scene'
-import { bookRules } from './book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { drawFigure } from '../src/figure/figure'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { computeRenderTransform } from '../src/figure/view'
+import { buildScene, emphasise } from '../src/figure/scene'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 function sceneOf(text: string) {
   const rt = buildRuntimeState(kb, parseSource(text))
@@ -74,7 +74,7 @@ describe('labels', () => {
 })
 
 describe('the notice at the foot', async () => {
-  const { computeRenderTransform: fit } = await import('../src/geometry/view')
+  const { computeRenderTransform: fit } = await import('../src/figure/view')
   it('keeps every point above the room the notice takes', () => {
     const coords = new Map<string, [number, number]>([['a', [0, 0]], ['b', [1, 0]], ['c', [0.5, -2]]])
     const t = fit({ coords, energy: 0 }, 800, 600, 40, null, 0, 150)!

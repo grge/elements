@@ -17,8 +17,8 @@
  * What each relation is to the figure comes from one table, relations.ts.
  */
 
-import { KnowledgeBase, unfoldTree, type GroundPredicate, type UnfoldNode } from '../kb/inference'
-import { FreshNames } from '../kb/names'
+import { KnowledgeBase, unfoldTree, type GroundPredicate, type UnfoldNode } from '../logic/inference'
+import { FreshNames } from '../logic/names'
 import { RELATIONS, relationOf } from './relations'
 
 /** Relations the construction model reads as constraints (relations.ts: those with a `read`). */

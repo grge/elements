@@ -4,15 +4,15 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { extract } from '../src/geometry/extraction'
-import { buildModel, plan } from '../src/geometry/construction'
-import { relationOf } from '../src/geometry/relations'
-import { bookRules, bookLemmas } from './book'
-import { drawFigure } from '../src/geometry/figure'
+import { KnowledgeBase } from '../src/logic/inference'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan } from '../src/figure/construction'
+import { relationOf } from '../src/figure/relations'
+import { libraryRules, libraryLemmas } from './library'
+import { drawFigure } from '../src/figure/figure'
 import { parseRules } from '../src/language/parser'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const keys = (fs: { name: string; args: readonly string[]; depth?: number }[]) =>
   fs.map(f => `${f.name} ${f.args.join(' ')}${f.depth === undefined ? '' : ` @${f.depth}`}`).sort()
 
@@ -25,7 +25,7 @@ describe('extraction', () => {
   })
 
   it('reports open predicates the figure cannot read instead of dropping them', () => {
-    const k = new KnowledgeBase([...bookRules, ...parseRules('hidden a b c: hidden b a c')])
+    const k = new KnowledgeBase([...libraryRules, ...parseRules('hidden a b c: hidden b a c')])
     const x = extract(k, [{ name: 'hidden', args: ['a', 'b', 'c'] }, { name: 'eq-point', args: ['a', 'd'] }])
     expect(keys(x.unread)).toEqual(['eq-point a d @0', 'hidden a b c @0'])
   })
@@ -37,7 +37,7 @@ describe('extraction', () => {
   })
 
   it('a user predicate is unfolded like any other, through its definition', () => {
-    const k = new KnowledgeBase([...bookRules, ...parseRules('kite a b c d: circle a b d, circle c b d')])
+    const k = new KnowledgeBase([...libraryRules, ...parseRules('kite a b c d: circle a b d, circle c b d')])
     const x = extract(k, [{ name: 'kite', args: ['a', 'b', 'c', 'd'] }])
     expect(keys(x.depicted)).toEqual(['circle a b d @1', 'circle c b d @1'])
   })
@@ -46,7 +46,7 @@ describe('extraction', () => {
 describe('the planner does not notice', () => {
   // Every predicate in the book, drawn from its signature: planning from the constraints (circles as
   // equal radii) gives the same plan as planning from the drawn facts (circles as circles).
-  const names = [...new Set(bookRules.map(r => r.head.name))]
+  const names = [...new Set(libraryRules.map(r => r.head.name))]
   for (const name of names) {
     const def = kb.definitionOf(name)
     if (!def) continue
@@ -67,12 +67,12 @@ describe('no point is hidden', () => {
   // drawn: a point outside a definition's head is part of what it says (right's d), not scaffolding.
   it('draws every point the planner places, on every page of the book', () => {
     const seen = new Set<string>()
-    for (const r of bookRules) {
+    for (const r of libraryRules) {
       const { name, args } = r.head
       if (seen.has(name) || new Set(args).size !== args.length) continue
       seen.add(name)
       const x = extract(kb, [{ name, args: [...args] }])
-      const drawn = new Set(drawFigure(kb, x, bookLemmas)?.points ?? [])
+      const drawn = new Set(drawFigure(kb, x, libraryLemmas)?.points ?? [])
       const hidden = [...new Set(x.constraints.flatMap(f => f.args))].filter(p => !drawn.has(p))
       expect({ page: name, hidden }).toEqual({ page: name, hidden: [] })
     }

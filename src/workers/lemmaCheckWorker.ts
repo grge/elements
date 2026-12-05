@@ -1,10 +1,10 @@
 /**
  * Checks a page's `?` lines off the main thread, posting a mark for each as it is decided. The checking
- * itself is geometry/pageCheck.ts; this is its shell, and keeps the proofs found for the worker's life.
+ * itself is standing/pageCheck.ts; this is its shell, and keeps the proofs found for the worker's life.
  */
 
 import type { Rule } from '../language/parser'
-import { checkPage, KeptProofs } from '../geometry/pageCheck'
+import { checkPage, KeptProofs } from '../standing/pageCheck'
 import type { EditorMark } from '../components/CodeEditor.vue'
 
 interface VerifyRequest {

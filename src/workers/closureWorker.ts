@@ -1,12 +1,12 @@
 /**
  * Answers questions against the forward closure of a figure's facts, off the main thread: which of
- * these equalities does the engine derive? Used to merge classes of marks (geometry/marks.ts), where
+ * these equalities does the engine derive? Used to merge classes of marks (figure/marks.ts), where
  * saturating a figure can take a second or more.
  */
 
 import type { Rule } from '../language/parser'
-import { KnowledgeBase, type GroundPredicate } from '../kb/inference'
-import { closureAnswers } from '../geometry/closure'
+import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
+import { closureAnswers } from '../figure/closure'
 
 export interface ClosureRequest {
   requestId: number; rules: Rule[]; facts: GroundPredicate[]; queries: GroundPredicate[]

@@ -1,5 +1,5 @@
 /**
- * The stress test (roadmap, Next, step 2): each lemma of src/language/extra/beyond.geo checked as a page
+ * The stress test (roadmap, Next, step 2): each lemma of src/library/extra/beyond.geo checked as a page
  * checks it, with what its figure takes to draw.
  *
  *   npx vite-node scripts/stress.ts [--budget N] [--distinct]
@@ -11,17 +11,15 @@
  * evidence on sampled figures, and the checker's verdict with how long it took.
  */
 
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
 import { parseSource, parseRules, parseLemmas, type Lemma } from '../src/language/parser'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkLemma, checkWrittenProof } from '../src/kb/checker'
-import { checkConstruction } from '../src/geometry/constructionStep'
-import { extract } from '../src/geometry/extraction'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { numericEvidence, type Evidence } from '../src/geometry/evidence'
-import { verdict } from '../src/geometry/verdict'
-import { bookLemmas, bookRules } from '../tests/book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma, checkWrittenProof } from '../src/logic/checker'
+import { checkConstruction } from '../src/figure/constructionStep'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { numericEvidence, type Evidence } from '../src/figure/evidence'
+import { verdict } from '../src/standing/verdict'
+import { extra, libraryLemmas, libraryRules } from '../tests/library'
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined }
 const budget = Number(arg('--budget') ?? 200_000)
@@ -35,11 +33,11 @@ function withConvention(lemma: Lemma): Lemma {
   return { ...lemma, hypotheses: [...lemma.hypotheses, ...extra] }
 }
 
-const source = readFileSync(resolve(__dirname, '../src/language/extra/beyond.geo'), 'utf8')
+const source = extra.find(m => m.id === 'beyond')!.source
 parseSource(source)   // fail early on a syntax error
-const kb = new KnowledgeBase([...bookRules, ...parseRules(source)])
+const kb = new KnowledgeBase([...libraryRules, ...parseRules(source)])
 // What a written proof may cite: the book's lemmas, and this file's as they are found ✓.
-const citable: Lemma[] = [...bookLemmas]
+const citable: Lemma[] = [...libraryLemmas]
 
 function draws(lemma: Lemma): string {
   const x = extract(kb, lemma.hypotheses.map(h => ({ name: h.name, args: h.args })))

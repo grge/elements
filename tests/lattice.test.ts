@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { Lattice, type Vector } from '../src/kb/lattice'
+import { Lattice, type Vector } from '../src/logic/lattice'
 
 const v = (entries: Record<number, number>): Vector => new Map(Object.entries(entries).map(([k, c]) => [Number(k), c]))
 

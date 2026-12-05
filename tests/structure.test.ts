@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules } from '../src/language/parser'
-import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/kb/inference'
-import { analyseStructure } from '../src/kb/structure'
-import { prepare, saturate } from '../src/kb/saturate'
-import { showRule } from '../src/kb/rules'
-import { pageSource } from './book'
+import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/logic/inference'
+import { analyseStructure } from '../src/logic/structure'
+import { prepare, saturate } from '../src/logic/saturate'
+import { showRule } from '../src/logic/rules'
+import { moduleSource } from './library'
 
-const core = parseRules(['points-and-lines.geo', 'order.geo', 'length.geo'].map(pageSource).join('\n'))
+const core = parseRules(['points-and-lines.geo', 'order.geo', 'length.geo'].map(moduleSource).join('\n'))
 const g = (s: string): GroundPredicate => { const [name, ...args] = s.split(' '); return { name, args } }
 
 describe('structure recognised by proof in chapter 1', () => {
@@ -118,6 +118,6 @@ same c d e f: other a b c d, other a b e f
   })
 
   it('finds supplements as the flip of equal angles in the book', () => {
-    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(pageSource).join('\n'))).flips.get('supp')).toEqual({ of: 'eq-angle' })
+    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(moduleSource).join('\n'))).flips.get('supp')).toEqual({ of: 'eq-angle' })
   })
 })

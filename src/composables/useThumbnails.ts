@@ -8,13 +8,13 @@
  */
 
 import { shallowRef, triggerRef, watch } from 'vue'
-import type { KnowledgeBase } from '../kb/inference'
-import { extract, type Extraction } from '../geometry/extraction'
+import type { KnowledgeBase } from '../logic/inference'
+import { extract, type Extraction } from '../figure/extraction'
 import { marksNow, mergedMarks } from './useClosure'
-import { buildModel, plan, realise, type Point } from '../geometry/construction'
-import { drawFigure, type Figure } from '../geometry/figure'
+import { buildModel, plan, realise, type Point } from '../figure/construction'
+import { drawFigure, type Figure } from '../figure/figure'
 import type { Lemma } from '../language/parser'
-import { bookLemmas, pageLemmas } from './useKB'
+import { libraryLemmas, pageLemmas } from './useKB'
 import { settings } from './useSettings'
 
 export interface Thumbnail {
@@ -61,7 +61,7 @@ export function useThumbnails() {
       if (!known) cache.set(kb, known = new Map())
       if (!known.has(name)) {
         try {
-          const raw = computeThumbnail(kb, name, args, bookLemmas)
+          const raw = computeThumbnail(kb, name, args, libraryLemmas)
           // Marks as far as the closure is known: the rest are drawn when it answers.
           const now = raw && marksNow(kb, raw.extraction, raw.figure)
           const th = raw && now ? { ...raw, figure: now.figure } : null

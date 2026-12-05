@@ -4,24 +4,24 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { analyseStructure } from '../src/kb/structure'
+import { KnowledgeBase } from '../src/logic/inference'
+import { analyseStructure } from '../src/logic/structure'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { drawFigure } from '../src/geometry/figure'
-import { markClasses, chain, closureQueries, mergeByClosure, equalities, settledClasses, type Equality, type MarkClass } from '../src/geometry/marks'
-import { saturate } from '../src/kb/saturate'
-import { closureAnswers, assumedOf } from '../src/geometry/closure'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { computeRenderTransform } from '../src/geometry/view'
-import { buildScene } from '../src/geometry/scene'
-import { bookRules, bookLemmas } from './book'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { drawFigure } from '../src/figure/figure'
+import { markClasses, chain, closureQueries, mergeByClosure, equalities, settledClasses, type Equality, type MarkClass } from '../src/figure/marks'
+import { saturate } from '../src/logic/saturate'
+import { closureAnswers, assumedOf } from '../src/figure/closure'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { computeRenderTransform } from '../src/figure/view'
+import { buildScene } from '../src/figure/scene'
+import { libraryRules, libraryLemmas } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const { equivalences } = analyseStructure(kb.allRules())
 
-function figureFor(text: string, lemmas = bookLemmas) {
+function figureFor(text: string, lemmas = libraryLemmas) {
   const rt = buildRuntimeState(kb, parseSource(text))
   const x = extract(rt.kb, rt.configuration.allFacts())
   return { x, figure: drawFigure(rt.kb, x, lemmas)! }
@@ -94,7 +94,7 @@ describe('classes merged by the closure', () => {
   // triangles would be five classes of 60° angles. The forward closure joins them.
   const merged = (name: string, args: string) => {
     const x = extract(kb, [{ name, args: args.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, bookLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
     const queries = closureQueries(classes)
     const sat = saturate(kb, [...x.constraints, ...x.outline])
     return { before: classes, after: mergeByClosure(classes, queries, queries.map(q => sat.holds(q.fact))) }
@@ -119,7 +119,7 @@ describe('classes merged by the closure', () => {
 describe('while the closure is pending', () => {
   it('draws only the classes that cannot change: the hexagon keeps its sides, its angles wait', () => {
     const x = extract(kb, [{ name: 'hexagon', args: 'o a b c d e f'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, bookLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
     expect(settledClasses(classes, closureQueries(classes)).map(c => c.name)).toEqual(['eq-lines'])
   })
 })
@@ -133,7 +133,7 @@ describe('right angles', () => {
 
   it('a class of equal angles the closure knows to be right is drawn as squares: drop-perpendicular', () => {
     const x = extract(kb, [{ name: 'drop-perpendicular', args: 'p e f m'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, bookLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
     const queries = closureQueries(classes, [{ name: 'right', of: 'eq-angle' }])
     const holds = closureAnswers(kb, [...x.constraints, ...x.outline], queries.map(q => q.fact), assumedOf([...new Set(x.constraints.flatMap(f => f.args))]))
     const merged = mergeByClosure(classes, queries, holds)
@@ -144,7 +144,7 @@ describe('right angles', () => {
     // The square's equal halves, a-b-c among them, are a class of three points like an angle's; that
     // a-b-c is a right angle says nothing of a-c-d or a-b-d.
     const x = extract(kb, [{ name: 'square', args: 'a b c d'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, bookLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
     const queries = closureQueries(classes, [{ name: 'right', of: 'eq-angle' }])
     expect(queries.every(q => !('property' in q) || classes[q.property.cls].name === 'eq-angle')).toBe(true)
     const holds = closureAnswers(kb, [...x.constraints, ...x.outline], queries.map(q => q.fact), assumedOf([...new Set(x.constraints.flatMap(f => f.args))]))
@@ -154,7 +154,7 @@ describe('right angles', () => {
 }, 60000)
 
 describe('parallels are marked with arrows, not ticks', () => {
-  const sceneOf = (text: string, lemmas = bookLemmas) => {
+  const sceneOf = (text: string, lemmas = libraryLemmas) => {
     const { x, figure } = figureFor(text, lemmas)
     const { drawing } = realise(plan(buildModel(x.constraints)))
     const t = computeRenderTransform({ coords: drawing.coords, energy: 0 }, 800, 600, 40, figure)!
@@ -199,7 +199,7 @@ describe('parallels are marked with arrows, not ticks', () => {
 })
 
 describe('triangles of equal area are hatched alike', () => {
-  const sceneOf = (text: string, lemmas = bookLemmas) => {
+  const sceneOf = (text: string, lemmas = libraryLemmas) => {
     const { x, figure } = figureFor(text, lemmas)
     const { drawing } = realise(plan(buildModel(x.constraints)))
     const t = computeRenderTransform({ coords: drawing.coords, energy: 0 }, 800, 600, 40, figure)!
@@ -228,7 +228,7 @@ describe('a page marks what it talks about', () => {
     const { pageLemmas } = await import('../src/composables/useKB')
     const rt = buildRuntimeState(kb, parseSource(text))
     const x = extract(rt.kb, rt.configuration.allFacts())
-    return new Set(drawFigure(rt.kb, x, bookLemmas, pageLemmas(name))!.marks.map(m => m.name))
+    return new Set(drawFigure(rt.kb, x, libraryLemmas, pageLemmas(name))!.marks.map(m => m.name))
   }
 
   it('the parallelogram says nothing of area, so the area lemmas of a later chapter do not hatch it', async () => {

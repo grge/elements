@@ -7,8 +7,8 @@
  * are saturated again without it, so the convention can never make everything derivable.
  */
 
-import { KnowledgeBase, type GroundPredicate } from '../kb/inference'
-import { saturate } from '../kb/saturate'
+import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
+import { saturate } from '../logic/saturate'
 import { RELATIONS } from './relations'
 
 /** What the figure's convention assumes of these points: `distinct` for each two of them. */

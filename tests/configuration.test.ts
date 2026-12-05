@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { Configuration } from '../src/kb/configuration'
-import { Universe } from '../src/kb/universe'
-import { groundKey, type GroundPredicate } from '../src/kb/inference'
+import { Configuration } from '../src/logic/configuration'
+import { Universe } from '../src/logic/universe'
+import { groundKey, type GroundPredicate } from '../src/logic/inference'
 
 describe('Universe', () => {
   it('tracks introduced objects uniquely', () => {

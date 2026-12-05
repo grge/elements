@@ -1,5 +1,5 @@
 /**
- * The matching core (src/kb/core.ts) against its oracle, `Saturation` (engine-review.md: "saturate.ts
+ * The matching core (src/logic/core.ts) against its oracle, `Saturation` (engine-review.md: "saturate.ts
  * as the oracle, every closure compared"). Both run the same prepared rules on the same facts. On every
  * lemma of the book and *Beyond*, unfolded as the checker unfolds them (with the convention), a goal
  * search must agree in everything: whether the goal holds, whether the budget ran out, the join steps
@@ -9,17 +9,15 @@
  * core's proofs replay is tests/proof.test.ts's (the checker searches with the core).
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
-import { KnowledgeBase, unfold, type GroundPredicate } from '../src/kb/inference'
-import { FreshNames } from '../src/kb/names'
-import { Saturation, prepare, relevant, strata, type SaturateOptions } from '../src/kb/saturate'
-import { Core } from '../src/kb/core'
+import { KnowledgeBase, unfold, type GroundPredicate } from '../src/logic/inference'
+import { FreshNames } from '../src/logic/names'
+import { Saturation, prepare, relevant, strata, type SaturateOptions } from '../src/logic/saturate'
+import { Core } from '../src/logic/core'
 import { parseLemmas, parseRules, type Lemma } from '../src/language/parser'
-import { bookLemmas, bookRules, regressionLemmas } from './book'
+import { extra, libraryLemmas, libraryRules, regressionLemmas } from './library'
 
-const beyond = readFileSync(resolve(__dirname, '../src/language/extra/beyond.geo'), 'utf8')
-const kb = new KnowledgeBase([...bookRules, ...parseRules(beyond)])
+const beyond = extra.find(m => m.id === 'beyond')!.source
+const kb = new KnowledgeBase([...libraryRules, ...parseRules(beyond)])
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -42,7 +40,7 @@ function both(seeds: readonly GroundPredicate[], names: readonly string[], opts:
 }
 
 describe('the core agrees with Saturation, step for step', () => {
-  for (const lemma of [...bookLemmas, ...parseLemmas(beyond)]) {
+  for (const lemma of [...libraryLemmas, ...parseLemmas(beyond)]) {
     it(show(lemma), async () => {
       await yieldToRunner()
       const goal = { name: lemma.head.name, args: lemma.head.args }

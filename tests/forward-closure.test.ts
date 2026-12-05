@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules } from '../src/language/parser'
-import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/kb/inference'
+import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/logic/inference'
 
 function factSet(facts: GroundPredicate[]): Set<string> {
   return new Set(facts.map(groundKey))

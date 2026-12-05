@@ -164,7 +164,7 @@ of freedom they remove), loci for an unknown point given the others, choices (or
 branches and bound sliders), and a drawing. Marks (ticks, arcs) are a different kind of thing: they
 depict *equivalence classes* across the whole figure, so they belong to equivalences, not relations
 (see *Equality chains*). Each relation's interpretations are gathered in one table
-(`src/geometry/relations.ts`): its reading by the model, whether and how it is drawn, and its
+(`src/figure/relations.ts`): its reading by the model, whether and how it is drawn, and its
 residual. Its loci join the table when the planner moves onto it; a new geometric primitive
 (`parallel`) would then be one entry.
 
@@ -309,7 +309,7 @@ class of equal angles the closure derives to be right is drawn as squares instea
 The figure takes distinct names for distinct points, and marks use the same convention: a lemma's
 `distinct` hypothesis is met by two different names (relations.ts `byNames`), and the closure assumes
 `distinct` of every two points of the figure, saturating again without it should that contradict the
-facts (`src/geometry/closure.ts`).
+facts (`src/figure/closure.ts`).
 
 Only proven lemmas travel. Book lemmas are all ✓ (the tests require it), and a page's own lemmas lend
 their marks to its figure once they check. Still to build: a user's lemma travelling to other pages,
@@ -329,7 +329,7 @@ not marked: a tick must have something to be equal to on screen.
 The union-find keeps the edges it merged, so a mark can explain itself as a chain:
 *p = x (line 7) = y (proven on transfer's page, hidden) = q (line 8)*.
 
-Built (November 2026) in `src/geometry/marks.ts`: the figure's marks are classes of blocks, one
+Built (November 2026) in `src/figure/marks.ts`: the figure's marks are classes of blocks, one
 union-find per recognised equivalence, each edge kept with its source (the stated fact, or the lemma
 and the facts it matched); `chain` gives the path between two members. Blocks of two points are drawn
 as ticks and blocks of three as arcs, which is the only place the drawing looks at a block's size.
@@ -360,7 +360,7 @@ as it already remembers its depth.
 
 Built (November 2026): each fact of the extraction keeps the index of the written fact it came from,
 and each element of the figure the facts that made it. Hovering an element puts its provenance in the
-status line (`src/geometry/provenance.ts`), lights the source lines it came from, and brings forward
+status line (`src/figure/provenance.ts`), lights the source lines it came from, and brings forward
 what the same facts draw; hovering a mark brings forward its whole class and reads its chain, e.g.
 *pq = bc (stated: eq-lines b c p q (line 2)) = al (proven, of transfer a b c l (line 1))*.
 
@@ -370,7 +370,7 @@ Built November 2026 (options 1 and 2 of the four discussed; 3 and 4 below are st
 the planner cannot construct is drawn by the numerical solver, and the page now says which points
 it placed and which facts it was left to meet.
 
-- **Which facts, which points** (`unconstructed` in `src/geometry/construction.ts`). The plan is
+- **Which facts, which points** (`unconstructed` in `src/figure/construction.ts`). The plan is
   drawn from a dozen sampled parameters; a fact that fails in every drawing it completes is one the
   construction does not give, only checks. Each is said to place the point of its own the plan
   places last, a named point before an auxiliary one: in an equiangular triangle `c`, and in four

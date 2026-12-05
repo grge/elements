@@ -1,6 +1,6 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { parseSource, type Rule } from '../language/parser'
-import type { KnowledgeBase } from '../kb/inference'
+import type { KnowledgeBase } from '../logic/inference'
 import type { EditorMark } from '../components/CodeEditor.vue'
 
 type WorkerMessage =
@@ -8,7 +8,7 @@ type WorkerMessage =
   | { requestId: number; kind: 'done' }
   | { requestId: number; kind: 'error'; message: string }
 
-/** Checks the `?` lines of the text in a worker, as marks for the editor's gutter (geometry/pageCheck.ts). */
+/** Checks the `?` lines of the text in a worker, as marks for the editor's gutter (standing/pageCheck.ts). */
 export function useVerification(text: () => string, kb: () => KnowledgeBase | null) {
   const worker = new Worker(new URL('../workers/lemmaCheckWorker.ts', import.meta.url), { type: 'module' })
   const lastRequestId = ref(0)

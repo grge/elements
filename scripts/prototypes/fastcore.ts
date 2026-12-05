@@ -17,8 +17,8 @@
  * was measured), so knowledge bases that have them are refused.
  */
 import type { Rule } from '../../src/language/parser'
-import type { GroundPredicate } from '../../src/kb/inference'
-import { expandDefined, type Prepared } from '../../src/kb/saturate'
+import type { GroundPredicate } from '../../src/logic/inference'
+import { expandDefined, type Prepared } from '../../src/logic/saturate'
 
 const B = 128
 const OBJECT = '__object__'

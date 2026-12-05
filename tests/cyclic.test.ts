@@ -5,18 +5,18 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
+import { KnowledgeBase } from '../src/logic/inference'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { drawFigure } from '../src/geometry/figure'
-import { buildModel, plan, realise, describeLocus } from '../src/geometry/construction'
-import { computeRenderTransform } from '../src/geometry/view'
-import { buildScene } from '../src/geometry/scene'
-import { holds, type Point } from '../src/geometry/relations'
-import { bookRules } from './book'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { drawFigure } from '../src/figure/figure'
+import { buildModel, plan, realise, describeLocus } from '../src/figure/construction'
+import { computeRenderTransform } from '../src/figure/view'
+import { buildScene } from '../src/figure/scene'
+import { holds, type Point } from '../src/figure/relations'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const figureOf = (text: string) => {
   const rt = buildRuntimeState(kb, parseSource(text))
   const x = extract(rt.kb, rt.configuration.allFacts())

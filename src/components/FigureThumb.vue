@@ -24,9 +24,9 @@ import { computed, useId } from 'vue'
 
 /** Deeper levels fainter, as on the page (thumbnails are too small for thinner). */
 const fade = (level: number | undefined) => Math.max(0.3, 0.62 ** (level ?? 0)).toFixed(3)
-import { computeRenderTransform } from '../geometry/view'
-import { buildScene } from '../geometry/scene'
-import { isAuxiliary } from '../kb/names'
+import { computeRenderTransform } from '../figure/view'
+import { buildScene } from '../figure/scene'
+import { isAuxiliary } from '../logic/names'
 import type { Thumbnail } from '../composables/useThumbnails'
 
 const props = defineProps<{

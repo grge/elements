@@ -98,7 +98,7 @@ Here the first sense is called a plane and the second a model.
 
 Every link but the library's order is worked out from content.
 
-- **Word to module.** A word belongs to the module holding its own rules. Built (`kb/modules.ts`).
+- **Word to module.** A word belongs to the module holding its own rules. Built (`logic/modules.ts`).
 - **Module to theory.** A theory is closed under uses: a module that uses one outside the theory is
   an error. Built (`unlistedUses`).
 - **The word table.**
@@ -155,7 +155,7 @@ The rules for the library:
     disk, but Playfair's uniqueness fails there.
   - The rules that fail go in a module of their own that extends the word. The parallel postulate's
     two rules already work this way.
-- **Today's neutral list** (`books.neutral` in `contents.json`) stands in for the theory common to
+- **Today's neutral list** (`theories.neutral` in `library/contents.json`) stands in for the theory common to
   the Euclidean and hyperbolic planes. Once the hyperbolic plane exists, that theory is worked out,
   a test holds it equal to the list, and the list goes.
 - **The reader's modules** are modules like any other. Write an axiom and the library says in which
@@ -346,7 +346,7 @@ module.
 | Playfair `? collinear c d e: parallel a b c d, parallel a b c e` | ✓ | ✗ | the disk draws two parallels through c |
 | No rectangles, in the proposed hyperbolic module | ✗ | ✓ | an axiom there; the Euclidean plane has rectangles |
 
-This is the audit of the 20 lemmas that need more than the neutral theory (`scripts/books.ts`).
+This is the audit of the 20 lemmas that need more than the neutral theory (`scripts/theories.ts`).
 - Those that hold in the disk, like the chord's foot, are neutral theorems still without a neutral
   proof.
 - Those that fail there are Euclidean, and their counterexamples can be shown.
@@ -471,14 +471,16 @@ const depiction = {
 }
 ```
 
-**The library manifest** lists the order and nothing else, since theories are worked out.
+**The library manifest** lists the order and nothing else, since theories are worked out. Until
+phase 2 it also names the neutral theory, as a stand-in.
 
 ```json
 // library/contents.json
 { "modules": ["points-and-lines", "order", "pasch", "length", "circles", …] }
 ```
 
-**From today's files.**
+**From the files before phase 1.** Phase 1.1 made the moves of directories and names. The rest of
+the table is the later steps' work.
 
 | Today | Target |
 |---|---|

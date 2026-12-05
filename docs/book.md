@@ -53,9 +53,9 @@ It also fits the reader: each chapter answers a question ("when are two figures 
 chapter 3. So the book has a natural fork: a hyperbolic or spherical book would share chapters 1–2
 and replace chapter 3 onwards (with its own drawing layer).
 
-**Each page is a `.geo` file** in `src/language/book/`, and a module (foundations.md, *Theory modules:
+**Each page is a `.geo` file** in `src/library/`, and a module (foundations.md, *Theory modules:
 a first split*). Since November 2026 the chapters below are split into eighteen pages, listed in order
-in `book/contents.json`: pages of axioms (Points and lines, Order, Length, Angle, Direction, The parallel
+in `library/contents.json`: pages of axioms (Points and lines, Order, Length, Angle, Direction, The parallel
 postulate, Turns, Area, Quadrance, Four points on a circle, Ratio) and pages of constructions and
 propositions (Circles and the first constructions, Constructions with angles, Parallelograms,
 Pythagoras and squaring a figure, Chords and tangents, Proportion, Regular figures). The chapters

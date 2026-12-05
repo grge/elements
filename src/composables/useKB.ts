@@ -1,19 +1,20 @@
 /**
- * useKB — the knowledge base: the bundled book plus the user's own clauses.
+ * useKB — the knowledge base: the library plus the user's own clauses.
  *
- * The book is its pages, the `.geo` files of src/language/book/ in the order of its contents.json
- * (language/book.ts); a page's title is its first comment line. The user's clauses live in the browser.
+ * The library is its modules, the `.geo` files of src/library/ in the order of its contents.json
+ * (language/library.ts), each shown as a page; a module's title is its first comment line. The user's
+ * clauses live in the browser.
  *
- * Each clause belongs to a namespace (a page's id, or 'user'). A rule belongs to the predicate of
+ * Each clause belongs to a namespace (a module's id, or 'user'). A rule belongs to the predicate of
  * its head. A lemma belongs to the predicate it is about: of the predicates it mentions, the one
  * defined latest in the book (so `? eq-lines a c b d: vesica a b c d` belongs to vesica).
  */
 
-import { inModule } from '../kb/modules'
-import { bookPages } from '../language/book'
+import { inModule } from '../logic/modules'
+import { extraModules, libraryModules } from '../language/library'
 import { ref, computed } from 'vue'
 import { parseRules, parseSource, parseGeoFile, validateConsistentArities, type Lemma, type Rule, type TopLevel, type SourceRef } from '../language/parser'
-import { KnowledgeBase } from '../kb/inference'
+import { KnowledgeBase } from '../logic/inference'
 
 /** A page's id (its file name without `.geo`), or 'user'. */
 export type Namespace = string
@@ -54,32 +55,27 @@ export interface ClauseItem {
   doc?: string
 }
 
-const pageSources = import.meta.glob('../language/book/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const moduleSources = import.meta.glob('../library/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 /**
- * Chapters after the book that are not part of it (`extra/`: the stress test). Their pages are pages
- * like any other, and their lemmas are checked on them, but never taken as proven for the figure's
- * marks, since they need not be ✓.
+ * Modules outside the library's order (`extra/`: the stress test). Their pages are pages like any
+ * other, and their lemmas are checked on them, but never taken as proven for the figure's marks, since
+ * they need not be ✓.
  */
-const extraSources = import.meta.glob('../language/extra/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const extraSources = import.meta.glob('../library/extra/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-const extraOf = ([path, source]: [string, string]) => {
-  const file = path.split('/').pop()!
-  const id = file.replace(/\.geo$/, '')
-  return { id, title: source.match(/^#\s*(.+)$/m)?.[1].trim() ?? id, file, source }
-}
 const loaded = [
-  ...bookPages(pageSources).map(p => ({ ...p, extra: false, items: parseGeoFile(p.source, p.file) })),
-  ...Object.entries(extraSources).sort(([a], [b]) => a.localeCompare(b)).map(extraOf).map(p => ({ ...p, extra: true, items: parseGeoFile(p.source, p.file) })),
+  ...libraryModules(moduleSources).map(m => ({ ...m, extra: false, items: parseGeoFile(m.source, m.file) })),
+  ...extraModules(extraSources).map(m => ({ ...m, extra: true, items: parseGeoFile(m.source, m.file) })),
 ]
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
 
 export const chapters: Chapter[] = loaded.map(({ id, title }) => ({ id, title }))
 
 /**
- * A page of the book as written, for a page that owns no words (the parallel postulate): its text
+ * A module as written, for a module that owns no words (the parallel postulate): its text
  * (its title line, which the masthead shows, left out), and the word it is about, the head of its first rule, whose figure it draws.
  */
-export function bookPage(id: Namespace): { title: string; source: string; about?: string } | undefined {
+export function modulePage(id: Namespace): { title: string; source: string; about?: string } | undefined {
   const c = loaded.find(p => p.id === id)
   if (!c) return undefined
   const first = c.items.find(i => i.kind === 'rule')
@@ -102,15 +98,15 @@ function reflowComments(source: string): string {
   }
   return out.join('\n')
 }
-/** The book's lemmas. All are ✓ (the tests require it), so the figure takes their marks as proven. */
-/** The book's lemmas shown on a predicate's page (its `?` lines), by predicate. */
+/** The library's lemmas shown on a predicate's page (its `?` lines), by predicate. */
 export function pageLemmas(name: string): Lemma[] {
-  return bookLemmas.filter(l => owner(l) === name)
+  return libraryLemmas.filter(l => owner(l) === name)
 }
 
-export const bookLemmas: Lemma[] = loaded.filter(c => !c.extra).flatMap(c => c.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []))
-// Each page a module (kb/modules.ts): its rules marked with it.
-const bookRules: Rule[] = loaded.flatMap(c => inModule(parseRules(c.source), c.id))
+/** The library's lemmas. All are ✓ (the tests require it), so the figure takes their marks as proven. */
+export const libraryLemmas: Lemma[] = loaded.filter(c => !c.extra).flatMap(c => c.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []))
+// Each module's rules marked with it (logic/modules.ts).
+const libraryRules: Rule[] = loaded.flatMap(c => inModule(parseRules(c.source), c.id))
 
 // Where each predicate is first defined in the book (page, then position), for ordering.
 const definedAt = new Map<string, number>()
@@ -219,7 +215,7 @@ const kb = computed<KnowledgeBase>(() => {
   const userRules = userClauses.value.flatMap(c => {
     try { return parseRules(c.source) } catch { return [] }
   })
-  return new KnowledgeBase([...bookRules, ...userRules])
+  return new KnowledgeBase([...libraryRules, ...userRules])
 })
 
 /** The contradiction marker: a predicate of the logic, not something to browse. */

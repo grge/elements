@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules } from '../src/language/parser'
-import { KnowledgeBase, unfold, groundKey, type GroundPredicate } from '../src/kb/inference'
-import { FreshNames } from '../src/kb/names'
+import { KnowledgeBase, unfold, groundKey, type GroundPredicate } from '../src/logic/inference'
+import { FreshNames } from '../src/logic/names'
 
 function keys(preds: GroundPredicate[]): string[] {
   return preds.map(groundKey).sort()

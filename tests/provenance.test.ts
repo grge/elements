@@ -1,21 +1,21 @@
 /** Where each element came from: the figure says what made an element, and a mark explains its chain. */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase, type GroundPredicate } from '../src/kb/inference'
+import { KnowledgeBase, type GroundPredicate } from '../src/logic/inference'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { drawFigure } from '../src/geometry/figure'
-import { provenance } from '../src/geometry/provenance'
-import { bookRules, bookLemmas } from './book'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { drawFigure } from '../src/figure/figure'
+import { provenance } from '../src/figure/provenance'
+import { libraryRules, libraryLemmas } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 function page(text: string) {
   const items = parseSource(text)
   const rt = buildRuntimeState(kb, items)
   const written = rt.configuration.allFacts()
-  const figure = drawFigure(rt.kb, extract(rt.kb, written), bookLemmas)!
+  const figure = drawFigure(rt.kb, extract(rt.kb, written), libraryLemmas)!
   const lineOf = (f: GroundPredicate) => {
     const item = items.find(i => i.kind === 'goal' && i.pred.name === f.name && i.pred.args.join() === f.args.join())
     return item?.sourceRef?.startLine ?? null

@@ -2,17 +2,17 @@
 
 import { describe, it, expect } from 'vitest'
 import { parseSource, parseRules } from '../src/language/parser'
-import { KnowledgeBase, unfold } from '../src/kb/inference'
-import { saturate } from '../src/kb/saturate'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { figureOf } from '../src/geometry/figure'
-import { buildModel, plan, realise, execute } from '../src/geometry/construction'
-import { relationOf } from '../src/geometry/relations'
-import { solve } from '../src/geometry/solver'
-import { bookRules, fixtureRules } from './book'
+import { KnowledgeBase, unfold } from '../src/logic/inference'
+import { saturate } from '../src/logic/saturate'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { figureOf } from '../src/figure/figure'
+import { buildModel, plan, realise, execute } from '../src/figure/construction'
+import { relationOf } from '../src/figure/relations'
+import { solve } from '../src/figure/solver'
+import { libraryRules, fixtureRules } from './library'
 
-const kb = new KnowledgeBase([...bookRules, ...fixtureRules])
+const kb = new KnowledgeBase([...libraryRules, ...fixtureRules])
 
 // ── Inference ──────────────────────────────────────────────────────────
 

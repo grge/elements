@@ -5,17 +5,17 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkLemma } from '../src/kb/checker'
-import { analyseStructure } from '../src/kb/structure'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma } from '../src/logic/checker'
+import { analyseStructure } from '../src/logic/structure'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { holds } from '../src/geometry/evidence'
-import { angle, spread } from '../src/geometry/measure'
-import { bookRules } from './book'
+import { holds } from '../src/figure/evidence'
+import { angle, spread } from '../src/figure/measure'
+import { libraryRules } from './library'
 import { readFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('./fixtures/angles.geo', import.meta.url), 'utf8')
-const rules = [...bookRules, ...parseRules(src)]
+const rules = [...libraryRules, ...parseRules(src)]
 const kb = new KnowledgeBase(rules)
 
 describe('structure', () => {

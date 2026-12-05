@@ -3,14 +3,14 @@
  * lemma's body, each checked from what is above it, constructions on the figures, then the head.
  */
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkWrittenProof, citedLemma } from '../src/kb/checker'
-import { checkConstruction } from '../src/geometry/constructionStep'
-import { writtenVerdicts } from '../src/geometry/verdict'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkWrittenProof, citedLemma } from '../src/logic/checker'
+import { checkConstruction } from '../src/figure/constructionStep'
+import { writtenVerdicts } from '../src/standing/verdict'
 import { parseLemmas, parseRules, parseSource } from '../src/language/parser'
-import { bookRules } from './book'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const check = (text: string) => {
   const lemma = parseLemmas(text)[0]
   return checkWrittenProof(lemma, kb, {
@@ -138,7 +138,7 @@ describe('checking a written proof', () => {
  */
 describe('a construction may not add to what is known of the points above', () => {
   // Double a-b to d, and on the way say that the angle at b is right.
-  const kbWith = new KnowledgeBase([...bookRules, ...parseRules(`
+  const kbWith = new KnowledgeBase([...libraryRules, ...parseRules(`
 trap a b c d:
     right a b c
     double a b d

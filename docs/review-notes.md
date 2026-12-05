@@ -223,10 +223,10 @@ Four findings are not about flattening.
 - **Two samplers disagree.** Evidence samples with `configurations`, which never varies branches,
   while pages use `realise`, which does. So the windmill's page constructs, but its two lemmas get no
   sampled figure.
-- **Layers point the wrong way in one place.** `kb/verdict.ts` imports the editor's `EditorMark` from
+- **Layers point the wrong way in one place.** `logic/verdict.ts` imports the editor's `EditorMark` from
   `components/CodeEditor.vue` and `Evidence` from `geometry/`, so the logic depends on the interface.
   A verdict weighs a proof against evidence, so it belongs above both. (Fixed with witnesses: it is
-  now `geometry/verdict.ts`, and the editor takes its type from there.)
+  now `standing/verdict.ts`, and the editor takes its type from there.)
 
 ### What the review measured
 
@@ -379,7 +379,7 @@ the given one, is set aside as one condition (a theorem) by carrying the plan ou
 ## The stress test (November 2026)
 
 Thirteen theorems beyond Euclid's first books, written as a user would write them with the book's
-vocabulary and no help for the engine (`src/language/extra/beyond.geo`, the chapter *Beyond the book*; `npx vite-node
+vocabulary and no help for the engine (`src/library/extra/beyond.geo`, the chapter *Beyond the book*; `npx vite-node
 scripts/stress.ts [--distinct]`). For each: does it draw, does it hold in sampled figures, does it
 prove. Where it does not prove, the textbook proof's ingredients were added one at a time as
 hypotheses to find what blocks it ("measured"); otherwise the blocker is read from the proof.
@@ -845,7 +845,7 @@ the page's own checking worker, run in Node on each page's text, so they are wha
   prove, in milliseconds, and shorter (I.34 in 6 steps against 16, `bisector-feet` 28 against 60). A
   book lemma is now checked with the rules of its chapter and those before, citing only lemmas of
   those chapters, and not with its page's clauses, which on a word's page come from any chapter
-  (kb/bookScope.ts). Every lemma on every book page is still ✓, and none rests on a later chapter
+  (logic/bookScope.ts). Every lemma on every book page is still ✓, and none rests on a later chapter
   (`tests/pageChecks.test.ts`).
 
 **For the reorganisation.** The rest is not fixed now: it is feedback for the consolidation

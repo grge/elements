@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { parseLemmas, parseSource, parseRules } from '../src/language/parser'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkGroundQuery, checkLemma } from '../src/kb/checker'
-import { Configuration } from '../src/kb/configuration'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkGroundQuery, checkLemma } from '../src/logic/checker'
+import { Configuration } from '../src/logic/configuration'
 
 describe('queried-clause checker', () => {
   it('checks a lemma by unfolding hypotheses then forward-closing', () => {
@@ -86,9 +86,9 @@ describe('queried-clause checker', () => {
 })
 
 describe('the non-degeneracy convention: different names are different points', async () => {
-  const { bookRules } = await import('./book')
-  const { verdict } = await import('../src/geometry/verdict')
-  const kb = new KnowledgeBase(bookRules)
+  const { libraryRules } = await import('./library')
+  const { verdict } = await import('../src/standing/verdict')
+  const kb = new KnowledgeBase(libraryRules)
   const check = (text: string, distinctNames = true) => checkLemma(parseLemmas(text)[0], kb, 200_000, { distinctNames })
 
   it('proves what holds only when the points are apart, and says so', () => {

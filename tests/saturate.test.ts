@@ -4,11 +4,11 @@
  */
 import { describe, it, expect } from 'vitest'
 import { parseRules, type Lemma } from '../src/language/parser'
-import { bookLemmas, bookRules, regressionLemmas } from './book'
-import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/kb/inference'
-import { saturate } from '../src/kb/saturate'
+import { libraryLemmas, libraryRules, regressionLemmas } from './library'
+import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/logic/inference'
+import { saturate } from '../src/logic/saturate'
 
-const rules = bookRules
+const rules = libraryRules
 const fastKB = new KnowledgeBase(rules)
 const refKB = new KnowledgeBase(rules)
 
@@ -67,7 +67,7 @@ const objectCount = (l: Lemma) =>
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
 describe('saturate agrees with the reference engine on small lemmas', () => {
-  for (const lemma of [...bookLemmas, ...regressionLemmas].filter(l => objectCount(l) <= MAX_REFERENCE_OBJECTS)) {
+  for (const lemma of [...libraryLemmas, ...regressionLemmas].filter(l => objectCount(l) <= MAX_REFERENCE_OBJECTS)) {
     const label = `${lemma.head.name} ${lemma.head.args.join(' ')} : ${lemma.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ') || '-'}`
     it(label, async () => {
       await yieldToRunner()
@@ -89,13 +89,13 @@ describe('a search shared by lemmas with the same hypotheses (November 2026)', (
   const goal = (s: string) => { const [name, ...args] = s.split(' '); return { name, args } }
   const seeds = ['parallel a b d c', 'parallel a d b c', 'between a m c', 'between b m d', 'triangle a b c', 'triangle c d a'].map(goal)
   it('gives fresh verdicts, and is the same search', () => {
-    const kb = new KnowledgeBase(bookRules)
+    const kb = new KnowledgeBase(libraryRules)
     const first = saturate(kb, seeds, { goal: goal('eq-lines a b c d') })
     const second = saturate(kb, seeds, { goal: goal('eq-lines a d b c') })
     expect(second).toBe(first)
     for (const g of ['eq-lines a b c d', 'eq-lines a d b c', 'eq-lines a c b d']) {
       // a budget of its own is a search of its own: not the shared one
-      const fresh = saturate(new KnowledgeBase([...bookRules]), seeds, { goal: goal(g), maxWork: 3_000_001 })
+      const fresh = saturate(new KnowledgeBase([...libraryRules]), seeds, { goal: goal(g), maxWork: 3_000_001 })
       expect(saturate(kb, seeds, { goal: goal(g) }).holds(goal(g)), g).toBe(fresh.holds(goal(g)))
     }
   })

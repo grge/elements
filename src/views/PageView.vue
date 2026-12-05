@@ -189,24 +189,24 @@
 <script setup lang="ts">
 import { settings, SETTING_CHOICES } from '../composables/useSettings'
 import type { Lemma } from '../language/parser'
-import { RELATIONS } from '../geometry/relations'
+import { RELATIONS } from '../figure/relations'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useWorkspace } from '../composables/useWorkspace'
 import { useVerification } from '../composables/useVerification'
 import CodeEditor, { type EditorHover } from '../components/CodeEditor.vue'
 import PointKey from '../components/PointKey.vue'
-import { extract } from '../geometry/extraction'
-import { provenance, type ElementRef } from '../geometry/provenance'
-import type { GroundPredicate } from '../kb/inference'
+import { extract } from '../figure/extraction'
+import { provenance, type ElementRef } from '../figure/provenance'
+import type { GroundPredicate } from '../logic/inference'
 import GeometryDiagram from '../components/GeometryDiagram.vue'
 import FigureThumb from '../components/FigureThumb.vue'
 import WordIndex, { type IndexRow } from '../components/WordIndex.vue'
 import WordGraph from '../components/WordGraph.vue'
-import { vocabulary } from '../geometry/vocabulary'
+import { vocabulary } from '../figure/vocabulary'
 import { useThumbnails } from '../composables/useThumbnails'
-import { describeFact, describeLocus, type Step } from '../geometry/construction'
-import { displayName } from '../kb/names'
-import { bookPage, type Namespace } from '../composables/useKB'
+import { describeFact, describeLocus, type Step } from '../figure/construction'
+import { displayName } from '../logic/names'
+import { modulePage, type Namespace } from '../composables/useKB'
 
 const ws = useWorkspace()
 const contentsOpen = ref(false)
@@ -355,8 +355,8 @@ watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
 })
 
 /** For a page that owns no words, the word it is about (its first rule's head), whose figure it draws. */
-const pageAbout = (ns: Namespace) => bookPage(ns)?.about
-const pageTitle = computed(() => bookPage(ws.selectedNamespace.value)?.title ?? '')
+const pageAbout = (ns: Namespace) => modulePage(ns)?.about
+const pageTitle = computed(() => modulePage(ws.selectedNamespace.value)?.title ?? '')
 
 const namespaceLabel = computed(() =>
   ws.chapters.find(c => c.id === ws.selectedNamespace.value)?.title ?? 'your predicate')

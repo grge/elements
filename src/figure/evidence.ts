@@ -11,8 +11,8 @@
  * degenerate configuration (two of its points coinciding) holds in every sample.
  */
 
-import type { GroundPredicate, KnowledgeBase } from '../kb/inference'
-import { FreshNames, displayName } from '../kb/names'
+import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
+import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
 import { buildModel, configurations, plan, type Point } from './construction'
 import { extract } from './extraction'

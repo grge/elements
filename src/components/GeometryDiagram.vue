@@ -100,18 +100,18 @@
 
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch, onMounted, onUnmounted } from 'vue'
-import { solve, type WitnessModel } from '../geometry/solver'
-import type { Figure } from '../geometry/figure'
-import type { ElementRef } from '../geometry/provenance'
-import { computeRenderTransform, screenToWorld, type RenderTransform } from '../geometry/view'
-import { buildScene, emphasise, type Emphasis, type Helper } from '../geometry/scene'
-import type { GroundPredicate } from '../kb/inference'
+import { solve, type WitnessModel } from '../figure/solver'
+import type { Figure } from '../figure/figure'
+import type { ElementRef } from '../figure/provenance'
+import { computeRenderTransform, screenToWorld, type RenderTransform } from '../figure/view'
+import { buildScene, emphasise, type Emphasis, type Helper } from '../figure/scene'
+import type { GroundPredicate } from '../logic/inference'
 import {
   execute, drag as dragConstruction, draggable, plan as planConstruction, realise,
   type ConstructionPlan, type Point,
   curveNear,
-} from '../geometry/construction'
-import { displayName, isAuxiliary } from '../kb/names'
+} from '../figure/construction'
+import { displayName, isAuxiliary } from '../logic/names'
 import { asteriskFor } from './asterisks'
 import type { ConstructionState, Solution } from '../composables/useWorkspace'
 

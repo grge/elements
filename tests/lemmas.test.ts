@@ -1,6 +1,6 @@
 /**
  * Every lemma in the book must be provable, as the app checks it: derived, with a witness, a figure in
- * which every hypothesis holds (geometry/evidence.ts). Here the search for a contradiction still runs
+ * which every hypothesis holds (figure/evidence.ts). Here the search for a contradiction still runs
  * in full, so a false axiom still shows even though the app no longer searches; and every fact the
  * closure derives about the lemma's points must hold in the witness.
  *
@@ -9,15 +9,15 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkLemma, checkWrittenProof } from '../src/kb/checker'
-import { checkConstruction } from '../src/geometry/constructionStep'
-import { numericEvidence } from '../src/geometry/evidence'
-import { holds, relationOf } from '../src/geometry/relations'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma, checkWrittenProof } from '../src/logic/checker'
+import { checkConstruction } from '../src/figure/constructionStep'
+import { numericEvidence } from '../src/figure/evidence'
+import { holds, relationOf } from '../src/figure/relations'
 import type { Lemma } from '../src/language/parser'
-import { bookLemmas, bookRules, overBudget, regressionLemmas } from './book'
+import { libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 const expectedFalse = new Set([
   'eq-point a b: -',
@@ -45,7 +45,7 @@ const provable = (l: Lemma) => checkLemma(l, kb).result === 'verified'
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
 describe('the book', () => {
-  for (const lemma of bookLemmas) {
+  for (const lemma of libraryLemmas) {
     const test = overBudget.has(show(lemma)) ? it.skip : it
     test(`✓ ? ${show(lemma)}`, async () => {
       await yieldToRunner()
@@ -54,7 +54,7 @@ describe('the book', () => {
       // budget).
       // A written proof: every step shown, every construction allowed, citing the lemmas before it.
       const written = lemma.steps ? checkWrittenProof(lemma, kb, {
-        strict: true, distinctNames: true, lemmas: bookLemmas.slice(0, bookLemmas.indexOf(lemma)),
+        strict: true, distinctNames: true, lemmas: libraryLemmas.slice(0, libraryLemmas.indexOf(lemma)),
         construct: (s, above, np) => checkConstruction(kb, s, above, np),
       }) : null
       expect(written?.steps.filter(s => s.result === 'not-shown' || s.result === 'refused').map(s => `l. ${s.line}`) ?? []).toEqual([])

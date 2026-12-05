@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkLemma } from '../src/kb/checker'
-import { bookRules, fixtureRules } from './book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma } from '../src/logic/checker'
+import { libraryRules, fixtureRules } from './library'
 
-const geometry = [...bookRules, ...fixtureRules]  // the fixtures add Euclid I.2 and I.3
+const geometry = [...libraryRules, ...fixtureRules]  // the fixtures add Euclid I.2 and I.3
 
 const status = (rules: string, pred: string, base = geometry) =>
   new KnowledgeBase([...base, ...parseRules(rules)]).definitions().get(pred)

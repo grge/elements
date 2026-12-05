@@ -1,19 +1,19 @@
 /**
- * Modules (src/kb/modules.ts): which module owns each word, which modules use which, and the rules
+ * Modules (src/logic/modules.ts): which module owns each word, which modules use which, and the rules
  * that cross; and strata, the search's levels, worked out from them (saturate.ts).
  */
 
 import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
-import { KnowledgeBase } from '../src/kb/inference'
-import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/kb/modules'
-import { books } from '../src/language/book'
-import { modulesOf, prepare, saturate, strata } from '../src/kb/saturate'
-import { checkLemma } from '../src/kb/checker'
-import { unfold } from '../src/kb/inference'
-import { FreshNames } from '../src/kb/names'
-import { showRule } from '../src/kb/rules'
-import { bookRules, pageFiles } from './book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/logic/modules'
+import { order, theories } from '../src/language/library'
+import { modulesOf, prepare, saturate, strata } from '../src/logic/saturate'
+import { checkLemma } from '../src/logic/checker'
+import { unfold } from '../src/logic/inference'
+import { FreshNames } from '../src/logic/names'
+import { showRule } from '../src/logic/rules'
+import { libraryRules, moduleFiles } from './library'
 
 const logic = new Set(['false', 'eq-point'])
 const analyse = (files: Record<string, string>, defined: string[] = []) =>
@@ -73,24 +73,29 @@ describe('module analysis', () => {
   })
 })
 
-describe('the book as modules', () => {
-  const analysis = modulesOf(new KnowledgeBase(bookRules))
-  const files = pageFiles.map(f => f.replace(/\.geo$/, ''))
+describe('the library as modules', () => {
+  const analysis = modulesOf(new KnowledgeBase(libraryRules))
+  const files = moduleFiles.map(f => f.replace(/\.geo$/, ''))
+
+  it('has a file for every module in its order, and nothing else', () => {
+    expect(files).toEqual([...order])
+  })
 
   it('has every word in one home, and no cycle', () => {
     expect(analysis.problems.map(showProblem)).toEqual([])
   })
 
-  it('reads in an order its logic allows: every module uses only earlier files', () => {
+  it('reads in an order its logic allows: every module uses only earlier modules', () => {
     for (const [m, uses] of analysis.uses) {
       for (const u of uses) expect(files.indexOf(u), `${m} uses ${u}`).toBeLessThan(files.indexOf(m))
     }
   })
 
-  it('has books that list every module their modules use', () => {
-    for (const [book, list] of Object.entries(books)) expect(unlistedUses(analysis, list), book).toEqual([])
+  it('has named theories that list every module their modules use', () => {
+    expect(unlistedUses(analysis, order)).toEqual([])
+    for (const [theory, list] of Object.entries(theories)) expect(unlistedUses(analysis, list), theory).toEqual([])
     // Leaving out a module others use is an error naming them, not a quiet drop.
-    const noLength = books.neutral.filter(m => m !== 'length')
+    const noLength = theories.neutral.filter(m => m !== 'length')
     expect(unlistedUses(analysis, noLength).map(u => u.module).sort()).toEqual(['angle', 'angle-constructions', 'circles'])
     expect(unlistedUses(analysis, noLength).every(u => u.missing.includes('length'))).toBe(true)
   })
@@ -98,10 +103,10 @@ describe('the book as modules', () => {
   it('keeps each axiom with its theory: on the page of the latest word it mentions, or one extending a word it mentions', () => {
     // A page owning no words (Pasch) holds rules about other pages' words, kept apart on purpose so that
     // a search reaches them only when its own theories fall short.
-    const defined = prepare(new KnowledgeBase(bookRules)).defined
+    const defined = prepare(new KnowledgeBase(libraryRules)).defined
     const owning = new Set([...analysis.owner.values(), ...analysis.extensions.keys()])
     const off: string[] = []
-    for (const r of bookRules) {
+    for (const r of libraryRules) {
       if (!r.module || defined.has(r.head.name) || !owning.has(r.module)) continue
       const words = [r.head, ...r.body].map(a => a.name).filter(w => analysis.owner.has(w))
       const latest = words.map(w => analysis.owner.get(w)!).sort((a, b) => files.indexOf(b) - files.indexOf(a))[0]
@@ -113,7 +118,7 @@ describe('the book as modules', () => {
 })
 
 describe('strata', () => {
-  const kb = new KnowledgeBase(bookRules)
+  const kb = new KnowledgeBase(libraryRules)
   const lemmaOf = (text: string) => parseLemmas(`? ${text}`)[0]
   const searchFor = (text: string) => {
     const lemma = lemmaOf(text)

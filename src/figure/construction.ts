@@ -31,8 +31,8 @@
  * Foufou, 2006); the same "each point defined by at most two loci" diagrams as AlphaGeometry (2024).
  */
 
-import type { GroundPredicate } from '../kb/inference'
-import { displayName, isAuxiliary } from '../kb/names'
+import type { GroundPredicate } from '../logic/inference'
+import { displayName, isAuxiliary } from '../logic/names'
 import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from './measure'
 import { relationOf, type ModelReader } from './relations'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'

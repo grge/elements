@@ -88,7 +88,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import FigureThumb from './FigureThumb.vue'
 import type { Thumbnail } from '../composables/useThumbnails'
-import type { Capability, WordRow } from '../geometry/vocabulary'
+import type { Capability, WordRow } from '../figure/vocabulary'
 import type { Namespace } from '../composables/useKB'
 
 /** A row of the index: a word of the vocabulary, with its page if it has one. */

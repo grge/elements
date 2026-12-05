@@ -24,9 +24,9 @@
  * a meeting point that lands on another point); the point it falls on is named where it can be.
  */
 
-import type { GroundPredicate, KnowledgeBase } from '../kb/inference'
-import type { ConstructionCheck } from '../kb/checker'
-import { FreshNames, displayName } from '../kb/names'
+import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
+import type { ConstructionCheck } from '../logic/checker'
+import { FreshNames, displayName } from '../logic/names'
 import type { Predicate } from '../language/parser'
 import { buildModel, centre, configurations, locusAlwaysExists, paramCount, pivots, plan, type Point, type Step } from './construction'
 import { extract } from './extraction'

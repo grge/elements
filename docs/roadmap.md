@@ -26,14 +26,18 @@ more sides (*Later*).
 A refactor. Every verdict, figure and bench count stays the same, and the suite and the bench are
 the test of each step.
 
-1. **Names and the library** (small).
-   - The directories are renamed to the target layout (map.md, *The code*).
-   - `contents.json` becomes `library/contents.json` and lists the modules in order.
-   - A test holds the order to uses.
-   - No book type. The neutral list stays as the one named theory until phase 2 works it out.
+1. **Names and the library**: done (December 2026).
+   - `kb/` is now `logic/`, `geometry/` is `figure/`, and the `.geo` files are in `library/`.
+     `verdict.ts` and `pageCheck.ts` are in `standing/`. `evidence.ts` follows in step 5, since the
+     planner uses its margin.
+   - `library/contents.json` lists the modules in order, and names the neutral theory until phase 2
+     works it out.
+   - `language/library.ts` is the one loader: the app, the worker, the tests, the bench and the
+     scripts all go through it, `extra/` included.
+   - There is no book type. `scripts/books.ts` is now `scripts/theories.ts`.
+   - Tests hold the files to the order and the order to uses.
 
-   *Done when* the app, tests, bench and scripts read the library through one loader, under the new
-   names.
+   The suite (1052) and the bench are unchanged.
 2. **The word table and depiction** (medium).
    - `relations.ts` splits three ways: meaning written over measures, the loci each fact gives, and
      depiction.
@@ -57,7 +61,7 @@ the test of each step.
 5. **Satisfaction and reach** (small).
    - Every axiom is sampled in every plane. With one plane, that is a soundness test of the library.
    - Every ✓ keeps the modules its proof used.
-   - `scripts/standing.ts`, replacing `scripts/books.ts`, reports both.
+   - `scripts/standing.ts`, replacing `scripts/theories.ts`, reports both.
 
    *Done when* the Euclidean column of the matrix is pinned in a test and every axiom holds in it.
 

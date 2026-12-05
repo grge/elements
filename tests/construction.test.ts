@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import { parseSource } from '../src/language/parser'
-import { bookRules, fixtureRules } from './book'
-import { KnowledgeBase, type GroundPredicate } from '../src/kb/inference'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { buildModel, plan, realise, execute, drag, paramCount, unconstructed, describeFact, legibility, type Point, type ConstructionPlan } from '../src/geometry/construction'
-import { RELATIONS } from '../src/geometry/relations'
+import { libraryRules, fixtureRules } from './library'
+import { KnowledgeBase, type GroundPredicate } from '../src/logic/inference'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan, realise, execute, drag, paramCount, unconstructed, describeFact, legibility, type Point, type ConstructionPlan } from '../src/figure/construction'
+import { RELATIONS } from '../src/figure/relations'
 
 // The book plus Euclid I.2 and I.3 (tests/fixtures/constructions.geo), good stress tests for the planner.
-const kb = new KnowledgeBase([...bookRules, ...fixtureRules])
+const kb = new KnowledgeBase([...libraryRules, ...fixtureRules])
 
 const factsOf = (text: string) => { const rt = buildRuntimeState(kb, parseSource(text)); return extract(rt.kb, rt.configuration.allFacts()).constraints }
 

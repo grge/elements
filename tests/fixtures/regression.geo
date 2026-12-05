@@ -1,5 +1,5 @@
 # Regression lemmas for the engine: equality, substitution, symmetry, degenerate cases and order.
-# tests/lemmas.test.ts checks every lemma here and in the book (src/language/book/). Lemmas that
+# tests/lemmas.test.ts checks every lemma here and in the book (src/library/). Lemmas that
 # should NOT follow are listed in that test as expected to fail; most sit under the "negative"
 # heading at the end, and a known gap is commented where it appears.
 

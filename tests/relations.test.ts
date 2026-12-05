@@ -4,13 +4,13 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { extract, CONSTRAINT_RELATIONS, DEPICTED_RELATIONS } from '../src/geometry/extraction'
-import { buildModel, plan, execute } from '../src/geometry/construction'
-import { RELATIONS, relationOf, holds, type Point } from '../src/geometry/relations'
-import { bookRules } from './book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { extract, CONSTRAINT_RELATIONS, DEPICTED_RELATIONS } from '../src/figure/extraction'
+import { buildModel, plan, execute } from '../src/figure/construction'
+import { RELATIONS, relationOf, holds, type Point } from '../src/figure/relations'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 describe('the relation table', () => {
   it('is where extraction learns which relations are constraints and which are drawn', () => {

@@ -4,18 +4,18 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { vocabulary } from '../src/geometry/vocabulary'
-import { RELATIONS } from '../src/geometry/relations'
+import { KnowledgeBase } from '../src/logic/inference'
+import { vocabulary } from '../src/figure/vocabulary'
+import { RELATIONS } from '../src/figure/relations'
 import { parseRules } from '../src/language/parser'
-import { bookRules } from './book'
+import { libraryRules } from './library'
 
-const rows = vocabulary(new KnowledgeBase(bookRules))
+const rows = vocabulary(new KnowledgeBase(libraryRules))
 const row = (name: string) => rows.find(r => r.name === name)!
 
 describe('the vocabulary', () => {
   it('has every word the book mentions, and every word of the plane', () => {
-    const mentioned = new Set(bookRules.flatMap(r => [r.head.name, ...r.body.map(b => b.name)]).filter(n => n !== 'false'))
+    const mentioned = new Set(libraryRules.flatMap(r => [r.head.name, ...r.body.map(b => b.name)]).filter(n => n !== 'false'))
     expect(new Set(rows.map(r => r.name))).toEqual(new Set([...mentioned, ...RELATIONS.keys()]))
     expect(rows.filter(r => r.plane)).toHaveLength(RELATIONS.size)
   })
@@ -38,9 +38,9 @@ describe('the vocabulary', () => {
     // a square's right angles bring in points of their own: measurable only as a hypothesis
     expect(row('square').measured.source).toBe('hypothesis')
     // a word with no definition and no reading cannot be measured
-    const user = vocabulary(new KnowledgeBase([...bookRules, ...parseRules('tall a b: eq-lines a b a b\nnice a: tall a a')]))
+    const user = vocabulary(new KnowledgeBase([...libraryRules, ...parseRules('tall a b: eq-lines a b a b\nnice a: tall a a')]))
     expect(user.find(r => r.name === 'tall')!.measured.source).toBe('definition')
-    const open = vocabulary(new KnowledgeBase([...bookRules, ...parseRules('shiny a b: glows a\nshiny a b: hums b')]))
+    const open = vocabulary(new KnowledgeBase([...libraryRules, ...parseRules('shiny a b: glows a\nshiny a b: hums b')]))
     expect(open.find(r => r.name === 'glows')!.measured).toEqual({ source: 'none', detail: ['glows'] })
   })
 })

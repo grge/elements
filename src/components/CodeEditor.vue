@@ -24,14 +24,14 @@ import {
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { autocompletion, snippetCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete'
 import { Compartment } from '@codemirror/state'
-import type { VerdictType } from '../geometry/verdict'
+import type { VerdictType } from '../standing/verdict'
 
 export interface EditorMark {
   /** 0-based line of the `?`. */
   line: number
   /** 0-based last line of the lemma, if it spans several. */
   endLine?: number
-  /** What the check found (geometry/verdict.ts). */
+  /** What the check found (standing/verdict.ts). */
   type: VerdictType
   message: string
   /** Show the message under the line even with a ✓ (a written proof's construction step). */

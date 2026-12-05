@@ -11,7 +11,7 @@
  *            at any depth, `? eq-lines a b b c: eq-triangle a b c` gives a-b = b-c for its points.
  *
  * Known equalities are put into classes, one union-find per relation the engine has recognised as an
- * equivalence (kb/structure.ts), so nothing here knows a relation by name: a member is a block of k
+ * equivalence (logic/structure.ts), so nothing here knows a relation by name: a member is a block of k
  * points, taken up to the block's own symmetries (a segment either way round, an angle with its arms
  * swapped). The union-find keeps the edges it was given, so a mark can explain its chain.
  *
@@ -29,7 +29,7 @@
  */
 
 import type { Lemma } from '../language/parser'
-import type { Equivalence } from '../kb/structure'
+import type { Equivalence } from '../logic/structure'
 import type { DrawableFact } from './extraction'
 import { ParityUnionFind, UnionFind } from './classes'
 import { RELATIONS } from './relations'

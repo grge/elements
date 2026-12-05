@@ -9,9 +9,9 @@
  * only what to draw through them.
  */
 
-import type { GroundPredicate, KnowledgeBase } from '../kb/inference'
+import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import type { Lemma } from '../language/parser'
-import { analyseStructure } from '../kb/structure'
+import { analyseStructure } from '../logic/structure'
 import { factKey, type DrawableFact, type Extraction } from './extraction'
 import { relationOf, RELATIONS, type Pen } from './relations'
 import { UnionFind, mergeLines, segmentKey } from './classes'

@@ -17,7 +17,7 @@ import { Saturation, prepare } from './saturate'
  * contradiction ran out of budget).
  *
  * Once the goal is derived, the hypotheses must be shown consistent. A caller that has a witness (a
- * figure in which every hypothesis holds: geometry/evidence.ts) says so through `consistent`, and the
+ * figure in which every hypothesis holds: figure/evidence.ts) says so through `consistent`, and the
  * search for a contradiction is skipped. The logic knows nothing of figures; it only takes the answer.
  */
 export type CheckResult = 'verified' | 'vacuous' | 'not-provable' | 'out-of-budget' | 'invalid-query' | 'unshown'
@@ -299,7 +299,7 @@ function withCited(kb: KnowledgeBase, cited: readonly Rule[], goal: GroundPredic
 const citedKbs = new WeakMap<KnowledgeBase, Map<string, KnowledgeBase>>()
 
 /**
- * What the figures say of a construction step (geometry/constructionStep.ts): the logic knows nothing
+ * What the figures say of a construction step (figure/constructionStep.ts): the logic knows nothing
  * of figures, so the caller answers. `ok` when its new points are built from the points above, in
  * every sampled figure; `apart` when each new point stands apart from every other point in every one
  * of them (only then does the convention cover it); `determined` when the figure's freedom is

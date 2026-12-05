@@ -6,13 +6,13 @@
  *   showed ?);
  * - a page checked its lemmas with every rule of the book, and one search, so the parallelogram was
  *   proved through Ratio's similar triangles. It is still checked with every rule, as the
- *   book's tests check it, but in strata (kb/modules.ts): the modules its words need first.
+ *   book's tests check it, but in strata (logic/modules.ts): the modules its words need first.
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
 import { chapters } from '../src/composables/useKB'
-import { pageFiles } from './book'
-import { checkPage, KeptProofs, type PageMark } from '../src/geometry/pageCheck'
+import { moduleFiles } from './library'
+import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'
 
 // The workspace's marks closure runs in a worker of its own, which is not wanted here.
 ;(globalThis as any).Worker ??= class { postMessage() {} terminate() {} addEventListener() {} }
@@ -59,13 +59,13 @@ describe('a book lemma on its page', () => {
     const m = at('? eq-lines a b c d: parallelogram a b c d')!
     expect(m.type).toBe('verified')
     const modules = new Set(m.proof!.steps.flatMap(s => s.by.kind === 'rule' && s.by.rule.module ? [s.by.rule.module] : []))
-    expect([...modules].every(x => pageFiles.indexOf(`${x}.geo`) < pageFiles.indexOf('turns.geo')), [...modules].join(', ')).toBe(true)
+    expect([...modules].every(x => moduleFiles.indexOf(`${x}.geo`) < moduleFiles.indexOf('turns.geo')), [...modules].join(', ')).toBe(true)
     expect(m.proof!.steps.every(s => s.fact.name !== 'eq-ratio')).toBe(true)
   })
 
   it('on every page of the book, every lemma is ✓', () => {
-    const book = chapters.filter(c => pageFiles.includes(`${c.id}.geo`))
-    expect(book.length).toBe(pageFiles.length)
+    const book = chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))
+    expect(book.length).toBe(moduleFiles.length)
     const words = ws.predicates.value.filter(p => book.some(c => c.id === p.namespace))
     expect(words.length).toBeGreaterThan(50)
     for (const p of words) {
@@ -75,7 +75,7 @@ describe('a book lemma on its page', () => {
   })
 
   it('on every page as written, every lemma is ✓', () => {
-    for (const c of chapters.filter(c => pageFiles.includes(`${c.id}.geo`))) {
+    for (const c of chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))) {
       ws.openPage(c.id)
       const lines = ws.text.value.split('\n')
       const marks: PageMark[] = []

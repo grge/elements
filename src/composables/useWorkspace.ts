@@ -1,17 +1,17 @@
 import { ref, computed, shallowRef, watch } from 'vue'
 import { settings } from './useSettings'
 import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
-import { buildRuntimeState, type RuntimeState } from '../kb/runtime'
-import { KnowledgeBase, type GroundPredicate } from '../kb/inference'
-import { showRule } from '../kb/rules'
-import { extract } from '../geometry/extraction'
-import { drawFigure, type Figure } from '../geometry/figure'
+import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
+import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
+import { showRule } from '../logic/rules'
+import { extract } from '../figure/extraction'
+import { drawFigure, type Figure } from '../figure/figure'
 import { marksNow, mergedMarks } from './useClosure'
-import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../geometry/construction'
-import { solve, type WitnessModel } from '../geometry/solver'
-import { relationOf } from '../geometry/relations'
-import { factKey, type DrawableFact } from '../geometry/extraction'
-import { useKB, bookLemmas, bookPage, type Namespace } from './useKB'
+import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/construction'
+import { solve, type WitnessModel } from '../figure/solver'
+import { relationOf } from '../figure/relations'
+import { factKey, type DrawableFact } from '../figure/extraction'
+import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
 
 /** The current construction of the figure: the planned program and its parameters. */
 export interface ConstructionState {
@@ -106,7 +106,7 @@ export function useWorkspace() {
    * lemmas no word page is its own (the parallel postulate). Its figure is the word it is about.
    */
   function openPage(id: Namespace) {
-    const p = bookPage(id)
+    const p = modulePage(id)
     if (!p) return
     mode.value = 'page'
     readingLine.value = 0
@@ -251,7 +251,7 @@ export function useWorkspace() {
     const own = 'items' in parsed.value
       ? parsed.value.items.flatMap(i => i.kind === 'lemma' && verifiedLines.value.has((i.sourceRef?.startLine ?? 1) - 1) ? [i.lemma] : [])
       : []
-    return [...bookLemmas, ...own]
+    return [...libraryLemmas, ...own]
   })
 
   /** The page's own `?` lines, checked or not: what it says, so which relations are in play. */

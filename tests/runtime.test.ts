@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { KnowledgeBase } from '../src/kb/inference'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { KnowledgeBase } from '../src/logic/inference'
 
 describe('runtime semantics layer', () => {
   it('takes rules and ground facts, and leaves queries to the checker', () => {

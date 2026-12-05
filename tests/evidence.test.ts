@@ -5,25 +5,25 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { checkLemma } from '../src/kb/checker'
-import { numericEvidence, isWitness } from '../src/geometry/evidence'
-import { verdict } from '../src/geometry/verdict'
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma } from '../src/logic/checker'
+import { numericEvidence, isWitness } from '../src/figure/evidence'
+import { verdict } from '../src/standing/verdict'
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { bookLemmas, bookRules } from './book'
+import { libraryLemmas, libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const show = (l: Lemma) =>
   `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ') || '-'}`
 const lemma = (s: string) => parseLemmas(`? ${s}`)[0]
 
 describe('the book holds numerically', () => {
-  for (const l of bookLemmas) {
+  for (const l of libraryLemmas) {
     it(show(l), () => expect(numericEvidence(l, kb).kind).not.toBe('fails'), 10000)
   }
   it('samples most of it', () => {
-    const sampled = bookLemmas.filter(l => numericEvidence(l, kb).kind === 'holds').length
-    expect(sampled / bookLemmas.length).toBeGreaterThan(0.6)
+    const sampled = libraryLemmas.filter(l => numericEvidence(l, kb).kind === 'holds').length
+    expect(sampled / libraryLemmas.length).toBeGreaterThan(0.6)
   })
 })
 
@@ -76,7 +76,7 @@ describe('verdicts', () => {
 
 describe('witnesses', () => {
   it('every book lemma has one: a figure in which all its hypotheses hold', () => {
-    const missing = bookLemmas.filter(l => !numericEvidence(l, kb).witness).map(show)
+    const missing = libraryLemmas.filter(l => !numericEvidence(l, kb).witness).map(show)
     expect(missing).toEqual([])
   })
 

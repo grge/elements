@@ -106,7 +106,7 @@ The clauses form a knowledge base. A predicate's defining clause is read as *if 
 hypotheses can be unfolded into what they mean; everything else is ordinary forward chaining. The
 engine recognises equality and symmetry in the rules by proving them, and uses that to run fast without
 knowing anything about geometry. To draw, the facts are unfolded as the logic unfolds them, and one
-table of relations (`src/geometry/relations.ts`) says what each is to the figure: the leaves become
+table of relations (`src/figure/relations.ts`) says what each is to the figure: the leaves become
 constraints for a planner that finds a ruler-and-compass construction (each point free, sliding on one
 locus, or where two loci meet), and the first drawn fact on each path is what the figure shows. Every
 fact is checked on each frame. Marks come from stated equalities and proven lemmas, in classes merged
@@ -116,10 +116,13 @@ by the forward closure. See [docs/architecture.md](docs/architecture.md).
 
 ```
 src/
-  language/     lexer, parser; book/ holds the bundled book, one page per .geo file (contents.json)
-  kb/           inference: definitions, recognised structure, forward closure, checking
-  geometry/     from facts to figures: the relation table, extraction, the construction planner, the
-                figure and its marks, the numerical fallback
+  library/      the library: one module per .geo file, in the order of contents.json; extra/, the
+                stress test
+  language/     lexer, parser, and the library's loader
+  logic/        inference: definitions, recognised structure, forward closure, checking, modules
+  figure/       from facts to figures: the relation table, extraction, the construction planner, the
+                figure and its marks, numeric evidence, the numerical fallback
+  standing/     verdicts: a proof weighed against figures, and checking a page
   composables/  page state, the knowledge base, the verification worker client
   components/   the code editor and the figure
   views/        the page

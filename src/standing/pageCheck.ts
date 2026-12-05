@@ -10,7 +10,7 @@
  * - A lemma with a written proof has a verdict for each step, then one for itself (checker.ts,
  *   `checkWrittenProof`; constructions on the figures, constructionStep.ts).
  * - Every lemma is checked with the page's rules (on a book page, the whole book's), as the tests check
- *   it; the search runs in strata (kb/modules.ts), so a lemma's own modules come first.
+ *   it; the search runs in strata (logic/modules.ts), so a lemma's own modules come first.
  * - A written proof cites only lemmas above it, so that citations cannot go round in a circle: a book
  *   lemma, the book's lemmas before it; any other, the book's and the page's own found ✓ above it.
  * - A lemma once found ✓ keeps its proof (`KeptProofs`); a later check replays it before it searches.
@@ -20,14 +20,14 @@
  */
 
 import { parseSource, type Lemma, type Predicate, type Rule } from '../language/parser'
-import { buildRuntimeState } from '../kb/runtime'
-import { KnowledgeBase } from '../kb/inference'
-import { checkByReplay, checkGroundQuery, checkLemma, checkWrittenProof } from '../kb/checker'
-import { showRule } from '../kb/rules'
-import type { Proof } from '../kb/proof'
-import { bookLemmas } from '../language/bookLemmas'
-import { checkConstruction } from './constructionStep'
-import { numericEvidence, type Evidence } from './evidence'
+import { buildRuntimeState } from '../logic/runtime'
+import { KnowledgeBase } from '../logic/inference'
+import { checkByReplay, checkGroundQuery, checkLemma, checkWrittenProof } from '../logic/checker'
+import { showRule } from '../logic/rules'
+import type { Proof } from '../logic/proof'
+import { libraryLemmas } from '../language/libraryLemmas'
+import { checkConstruction } from '../figure/constructionStep'
+import { numericEvidence, type Evidence } from '../figure/evidence'
 import { verdict, writtenVerdicts, type Verdict } from './verdict'
 
 export interface PageCheckRequest {
@@ -66,7 +66,7 @@ const lemmaKey = (l: Lemma) =>
 
 /** Each book lemma's place in the book, by its text (the first, if two are written alike). */
 const bookPlace = new Map<string, number>()
-bookLemmas.forEach((l, i) => { if (!bookPlace.has(lemmaKey(l))) bookPlace.set(lemmaKey(l), i) })
+libraryLemmas.forEach((l, i) => { if (!bookPlace.has(lemmaKey(l))) bookPlace.set(lemmaKey(l), i) })
 
 /** Check every `?` line of the page, calling `emit` with each verdict as it is decided. */
 export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (mark: PageMark) => void): void {
@@ -79,7 +79,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   const pageCitable: Lemma[] = []
   const citableFor = (lemma: Lemma) => {
     const place = bookPlace.get(lemmaKey(lemma))
-    return place !== undefined ? bookLemmas.slice(0, place) : [...bookLemmas, ...pageCitable]
+    return place !== undefined ? libraryLemmas.slice(0, place) : [...libraryLemmas, ...pageCitable]
   }
 
   for (const item of parsed) {

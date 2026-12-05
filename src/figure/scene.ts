@@ -10,7 +10,7 @@ import { factKey } from './extraction'
 import { RELATIONS } from './relations'
 import type { MarkSource } from './marks'
 import type { RenderTransform } from './view'
-import type { GroundPredicate } from '../kb/inference'
+import type { GroundPredicate } from '../logic/inference'
 
 type Point = [number, number]
 

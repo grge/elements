@@ -4,12 +4,12 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { vocabulary } from '../src/geometry/vocabulary'
+import { KnowledgeBase } from '../src/logic/inference'
+import { vocabulary } from '../src/figure/vocabulary'
 import { layoutWordGraph, SIZES } from '../src/components/wordGraphLayout'
-import { bookRules } from './book'
+import { libraryRules } from './library'
 
-const rows = vocabulary(new KnowledgeBase(bookRules))
+const rows = vocabulary(new KnowledgeBase(libraryRules))
 const lane = (name: string) => ['eq-point', 'eq-lines', 'between', 'collinear', 'distinct', 'circle', 'vesica', 'eq-triangle'].includes(name) ? 'one' : 'two'
 const layout = layoutWordGraph(rows.map((r, i) => ({ id: r.name, lane: lane(r.name), order: i, dependsOn: r.dependsOn })), ['one', 'two'])
 

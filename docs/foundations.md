@@ -504,7 +504,7 @@ the book.
   earlier words: equal ratios give `eq-lines`, and the intercept converse gives `parallel`. Then its
   ratio rules, wide and many in a figure of squares, parallels and right angles, take 42k of 70k
   derivations and spend the budget of work. Before sides it squeezed through (39.5k).
-  - It was left out of the suite as over budget (`tests/book.ts`, `overBudget`), not checked with
+  - It was left out of the suite as over budget (`tests/library.ts`, `overBudget`), not checked with
     fewer rules. Chapter scoping is not the fix.
   - Most of it was `inside`. Angle addition mentioned it, which put it on a cycle through `triangle`,
     so it was not read as a definition: its facts were stored and its clause fired. Said by its
@@ -771,8 +771,8 @@ the same way, but a book of theory modules would have. The key now includes the 
 
 November 2026. The seven chapter files became eighteen pages, cut from the old files by line range so
 that every comment travels with its clause (rules and lemmas unchanged, checked clause for clause).
-`book/contents.json` lists them in order; it is the book's list of modules and its table of contents,
-and `language/book.ts` reads it for the app, the tests, the bench and the scripts.
+`library/contents.json` lists them in order; it is the book's list of modules and its table of contents,
+and `language/library.ts` reads it for the app, the tests, the bench and the scripts.
 
 | Page | Owns | Kind |
 |---|---|---|
@@ -939,14 +939,14 @@ December 2026, step 7's first half, as decided in November (*Theory modules: a f
 lists the modules it includes, and a listed module that uses an unlisted one is an error.
 
 **What was built.**
-- **Books in the contents.** `book/contents.json` has `books`, each a list of pages. The Euclidean
-  book is every page (`books.euclid`, language/book.ts). The first other book is `neutral`:
+- **Books in the contents.** `library/contents.json` has `books`, each a list of pages. The Euclidean
+  book is every page (`books.euclid`, language/library.ts). The first other book is `neutral`:
   points-and-lines, order, pasch, length, circles, angle, angle-constructions and direction. That is
   Euclid I.1–I.28 with order, what the hyperbolic plane shares.
 - **A book's list is checked** (`unlistedUses`, modules.ts). A listed module using one the list leaves
   out is reported with what it misses. The test leaves length out of the neutral book and gets angle,
   circles and angle-constructions back.
-- **`scripts/books.ts [book]`** replaces the prototype `without.ts`. It checks every lemma of the whole
+- **`scripts/theories.ts [book]`** replaces the prototype `without.ts`. It checks every lemma of the whole
   book that the book can state, with the book's rules alone, as pages check (distinct names where the
   plain search falls short).
   - It reads the definitions of every construction page whose modules the book has. Definitions
@@ -981,7 +981,7 @@ step* are done: the `false` option reverted, and the narrow experiment.
 1. **The strata spike:** done (*Modules and strata: the spike*). Goal first pays: a third less work
    on the book, and the first build's full side rules affordable when Pasch's pieces are a module
    owning no words. Strata go ahead, goal first.
-2. **The module analysis as a tool:** done (`src/kb/modules.ts`, `scripts/modules.ts`,
+2. **The module analysis as a tool:** done (`src/logic/modules.ts`, `scripts/modules.ts`,
    `tests/modules.test.ts`). The book has no problems, and every module uses only earlier files.
 3. **Strata in the engine, goal first:** done. In both engines, through `saturate()`, so the
    checker, the pages and the marks use them. Same verdicts, a third less work, and the suite takes

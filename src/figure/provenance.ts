@@ -7,8 +7,8 @@
  *   ab = bc (proven, of eq-triangle a b c) = ac (proven, of eq-triangle a b c)
  */
 
-import type { GroundPredicate } from '../kb/inference'
-import { displayName } from '../kb/names'
+import type { GroundPredicate } from '../logic/inference'
+import { displayName } from '../logic/names'
 import type { DrawableFact } from './extraction'
 import type { Figure } from './figure'
 import type { MarkClass, MarkSource } from './marks'

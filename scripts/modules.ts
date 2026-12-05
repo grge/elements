@@ -1,15 +1,15 @@
 /**
- * The book's modules (src/kb/modules.ts): which words each owns, which modules it uses, the rules that
+ * The book's modules (src/logic/modules.ts): which words each owns, which modules it uses, the rules that
  * cross into another module's words, and any problems (a word with two homes or none, a cycle).
  *
  *   npx vite-node scripts/modules.ts [--crossings]
  */
 
-import { KnowledgeBase } from '../src/kb/inference'
-import { showProblem } from '../src/kb/modules'
-import { modulesOf, prepare } from '../src/kb/saturate'
-import { showRule } from '../src/kb/rules'
-import { bookRules as rules } from '../tests/book'
+import { KnowledgeBase } from '../src/logic/inference'
+import { showProblem } from '../src/logic/modules'
+import { modulesOf, prepare } from '../src/logic/saturate'
+import { showRule } from '../src/logic/rules'
+import { libraryRules as rules } from '../tests/library'
 
 const kb = new KnowledgeBase(rules), prep = prepare(kb)
 const a = modulesOf(kb)

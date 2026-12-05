@@ -3,7 +3,7 @@
 # Euclid's sixth book, with the theory of proportion of his fifth behind it: a-b is to c-d as e-f is
 # to g-h. Equal ratios are an equivalence on pairs of segments, and more: a ratio is a difference of
 # lengths' logarithms, as a turn is a difference of lines' directions, and the engine recognises it
-# from the rules below as it recognised turns (kb/structure.ts), so ratios are multiplied and divided
+# from the rules below as it recognised turns (logic/structure.ts), so ratios are multiplied and divided
 # by the same solver. The bridge from direction to ratio is the intercept theorem (VI.2), taken here as
 # an axiom, as Euclid's proof of it needs areas compared by his fifth book; and similar triangles are
 # said by turns, which, as in a circle, need no sides.

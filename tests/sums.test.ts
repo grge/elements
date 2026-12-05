@@ -5,15 +5,15 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
-import { analyseStructure } from '../src/kb/structure'
-import { checkLemma } from '../src/kb/checker'
+import { KnowledgeBase } from '../src/logic/inference'
+import { analyseStructure } from '../src/logic/structure'
+import { checkLemma } from '../src/logic/checker'
 import { parseLemmas } from '../src/language/parser'
-import { bookRules } from './book'
-import { holds } from '../src/geometry/relations'
-import { numericEvidence } from '../src/geometry/evidence'
+import { libraryRules } from './library'
+import { holds } from '../src/figure/relations'
+import { numericEvidence } from '../src/figure/evidence'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const check = (text: string) => checkLemma(parseLemmas(text)[0], kb, 2_000_000, { distinctNames: true }).result
 
 describe('quadrance is recognised as a sum', () => {
@@ -49,7 +49,7 @@ describe('the plane measures quadrance', () => {
   })
 
   it('so the Pythagoras bridge is checked on figures, as every rule can be', () => {
-    const r = bookRules.find(r => r.head.name === 'quad-sum' && r.body.some(b => b.name === 'eq-angle'))!
+    const r = libraryRules.find(r => r.head.name === 'quad-sum' && r.body.some(b => b.name === 'eq-angle'))!
     expect(numericEvidence({ head: r.head, hypotheses: r.body }, kb, 30).kind).toBe('holds')
   })
 })

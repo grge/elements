@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
+import { KnowledgeBase } from '../src/logic/inference'
 import { computeThumbnail } from '../src/composables/useThumbnails'
-import { buildScene } from '../src/geometry/scene'
-import { computeRenderTransform } from '../src/geometry/view'
-import { bookRules } from './book'
+import { buildScene } from '../src/figure/scene'
+import { computeRenderTransform } from '../src/figure/view'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 describe('contents thumbnails', () => {
   it('draws every construction in chapter 1', () => {

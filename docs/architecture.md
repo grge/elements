@@ -6,7 +6,7 @@ see [design.md](design.md). For what it is for and where it is going, see the [R
 the target layout, which the roadmap's first phase moves to, is in [map.md](map.md).
 
 ```
- the book (src/language/book/*.geo, in the order of contents.json) · user clauses · the text on the page
+ the library (src/library/*.geo, in the order of contents.json) · user clauses · the text on the page
                          │  parse (src/language)
                          ▼
                    KnowledgeBase ── definitions.ts   which clause defines each predicate (iff)
@@ -24,27 +24,31 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 
 | Path | What it is |
 |------|------------|
-| `src/language/` | Lexer and parser; `book/`, the bundled book, one chapter per `.geo` file; `extra/`, chapters after the book that are not part of it (the stress test), whose lemmas are checked on their pages but never taken as proven for marks |
-| `src/kb/inference.ts` | `KnowledgeBase`, `unfoldTree` and `unfold`, and `forwardClosure` (the plain reference engine) |
-| `src/kb/definitions.ts` | Recognises which clause, if any, defines each predicate |
-| `src/kb/structure.ts` | Proves which predicates are equivalences, admit substitution, are symmetric, are differences or sums, or are an equivalence's flip |
-| `src/kb/saturate.ts` | The fast forward closure used for checking, built on that structure, with a solver for differences |
-| `src/kb/lattice.ts` | Integer combinations of linear equations: the solver for differences (turns) and sums (quadrances) |
-| `src/kb/modules.ts` | Modules: each book file is one. Which module owns each word, which modules use which, and the rules that cross; strata worked out from them |
-| `src/kb/checker.ts` | Checks a lemma or ground query: unfold, saturate, look for the goal |
-| `src/kb/runtime.ts`, `configuration.ts` | A page's runtime: the knowledge base extended with its rules, and its ground facts |
-| `src/kb/names.ts`, `rules.ts` | Fresh names for auxiliary objects; rule printing, fingerprints, a small cache |
-| `src/geometry/relations.ts` | The relation table: what each relation the figure knows is to the model, the checks and the evidence |
-| `src/geometry/extraction.ts` | From facts to constraints, what is drawn and what is unread |
-| `src/geometry/figure.ts` | What the figure draws through the points: lines, circles, and its marks |
-| `src/geometry/marks.ts` | Ticks and arcs: equalities stated or proven by ✓ lemmas, in classes with their chains |
-| `src/geometry/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
-| `src/geometry/construction.ts` | The ruler-and-compass planner, executor and dragging |
-| `src/geometry/solver.ts` | Numerical fallback for figures with no construction, on the planner's model |
-| `src/geometry/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
-| `src/geometry/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
-| `src/geometry/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the relation table, its definition, or its rules (the contents' index) |
-| `src/geometry/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
+| `src/library/` | The library: one module per `.geo` file, in the order of `contents.json`, which also names the neutral theory; `extra/`, modules outside the order (the stress test), whose lemmas are checked on their pages but never taken as proven for marks |
+| `src/language/` | Lexer and parser; `library.ts`, the one loader of the library (its modules in order, the modules in `extra/`, named theories); `libraryLemmas.ts`, the library's lemmas for the checking worker |
+| `src/logic/inference.ts` | `KnowledgeBase`, `unfoldTree` and `unfold`, and `forwardClosure` (the plain reference engine) |
+| `src/logic/definitions.ts` | Recognises which clause, if any, defines each predicate |
+| `src/logic/structure.ts` | Proves which predicates are equivalences, admit substitution, are symmetric, are differences or sums, or are an equivalence's flip |
+| `src/logic/saturate.ts` | The fast forward closure used for checking, built on that structure, with a solver for differences |
+| `src/logic/lattice.ts` | Integer combinations of linear equations: the solver for differences (turns) and sums (quadrances) |
+| `src/logic/modules.ts` | Modules: each library file is one. Which module owns each word, which modules use which, and the rules that cross; strata worked out from them |
+| `src/logic/checker.ts` | Checks a lemma or ground query: unfold, saturate, look for the goal |
+| `src/logic/runtime.ts`, `configuration.ts` | A page's runtime: the knowledge base extended with its rules, and its ground facts |
+| `src/logic/names.ts`, `rules.ts` | Fresh names for auxiliary objects; rule printing, fingerprints, a small cache |
+| `src/figure/relations.ts` | The relation table: what each relation the figure knows is to the model, the checks and the evidence |
+| `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
+| `src/figure/figure.ts` | What the figure draws through the points: lines, circles, and its marks |
+| `src/figure/marks.ts` | Ticks and arcs: equalities stated or proven by ✓ lemmas, in classes with their chains |
+| `src/figure/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
+| `src/figure/construction.ts` | The ruler-and-compass planner, executor and dragging |
+| `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model |
+| `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
+| `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
+| `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the relation table, its definition, or its rules (the contents' index) |
+| `src/figure/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses |
+| `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
+| `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
+| `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
 | `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (page state), `useVerification` (talks to the checking worker), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
 | `src/components/` | `CodeEditor` (CodeMirror), `GeometryDiagram` (the figure), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
 | `src/views/PageView.vue` | The page: masthead, source, figure, contents, themes |
@@ -53,9 +57,9 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 
 ## The knowledge base
 
-The knowledge base is the book (its pages, one `.geo` file each in `src/language/book/`, in the order
-of `book/contents.json`, read by `language/book.ts`; see [book.md](book.md)) plus the user's own
-clauses, kept in the browser. Each page is a module (`kb/modules.ts`): a page of axioms, or of
+The knowledge base is the book (its pages, one `.geo` file each in `src/library/`, in the order
+of `library/contents.json`, read by `language/library.ts`; see [book.md](book.md)) plus the user's own
+clauses, kept in the browser. Each page is a module (`logic/modules.ts`): a page of axioms, or of
 constructions and propositions. Logically it is one set of clauses; the modules schedule searches in
 strata. On a predicate's page the app shows its clauses and the propositions about it: a lemma belongs
 to the predicate it mentions that is defined latest in the book, and a predicate to the page that first
@@ -233,13 +237,13 @@ It is skipped for heads that are defined or answered by a solver.
   then under the convention; each construction (a step naming new points) through a callback, so the
   logic stays free of figures. A construction must not name a point of the claim, and its facts
   naming only points above must be shown. The page answers the rest with `checkConstruction`
-  (`geometry/constructionStep.ts`): the step is planned after the figure above it, that figure's
+  (`figure/constructionStep.ts`): the step is planned after the figure above it, that figure's
   steps kept (`after`), and checked for four things: conservative (every equation it adds places a
   new point); determined or freely chosen; apart from every other point (only then covered by the
   convention); existing always (`locusAlwaysExists`) or only as witnessed. A figure with no sample names the point the new one falls on, where it can.
   `writtenVerdicts` (verdict.ts) turns the result into marks: one per step (a construction's says
   what it constructs, under its ✓), and the lemma's, unproven while any step is not shown.
-  A step may cite lemmas (`lemmas`: the book's, `language/bookLemmas.ts`, and the page's ✓ lemmas
+  A step may cite lemmas (`lemmas`: the book's, `language/libraryLemmas.ts`, and the page's ✓ lemmas
   above): each joins that step's search as a rule over primitives, its hypotheses unfolded, only for
   a step whose predicate it concludes (`citable`, `withCited`); `citedLemma` names it in the proof.
 
@@ -331,13 +335,13 @@ What it cannot do: case splits. Facts that need one can be stated with a `distin
 (the order of marched points holds once the first step is non-zero), and are on the
 [roadmap](roadmap.md).
 
-**Numeric evidence** (`geometry/evidence.ts`) weighs every lemma against figures. Its hypotheses are
+**Numeric evidence** (`figure/evidence.ts`) weighs every lemma against figures. Its hypotheses are
 extracted and planned like any figure; about two dozen well-spread configurations are sampled, and the
 head, extracted too, is measured on each with the relation table's `holds`. The first sample in which
 every hypothesis holds with a margin (distinct points at least a thousandth of the figure apart, a
 triangle at least a thousandth of its square in area) is the witness. The samples choose their branches
 by the same search as a page's (below). The relation table's `holds` also measures
-`eq-point`, a relation the figure can evaluate but not impose). The verdict (`geometry/verdict.ts`, above both
+`eq-point`, a relation the figure can evaluate but not impose). The verdict (`standing/verdict.ts`, above both
 the logic and the figures) combines the two: ✓ derived, with the hypotheses witnessed or searched to the
 end; ⊥ vacuous; ✗ not derived and refuted by a sampled figure (false); ? not derived, with the
 reason saying whether it held in every sample (probably true), whether the search ran out of budget,
@@ -347,7 +351,7 @@ distinct points, so a lemma false only when two points coincide holds in every s
 as it should be. The whole book samples, at about 6 ms a lemma.
 
 The page checks its `?` lines in a web worker (`useVerification` → `lemmaCheckWorker`), so typing never
-blocks. The checking itself is `geometry/pageCheck.ts` (`checkPage`), which the worker runs and the
+blocks. The checking itself is `standing/pageCheck.ts` (`checkPage`), which the worker runs and the
 tests call: evidence, then replay or search, written proofs, citations. Every lemma is checked with
 the whole knowledge base, as the book's tests check it, in strata (*Searches run in strata*), so a
 lemma's own modules come first. A page's clauses join the knowledge base only where they are new

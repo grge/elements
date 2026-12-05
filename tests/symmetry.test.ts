@@ -5,14 +5,14 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase, unfold } from '../src/kb/inference'
-import { prepare, saturate } from '../src/kb/saturate'
-import { FreshNames } from '../src/kb/names'
+import { KnowledgeBase, unfold } from '../src/logic/inference'
+import { prepare, saturate } from '../src/logic/saturate'
+import { FreshNames } from '../src/logic/names'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { ruleSymmetries } from '../src/kb/symmetry'
-import { bookRules } from './book'
+import { ruleSymmetries } from '../src/logic/symmetry'
+import { libraryRules } from './library'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const st = prepare(kb).structure
 
 describe("a rule's symmetries", () => {

@@ -4,23 +4,22 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
+import { KnowledgeBase } from '../src/logic/inference'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { drawFigure } from '../src/geometry/figure'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { computeRenderTransform } from '../src/geometry/view'
-import { buildScene } from '../src/geometry/scene'
-import { turn, type Point } from '../src/geometry/measure'
-import { holds } from '../src/geometry/relations'
-import { analyseStructure } from '../src/kb/structure'
-import { bookRules } from './book'
-import { checkLemma } from '../src/kb/checker'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { drawFigure } from '../src/figure/figure'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { computeRenderTransform } from '../src/figure/view'
+import { buildScene } from '../src/figure/scene'
+import { turn, type Point } from '../src/figure/measure'
+import { holds } from '../src/figure/relations'
+import { analyseStructure } from '../src/logic/structure'
+import { extra, libraryRules } from './library'
+import { checkLemma } from '../src/logic/checker'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { readFileSync } from 'node:fs'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 const deg = Math.PI / 180
 
 describe('the turn between two lines', () => {
@@ -54,7 +53,7 @@ describe('turns in the book', () => {
     // the solver: lines that turn by nothing run the same way (the difference's faithful rule).
     // Definitions only say what a word is (a figure that has a turn in it): not conclusions.
     const defined = new Set([...kb.definitions()].filter(([, d]) => d.kind === 'definition').map(([n]) => n))
-    const from = new Set(bookRules.filter(r => !defined.has(r.head.name) && r.body.some(b => b.name === 'eq-turn' || b.name === 'cyclic')).map(r => r.head.name))
+    const from = new Set(libraryRules.filter(r => !defined.has(r.head.name) && r.body.some(b => b.name === 'eq-turn' || b.name === 'cyclic')).map(r => r.head.name))
     expect([...from].sort()).toEqual(['cyclic', 'eq-lines', 'eq-ratio', 'eq-turn', 'parallel', 'quad-sum'])
     expect(analyseStructure(kb.allRules()).differences.get('eq-turn')?.faithful?.head.name).toBe('parallel')
   })
@@ -71,7 +70,7 @@ describe('a pair of one point has no turn', () => {
   })
 
   it('so the altitudes figure does not make the angle at a corner right (it once did)', () => {
-    const rules = [...bookRules, ...parseRules(readFileSync(new URL('../src/language/extra/beyond.geo', import.meta.url), 'utf8'))]
+    const rules = [...libraryRules, ...parseRules(extra.find(m => m.id === 'beyond')!.source)]
     const [corner] = parseLemmas('? eq-turn a b a c a c a b: altitudes a b c d e h f')
     expect(checkLemma(corner, new KnowledgeBase(rules), 2_000_000, { distinctNames: true }).result).not.toBe('verified')
   })

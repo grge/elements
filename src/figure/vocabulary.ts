@@ -15,8 +15,8 @@
  * the system does, not what it might.
  */
 
-import type { KnowledgeBase } from '../kb/inference'
-import { analyseStructure } from '../kb/structure'
+import type { KnowledgeBase } from '../logic/inference'
+import { analyseStructure } from '../logic/structure'
 import { extract } from './extraction'
 import { RELATIONS, relationOf } from './relations'
 

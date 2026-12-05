@@ -1,5 +1,5 @@
 /**
- * Marks merged by the forward closure (geometry/marks.ts), computed in a worker. While the closure is
+ * Marks merged by the forward closure (figure/marks.ts), computed in a worker. While the closure is
  * pending, a figure draws only the classes of marks that cannot change (`settledClasses`), so it never
  * shows an arc it will take back; the rest appear when the answer arrives.
  *
@@ -9,14 +9,14 @@
  * waits behind the contents' thumbnails.
  */
 
-import type { KnowledgeBase, GroundPredicate } from '../kb/inference'
+import type { KnowledgeBase, GroundPredicate } from '../logic/inference'
 import type { Rule } from '../language/parser'
-import { fingerprint } from '../kb/rules'
-import type { Extraction } from '../geometry/extraction'
-import type { Figure } from '../geometry/figure'
-import { closureQueries, mergeByClosure, settledClasses } from '../geometry/marks'
-import { RELATIONS } from '../geometry/relations'
-import { assumedOf } from '../geometry/closure'
+import { fingerprint } from '../logic/rules'
+import type { Extraction } from '../figure/extraction'
+import type { Figure } from '../figure/figure'
+import { closureQueries, mergeByClosure, settledClasses } from '../figure/marks'
+import { RELATIONS } from '../figure/relations'
+import { assumedOf } from '../figure/closure'
 
 /** Mark relations on one block (`right`, of an angle): asked of each class of marks. */
 const PROPERTIES = [...RELATIONS.values()].flatMap(r => r.mark && r.propertyOf ? [{ name: r.name, of: r.propertyOf }] : [])

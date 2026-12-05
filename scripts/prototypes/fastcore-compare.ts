@@ -10,11 +10,11 @@
  *   npx vite-node scripts/prototypes/fastcore-compare.ts [part of a lemma] [--full-work=N] [--goal-work=N] [--no-full]
  */
 import { parseLemmas, parseRules, type Lemma } from '../../src/language/parser'
-import { KnowledgeBase, unfold, type GroundPredicate } from '../../src/kb/inference'
-import { FreshNames } from '../../src/kb/names'
-import { Saturation, prepare, relevant } from '../../src/kb/saturate'
+import { KnowledgeBase, unfold, type GroundPredicate } from '../../src/logic/inference'
+import { FreshNames } from '../../src/logic/names'
+import { Saturation, prepare, relevant } from '../../src/logic/saturate'
 import { Core } from './fastcore'
-import { pages } from '../../tests/book'
+import { library as pages } from '../../tests/library'
 
 // The pages that were chapters 1 to 4 (points and lines to quadrance), in the book's order.
 const first = pages.slice(0, pages.findIndex(p => p.id === 'quadrance') + 1)

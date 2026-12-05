@@ -4,13 +4,13 @@
  * every sample is probably true; derived yet failing in a sample is an alarm (a false axiom or a bug).
  * Derived, with hypotheses neither witnessed by a figure nor searched to the end, is not a ✓.
  *
- * It weighs a proof against figures, so it sits above both the logic (kb/) and the figures; the
+ * It weighs a proof against figures, so it sits above both the logic (logic/) and the figures (figure/); the
  * editor shows it.
  */
 
-import type { CheckResponse, StepResult, WrittenCheck } from '../kb/checker'
-import { displayName } from '../kb/names'
-import type { Evidence } from './evidence'
+import type { CheckResponse, StepResult, WrittenCheck } from '../logic/checker'
+import { displayName } from '../logic/names'
+import type { Evidence } from '../figure/evidence'
 
 /**
  * verified ✓ proven; vacuous ⊥ the hypotheses contradict each other; false ✗ a sampled figure refutes

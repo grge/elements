@@ -11,7 +11,7 @@
  * are counted in all, and those that added a fact (searches by `Saturation`; a written proof's run on
  * the core, and are not counted). `--witness` checks as the app does: a figure of the
  * hypotheses (evidence.ts) shows them consistent, and the search for `false` runs only without one.
- * Every lemma is checked with the whole book's rules, as the tests and the pages check it. Searches run in strata, as saturate() runs them (kb/modules.ts):
+ * Every lemma is checked with the whole book's rules, as the tests and the pages check it. Searches run in strata, as saturate() runs them (logic/modules.ts):
  * `--one-level` runs each as one search, for comparison. `--json` prints a line per lemma.
  *
  * Pages plans and realises each defined predicate's signature as its page does, and times the closure
@@ -20,22 +20,22 @@
  * Times vary by a tenth or so between runs; counts do not.
  */
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { KnowledgeBase, unfold, type GroundPredicate } from '../src/kb/inference'
-import { Saturation, prepare, relevant, strata } from '../src/kb/saturate'
-import { lemmasOf } from '../src/language/book'
-import { pages as book, bookRules } from '../tests/book'
-import { FreshNames } from '../src/kb/names'
-import { extract } from '../src/geometry/extraction'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { drawFigure } from '../src/geometry/figure'
-import { closureQueries } from '../src/geometry/marks'
-import { closureAnswers, assumedOf } from '../src/geometry/closure'
-import { RELATIONS } from '../src/geometry/relations'
-import { numericEvidence } from '../src/geometry/evidence'
-import { checkWrittenProof } from '../src/kb/checker'
-import { checkConstruction } from '../src/geometry/constructionStep'
+import { KnowledgeBase, unfold, type GroundPredicate } from '../src/logic/inference'
+import { Saturation, prepare, relevant, strata } from '../src/logic/saturate'
+import { lemmasOf } from '../src/language/library'
+import { library as book, libraryRules } from '../tests/library'
+import { FreshNames } from '../src/logic/names'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { drawFigure } from '../src/figure/figure'
+import { closureQueries } from '../src/figure/marks'
+import { closureAnswers, assumedOf } from '../src/figure/closure'
+import { RELATIONS } from '../src/figure/relations'
+import { numericEvidence } from '../src/figure/evidence'
+import { checkWrittenProof } from '../src/logic/checker'
+import { checkConstruction } from '../src/figure/constructionStep'
 
-// Each file a module (kb/modules.ts), as the app loads the book.
+// Each file a module (logic/modules.ts), as the app loads the library.
 const args = process.argv.slice(2)
 
 const flag = (name: string) => args.includes(name)
@@ -81,7 +81,7 @@ function writtenFrom(kb: KnowledgeBase, lemma: Lemma) {
 
 function checking() {
   const rows: { page: number; goalMs: number; falseMs: number; witnessMs: number; witnessed: boolean; exhausted: boolean; derived: number; added: number; proved: boolean }[] = []
-  const kb = new KnowledgeBase(bookRules)
+  const kb = new KnowledgeBase(libraryRules)
   prepare(kb) // the structure analysis, once, outside the timings
   book.forEach((page, index) => {
     for (const lemma of parseLemmas(page.source)) {
@@ -121,7 +121,7 @@ function checking() {
 }
 
 function pages() {
-  const kb = new KnowledgeBase(bookRules)
+  const kb = new KnowledgeBase(libraryRules)
   const lemmas = lemmasOf(book)
   const properties = [...RELATIONS.values()].flatMap(r => r.mark && typeof r.arity === 'number' ? [{ name: r.name, arity: r.arity }] : [])
   console.log('page                        points  plan     realise  figure        marks closure')

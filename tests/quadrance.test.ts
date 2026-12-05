@@ -6,17 +6,17 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { KnowledgeBase } from '../src/kb/inference'
+import { KnowledgeBase } from '../src/logic/inference'
 import { parseSource } from '../src/language/parser'
-import { buildRuntimeState } from '../src/kb/runtime'
-import { extract } from '../src/geometry/extraction'
-import { buildModel, plan, realise } from '../src/geometry/construction'
-import { holds } from '../src/geometry/relations'
-import { bookRules } from './book'
-import { numericEvidence } from '../src/geometry/evidence'
+import { buildRuntimeState } from '../src/logic/runtime'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan, realise } from '../src/figure/construction'
+import { holds } from '../src/figure/relations'
+import { libraryRules } from './library'
+import { numericEvidence } from '../src/figure/evidence'
 import { parseLemmas } from '../src/language/parser'
 
-const kb = new KnowledgeBase(bookRules)
+const kb = new KnowledgeBase(libraryRules)
 
 const drawn = (text: string, free?: string[]) => {
   const rt = buildRuntimeState(kb, parseSource(text))

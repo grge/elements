@@ -1,5 +1,5 @@
 {
-  "pages": [
+  "modules": [
     "points-and-lines",
     "order",
     "pasch",
@@ -20,7 +20,7 @@
     "proportion",
     "regular-figures"
   ],
-  "books": {
+  "theories": {
     "neutral": [
       "points-and-lines",
       "order",
