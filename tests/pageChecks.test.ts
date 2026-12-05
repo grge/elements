@@ -131,3 +131,16 @@ describe('a book lemma on its page', () => {
     expect(marks.every(m => m.type === 'verified'), JSON.stringify(marks.map(m => [m.line, m.type]))).toBe(true)
   })
 }, 600_000)
+
+describe('an axiom on a page as written', () => {
+  it('marks its figure with its conclusion: triangles on one base between parallels, hatched alike (I.37)', async () => {
+    const { settings } = await import('../src/composables/useSettings')
+    ws.openPage('shear')
+    ws.setReadingLine(ws.text.value.split('\n').findIndex(l => l.startsWith('eq-area a b c a b d: parallel a b c d')))
+    const area = () => ws.figure.value?.marks.find(m => m.name === 'eq-area')
+    expect(area()?.members.map(m => m.points.join(''))).toEqual(['abc', 'abd'])
+    // In the disk the shear does not hold: the axiom says nothing there, and marks nothing.
+    settings.plane = 'hyperbolic'
+    try { expect(area()).toBeUndefined() } finally { settings.plane = 'euclidean' }
+  })
+})

@@ -264,17 +264,33 @@ export function useWorkspace() {
     if (!same) verifiedLines.value = next
   }
   /** Lemmas whose marks the figure takes: the book's, and the page's own that check. */
+  /**
+   * On a page as written, the axiom being read, as a lemma: its conclusion from its conditions. It marks
+   * the figure of its conditions as a ✓ lemma would (triangles between parallels hatched alike), in a
+   * plane whose theory has its module: in one that does not, it says nothing true there.
+   */
+  const axiomRead = computed<Lemma | null>(() => {
+    const item = drawnClause.value
+    if (mode.value !== 'page' || item?.kind !== 'rule' || item.rule.head.name === 'false') return null
+    const status = kb.value.definitions().get(item.rule.head.name)
+    if (status?.kind === 'definition' && showRule(status.clause) === showRule(item.rule)) return null
+    const th = theory.value
+    if (th !== null && !th.has(selectedNamespace.value)) return null
+    return { head: item.rule.head, hypotheses: item.rule.body }
+  })
   const provenLemmas = computed<Lemma[]>(() => {
     const own = 'items' in parsed.value
       ? parsed.value.items.flatMap(i => i.kind === 'lemma' && verifiedLines.value.has((i.sourceRef?.startLine ?? 1) - 1) ? [i.lemma] : [])
       : []
     // In a plane other than the Euclidean, only the library's lemmas whose proofs rest within its theory.
-    return [...lemmasIn(libraryLemmas, theory.value), ...own]
+    return [...lemmasIn(libraryLemmas, theory.value), ...own, ...(axiomRead.value ? [axiomRead.value] : [])]
   })
 
   /** The page's own `?` lines, checked or not: what it says, so which relations are in play. */
-  const statement = computed<Lemma[]>(() =>
-    'items' in parsed.value ? parsed.value.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []) : [])
+  const statement = computed<Lemma[]>(() => [
+    ...('items' in parsed.value ? parsed.value.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []) : []),
+    ...(axiomRead.value ? [axiomRead.value] : []),
+  ])
 
   // What the figure draws. Never throw from here: the page renders from this, and a render error
   // tears down the whole page in production, editor included, which loses focus mid-typing.
