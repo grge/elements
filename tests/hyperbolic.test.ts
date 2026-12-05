@@ -13,6 +13,9 @@ import type { Point } from '../src/planes/plane'
 import { KnowledgeBase } from '../src/logic/inference'
 import { extract } from '../src/figure/extraction'
 import { buildModel, plan, realise } from '../src/figure/planner'
+import { drawFigure } from '../src/figure/figure'
+import { arcPath, buildScene, strokeLength } from '../src/figure/scene'
+import { computeRenderTransform } from '../src/figure/view'
 import { theories } from '../src/language/library'
 import { libraryRules } from './library'
 
@@ -187,4 +190,41 @@ describe('the neutral words\' figures in the disk', () => {
       for (const f of x.constraints) expect(holds(f, r.drawing.coords, measures), `${f.name} ${f.args.join(' ')}`).toBe(true)
     })
   }
+})
+
+describe('the disk on the page', () => {
+  const kb = new KnowledgeBase(libraryRules)
+  const sceneOf = (name: string, plane = PLANES.hyperbolic) => {
+    const def = kb.definitionOf(name)!
+    const x = extract(kb, [{ name, args: def.head.args }])
+    const r = realise(plan(buildModel(x.constraints, def.head.args), { plane }))
+    const figure = drawFigure(kb, x, [])!
+    const t = computeRenderTransform({ coords: r.drawing.coords, energy: 0 }, 400, 400, 30, figure, 0, 0, plane)!
+    return buildScene(figure, r.drawing.coords, t, 400, 400, 7, [], plane)
+  }
+
+  it('shows the rim, whole, and runs every line from rim to rim', () => {
+    const s = sceneOf('circumcentre')
+    const [cx, cy, r] = s.rim!
+    expect(cx - r).toBeGreaterThanOrEqual(0); expect(cx + r).toBeLessThanOrEqual(400)
+    expect(s.lines.length).toBeGreaterThan(0)
+    for (const l of s.lines) for (const i of [0, 2]) close(Math.hypot(l[i] - cx, l[i + 1] - cy), r, 6)
+  })
+
+  it('draws a finite line off a diameter as an arc, with its bulge', () => {
+    const s = sceneOf('circumcentre')
+    expect(s.segments.some(l => l.length === 6 && Math.abs(l[5]) > 1e-6)).toBe(true)
+  })
+
+  it('draws an arc the way the line runs: its path passes through the arc\'s middle', () => {
+    const d = arcPath([0, 0, 2, 0, 0, 0.5])
+    expect(d).toBe(`M 0 0 A ${(1 + 0.25) / 1} ${(1 + 0.25) / 1} 0 0 0 2 0`)
+    expect(strokeLength([0, 0, 2, 0, 0, 1])).toBeCloseTo(Math.PI, 10)   // a half circle of radius 1
+  })
+
+  it('leaves the Euclidean plane as it was: no rim, no arcs', () => {
+    const s = sceneOf('circumcentre', PLANES.euclidean)
+    expect(s.rim).toBeUndefined()
+    expect([...s.lines, ...s.segments].every(l => l.length === 5)).toBe(true)
+  })
 })

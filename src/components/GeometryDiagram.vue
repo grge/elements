@@ -31,10 +31,19 @@
         </pattern>
       </defs>
 
+      <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
+      <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
+
       <g class="ghost" :mask="`url(#${uid}-ghost)`">
-        <line v-for="(l, i) in scene.lines" :key="`gl${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'lines', i)" />
+        <template v-for="(l, i) in scene.lines" :key="`gl${i}`">
+          <path v-if="l[5]" class="curve" :d="arcPath(l)" :style="look(l[4], 'lines', i)" />
+          <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'lines', i)" />
+        </template>
         <circle v-for="(c, i) in scene.circles" :key="`gc${i}`" :cx="c[0]" :cy="c[1]" :r="c[2]" :style="look(c[3], 'circles', i)" />
-        <line v-for="(l, i) in scene.segments" :key="`gs${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', i)" />
+        <template v-for="(l, i) in scene.segments" :key="`gs${i}`">
+          <path v-if="l[5]" class="curve" :d="arcPath(l)" :style="look(l[4], 'segments', i)" />
+          <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', i)" />
+        </template>
         <line v-for="(l, i) in scene.ticks" :key="`gk${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', scene.meta.ticks[i])" />
         <path v-for="(a, i) in scene.arcs" :key="`ga${i}`" :d="a.d" :style="look(a.level, 'arcs', i)" />
       </g>
@@ -43,9 +52,15 @@
         <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
           :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
         <!-- Keyed by what they are drawn through, so a new element is a new node, and the pen draws it. -->
-        <line v-for="(l, i) in penLines" :key="keys.lines[i]" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'lines', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
+        <template v-for="(l, i) in penLines" :key="keys.lines[i]">
+          <path v-if="l[5]" class="curve" :d="arcPath(l)" :style="inked(look(l[4], 'lines', i), strokeLength(l))" />
+          <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'lines', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
+        </template>
         <circle v-for="(c, i) in scene.circles" :key="keys.circles[i]" :cx="c[0]" :cy="c[1]" :r="c[2]" :style="inked(look(c[3], 'circles', i), 2 * Math.PI * c[2])" />
-        <line v-for="(l, i) in scene.segments" :key="keys.segments[i]" class="segment" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'segments', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
+        <template v-for="(l, i) in scene.segments" :key="keys.segments[i]">
+          <path v-if="l[5]" class="segment curve" :d="arcPath(l)" :style="inked(look(l[4], 'segments', i), strokeLength(l))" />
+          <line v-else class="segment" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="inked(look(l[4], 'segments', i), Math.hypot(l[2] - l[0], l[3] - l[1]))" />
+        </template>
         <line v-for="(l, i) in scene.ticks" :key="`k${i}`" class="tick" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', scene.meta.ticks[i])" />
         <path v-for="(a, i) in scene.arcs" :key="`a${i}`" class="arc" :class="a.kind" :d="a.d" :style="look(a.level, 'arcs', i)" />
         <template v-for="(r, i) in scene.route" :key="`r${i}`">
@@ -59,12 +74,18 @@
       <g v-if="!dragging" class="hits">
         <path v-for="(f, i) in scene.fills" :key="`hf${i}`" class="hit-fill" :d="f.d"
           @pointerenter="hoverElement(scene.meta.fills[i])" @pointerleave="hoverElement(null)" />
-        <line v-for="(l, i) in scene.lines" :key="`hl${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]"
-          @pointerenter="hoverElement({ facts: scene.meta.lines[i], mark: null })" @pointerleave="hoverElement(null)" />
+        <template v-for="(l, i) in scene.lines" :key="`hl${i}`">
+          <path v-if="l[5]" :d="arcPath(l)" @pointerenter="hoverElement({ facts: scene.meta.lines[i], mark: null })" @pointerleave="hoverElement(null)" />
+          <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]"
+            @pointerenter="hoverElement({ facts: scene.meta.lines[i], mark: null })" @pointerleave="hoverElement(null)" />
+        </template>
         <circle v-for="(c, i) in scene.circles" :key="`hc${i}`" :cx="c[0]" :cy="c[1]" :r="c[2]"
           @pointerenter="hoverElement({ facts: scene.meta.circles[i], mark: null })" @pointerleave="hoverElement(null)" />
-        <line v-for="(l, i) in scene.segments" :key="`hs${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]"
-          @pointerenter="hoverElement(scene.meta.segments[i])" @pointerleave="hoverElement(null)" />
+        <template v-for="(l, i) in scene.segments" :key="`hs${i}`">
+          <path v-if="l[5]" :d="arcPath(l)" @pointerenter="hoverElement(scene.meta.segments[i])" @pointerleave="hoverElement(null)" />
+          <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]"
+            @pointerenter="hoverElement(scene.meta.segments[i])" @pointerleave="hoverElement(null)" />
+        </template>
         <path v-for="(a, i) in scene.arcs" :key="`ha${i}`" :d="a.d"
           @pointerenter="hoverElement(scene.meta.arcs[i])" @pointerleave="hoverElement(null)" />
       </g>
@@ -104,7 +125,7 @@ import { solve, type WitnessModel } from '../figure/solver'
 import type { Figure } from '../figure/figure'
 import type { ElementRef } from '../figure/provenance'
 import { computeRenderTransform, screenToWorld, type RenderTransform } from '../figure/view'
-import { buildScene, emphasise, type Emphasis, type Helper } from '../figure/scene'
+import { arcPath, buildScene, emphasise, strokeLength, type Emphasis, type Helper } from '../figure/scene'
 import type { GroundPredicate } from '../logic/inference'
 import {
   execute, drag as dragConstruction, draggable, plan as planConstruction, realise,
@@ -201,7 +222,7 @@ function currentPadding() {
 }
 
 function fit(witness: WitnessModel) {
-  return computeRenderTransform(witness, viewportWidth.value, viewportHeight.value, currentPadding(), props.figure, veilAt.value, props.floor ?? 0)
+  return computeRenderTransform(witness, viewportWidth.value, viewportHeight.value, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane)
 }
 
 // ── how each point can be moved ──
@@ -361,6 +382,7 @@ const keys = computed(() => {
  */
 const penLines = computed(() => (scene.value?.lines ?? []).map(l => clipToView(l)))
 function clipToView(l: number[]): number[] {
+  if (l[5]) return l   // an arc, from rim to rim: within the view already
   const m = 40, [x0, y0, x1, y1] = l, dx = x1 - x0, dy = y1 - y0
   let lo = 0, hi = 1
   for (const [p, q] of [[-dx, x0 + m], [dx, viewportWidth.value + m - x0], [-dy, y0 + m], [dy, viewportHeight.value + m - y0]]) {
@@ -536,7 +558,7 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
 }
 
 /* ── lines and circles ── */
-.crisp line, .crisp > circle {
+.crisp line, .crisp > circle, .crisp path.curve {
   fill: none;
   stroke: var(--dg-ink, #fff);
   stroke-width: var(--dg-stroke, 3);
@@ -550,7 +572,7 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
 
 /* The pen: a new stroke is drawn from one end to the other (its dash, as long as the stroke, slides
    into place). Only on insertion: an element already drawn keeps its node, so it is not redrawn. */
-.crisp.pen line:not(.tick), .crisp.pen > circle {
+.crisp.pen line:not(.tick), .crisp.pen > circle, .crisp.pen path.curve {
   stroke-dasharray: var(--len) var(--len);
   animation: pen var(--pen-ms, 320ms) ease-out both;
 }
@@ -559,7 +581,7 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
   to { stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .crisp.pen line, .crisp.pen > circle { animation: none; stroke-dasharray: none; }
+  .crisp.pen line, .crisp.pen > circle, .crisp.pen path.curve { animation: none; stroke-dasharray: none; }
 }
 
 /* The route: the loci that placed the touched point. Not the figure, so drawn apart: thin, dashed,
@@ -574,7 +596,7 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
 }
 
 /* Behind the text the figure becomes a dotted ghost, like a construction pencilled in. */
-.ghost line, .ghost circle {
+.ghost line, .ghost circle, .ghost path.curve {
   fill: none;
   stroke: var(--dg-ink, #fff);
   stroke-width: 3;
@@ -582,6 +604,9 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
   stroke-dasharray: 0.1 10;
   opacity: 0.45;
 }
+
+/* The rim of the Poincaré disk: the edge of the plane, which no point reaches. Faint and fine. */
+.rim { fill: none; stroke: var(--dg-ink, #fff); stroke-width: 1.2; opacity: 0.35; pointer-events: none; }
 
 /* Triangles of one area: hatched in the ink, light enough that lines read over them. */
 .crisp .fill { stroke: none; transition: opacity 0.15s; }

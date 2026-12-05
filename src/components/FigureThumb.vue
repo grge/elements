@@ -9,9 +9,16 @@
       </defs>
       <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
         :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :opacity="fade(f.level)" />
-      <line v-for="(l, i) in scene.lines" :key="`l${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :opacity="fade(l[4])" />
+      <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
+      <template v-for="(l, i) in scene.lines" :key="`l${i}`">
+        <path v-if="l[5]" :d="arcPath(l)" :opacity="fade(l[4])" />
+        <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :opacity="fade(l[4])" />
+      </template>
       <circle v-for="(c, i) in scene.circles" :key="`c${i}`" :cx="c[0]" :cy="c[1]" :r="c[2]" :opacity="fade(c[3])" />
-      <line v-for="(l, i) in [...scene.segments, ...scene.ticks]" :key="`s${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :opacity="fade(l[4])" />
+      <template v-for="(l, i) in [...scene.segments, ...scene.ticks]" :key="`s${i}`">
+        <path v-if="l[5]" :d="arcPath(l)" :opacity="fade(l[4])" />
+        <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :opacity="fade(l[4])" />
+      </template>
       <path v-for="(a, i) in scene.arcs" :key="`a${i}`" :d="a.d" :opacity="fade(a.level)" />
       <circle v-for="p in scene.points" :key="p.name" class="point" :cx="p.x" :cy="p.y" :r="isAuxiliary(p.name) ? 2 : 2.8" />
     </template>
@@ -25,7 +32,7 @@ import { computed, useId } from 'vue'
 /** Deeper levels fainter, as on the page (thumbnails are too small for thinner). */
 const fade = (level: number | undefined) => Math.max(0.3, 0.62 ** (level ?? 0)).toFixed(3)
 import { computeRenderTransform } from '../figure/view'
-import { buildScene } from '../figure/scene'
+import { arcPath, buildScene } from '../figure/scene'
 import { isAuxiliary } from '../logic/names'
 import type { Thumbnail } from '../composables/useThumbnails'
 
@@ -44,8 +51,8 @@ const uid = `thumb-${useId()}`
 const scene = computed(() => {
   const th = props.thumbnail
   if (!th) return null
-  const t = computeRenderTransform({ coords: th.coords, energy: 0 }, W, H, PAD, th.figure)
-  return t ? buildScene(th.figure, th.coords, t, W, H, 5) : null
+  const t = computeRenderTransform({ coords: th.coords, energy: 0 }, W, H, PAD, th.figure, 0, 0, th.plane)
+  return t ? buildScene(th.figure, th.coords, t, W, H, 5, [], th.plane) : null
 })
 </script>
 
@@ -54,6 +61,7 @@ const scene = computed(() => {
 line, circle, path { fill: none; stroke: var(--dg-ink, currentColor); stroke-width: 1.6; }
 .point { fill: var(--dg-accent, currentColor); stroke: var(--dg-paper, transparent); stroke-width: 1; }
 .fill { stroke: none; }
+.rim { stroke-width: 0.8; opacity: 0.35; }
 .hatch { stroke-width: 0.9; opacity: 0.7; }
 .fallback {
   fill: var(--dg-accent, currentColor);

@@ -131,9 +131,12 @@ The second plane, and the test of the map.
        gradients, the gauge by the disk's motions, every point confined), and its pens.
      - **Every neutral word draws in the disk,** all 23 of them, inside the rim with every fact
        holding (`tests/hyperbolic.test.ts`). The Euclidean bench is unchanged.
-   - Still to do:
-     - the scene drawing arcs and the rim, and the view fitting the disk;
-     - existence only as far as the disk needs, since perpendicular bisectors can fail to meet there.
+     - **The disk on the page.** The scene runs lines from rim to rim and draws a curved line or
+       finite line as an arc, by its chord and bulge (`arcPath`). Ticks sit at the arc's middle, the
+       rim is drawn faint, and the view fits the whole disk; the diagram and the thumbnails render
+       it. The Euclidean scenes are unchanged, every page compared.
+   - Still to do: existence only as far as the disk needs, since perpendicular bisectors can fail to
+     meet there.
 
    *Done when* the neutral modules' figures draw in the disk.
 2. **A plain plane switch** (small; brought forward, December 2026, so the disk can be played with as

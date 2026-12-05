@@ -5,8 +5,9 @@
  *
  * What a line, a finite line, a circle or an angle's arm is, through its points, the plane's pens say
  * (planes/plane.ts, `Pens`), as curves and arcs of the substrate; this renders them. The Euclidean
- * plane's are straight lines and the canvas's circles. Curved lines and finite lines (the disk's) are
- * rendered from phase 2.1, which brings the first plane that has them: until then they are left out.
+ * plane's are straight lines and the canvas's circles, a line running across the viewport. In a plane
+ * with a rim (the disk) a line runs from rim to rim, and a line or finite line that is an arc carries
+ * its bulge: how far its middle stands off its chord, to the left of its direction (`arcPath`).
  */
 
 import { circleAt, type Figure } from './figure'
@@ -18,7 +19,7 @@ import type { RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { startDirection } from '../planes/substrate'
+import { clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
 
 type Point = [number, number]
 
@@ -27,11 +28,13 @@ type Point = [number, number]
  * definition nested deeper (see DrawableFact). The diagram draws deeper levels fainter and thinner.
  */
 export interface Scene {
-  /** Lines through their points, extended across the viewport: [x1, y1, x2, y2, level]. */
+  /** Lines through their points, extended across the viewport (or from rim to rim): [x1, y1, x2, y2, level, bulge?]. */
   lines: number[][]
+  /** The rim of a plane that has one (the disk): [cx, cy, r]. */
+  rim?: number[]
   /** Circles: [cx, cy, r, level]. */
   circles: number[][]
-  /** Finite straight lines: stated (`between`), an angle's arms, segments marked equal: [x1, y1, x2, y2, level]. */
+  /** Finite lines: stated (`between`), an angle's arms, segments marked equal: [x1, y1, x2, y2, level, bulge?]. */
   segments: number[][]
   /** Tick marks across segments marked equal, one per stroke; equal segments share a number of ticks. */
   ticks: number[][]
@@ -110,11 +113,25 @@ export function buildScene(
 
   const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
   const lines: number[][] = []
+  const rim = plane.domain.rim
   for (const line of figure.lines) {
     const pts = line.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
     if (pts.length < 2) continue
     const curve = plane.pens.line(pts[0], pts[1])
-    if (!curve || curve.kind !== 'line') continue
+    if (!curve) continue
+    if (rim !== undefined) {
+      // From rim to rim: a chord, or an arc with its bulge.
+      const inside = clipToRim(curve, rim)
+      if (!inside?.bounds) continue
+      const [lo, hi] = inside.bounds
+      const [p, q] = [pointAt(inside.curve, lo), pointAt(inside.curve, hi)]
+      const b = inside.curve.kind === 'circle' ? bulge(p, q, pointAt(inside.curve, (lo + hi) / 2)) * t.scale : 0
+      lines.push([tx(p[0]), ty(p[1]), tx(q[0]), ty(q[1]), level(line.depth) + (line.faint ? FAINT : 0), ...(b ? [b] : [])])
+      meta.lines.push(line.facts)
+      meta.keys.lines.push(`line ${line.points.join(' ')}`)
+      continue
+    }
+    if (curve.kind !== 'line') continue
     const [ax, ay] = [tx(curve.p[0]), ty(curve.p[1])], [dx, dy] = [curve.d[0] * t.scale, curve.d[1] * t.scale]
     const len = Math.hypot(dx, dy)
     if (len < 1e-9) continue
@@ -163,10 +180,11 @@ export function buildScene(
     }
     const [p, q] = [at(a), at(b)]
     if (!p || !q || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return null
-    // The plane's finite line between them: straight here, as its ends on screen are.
+    // The plane's finite line between them: straight, or an arc with its bulge.
     const [wa, wb] = [coords.get(a), coords.get(b)]
-    if (wa && wb && plane.pens.segment(wa, wb)?.curve.kind !== 'line') return null
-    segments.push([p[0], p[1], q[0], q[1], lv])
+    const arc = wa && wb ? plane.pens.segment(wa, wb) : null
+    const off = arc && arc.curve.kind === 'circle' ? bulge(arc.from, arc.to, arcMiddle(arc)) * t.scale : 0
+    segments.push([p[0], p[1], q[0], q[1], lv, ...(off ? [off] : [])])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
     meta.keys.segments.push(`segment ${k}`)
     segmentAt.set(k, segments.length - 1)
@@ -419,10 +437,11 @@ export function buildScene(
   })
   const ticks: number[][] = []
   for (const { segment: si, n, lv } of ticked) {
-    const [x1, y1, x2, y2] = segments[si]
+    const [x1, y1, x2, y2, , b = 0] = segments[si]
     const len = Math.hypot(x2 - x1, y2 - y1)
     const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len]
-    const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2]
+    // At the middle of the arc, where its tangent is along the chord.
+    const [mx, my] = [(x1 + x2) / 2 - uy * b, (y1 + y2) / 2 + ux * b]
     for (let i = 0; i < n; i++) {
       const off = (i - (n - 1) / 2) * tick * 0.6
       const [cx, cy] = [mx + ux * off, my + uy * off]
@@ -434,13 +453,14 @@ export function buildScene(
   // Arrows: n chevrons along a segment, pointing the class's way, set off its middle (where ticks go)
   // towards where they point, so a side both equal and parallel to another carries both marks clear.
   for (const { segment: si, n, lv, facts, mark, along: [ux, uy] } of arrowed) {
-    const [x1, y1, x2, y2] = segments[si]
+    const [x1, y1, x2, y2, , b = 0] = segments[si]
     const len = Math.hypot(x2 - x1, y2 - y1)
     const size = tick * 0.7, gap = tick * 0.65
     const span = size + (n - 1) * gap
     if (len < span + tick * 3) continue   // too short to carry arrows clear of its ends and ticks
     const shift = Math.min(tick * 1.4 + span / 2, len / 2 - span / 2 - tick * 0.5)
-    const [mx, my] = [(x1 + x2) / 2 + ux * shift, (y1 + y2) / 2 + uy * shift]
+    const [nx0, ny0] = [-(y2 - y1) / len, (x2 - x1) / len]
+    const [mx, my] = [(x1 + x2) / 2 + ux * shift + nx0 * b, (y1 + y2) / 2 + uy * shift + ny0 * b]
     for (let i = 0; i < n; i++) {
       const off = (i - (n - 1) / 2) * gap + size / 2
       const [tx2, ty2] = [mx + ux * off, my + uy * off]                     // the tip
@@ -480,7 +500,41 @@ export function buildScene(
     const [ux, uy] = labelDirection(taken.get(p.name) ?? [])
     return { ...p, lx: p.x + LABEL_OFFSET * ux, ly: p.y + LABEL_OFFSET * uy }
   })
-  return { lines, circles, segments, ticks, points, arcs, fills, route, meta }
+  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...(rim !== undefined ? { rim: [tx(0), ty(0), rim * t.scale] } : {}) }
+}
+
+/** How far the middle of an arc from p to q stands off its chord, to the left of p→q. */
+function bulge(p: Point, q: Point, middle: Point): number {
+  const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy)
+  if (len < 1e-12) return 0
+  return ((middle[0] - (p[0] + q[0]) / 2) * -dy + (middle[1] - (p[1] + q[1]) / 2) * dx) / len
+}
+
+/** The middle of an arc on a circle, the way it runs. */
+function arcMiddle(arc: Arc): Point {
+  const curve = arc.curve as Extract<Curve, { kind: 'circle' }>
+  const ta = Math.atan2(arc.from[1] - curve.c[1], arc.from[0] - curve.c[0]), tb = Math.atan2(arc.to[1] - curve.c[1], arc.to[0] - curve.c[0])
+  const way = ((tb - ta) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
+  const mid = arc.clockwise ? ta - (2 * Math.PI - way) / 2 : ta + way / 2
+  return [curve.c[0] + curve.r * Math.cos(mid), curve.c[1] + curve.r * Math.sin(mid)]
+}
+
+/**
+ * SVG path data for a scene's line or finite line that is an arc: [x1, y1, x2, y2, level, bulge]. Its
+ * radius follows from the chord and the bulge; a bulge to the left of the chord's direction (positive)
+ * is drawn with SVG's sweep flag 0 (y runs down the screen).
+ */
+export function arcPath([x1, y1, x2, y2, , b]: readonly number[]): string {
+  const c = Math.hypot(x2 - x1, y2 - y1), r = (c * c / 4 + b * b) / (2 * Math.abs(b))
+  return `M ${x1} ${y1} A ${r} ${r} 0 ${Math.abs(b) > r ? 1 : 0} ${b > 0 ? 0 : 1} ${x2} ${y2}`
+}
+
+/** The length on screen of a scene's line or finite line, straight or an arc. */
+export function strokeLength([x1, y1, x2, y2, , b]: readonly number[]): number {
+  const c = Math.hypot(x2 - x1, y2 - y1)
+  if (!b) return c
+  const r = (c * c / 4 + b * b) / (2 * Math.abs(b)), half = Math.asin(Math.min(1, c / (2 * r)))
+  return r * (Math.abs(b) > r ? 2 * Math.PI - 2 * half : 2 * half)
 }
 
 /** Which elements of a scene to bring forward: those made by the given facts. */

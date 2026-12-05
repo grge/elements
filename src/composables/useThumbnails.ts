@@ -12,6 +12,7 @@ import type { KnowledgeBase } from '../logic/inference'
 import { extract, type Extraction } from '../figure/extraction'
 import { marksNow, mergedMarks } from './useClosure'
 import { buildModel, plan, realise, type Point } from '../figure/planner'
+import type { Plane } from '../planes/plane'
 import { drawFigure, type Figure } from '../figure/figure'
 import type { Lemma } from '../language/parser'
 import { libraryLemmas, pageLemmas } from './useKB'
@@ -22,6 +23,8 @@ export interface Thumbnail {
   coords: Map<string, Point>
   /** What it was drawn from (for merging its marks by the closure). */
   extraction: Extraction
+  /** The plane it was drawn in (the default, the Euclidean, if none). */
+  plane?: Plane
 }
 
 /** The figure of `name args`, or null if there is nothing to draw. */

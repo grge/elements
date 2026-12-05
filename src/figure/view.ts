@@ -4,6 +4,8 @@
 
 import type { WitnessModel } from './solver'
 import { circleAt, type Figure } from './figure'
+import type { Plane } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
 
 export interface RenderTransform {
   minX: number
@@ -27,17 +29,21 @@ export function computeRenderTransform(
   figure?: Figure | null,
   insetLeft = 0,
   insetBottom = 0,
+  plane: Plane = DEFAULT_PLANE,
 ): RenderTransform | null {
   // Fit what is drawn: points only the planner's route uses are not (scene.ts).
   const drawn = figure ? new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))]) : null
   const coords = drawn ? new Map([...witness.coords].filter(([p]) => drawn.has(p))) : witness.coords
   if (!coords.size) return null
 
-  const px = [...coords.values()].map(([x]) => x)
-  const py = [...coords.values()].map(([, y]) => y)
+  // A plane with a rim (the disk) is shown whole: its rim is fitted as the points are.
+  const rim = plane.domain.rim
+  const ends = rim === undefined ? [] : [[-rim, -rim], [rim, rim]]
+  const px = [...[...coords.values()].map(([x]) => x), ...ends.map(([x]) => x)]
+  const py = [...[...coords.values()].map(([, y]) => y), ...ends.map(([, y]) => y)]
   const ax = [...px], ay = [...py]
   for (const circle of figure?.circles ?? []) {
-    const at = circleAt(circle, witness.coords)
+    const at = circleAt(circle, witness.coords, plane)
     if (!at) continue
     ax.push(at.c[0] - at.r, at.c[0] + at.r)
     ay.push(at.c[1] - at.r, at.c[1] + at.r)
