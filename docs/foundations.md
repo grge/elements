@@ -879,7 +879,35 @@ half, because every rule could match it. The book now checks in under two-thirds
 work. The windmill also shows where order ends: some crossings stand for sizes, and those wait for
 inequalities (ledger).
 
-**Next:** the blocked list (*What sides block*).
+**The blocked list, looked at again with sides in the book.** Sides were needed to state these; none
+is blocked by sides any more. What blocks each now:
+- **The circumcentre on a perpendicular bisector:** a case split. o is on the vesica's diagonal, and
+  that it is as far from a as from b is proved separately for o between c and d and beyond them
+  (angle-constructions, *Debts of the first constructions*). Joining the cases is the step missing.
+  Still unproved with Pasch (`scripts/stress.ts`).
+- **I.39–40:** sizes. Euclid argues by contradiction, the part equal to the whole.
+- **III.20:** an undirected circle chapter, with cases for where the centre falls.
+- **The nine-point circle:** Thales' converse first (sums or quadrance); its two order steps come
+  after.
+- **Turns into equal angles:** orientation across two figures, not one line's sides. Possible where
+  the two angles share an arm's line (equal turns, same side, so equal angles), not in general.
+- **`right` from a quarter turn:** existence, a point past the vertex.
+
+The theorems taken as axioms are the same. Side-side-side needs cases (where the apexes' join meets
+the base). Angle-side-angle needs existence (a point laid off on a ray) and the uniqueness of an
+angle on one side. Both could become written proofs, but a written proof does not yet become a rule
+(tools.md, option B), so demoting them waits for the reorganisation.
+
+So the order module has done what sides alone can do. What the rest needs is one of three larger
+things, each a decision:
+1. **case splits** in the engine, beyond Horn clauses: the circumcentre, side-side-side, III.20;
+2. **sizes** (inequalities, the ledger's *Later*): I.39–40, I.17 for the windmill, angle-angle-side
+   proved;
+3. **existence**, as construction steps in written proofs that become rules: angle-side-angle,
+   `right` from a quarter turn.
+
+Small cleanups remain within order: the vesica says its two triangles stand on opposite sides of a-b
+(the planner now guesses), and `bisect` loses its crossing.
 
 ## What next
 
