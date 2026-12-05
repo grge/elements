@@ -14,7 +14,7 @@
 import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
-import { buildModel, configurations, plan, type Point } from './construction'
+import { buildModel, configurations, plan, type Point } from './planner'
 import { extract } from './extraction'
 import { holds, wordOf } from './words'
 

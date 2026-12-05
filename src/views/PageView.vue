@@ -204,7 +204,7 @@ import WordIndex, { type IndexRow } from '../components/WordIndex.vue'
 import WordGraph from '../components/WordGraph.vue'
 import { vocabulary } from '../figure/vocabulary'
 import { useThumbnails } from '../composables/useThumbnails'
-import { describeFact, describeLocus, type Step } from '../figure/construction'
+import { describeFact, describeLocus, type Step } from '../figure/planner'
 import { displayName } from '../logic/names'
 import { modulePage, type Namespace } from '../composables/useKB'
 

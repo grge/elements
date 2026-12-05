@@ -124,6 +124,8 @@ src/
   figure/       from facts to figures: the word table and depiction, extraction, the construction planner, the
                 figure and its marks, numeric evidence, the numerical fallback
   standing/     verdicts: a proof weighed against figures, and checking a page
+  planes/       what a plane supplies (measures, tools, domain, the solver's energies), the substrate's
+                curves, and the Euclidean plane
   composables/  page state, the knowledge base, the verification worker client
   components/   the code editor and the figure
   views/        the page

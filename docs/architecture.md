@@ -14,7 +14,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
           ┌──────────────┴───────────────┐
           ▼  checking (web worker)       ▼  drawing (main thread)
    unfold hypotheses                  extract: unfold the page's facts, read through words.ts
-   saturate (forward closure)           constraints → construction.ts: plan → realise → execute
+   saturate (forward closure)           constraints → planner.ts: plan → realise → execute
    ✓ / ✗ beside each `?` line           depicted    → figure.ts; marks from stated and ✓ facts
                                        marks merged by the forward closure (second web worker)
                                        GeometryDiagram: render, drag, re-plan, the route on touch
@@ -37,13 +37,17 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/logic/names.ts`, `rules.ts` | Fresh names for auxiliary objects; rule printing, fingerprints, a small cache |
 | `src/figure/words.ts` | The word table: what each word means, over a plane's measures, and what the planner reads of it |
 | `src/figure/depiction.ts` | How each word the figure draws as itself is drawn, and marked |
-| `src/planes/plane.ts`, `planes/euclidean/measure.ts` | What a plane supplies (its measures, for now), and the Euclidean plane's |
+| `src/planes/plane.ts` | What a plane supplies: measures, tools (the loci its ruler and compass give, and the `Locus` kinds), domain, the solver's energies, models |
+| `src/planes/substrate.ts` | The canvas's curves (generalised circles): where they meet, how far a point is from one, where it sits along one |
+| `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `index.ts` (its domain, and the plane) |
+| `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
 | `src/figure/figure.ts` | What the figure draws through the points: lines, circles, and its marks |
 | `src/figure/marks.ts` | Ticks and arcs: equalities stated or proven by ✓ lemmas, in classes with their chains |
 | `src/figure/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
-| `src/figure/construction.ts` | The ruler-and-compass planner, executor and dragging |
-| `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model |
+| `src/figure/planner.ts` | The ruler-and-compass planner, executor and dragging, in a plane; it names no word and computes no geometry of its own |
+| `src/figure/loci.ts` | The loci a fact gives a point, by the shape of fact (the word table says which word has which shape) |
+| `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model: the plane's energies and the word table's residuals |
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
 | `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
@@ -399,7 +403,8 @@ Two things are built from the extraction, one from each list:
 - from the constraints, one **`ConstructionModel`** (`buildModel`): collinear groups, classes of equal
   segments, order facts, pairs kept apart, measures, and the facts themselves. The planner places points
   from it, and when no construction works the numerical solver (`solver.ts`) places them from the same
-  model, with an energy per class of equal segments, per line, per order fact and per measure;
+  model, with an energy per class of equal segments, per line, per order fact and pair kept apart (the
+  plane's `energies`), and per measure (the word table's residual, in the plane's measures);
 - from the depicted facts, the **`Figure`** (`figure.ts`): what to draw through the points, whoever
   placed them. Lines are collinear groups merged where they share two points; a circle is a centre and
   a radius, so circles with one centre and radii stated equal are one. Its **marks** (`marks.ts`) are
@@ -411,7 +416,7 @@ The planner's own loci are not part of the figure: the diagram draws a point's r
 while the point is touched. Hovering an element of the figure says where it came from
 (`provenance.ts`): each extracted fact keeps the index of the written fact it was unfolded from.
 
-**Planning** (`construction.ts`) turns the model into a straight-line program in which each point is
+**Planning** (`planner.ts`) turns the model into a straight-line program in which each point is
 
 | step | degrees of freedom | |
 |------|-----|---|
@@ -422,7 +427,11 @@ while the point is touched. Hovering an element of the figure says where it came
 Loci are built from points already placed: the line through two points of a collinear group; a circle
 about a placed centre whose radius is any placed segment of equal length (the compass carries a length;
 Euclid I.2 shows this is no stronger than the collapsing compass); the perpendicular bisector of two
-placed points the new point is equidistant from.
+placed points the new point is equidistant from. Those come from the model's structure; the rest come
+from measure facts, each word saying which loci its facts give and in what order (words.ts, `loci`;
+the shapes in `loci.ts`). Every locus is a request to the plane's ruler and compass: the plane says
+which kinds it gives (`tools.gives`) and draws each as curves of the substrate (`tools.curvesOf`), and
+a kind it does not give is not offered. Since phase 1.3 (December 2026), a plan carries its plane.
 
 Equal ratios (`eq-ratio`, November 2026) give two: with one length of the four unknown, a circle about
 its known end whose radius is the fourth proportional (`proportional`, VI.12); with two lengths from

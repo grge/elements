@@ -7,7 +7,7 @@ import { saturate } from '../src/logic/saturate'
 import { buildRuntimeState } from '../src/logic/runtime'
 import { extract } from '../src/figure/extraction'
 import { figureOf } from '../src/figure/figure'
-import { buildModel, plan, realise, execute } from '../src/figure/construction'
+import { buildModel, plan, realise, execute } from '../src/figure/planner'
 import { wordOf } from '../src/figure/words'
 import { measures as euclidean } from '../src/planes/euclidean/measure'
 import { solve } from '../src/figure/solver'
@@ -108,7 +108,7 @@ describe('geometry solver', () => {
   })
 
   // Known limitation: the numerical solver cannot find I.2 (its order facts defeat gradient descent).
-  // Figures are drawn by the ruler-and-compass construction (construction.ts), which handles I.2; the
+  // Figures are drawn by the ruler-and-compass construction (planner.ts), which handles I.2; the
   // solver is only a fallback. If the solver improves, this test starts failing: then make it an `it`.
   it.fails('copy-segment solves reliably (known solver limitation)', () => {
     expect(reliableSolve('copy-segment a l b c', 5, 5)).toBe(true)

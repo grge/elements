@@ -5,7 +5,7 @@
  * Every element has its depth (how many definitions were unfolded to reach it; the figure draws
  * deeper elements fainter) and the facts that made it, for the page to say where it came from.
  *
- * Where the points go is the construction's business (construction.ts), or the solver's; this is
+ * Where the points go is the construction's business (planner.ts), or the solver's; this is
  * only what to draw through them.
  */
 
@@ -15,7 +15,8 @@ import { analyseStructure } from '../logic/structure'
 import { factKey, type DrawableFact, type Extraction } from './extraction'
 import { DEPICTION, depictionOf, type Pen } from './depiction'
 import { UnionFind, mergeLines, segmentKey } from './classes'
-import { circumcircle, type Point } from '../planes/euclidean/measure'
+import { circumcircle } from '../planes/substrate'
+import type { Point } from '../planes/plane'
 import { equalities, markClasses, provenMarks, type MarkClass } from './marks'
 
 /** Every element says which facts made it, by key (extraction.ts `factKey`). */

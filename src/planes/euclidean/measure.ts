@@ -16,6 +16,7 @@
  */
 
 import type { Measures, Point } from '../plane'
+import { circumcircle } from '../substrate'
 export type { Point }
 
 export function angle(a: Point, b: Point, c: Point): number {
@@ -48,16 +49,8 @@ export function turnGap(s: number, t: number): number {
   return Math.min(d, Math.PI - d)
 }
 
-/** The circle through three points: its centre and radius; null if they are on one line (or two are one). */
-export function circumcircle(a: Point, b: Point, c: Point): { c: Point; r: number } | null {
-  const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
-  const scale = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1]), 1e-12)
-  if (Math.abs(d) < 1e-9 * scale * scale) return null
-  const sq = (p: Point) => p[0] * p[0] + p[1] * p[1]
-  const ux = (sq(a) * (b[1] - c[1]) + sq(b) * (c[1] - a[1]) + sq(c) * (a[1] - b[1])) / d
-  const uy = (sq(a) * (c[0] - b[0]) + sq(b) * (a[0] - c[0]) + sq(c) * (b[0] - a[0])) / d
-  return { c: [ux, uy], r: Math.hypot(a[0] - ux, a[1] - uy) }
-}
+/** The circle through three points: the substrate's (a generalised circle through three points). */
+export { circumcircle }
 
 /** The signed area of triangle a-b-c: positive when a, b, c turn anticlockwise (y up). */
 export function area(a: Point, b: Point, c: Point): number {

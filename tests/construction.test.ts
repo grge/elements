@@ -4,7 +4,7 @@ import { libraryRules, fixtureRules } from './library'
 import { KnowledgeBase, type GroundPredicate } from '../src/logic/inference'
 import { buildRuntimeState } from '../src/logic/runtime'
 import { extract } from '../src/figure/extraction'
-import { buildModel, plan, realise, execute, drag, paramCount, unconstructed, describeFact, legibility, type Point, type ConstructionPlan } from '../src/figure/construction'
+import { buildModel, plan, realise, execute, drag, paramCount, unconstructed, describeFact, legibility, type Point, type ConstructionPlan } from '../src/figure/planner'
 import { WORDS } from '../src/figure/words'
 import { measures as euclidean } from '../src/planes/euclidean/measure'
 

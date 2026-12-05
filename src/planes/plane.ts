@@ -3,9 +3,20 @@
  * no rule. The word table (figure/words.ts) writes each word's meaning over these measures, so a word
  * has meaning in a plane when the plane has the measures its meaning uses.
  *
- * Phase 1.2 has the measures only, the Euclidean plane's (planes/euclidean/measure.ts). The rest of the
- * interface (domain and sampling, tools, motions, models) comes in phase 1.3.
+ * A plane supplies:
+ *   measures  what can be measured in it, which gives words their meaning (words.ts);
+ *   tools     the loci its ruler and compass give, as curves of the substrate (substrate.ts), in the
+ *             planning model: a plane without a tool gives no such locus, and the planner looks for
+ *             another way to place the point;
+ *   domain    where points can be, and how to sample them;
+ *   energies  for the numeric solver, the structures of a figure (points on a line, equal lengths,
+ *             orders, points kept apart) as energies over the planning model's coordinates;
+ *   models    ways onto the canvas; the first one plans. One each for now (phase 2 brings the second).
+ * Motions (a plane's group, to move a figure without changing it) come with the disk (phase 2).
  */
+
+import type { Curve } from './substrate'
+
 
 /** A point of the planning model: for now, of the Euclidean plane as itself. */
 export type Point = [number, number]
@@ -32,4 +43,115 @@ export interface Measures {
   turnGap(s: number, t: number): number
   /** Wildberger's spread between lines a-b and c-d. */
   spread(a: Point, b: Point, c: Point, d: Point): number
+}
+
+/**
+ * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already
+ * placed. Words say which loci their facts give (words.ts, `loci`); a plane's tools say which it can
+ * draw, and how (`Tools`).
+ */
+export type Locus =
+  | { kind: 'line'; through: [string, string] }
+  | { kind: 'circle'; center: string; radius: [string, string] }
+  | { kind: 'bisector'; of: [string, string] }
+  /** The two rays from `vertex` making the angle `angle` (or its supplement) with the ray to `from`. */
+  | { kind: 'angle'; vertex: string; from: string; angle: [string, string, string]; supplement: boolean }
+  /** The line through `vertex` bisecting the angle between its arms (or the outer bisector). */
+  | { kind: 'angle-bisector'; vertex: string; arms: [string, string]; outer: boolean }
+  /** The line through `through` parallel to the line `to`. */
+  | { kind: 'parallel'; through: string; to: [string, string] }
+  /**
+   * The two lines parallel to `base`, one either side, at the height that gives a triangle on it the
+   * area of the triangle `area` (Euclid I.44 applies a given area to a given line).
+   */
+  | { kind: 'area'; base: [string, string]; area: [string, string, string] }
+  /** The circle on `ends` as diameter: where a right angle's vertex is, its arms through the ends (Thales). */
+  | { kind: 'thales'; ends: [string, string] }
+  /** The line through `at` perpendicular to the line from `at` to `to`. */
+  | { kind: 'perpendicular'; at: string; to: string }
+  /** The circle through three placed points (cyclic: a fourth point on their circle). */
+  | { kind: 'through'; points: [string, string, string] }
+  /**
+   * The circle about `center` whose radius is the fourth proportional |times[0]|·|times[1]| / |over|
+   * (eq-ratio, one length unknown: Euclid VI.12).
+   */
+  | { kind: 'proportional'; center: string; times: [[string, string], [string, string]]; over: [string, string] }
+  /**
+   * The points whose distances to `from` and `to` are as |ratio[0]| to |ratio[1]|: the circle of
+   * Apollonius, or the perpendicular bisector when the ratio is one (eq-ratio, two lengths from p).
+   */
+  | { kind: 'apollonius'; from: string; to: string; ratio: [[string, string], [string, string]] }
+  /**
+   * The points whose quadrances to `terms`, each taken with its sign, sum to the quadrances of `plus`
+   * less those of `minus` (quad-sum). One term: a circle about it whose radius is a right triangle's
+   * leg or hypotenuse. Two of one sign: a circle about their midpoint (Apollonius' median law). Two of
+   * opposite signs: a line perpendicular to the segment between them.
+   */
+  | { kind: 'quadrance'; terms: { to: string; sign: 1 | -1 }[]; plus: [string, string][]; minus: [string, string][] }
+  /**
+   * The line through `through` turned from the line `base` by the turn from line `turn[0..1]` to line
+   * `turn[2..3]` (`sign` 1), or back by it (`sign` -1): a turn copied onto a line.
+   */
+  | { kind: 'turned'; through: string; base: [string, string]; turn: [string, string, string, string]; sign: 1 | -1 }
+  /**
+   * The circle through `ends` on which the turn from the line to one end to the line to the other is
+   * the turn `turn` (from line turn[0..1] to turn[2..3]): directed, it is the whole circle (III.21).
+   */
+  | { kind: 'seen'; ends: [string, string]; turn: [string, string, string, string] }
+
+/** A plane's ruler and compass: which loci it gives, as curves (two rays for an angle, one curve otherwise; none if degenerate). */
+export interface Tools {
+  gives: ReadonlySet<Locus['kind']>
+  curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[]
+}
+
+/** Where points can be, and how to sample them. */
+export interface Domain {
+  /** A free point at random, from a seeded generator: where a sampled figure starts. */
+  sample(random: () => number): Point
+  /**
+   * Starting positions for the solver's restart `restart` of `n` points, flat (x at 2i, y at 2i+1).
+   * While dragging, `near` gives the positions a restart should stay near.
+   */
+  start(n: number, restart: number, random: () => number, near?: (i: number) => Point | undefined): Float64Array
+}
+
+/** Flat coordinates (x at 2i, y at 2i+1) and their gradient, which each energy adds to. */
+export type Coords = Float64Array
+
+/**
+ * The solver's energies for a figure's structures, over points by index. Each returns its energy and
+ * adds its gradient to `g`.
+ */
+export interface Energies {
+  /** Hold the first two points at (0,0) and (1,0): the figure up to the plane's motions (and a scaling). */
+  gauge(x: Coords, g: Coords, first: number, second: number): number
+  /** Positions moved by a motion (and a scaling) into the gauge's frame. */
+  toGauge(coords: Map<string, Point>, first: string, second: string): Map<string, Point>
+  /** Hold points under the pointer while dragging. */
+  pin(x: Coords, g: Coords, at: readonly (readonly [number, Point])[]): number
+  /** Points on one line, each line's points in a fixed order (the first two anchor it). */
+  collinear(x: Coords, g: Coords, lines: readonly (readonly number[])[]): number
+  /** Classes of segments of one length, by their ends. */
+  equalLengths(x: Coords, g: Coords, classes: readonly (readonly (readonly [number, number])[])[]): number
+  /** Orders: b between a and c, for each [a, b, c]. */
+  between(x: Coords, g: Coords, triples: readonly (readonly [number, number, number])[]): number
+  /** Points that must differ, held at least `minSep` apart. */
+  apart(x: Coords, g: Coords, pairs: readonly (readonly [number, number])[], minSep: number): number
+  /** A weak push apart, within `minSep`, for every two of the n points nothing ties together (`tied` holds "i,j", i < j). */
+  separation(x: Coords, g: Coords, tied: ReadonlySet<string>, minSep: number): number
+}
+
+/** A way onto the canvas. */
+export interface Model {
+  id: string
+}
+
+export interface Plane {
+  id: string
+  measures: Measures
+  tools: Tools
+  domain: Domain
+  energies: Energies
+  models: Model[]
 }

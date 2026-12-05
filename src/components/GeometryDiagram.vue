@@ -110,7 +110,7 @@ import {
   execute, drag as dragConstruction, draggable, plan as planConstruction, realise,
   type ConstructionPlan, type Point,
   curveNear,
-} from '../figure/construction'
+} from '../figure/planner'
 import { displayName, isAuxiliary } from '../logic/names'
 import { asteriskFor } from './asterisks'
 import type { ConstructionState, Solution } from '../composables/useWorkspace'
@@ -186,7 +186,7 @@ const baseWitness = computed<WitnessModel | null>(() => {
       if (!drawing.failure) lastCoords = drawing.coords
       return { coords: drawing.coords, energy: 0 }
     }
-    return props.solution?.witness ?? solve(props.construction.model) ?? null
+    return props.solution?.witness ?? solve(props.construction.model, undefined, undefined, undefined, props.construction.plan.plane) ?? null
   } catch (e) {
     console.warn('Drawing error:', e)
     return null
@@ -290,7 +290,7 @@ function helpersFor(coords: Map<string, Point>, point = touched.value): Helper[]
     if (step.point !== point) continue
     const loci = step.kind === 'on' ? [step.locus] : step.kind === 'meet' ? step.loci : []
     for (const locus of loci) {
-      const curve = curveNear(locus, coords, coords.get(step.point)!)
+      const curve = curveNear(locus, coords, coords.get(step.point)!, local.value!.plan.plane)
       if (!curve) continue
       out.push(curve.kind === 'line'
         ? { point: step.point, kind: 'line', p: curve.p, d: curve.d, ray: curve.ray }
@@ -451,7 +451,7 @@ function startInteraction(e: PointerEvent) {
     }
     const warmStart = new Map(witness!.coords)
     warmStart.set(point!, world)
-    try { draggedWitness.value = solve(props.construction!.model, 0, warmStart, new Map([[point!, world]])) }
+    try { draggedWitness.value = solve(props.construction!.model, 0, warmStart, new Map([[point!, world]]), props.construction!.plan.plane) }
     catch { draggedWitness.value = { coords: warmStart, energy: witness!.energy } }
   }
 

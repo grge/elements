@@ -11,7 +11,14 @@
  *   read      how the construction model reads it: as a collinear group, an equal length, an order,
  *             a pair kept apart, or a measure. Absent for a word the figure cannot impose
  *             (`eq-point`: the drawing takes distinct names for distinct points; `right`: the planner
- *             reads its definition). Phase 1.3 turns this into the loci a fact gives.
+ *             reads its definition).
+ *   loci      for a measure, the loci its facts give a point (loci.ts), as requests to the plane's
+ *             ruler and compass; `order` places them among other words' (of loci that are one
+ *             condition, the planner keeps the first)
+ *   equation  a measure that removes one freedom, counted against the figure's freedoms (an equal
+ *             spread, which no locus places, is only checked)
+ *   chooses   what its checks choose as a plan is carried out: an `order` picks between meeting points
+ *             and bounds a slider; `apart` rules out "the other intersection" 
  *   byNames   holds in any figure by its convention that distinct names are distinct points
  *             (`distinct`): a lemma's hypothesis of it is met by two different names.
  *   holds     whether it holds at given positions, in a plane's measures; `tol` is a length on the
@@ -26,11 +33,15 @@
  */
 
 import type { Measures, Point } from '../planes/plane'
-import { measures as euclidean } from '../planes/euclidean/measure'
+import { DEFAULT_PLANE } from '../planes'
+import {
+  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, ratioLoci, rightAngleLoci, supplementLoci, turnLoci,
+  type LociOf,
+} from './loci'
 
 export type { Point }
 
-/** What the construction model is built from (construction.ts, `buildModel`). */
+/** What the construction model is built from (planner.ts, `buildModel`). */
 export interface ModelReader {
   collinear(points: readonly string[]): void
   equal(a: string, b: string, c: string, d: string): void
@@ -45,6 +56,9 @@ export interface Word {
   /** A number of points, or at least `min`. */
   arity: number | { min: number }
   read?(args: readonly string[], m: ModelReader): void
+  loci?: { order: number; of: LociOf }[]
+  equation?: boolean
+  chooses?: 'order' | 'apart'
   byNames?(args: readonly string[]): boolean
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
@@ -85,7 +99,7 @@ const TABLE: Word[] = [
     },
   },
   {
-    name: 'between', arity: 3,
+    name: 'between', arity: 3, chooses: 'order',
     read: ([a, b, c], r) => { r.collinear([a, b, c]); r.between(a, b, c) },
     holds: (m, [a, b, c], tol) => {
       const ac = m.distance(a, c)
@@ -125,14 +139,15 @@ const TABLE: Word[] = [
     },
   },
   {
-    name: 'distinct', arity: 2,
+    name: 'distinct', arity: 2, chooses: 'apart',
     read: ([a, b], r) => r.distinct(a, b),
     byNames: ([a, b]) => a !== b,
     holds: (m, [a, b], tol) => m.distance(a, b) > tol,
   },
   {
     // Angle a-b-c (vertex b, unsigned, 0 to π) equals angle d-e-f.
-    name: 'eq-angle', arity: 6,
+    name: 'eq-angle', arity: 6, equation: true,
+    loci: [{ order: 3, of: rightAngleLoci }, { order: 4, of: equalAngleLoci }],
     read: (args, r) => r.measure('eq-angle', args),
     ...measured((m, P) => {
       const degenerate = (a: Point, b: Point, c: Point) => same(m, a, b) || same(m, c, b)
@@ -142,7 +157,8 @@ const TABLE: Word[] = [
   },
   {
     // Angles a-b-c and d-e-f together make a straight angle: a-b-c equals the angle beside d-e-f.
-    name: 'supp', arity: 6,
+    name: 'supp', arity: 6, equation: true,
+    loci: [{ order: 4, of: supplementLoci }],
     read: (args, r) => r.measure('supp', args),
     ...measured((m, P) => {
       if (same(m, P[0], P[1]) || same(m, P[2], P[1]) || same(m, P[3], P[4]) || same(m, P[5], P[4])) return NaN
@@ -153,7 +169,8 @@ const TABLE: Word[] = [
     // The turn from line a-b to line c-d equals the turn from line e-f to line g-h: directed, round a
     // half turn. Placed by the planner: a line through a placed point at a known turn, or the circle on
     // which a chord is seen at one.
-    name: 'eq-turn', arity: 8,
+    name: 'eq-turn', arity: 8, equation: true,
+    loci: [{ order: 5, of: turnLoci }],
     read: (args, r) => r.measure('eq-turn', args),
     ...measured((m, P) => m.turnGap(m.turn(P[0], P[1], P[2], P[3]), m.turn(P[4], P[5], P[6], P[7]))),
   },
@@ -167,7 +184,8 @@ const TABLE: Word[] = [
     // Triangle a-b-c has the area of triangle d-e-f, unsigned. The planner places a corner on the
     // parallel to its base at the height that makes the area. Measured as the difference of the areas
     // over their sum, so it does not scale with the figure.
-    name: 'eq-area', arity: 6,
+    name: 'eq-area', arity: 6, equation: true,
+    loci: [{ order: 2, of: areaLoci }],
     read: (args, r) => r.measure('eq-area', args),
     ...measured((m, P) => {
       const s = Math.abs(m.area(P[0], P[1], P[2])), t = Math.abs(m.area(P[3], P[4], P[5]))
@@ -177,7 +195,8 @@ const TABLE: Word[] = [
   {
     // Lines a-b and c-d have the same direction: parallel, or one line. The planner places a point on
     // the parallel through a placed one. Measured as the sine of the angle between the lines.
-    name: 'parallel', arity: 4,
+    name: 'parallel', arity: 4, equation: true,
+    loci: [{ order: 1, of: parallelLoci }],
     read: (args, r) => r.measure('parallel', args),
     ...measured((m, [a, b, c, e]) => same(m, a, b) || same(m, c, e) ? NaN : m.crossing(a, b, c, e)),
   },
@@ -191,7 +210,8 @@ const TABLE: Word[] = [
     // a-b is to c-d as e-f is to g-h: equal ratios of lengths. Measured as a difference of logarithms,
     // so the tolerance is relative; a segment of one point has no ratio (nothing to measure). Placed by
     // the planner (a fourth proportional; the circle of Apollonius).
-    name: 'eq-ratio', arity: 8,
+    name: 'eq-ratio', arity: 8, equation: true,
+    loci: [{ order: 6, of: ratioLoci }],
     read: (args, r) => r.measure('eq-ratio', args),
     ...measured((m, P) => {
       const [ab, cd, ef, gh] = [m.distance(P[0], P[1]), m.distance(P[2], P[3]), m.distance(P[4], P[5]), m.distance(P[6], P[7])]
@@ -203,7 +223,8 @@ const TABLE: Word[] = [
     // a, b, c and d lie on one circle, its centre not named. Placed by the planner on the circle through
     // three placed points. Points named twice are one point: three points are on a circle unless they
     // are on a line, and two always are.
-    name: 'cyclic', arity: 4,
+    name: 'cyclic', arity: 4, equation: true,
+    loci: [{ order: 8, of: concyclicLoci }],
     read: (args, r) => r.measure('cyclic', args),
     holds: (m, ps, tol) => { const r = m.offCircle(ps); return r === null || r <= tol },
     residual: (m, ps) => m.offCircle(ps) ?? 0,
@@ -211,9 +232,10 @@ const TABLE: Word[] = [
   {
     // The quadrances (squared lengths) of a-b and c-d together make that of e-f. Placed by the
     // planner: a point in one segment is on a circle about its other end, in two on a circle or a
-    // line (construction.ts, the quadrance locus). Compared as lengths, so the tolerance is a length:
+    // line (planner.ts, the quadrance locus). Compared as lengths, so the tolerance is a length:
     // the hypotenuse against the root of the legs'.
-    name: 'quad-sum', arity: 6,
+    name: 'quad-sum', arity: 6, equation: true,
+    loci: [{ order: 7, of: quadranceLoci }],
     read: (args, r) => r.measure('quad-sum', args),
     holds: (m, [a, b, c, e, f, g], tol) => Math.abs(Math.sqrt(m.distance(a, b) ** 2 + m.distance(c, e) ** 2) - m.distance(f, g)) <= tol,
     residual: (m, [a, b, c, e, f, g]) => Math.abs(m.distance(a, b) ** 2 + m.distance(c, e) ** 2 - m.distance(f, g) ** 2),
@@ -237,11 +259,8 @@ export function wordOf(f: { name: string; args: readonly string[] }): Word | und
   return w && fits(w.arity, f) ? w : undefined
 }
 
-/**
- * Does a fact hold in a configuration, up to a tolerance relative to the figure's size? In the
- * Euclidean plane's measures until phase 1.3 threads the plane through.
- */
-export function holds(f: { name: string; args: readonly string[] }, coords: ReadonlyMap<string, Point>, m: Measures = euclidean): boolean {
+/** Does a fact hold in a configuration, in a plane's measures, up to a tolerance relative to the figure's size? */
+export function holds(f: { name: string; args: readonly string[] }, coords: ReadonlyMap<string, Point>, m: Measures = DEFAULT_PLANE.measures): boolean {
   const w = wordOf(f)
   const ps = f.args.map(a => coords.get(a))
   if (!w || ps.some(p => !p)) return true   // nothing to measure

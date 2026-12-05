@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { extract } from '../src/figure/extraction'
-import { buildModel, plan } from '../src/figure/construction'
+import { buildModel, plan } from '../src/figure/planner'
 import { wordOf } from '../src/figure/words'
 import { libraryRules, libraryLemmas } from './library'
 import { drawFigure } from '../src/figure/figure'

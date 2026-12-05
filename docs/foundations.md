@@ -47,7 +47,7 @@ convention, not a geometric one.
 1. **Existence and continuity, in the geometry code.** Forward chaining never creates a point.
    `circle-circle-intersection` defines what such a point is; nothing says one exists. The existence
    half of Euclid's postulates (extend a line, draw a circle, two circles meet) lives in three
-   places: the planner's loci and intersections (`construction.ts`), `locusAlwaysExists`, and the
+   places: the planner's loci and intersections (`planner.ts`), `locusAlwaysExists`, and the
    construction-step checks (`constructionStep.ts`). All of it is Euclidean. In the hyperbolic plane,
    two perpendicular bisectors can fail to meet.
 2. **Plane separation, nowhere.** There is no Pasch axiom and no "same side". Chapter 3 says so:
@@ -329,7 +329,7 @@ supplementary angles.
 ### The figure
 
 - **The planner has no side word.** Order facts are not equations: they choose which intersection
-  to take and bound where a point may go (construction.ts). A side is decided by backtracking
+  to take and bound where a point may go (planner.ts). A side is decided by backtracking
   against later order facts, otherwise by the first branch:
   - the vesica's two triangles are on opposite sides only because "the clauses allow either";
   - a chord placed from its midpoint is placed "on the side that gives the turn (tried, not

@@ -1,0 +1,198 @@
+/**
+ * The loci a fact gives a point (docs/map.md, *The code*): given the points already placed, where the
+ * fact says the point can be, as requests to a plane's ruler and compass (planes/plane.ts, `Locus`).
+ * Each function reads one shape of fact; the word table (words.ts, `loci`) says which word's facts have
+ * which shape, so nothing here names a word. Lines from collinear points and circles from equal lengths
+ * are the planner's own (planner.ts), read from the figure's structure rather than from a fact.
+ */
+
+import type { Locus } from '../planes/plane'
+
+/** What a locus function knows of the plan so far. */
+export interface LociContext {
+  /** The point to place. */
+  p: string
+  placed(q: string): boolean
+  /** When a placed point was placed: earlier ones first. */
+  rank(q: string): number
+  /** The figure's lines: three or more points read as on one line. */
+  lines: readonly (readonly string[])[]
+  /** The figure's orders: b between a and c. */
+  between: readonly (readonly [string, string, string])[]
+}
+
+export type LociOf = (args: readonly string[], ctx: LociContext) => Locus[]
+
+/**
+ * Lines a-b and c-d of one direction. p's line is known once the other line and one point of p's line
+ * are placed: its other point, or any placed point collinear with both (h-k-f, with h-f parallel to a-b:
+ * once k is placed, h and f are each on the parallel to a-b through k).
+ */
+export const parallelLoci: LociOf = (args, { p, placed, rank, lines }) => {
+  const out: Locus[] = []
+  const pairs: [string, string][] = [[args[0], args[1]], [args[2], args[3]]]
+  for (const [mine, other] of [[pairs[0], pairs[1]], [pairs[1], pairs[0]]]) {
+    if (!mine.includes(p) || other.includes(p)) continue
+    const partner = mine[0] === p ? mine[1] : mine[0]
+    const group = lines.find(l => l.includes(mine[0]) && l.includes(mine[1]))
+    const through = placed(partner) ? partner
+      : group?.filter(q => q !== p && placed(q)).sort((x, y) => rank(x) - rank(y))[0] ?? partner
+    if (through === p || !placed(through) || !other.every(q => placed(q)) || other[0] === other[1]) continue
+    // Through a point of the other line, the parallel is that line: placed already as a line locus.
+    if (other.includes(through)) continue
+    out.push({ kind: 'parallel', through, to: [other[0], other[1]] })
+  }
+  return out
+}
+
+/** Two triangles of one area: p a corner of one, the rest placed; it is on a parallel to the side opposite it, at the height that makes the area. */
+export const areaLoci: LociOf = (args, { p, placed }) => {
+  if (!args.every(q => q === p || placed(q)) || args.filter(q => q === p).length !== 1) return []
+  const t1 = args.slice(0, 3), t2 = args.slice(3)
+  const [mine, other] = t1.includes(p) ? [t1, t2] : [t2, t1]
+  const base = mine.filter(q => q !== p)
+  if (base[0] === base[1]) return []
+  return [{ kind: 'area', base: [base[0], base[1]], area: [other[0], other[1], other[2]] }]
+}
+
+/**
+ * Two equal angles at one vertex v sharing an arm v-s, whose other arms run either way along one
+ * straight line (v between their points): together they make a straight angle, so each is right. The
+ * vertex is on the circle on the arms' points (Thales), once both are placed; an arm on the
+ * perpendicular at the vertex, once the vertex and the other arm are. (The equal angles give a bisector
+ * too, once the straight line is placed, which is the same perpendicular.)
+ */
+export const rightAngleLoci: LociOf = (args, { p, placed, rank, between }) => {
+  const [t1, t2] = [args.slice(0, 3), args.slice(3)]
+  const v = t1[1]
+  if (t2[1] !== v) return []
+  const ends1 = [t1[0], t1[2]], ends2 = [t2[0], t2[2]]
+  const shared = ends1.filter(q => ends2.includes(q))
+  if (shared.length !== 1 || shared[0] === v) return []
+  const s = shared[0]
+  const a = ends1.find(q => q !== s)!, b = ends2.find(q => q !== s)!
+  const straight = between.some(([x, y, z]) => y === v && ((x === a && z === b) || (x === b && z === a)))
+  if (a === b || a === v || b === v || !straight) return []
+  const r = { vertex: v, arm: s, outer: [a, b] }
+  const outer = r.outer.filter(q => placed(q)).sort((x, y) => rank(x) - rank(y))[0]
+  if (p === r.vertex && placed(r.arm) && outer) return [{ kind: 'thales', ends: [r.arm, outer] }]
+  if (p === r.arm && placed(r.vertex) && outer) return [{ kind: 'perpendicular', at: r.vertex, to: outer }]
+  if (r.outer.includes(p) && placed(r.vertex) && placed(r.arm)) return [{ kind: 'perpendicular', at: r.vertex, to: r.arm }]
+  return []
+}
+
+/**
+ * Two angles equal (or, `supplement`, together a straight angle): a ray at a known angle from a placed
+ * vertex, or a bisector; for equal angles, also equal base angles' perpendicular bisector.
+ */
+const angleLoci = (supplement: boolean): LociOf => (args, { p, placed, lines }) => {
+  if (!args.every(q => q === p || placed(q))) return []
+  const t1 = args.slice(0, 3), t2 = args.slice(3)
+  const occurrences = args.filter(q => q === p).length
+  if (occurrences === 1) {
+    const [mine, other] = t1.includes(p) ? [t1, t2] : [t2, t1]
+    if (mine[1] === p) return []   // a vertex to be found is not on a ray
+    const from = mine[0] === p ? mine[2] : mine[0]
+    if (from === mine[1] || other[0] === other[1] || other[2] === other[1]) return []
+    // On a line through the vertex the angle is fixed already: the rays would meet that line only
+    // at the vertex.
+    if (lines.some(l => l.includes(p) && l.includes(mine[1]))) return []
+    return [{ kind: 'angle', vertex: mine[1], from, angle: [other[0], other[1], other[2]], supplement }]
+  } else if (occurrences === 2 && t1.includes(p) && t2.includes(p) && t1[1] === t2[1] && t1[1] !== p) {
+    const a = t1[0] === p ? t1[2] : t1[0], b = t2[0] === p ? t2[2] : t2[0]
+    if (a !== b && a !== t1[1] && b !== t1[1]) return [{ kind: 'angle-bisector', vertex: t1[1], arms: [a, b], outer: supplement }]
+  } else if (occurrences === 2 && !supplement && t1[1] !== p && t2[1] !== p && t1[1] !== t2[1]) {
+    // Equal base angles: p's angle at u towards v equals its angle at v towards u. Then p is as far
+    // from u as from v (I.6): it is on the perpendicular bisector of u-v.
+    const [u, v] = [t1[1], t2[1]]
+    const other = (t: string[]) => t[0] === p ? t[2] : t[0]
+    if (other(t1) === v && other(t2) === u) return [{ kind: 'bisector', of: [u, v] }]
+  }
+  return []
+}
+export const equalAngleLoci = angleLoci(false)
+export const supplementLoci = angleLoci(true)
+
+/** Equal turns: p's line from a placed point is at a known turn from a placed line; or p sees a placed chord at a known turn, and is on its circle. */
+export const turnLoci: LociOf = (args, { p, placed, lines }) => {
+  if (!args.every(q => q === p || placed(q))) return []
+  const out: Locus[] = []
+  const L = [0, 1, 2, 3].map(i => [args[2 * i], args[2 * i + 1]] as [string, string])
+  const has = L.map(l => l.includes(p))
+  const count = args.filter(q => q === p).length
+  // The turn the equation gives p's line(s): the other block's.
+  const known = (i: number): [string, string, string, string] => i < 2 ? [...L[2], ...L[3]] : [...L[0], ...L[1]]
+  if (count === 1) {
+    const i = has.indexOf(true)
+    const partner = L[i][0] === p ? L[i][1] : L[i][0]
+    const base = L[i % 2 === 0 ? i + 1 : i - 1]
+    if (base[0] === base[1] || known(i)[0] === known(i)[1] || known(i)[2] === known(i)[3]) return out
+    // On a line through the partner the direction is fixed already.
+    if (lines.some(l => l.includes(p) && l.includes(partner))) return out
+    out.push({ kind: 'turned', through: partner, base, turn: known(i), sign: i % 2 === 0 ? -1 : 1 })
+  } else if (count === 2) {
+    // p at the meeting of the two lines of one block: lines p-u and p-v.
+    for (const i of [0, 2]) {
+      if (!has[i] || !has[i + 1]) continue
+      const u = L[i][0] === p ? L[i][1] : L[i][0], v = L[i + 1][0] === p ? L[i + 1][1] : L[i + 1][0]
+      if (u === v || u === p || v === p) continue
+      out.push({ kind: 'seen', ends: [u, v], turn: known(i) })
+    }
+  }
+  return out
+}
+
+/**
+ * Equal ratios: a-b : c-d = e-f : g-h, as lengths L1·L4 = L2·L3. With p in one segment and the rest
+ * placed, p's segment has a known length (a circle about its other end); with p in two segments whose
+ * lengths stand as a ratio, the ratio of p's distances to their other ends is known (Apollonius).
+ */
+export const ratioLoci: LociOf = (args, { p, placed }) => {
+  if (!args.every(q => q === p || placed(q))) return []
+  const L = [0, 1, 2, 3].map(i => [args[2 * i], args[2 * i + 1]] as [string, string])
+  const mine = L.map((seg, i) => seg.includes(p) ? i : -1).filter(i => i >= 0)
+  const other = (seg: [string, string]) => seg[0] === p ? seg[1] : seg[0]
+  if (mine.some(i => L[i][0] === L[i][1] || (L[i][0] === p && L[i][1] === p))) return []
+  if (mine.length === 1) {
+    const i = mine[0]
+    // L1 = L2·L3/L4, L2 = L1·L4/L3, L3 = L1·L4/L2, L4 = L2·L3/L1.
+    const [t1, t2, o] = i === 0 ? [L[1], L[2], L[3]] : i === 1 ? [L[0], L[3], L[2]] : i === 2 ? [L[0], L[3], L[1]] : [L[1], L[2], L[0]]
+    if ([t1, t2, o].some(seg => seg[0] === seg[1])) return []
+    return [{ kind: 'proportional', center: other(L[i]), times: [t1, t2], over: o }]
+  } else if (mine.length === 2) {
+    // Lengths standing as a ratio: L1/L2 = L3/L4 and L1/L3 = L2/L4 (and their mirrors).
+    const [i, j] = mine
+    const pairs: Record<string, [number, number]> = { '0,1': [2, 3], '2,3': [0, 1], '0,2': [1, 3], '1,3': [0, 2] }
+    const rest = pairs[`${i},${j}`]
+    if (!rest) return []
+    const [u, v] = [other(L[i]), other(L[j])]
+    if (u === v || u === p || v === p) return []
+    return [{ kind: 'apollonius', from: u, to: v, ratio: [L[rest[0]], L[rest[1]]] }]
+  }
+  return []
+}
+
+/**
+ * Quadrances: Q(a-b) + Q(c-d) = Q(e-f). Each segment with p at one end puts a term Q(p, other end) on
+ * p's side, with its sign (plus for the parts, minus for the whole); the rest are known.
+ */
+export const quadranceLoci: LociOf = (args, { p, placed }) => {
+  if (!args.includes(p) || !args.every(q => q === p || placed(q))) return []
+  const L = [0, 1, 2].map(i => [args[2 * i], args[2 * i + 1]] as [string, string])
+  const terms: { to: string; sign: 1 | -1 }[] = [], plus: [string, string][] = [], minus: [string, string][] = []
+  L.forEach((seg, i) => {
+    const part = i < 2
+    if (seg[0] === p && seg[1] === p) return                        // nothing
+    if (seg.includes(p)) terms.push({ to: seg[0] === p ? seg[1] : seg[0], sign: part ? 1 : -1 })
+    else if (seg[0] !== seg[1]) (part ? minus : plus).push(seg)    // known: moved to the other side
+  })
+  return terms.length ? [{ kind: 'quadrance', terms, plus, minus }] : []
+}
+
+/** Four points on one circle: three placed, the fourth on their circle. */
+export const concyclicLoci: LociOf = (args, { p, placed }) => {
+  if (args.filter(q => q === p).length !== 1) return []
+  const others = [...new Set(args.filter(q => q !== p))]
+  if (others.length !== 3 || !others.every(q => placed(q))) return []
+  return [{ kind: 'through', points: [others[0], others[1], others[2]] }]
+}

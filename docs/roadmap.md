@@ -52,14 +52,28 @@ the test of each step.
      That gives `eq-ratio` the turn's reversal and pairs, which the table had left out.
 
    The suite and the bench are unchanged.
-3. **The plane interface, with the Euclidean plane behind it** (large).
-   - The interface covers measures, domain and sampling, tools (today's `curvesOf`) and motions,
-     with the Euclidean plane as its own one model.
-   - The substrate: generalised circles, arcs, intersections and Möbius maps.
-   - `lociFor` and `countEquations` stop naming words.
-   - Most of the work is in `construction.ts`.
+3. **The plane interface, with the Euclidean plane behind it**: done (December 2026).
+   - **`planes/plane.ts` is the interface.** A plane supplies:
+     - its measures;
+     - its tools: which loci its ruler and compass give, and each as curves;
+     - its domain: sampling, and where the solver's restarts begin;
+     - the solver's energies;
+     - its models.
+   - **`planes/euclidean/`** has the Euclidean plane's, moved out of the planner and the solver.
+   - **`planes/substrate.ts`** has the curves: lines, rays and circles, where they meet, and how a
+     point sits along one.
+   - **The word table says which loci each word's facts give**, as shapes of fact in
+     `figure/loci.ts`. It also says which measures are equations, and which checks choose an order
+     or keep points apart. The right angle is one of eq-angle's loci.
+   - **`construction.ts` is now `figure/planner.ts`.** A plan carries its plane. The planner and the
+     solver name no word and compute no geometry of their own, and `tests/planes.test.ts` holds
+     them to it.
+   - **Deferred:**
+     - Möbius maps and motions come with the disk and the half-plane (phase 2), where they are first
+       used.
+     - The evidence's margins (`distinct`, `triangle` by name) move with it to `standing/` in step 5.
 
-   *Done when* the planner and the solver name no word and no formula, and the bench is unchanged.
+   The suite (1052, and the 12 new tests) and the bench are unchanged.
 4. **Pens over figure objects** (medium).
    - Lines, segments, circles and angles are asked of the plane and drawn as arcs of the substrate.
    - `scene.ts` renders arcs.

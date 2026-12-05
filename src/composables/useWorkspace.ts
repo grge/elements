@@ -7,10 +7,9 @@ import { showRule } from '../logic/rules'
 import { extract } from '../figure/extraction'
 import { drawFigure, type Figure } from '../figure/figure'
 import { marksNow, mergedMarks } from './useClosure'
-import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/construction'
+import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/planner'
 import { solve, type WitnessModel } from '../figure/solver'
 import { wordOf } from '../figure/words'
-import { measures as euclidean } from '../planes/euclidean/measure'
 import { factKey, type DrawableFact } from '../figure/extraction'
 import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
 
@@ -329,7 +328,7 @@ export function useWorkspace() {
       // every order, and misses only what it does not construct; random starts can settle where an
       // angle condition holds vacuously (an extension point on the vertex, or beyond the wrong one).
       const tried = execute(c.plan, c.params).coords
-      const witness = solve(c.model, undefined, tried.size === c.model.points.length ? tried : undefined)
+      const witness = solve(c.model, undefined, tried.size === c.model.points.length ? tried : undefined, undefined, c.plan.plane)
       const scale = Math.max(1, ...[...witness.coords.values()].map(p => Math.hypot(...p)))
       const written = new Map(extraction.value.constraints.map(f => [factKey(f), f]))
       const facts = unconstructed(c.plan).map(u => {
@@ -337,7 +336,7 @@ export function useWorkspace() {
         // Met as closely as a solver can meet it, not exactly (SOLVED_TOL).
         const r = wordOf(u.fact)!
         const ps = at as Point[]
-        const holds = at.every(Boolean) && (r.residual ? !(r.residual(euclidean, ps) > SOLVED_TOL) : r.holds(euclidean, ps, SOLVED_TOL * scale))
+        const holds = at.every(Boolean) && (r.residual ? !(r.residual(c.plan.plane.measures, ps) > SOLVED_TOL) : r.holds(c.plan.plane.measures, ps, SOLVED_TOL * scale))
         return { fact: written.get(factKey(u.fact)) ?? { ...u.fact, depth: 0 }, point: u.point, holds }
       })
       return { witness, facts, points: new Set(facts.map(f => f.point)) }

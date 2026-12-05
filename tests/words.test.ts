@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { extract, CONSTRAINT_RELATIONS, DEPICTED_RELATIONS } from '../src/figure/extraction'
-import { buildModel, plan, execute } from '../src/figure/construction'
+import { buildModel, plan, execute } from '../src/figure/planner'
 import { WORDS, wordOf, holds, type Point } from '../src/figure/words'
 import { depictionOf } from '../src/figure/depiction'
 import { libraryRules } from './library'

@@ -112,7 +112,7 @@ construct with ruler and compass, including the circle of II.14.
   an accidental near-equality, and the best sample is polished. A page also no longer inherits the
   positions of the page read before it, which had made the parallelogram a rhombus when reached
   from an equilateral triangle.)
-- **Loci live in `construction.ts`, by relation name**, not in the relation table (roadmap): seven
+- **Loci live in `planner.ts`, by relation name**, not in the relation table (roadmap): seven
   kinds now.
 - **Above 18 points the search is greedy.** Pythagoras with both windmills and whole squares would be
   about 25.
@@ -217,7 +217,7 @@ Four findings are not about flattening.
   matches, about half a millisecond a match. That is most likely the cost of scanning where an index
   would look up.
 - **Names have leaked into the geometry.**
-  - `lociFor` and `countEquations` in `construction.ts` switch on relation names.
+  - `lociFor` and `countEquations` in `planner.ts` switch on relation names.
   - The relation table mixes the model (`read`, `holds`, `residual`) with the depiction (`depicted`,
     `draw`). It holds `circle` and `right`, which are defined, only to draw them.
 - **Two samplers disagree.** Evidence samples with `configurations`, which never varies branches,

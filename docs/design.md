@@ -370,7 +370,7 @@ Built November 2026 (options 1 and 2 of the four discussed; 3 and 4 below are st
 the planner cannot construct is drawn by the numerical solver, and the page now says which points
 it placed and which facts it was left to meet.
 
-- **Which facts, which points** (`unconstructed` in `src/figure/construction.ts`). The plan is
+- **Which facts, which points** (`unconstructed` in `src/figure/planner.ts`). The plan is
   drawn from a dozen sampled parameters; a fact that fails in every drawing it completes is one the
   construction does not give, only checks. Each is said to place the point of its own the plan
   places last, a named point before an auxiliary one: in an equiangular triangle `c`, and in four

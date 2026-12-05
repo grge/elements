@@ -1,5 +1,5 @@
 /**
- * Quadrance placed by the planner (construction.ts, the quadrance locus): Q(a-b) + Q(c-d) = Q(e-f).
+ * Quadrance placed by the planner (planner.ts, the quadrance locus): Q(a-b) + Q(c-d) = Q(e-f).
  * A point in one segment is on a circle about its other end, whose radius is a right triangle's leg
  * or hypotenuse; in both parts, on a circle about the midpoint (Apollonius' median law); in a part
  * and the whole, on a line perpendicular to the segment between their other ends.
@@ -10,7 +10,7 @@ import { KnowledgeBase } from '../src/logic/inference'
 import { parseSource } from '../src/language/parser'
 import { buildRuntimeState } from '../src/logic/runtime'
 import { extract } from '../src/figure/extraction'
-import { buildModel, plan, realise } from '../src/figure/construction'
+import { buildModel, plan, realise } from '../src/figure/planner'
 import { holds } from '../src/figure/words'
 import { libraryRules } from './library'
 import { numericEvidence } from '../src/figure/evidence'

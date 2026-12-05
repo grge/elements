@@ -1,5 +1,9 @@
 /**
- * Ruler-and-compass construction planning, execution and dragging.
+ * Ruler-and-compass construction planning, execution and dragging, in a plane (planes/plane.ts). The
+ * planner names no word and computes no geometry of its own: which loci a fact gives is the word
+ * table's (words.ts, `loci`), what they are as curves the plane's tools (`Tools`), where curves meet
+ * and how a point sits on one the substrate's (planes/substrate.ts), and whether a fact holds the
+ * plane's measures (words.ts, `holds`).
  *
  * A figure is given by facts the construction model reads (words.ts). The planner turns them
  * into a straight-line program: each point is either free (2 parameters), on one locus (1 parameter),
@@ -17,7 +21,7 @@
  * Every fact the figure states is a CHECK, evaluated on every frame by the word table's `holds`. One
  * used to place a point holds by construction; one not used that keeps holding is a dependency (a
  * theorem), and one that fails is reported.
- * Order facts (between) are not equations: they choose which intersection to take, and restrict where
+ * Order facts (words whose checks choose an `order`: between) are not equations: they choose which intersection to take, and restrict where
  * a point may slide on a line (the parameter is measured within the allowed interval).
  *
  * The order of construction is chosen by an exact search (dynamic programming over the set of placed
@@ -33,13 +37,15 @@
 
 import type { GroundPredicate } from '../logic/inference'
 import { displayName, isAuxiliary } from '../logic/names'
-import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from '../planes/euclidean/measure'
-import { wordOf, type ModelReader } from './words'
+import { WORDS, wordOf, type ModelReader } from './words'
 import { depictionOf } from './depiction'
-import { measures as euclidean } from '../planes/euclidean/measure'
+import type { LociContext } from './loci'
+import type { Locus, Plane, Point } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
+import { angleBetween, circumcircle, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'
 
-export type Point = [number, number]
+export type { Locus, Point, Curve }
 
 // ───────────────────────────── model ─────────────────────────────
 
@@ -53,14 +59,8 @@ export interface ConstructionModel {
   between: [string, string, string][]
   /** Pairs of points that must not coincide. */
   distinct: [string, string][]
-  /** Equal angles, supplements and equal spreads: some place a point by an angle locus; all are checked. */
+  /** Measure facts (equal angles, turns, areas, ratios, …): some place a point by a locus (words.ts, `loci`); all are checked. */
   measures: { name: string; args: string[] }[]
-  /**
-   * Right angles, read from the equal angles: an angle equal to the one beside it on a straight line
-   * (`eq-angle a v s s v b` with v between a and b, which is how `right` unfolds). `arm` is the
-   * shared arm's point, `outer` the two points on the straight line either side of the vertex.
-   */
-  rights: { vertex: string; arm: string; outer: [string, string] }[]
   /** The facts read, each held to by the drawing (words.ts `holds`). */
   facts: GroundPredicate[]
 }
@@ -108,7 +108,6 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
   const order = (pts: Iterable<string>) => [...pts].sort((x, y) => points.indexOf(x) - points.indexOf(y))
   return {
     points,
-    rights: rightAngles(measures, between),
     lines: mergeLines(groups).map(g => order(g.points)),
     lengths: segments.classes().filter(c => c.length >= 2).map(c => c.map(segmentEnds)),
     between,
@@ -118,81 +117,7 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
   }
 }
 
-/**
- * The right angles among some equal angles: two angles at one vertex v sharing an arm v-s, whose
- * other arms run either way along one straight line (v between their points). Together they make a
- * straight angle, so each is right.
- */
-function rightAngles(measures: ConstructionModel['measures'], between: ConstructionModel['between']): ConstructionModel['rights'] {
-  const out: ConstructionModel['rights'] = []
-  const straight = (a: string, v: string, b: string) =>
-    between.some(([x, y, z]) => y === v && ((x === a && z === b) || (x === b && z === a)))
-  for (const m of measures) {
-    if (m.name !== 'eq-angle') continue
-    const [t1, t2] = [m.args.slice(0, 3), m.args.slice(3)]
-    const v = t1[1]
-    if (t2[1] !== v) continue
-    const ends1 = [t1[0], t1[2]], ends2 = [t2[0], t2[2]]
-    const shared = ends1.filter(q => ends2.includes(q))
-    if (shared.length !== 1 || shared[0] === v) continue
-    const s = shared[0]
-    const a = ends1.find(q => q !== s)!, b = ends2.find(q => q !== s)!
-    if (a === b || a === v || b === v || !straight(a, v, b)) continue
-    out.push({ vertex: v, arm: s, outer: [a, b] })
-  }
-  return out
-}
-
 // ───────────────────────────── loci and plans ─────────────────────────────
-
-export type Locus =
-  | { kind: 'line'; through: [string, string] }
-  | { kind: 'circle'; center: string; radius: [string, string] }
-  | { kind: 'bisector'; of: [string, string] }
-  /** The two rays from `vertex` making the angle `angle` (or its supplement) with the ray to `from`. */
-  | { kind: 'angle'; vertex: string; from: string; angle: [string, string, string]; supplement: boolean }
-  /** The line through `vertex` bisecting the angle between its arms (or the outer bisector). */
-  | { kind: 'angle-bisector'; vertex: string; arms: [string, string]; outer: boolean }
-  /** The line through `through` parallel to the line `to`. */
-  | { kind: 'parallel'; through: string; to: [string, string] }
-  /**
-   * The two lines parallel to `base`, one either side, at the height that gives a triangle on it the
-   * area of the triangle `area` (Euclid I.44 applies a given area to a given line).
-   */
-  | { kind: 'area'; base: [string, string]; area: [string, string, string] }
-  /** The circle on `ends` as diameter: where a right angle's vertex is, its arms through the ends (Thales). */
-  | { kind: 'thales'; ends: [string, string] }
-  /** The line through `at` perpendicular to the line from `at` to `to`. */
-  | { kind: 'perpendicular'; at: string; to: string }
-  /** The circle through three placed points (cyclic: a fourth point on their circle). */
-  | { kind: 'through'; points: [string, string, string] }
-  /**
-   * The circle about `center` whose radius is the fourth proportional |times[0]|·|times[1]| / |over|
-   * (eq-ratio, one length unknown: Euclid VI.12).
-   */
-  | { kind: 'proportional'; center: string; times: [[string, string], [string, string]]; over: [string, string] }
-  /**
-   * The points whose distances to `from` and `to` are as |ratio[0]| to |ratio[1]|: the circle of
-   * Apollonius, or the perpendicular bisector when the ratio is one (eq-ratio, two lengths from p).
-   */
-  | { kind: 'apollonius'; from: string; to: string; ratio: [[string, string], [string, string]] }
-  /**
-   * The points whose quadrances to `terms`, each taken with its sign, sum to the quadrances of `plus`
-   * less those of `minus` (quad-sum). One term: a circle about it whose radius is a right triangle's
-   * leg or hypotenuse. Two of one sign: a circle about their midpoint (Apollonius' median law). Two of
-   * opposite signs: a line perpendicular to the segment between them.
-   */
-  | { kind: 'quadrance'; terms: { to: string; sign: 1 | -1 }[]; plus: [string, string][]; minus: [string, string][] }
-  /**
-   * The line through `through` turned from the line `base` by the turn from line `turn[0..1]` to line
-   * `turn[2..3]` (`sign` 1), or back by it (`sign` -1): a turn copied onto a line.
-   */
-  | { kind: 'turned'; through: string; base: [string, string]; turn: [string, string, string, string]; sign: 1 | -1 }
-  /**
-   * The circle through `ends` on which the turn from the line to one end to the line to the other is
-   * the turn `turn` (from line turn[0..1] to turn[2..3]): directed, it is the whole circle (III.21).
-   */
-  | { kind: 'seen'; ends: [string, string]; turn: [string, string, string, string] }
 
 export type Step =
   | { kind: 'free'; point: string }
@@ -214,10 +139,15 @@ export interface ConstructionPlan {
   /** Number of equations the figure states, and how many the plan uses to place points. */
   equations: number
   used: number
+  /** The plane it is planned in: its tools gave the loci, and its measures check the facts. */
+  plane: Plane
 }
 
-/** Loci available to point p once the points in `placed` (in this order) are placed. */
-function lociFor(model: ConstructionModel, p: string, placed: readonly string[], banned?: ReadonlySet<string>, euclid = false): Locus[] {
+/** The words whose facts give loci, by the order their loci come in (words.ts, `loci`). */
+const LOCI_ORDERS = [...new Set([...WORDS.values()].flatMap(w => w.loci?.map(l => l.order) ?? []))].sort((x, y) => x - y)
+
+/** Loci available to point p once the points in `placed` (in this order) are placed, among those the plane's tools give. */
+function lociFor(model: ConstructionModel, p: string, placed: readonly string[], plane: Plane, banned?: ReadonlySet<string>, euclid = false): Locus[] {
   const isPlaced = new Set(placed)
   const rank = (q: string) => placed.indexOf(q)
   const out: Locus[] = []
@@ -226,144 +156,12 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
     const on = line.filter(q => q !== p && isPlaced.has(q)).sort((x, y) => rank(x) - rank(y))
     if (on.length >= 2) out.push({ kind: 'line', through: [on[0], on[1]] })
   }
-  // Parallels: p's line is known once the other line and one point of p's line are placed: its other
-  // point, or any placed point collinear with both (h-k-f, with h-f parallel to a-b: once k is placed,
-  // h and f are each on the parallel to a-b through k).
-  for (const m of model.measures) {
-    if (m.name !== 'parallel') continue
-    const pairs: [string, string][] = [[m.args[0], m.args[1]], [m.args[2], m.args[3]]]
-    for (const [mine, other] of [[pairs[0], pairs[1]], [pairs[1], pairs[0]]]) {
-      if (!mine.includes(p) || other.includes(p)) continue
-      const partner = mine[0] === p ? mine[1] : mine[0]
-      const group = model.lines.find(l => l.includes(mine[0]) && l.includes(mine[1]))
-      const through = isPlaced.has(partner) ? partner
-        : group?.filter(q => q !== p && isPlaced.has(q)).sort((x, y) => rank(x) - rank(y))[0] ?? partner
-      if (through === p || !isPlaced.has(through) || !other.every(q => isPlaced.has(q)) || other[0] === other[1]) continue
-      // Through a point of the other line, the parallel is that line: placed already as a line locus.
-      if (other.includes(through)) continue
-      out.push({ kind: 'parallel', through, to: [other[0], other[1]] })
+  // What each measure fact gives p, by the word table, in its words' order.
+  const ctx: LociContext = { p, placed: q => isPlaced.has(q), rank, lines: model.lines, between: model.between }
+  for (const order of LOCI_ORDERS) {
+    for (const m of model.measures) {
+      for (const l of WORDS.get(m.name)?.loci ?? []) if (l.order === order) out.push(...l.of(m.args, ctx))
     }
-  }
-  // Equal areas: p is a corner of one triangle, the rest placed; it is on a parallel to the side
-  // opposite it, at the height that makes the area.
-  for (const m of model.measures) {
-    if (m.name !== 'eq-area') continue
-    if (!m.args.every(q => q === p || isPlaced.has(q)) || m.args.filter(q => q === p).length !== 1) continue
-    const t1 = m.args.slice(0, 3), t2 = m.args.slice(3)
-    const [mine, other] = t1.includes(p) ? [t1, t2] : [t2, t1]
-    const base = mine.filter(q => q !== p)
-    if (base[0] === base[1]) continue
-    out.push({ kind: 'area', base: [base[0], base[1]], area: [other[0], other[1], other[2]] })
-  }
-  // Right angles: the vertex on the circle on the arms' points (Thales), once both are placed; an arm
-  // on the perpendicular at the vertex, once the vertex and the other arm are. The equal angles they
-  // come from give a bisector too, once the straight line is placed, which is the same perpendicular.
-  for (const r of model.rights) {
-    const outer = r.outer.filter(q => isPlaced.has(q)).sort((x, y) => rank(x) - rank(y))[0]
-    if (p === r.vertex && isPlaced.has(r.arm) && outer) out.push({ kind: 'thales', ends: [r.arm, outer] })
-    else if (p === r.arm && isPlaced.has(r.vertex) && outer) out.push({ kind: 'perpendicular', at: r.vertex, to: outer })
-    else if (r.outer.includes(p) && isPlaced.has(r.vertex) && isPlaced.has(r.arm)) out.push({ kind: 'perpendicular', at: r.vertex, to: r.arm })
-  }
-  // Equal angles and supplements: a ray at a known angle from a placed vertex, or a bisector.
-  for (const m of model.measures) {
-    if (m.name !== 'eq-angle' && m.name !== 'supp') continue
-    if (!m.args.every(q => q === p || isPlaced.has(q))) continue
-    const t1 = m.args.slice(0, 3), t2 = m.args.slice(3)
-    const occurrences = m.args.filter(q => q === p).length
-    if (occurrences === 1) {
-      const [mine, other] = t1.includes(p) ? [t1, t2] : [t2, t1]
-      if (mine[1] === p) continue   // a vertex to be found is not on a ray
-      const from = mine[0] === p ? mine[2] : mine[0]
-      if (from === mine[1] || other[0] === other[1] || other[2] === other[1]) continue
-      // On a line through the vertex the angle is fixed already: the rays would meet that line only
-      // at the vertex.
-      if (model.lines.some(l => l.includes(p) && l.includes(mine[1]))) continue
-      out.push({ kind: 'angle', vertex: mine[1], from, angle: [other[0], other[1], other[2]], supplement: m.name === 'supp' })
-    } else if (occurrences === 2 && t1.includes(p) && t2.includes(p) && t1[1] === t2[1] && t1[1] !== p) {
-      const a = t1[0] === p ? t1[2] : t1[0], b = t2[0] === p ? t2[2] : t2[0]
-      if (a !== b && a !== t1[1] && b !== t1[1]) out.push({ kind: 'angle-bisector', vertex: t1[1], arms: [a, b], outer: m.name === 'supp' })
-    } else if (occurrences === 2 && m.name === 'eq-angle' && t1[1] !== p && t2[1] !== p && t1[1] !== t2[1]) {
-      // Equal base angles: p's angle at u towards v equals its angle at v towards u. Then p is as far
-      // from u as from v (I.6): it is on the perpendicular bisector of u-v.
-      const [u, v] = [t1[1], t2[1]]
-      const other = (t: string[]) => t[0] === p ? t[2] : t[0]
-      if (other(t1) === v && other(t2) === u) out.push({ kind: 'bisector', of: [u, v] })
-    }
-  }
-  // Equal turns: p's line from a placed point is at a known turn from a placed line; or p sees a
-  // placed chord at a known turn, and is on its circle.
-  for (const m of model.measures) {
-    if (m.name !== 'eq-turn') continue
-    if (!m.args.every(q => q === p || isPlaced.has(q))) continue
-    const L = [0, 1, 2, 3].map(i => [m.args[2 * i], m.args[2 * i + 1]] as [string, string])
-    const has = L.map(l => l.includes(p))
-    const count = m.args.filter(q => q === p).length
-    // The turn the equation gives p's line(s): the other block's.
-    const known = (i: number): [string, string, string, string] => i < 2 ? [...L[2], ...L[3]] : [...L[0], ...L[1]]
-    if (count === 1) {
-      const i = has.indexOf(true)
-      const partner = L[i][0] === p ? L[i][1] : L[i][0]
-      const base = L[i % 2 === 0 ? i + 1 : i - 1]
-      if (base[0] === base[1] || known(i)[0] === known(i)[1] || known(i)[2] === known(i)[3]) continue
-      // On a line through the partner the direction is fixed already.
-      if (model.lines.some(l => l.includes(p) && l.includes(partner))) continue
-      out.push({ kind: 'turned', through: partner, base, turn: known(i), sign: i % 2 === 0 ? -1 : 1 })
-    } else if (count === 2) {
-      // p at the meeting of the two lines of one block: lines p-u and p-v.
-      for (const i of [0, 2]) {
-        if (!has[i] || !has[i + 1]) continue
-        const u = L[i][0] === p ? L[i][1] : L[i][0], v = L[i + 1][0] === p ? L[i + 1][1] : L[i + 1][0]
-        if (u === v || u === p || v === p) continue
-        out.push({ kind: 'seen', ends: [u, v], turn: known(i) })
-      }
-    }
-  }
-  // Equal ratios: a-b : c-d = e-f : g-h, as lengths L1·L4 = L2·L3. With p in one segment and the rest
-  // placed, p's segment has a known length (a circle about its other end); with p in two segments whose
-  // lengths stand as a ratio, the ratio of p's distances to their other ends is known (Apollonius).
-  for (const m of model.measures) {
-    if (m.name !== 'eq-ratio' || !m.args.every(q => q === p || isPlaced.has(q))) continue
-    const L = [0, 1, 2, 3].map(i => [m.args[2 * i], m.args[2 * i + 1]] as [string, string])
-    const mine = L.map((seg, i) => seg.includes(p) ? i : -1).filter(i => i >= 0)
-    const other = (seg: [string, string]) => seg[0] === p ? seg[1] : seg[0]
-    if (mine.some(i => L[i][0] === L[i][1] || (L[i][0] === p && L[i][1] === p))) continue
-    if (mine.length === 1) {
-      const i = mine[0]
-      // L1 = L2·L3/L4, L2 = L1·L4/L3, L3 = L1·L4/L2, L4 = L2·L3/L1.
-      const [t1, t2, o] = i === 0 ? [L[1], L[2], L[3]] : i === 1 ? [L[0], L[3], L[2]] : i === 2 ? [L[0], L[3], L[1]] : [L[1], L[2], L[0]]
-      if ([t1, t2, o].some(seg => seg[0] === seg[1])) continue
-      out.push({ kind: 'proportional', center: other(L[i]), times: [t1, t2], over: o })
-    } else if (mine.length === 2) {
-      // Lengths standing as a ratio: L1/L2 = L3/L4 and L1/L3 = L2/L4 (and their mirrors).
-      const [i, j] = mine
-      const pairs: Record<string, [number, number]> = { '0,1': [2, 3], '2,3': [0, 1], '0,2': [1, 3], '1,3': [0, 2] }
-      const rest = pairs[`${i},${j}`]
-      if (!rest) continue
-      const [u, v] = [other(L[i]), other(L[j])]
-      if (u === v || u === p || v === p) continue
-      out.push({ kind: 'apollonius', from: u, to: v, ratio: [L[rest[0]], L[rest[1]]] })
-    }
-  }
-  // Quadrances: Q(a-b) + Q(c-d) = Q(e-f). Each segment with p at one end puts a term Q(p, other end)
-  // on p's side, with its sign (plus for the parts, minus for the whole); the rest are known.
-  for (const m of model.measures) {
-    if (m.name !== 'quad-sum' || !m.args.includes(p) || !m.args.every(q => q === p || isPlaced.has(q))) continue
-    const L = [0, 1, 2].map(i => [m.args[2 * i], m.args[2 * i + 1]] as [string, string])
-    const terms: { to: string; sign: 1 | -1 }[] = [], plus: [string, string][] = [], minus: [string, string][] = []
-    L.forEach((seg, i) => {
-      const part = i < 2
-      if (seg[0] === p && seg[1] === p) return                        // nothing
-      if (seg.includes(p)) terms.push({ to: seg[0] === p ? seg[1] : seg[0], sign: part ? 1 : -1 })
-      else if (seg[0] !== seg[1]) (part ? minus : plus).push(seg)    // known: moved to the other side
-    })
-    if (terms.length) out.push({ kind: 'quadrance', terms, plus, minus })
-  }
-  // Four points on one circle: three placed, the fourth on their circle.
-  for (const m of model.measures) {
-    if (m.name !== 'cyclic' || m.args.filter(q => q === p).length !== 1) continue
-    const others = [...new Set(m.args.filter(q => q !== p))]
-    if (others.length !== 3 || !others.every(q => isPlaced.has(q))) continue
-    out.push({ kind: 'through', points: [others[0], others[1], others[2]] })
   }
   for (const cls of model.lengths) {
     const complete = cls.filter(([a, b]) => isPlaced.has(a) && isPlaced.has(b))
@@ -391,7 +189,7 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   // between their radii.
   const kept: Locus[] = []
   for (const l of out) {
-    if (banned?.has(lociKey(p, l))) continue
+    if (banned?.has(lociKey(p, l)) || !plane.tools.gives.has(l.kind)) continue
     if (euclid && !(l.kind === 'line' || (l.kind === 'circle' && l.radius.includes(l.center)))) continue
     const through = pivots(l)
     if (through.length && kept.some(k => pivots(k).some(q => through.includes(q)))) continue
@@ -456,7 +254,7 @@ export function locusAlwaysExists(l: Locus): boolean {
 
 function countEquations(model: ConstructionModel): number {
   return model.lines.reduce((s, l) => s + l.length - 2, 0) + model.lengths.reduce((s, c) => s + c.length - 1, 0)
-    + model.measures.filter(m => ['eq-angle', 'supp', 'parallel', 'eq-area', 'eq-turn', 'cyclic', 'eq-ratio', 'quad-sum'].includes(m.name)).length
+    + model.measures.filter(m => WORDS.get(m.name)?.equation).length
 }
 
 const DP_LIMIT = 18
@@ -480,6 +278,8 @@ export interface PlanOptions {
    * the figure of what is above it, so that it can only place its new points (constructionStep.ts).
    */
   after?: readonly Step[]
+  /** The plane to plan in (the default plane, the Euclidean, if none). */
+  plane?: Plane
 }
 
 /**
@@ -528,6 +328,7 @@ function coincidentLocus(cp: ConstructionPlan): string | null {
 }
 
 function planOnce(model: ConstructionModel, options: PlanOptions, banned: ReadonlySet<string>): ConstructionPlan {
+  const plane = options.plane ?? DEFAULT_PLANE
   const pts = model.points
   const n = pts.length
   const prefix = new Map((options.after ?? []).filter(s => pts.includes(s.point)).map(s => [s.point, s] as const))
@@ -538,7 +339,7 @@ function planOnce(model: ConstructionModel, options: PlanOptions, banned: Readon
   const add = (a: Cost, b: Cost): Cost => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
   const less = (a: Cost, b: Cost) => a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]
   const stepCost = (p: string, placed: string[]): Cost => {
-    const dof = 2 - Math.min(2, lociFor(model, p, placed, banned, options.euclid).length)
+    const dof = 2 - Math.min(2, lociFor(model, p, placed, plane, banned, options.euclid).length)
     return [dof, isAuxiliary(p) ? dof : 0, dof > 0 ? index.get(p)! : 0]
   }
 
@@ -554,7 +355,7 @@ function planOnce(model: ConstructionModel, options: PlanOptions, banned: Readon
       const mask = maskOf(placed)
       const hit = memo.get(mask)
       if (hit) return hit
-      const determined = remaining.find(p => lociFor(model, p, placed, banned, options.euclid).length >= 2)
+      const determined = remaining.find(p => lociFor(model, p, placed, plane, banned, options.euclid).length >= 2)
       const candidates = determined ? [determined] : remaining
       let result = { cost: [Infinity, Infinity, Infinity] as Cost, next: null as string | null }
       for (const p of candidates) {
@@ -583,7 +384,7 @@ function planOnce(model: ConstructionModel, options: PlanOptions, banned: Readon
   order.forEach((p, k) => {
     const given = prefix.get(p)
     if (given) { steps.push(given); return }
-    const loci = lociFor(model, p, order.slice(0, k), banned, options.euclid)
+    const loci = lociFor(model, p, order.slice(0, k), plane, banned, options.euclid)
     if (loci.length === 0) steps.push({ kind: 'free', point: p })
     else if (loci.length === 1) steps.push({ kind: 'on', point: p, locus: loci[0] })
     else steps.push({ kind: 'meet', point: p, loci: [loci[0], loci[1]] })
@@ -592,7 +393,7 @@ function planOnce(model: ConstructionModel, options: PlanOptions, banned: Readon
   const checks = model.facts.map(fact => ({ step: Math.max(...fact.args.map(stepOf)), fact }))
   const dof = steps.reduce((s, st) => s + (st.kind === 'free' ? 2 : st.kind === 'on' ? 1 : 0), 0)
   const equations = countEquations(model)
-  return { steps, checks, dof, equations, used: 2 * n - dof }
+  return { steps, checks, dof, equations, used: 2 * n - dof, plane }
 }
 
 /** Parameters each step takes. */
@@ -600,210 +401,12 @@ export function paramCount(step: Step): number {
   return step.kind === 'free' ? 2 : step.kind === 'on' ? 1 : 0
 }
 
-// ───────────────────────────── geometry ─────────────────────────────
+// ───────────────────────────── curves ─────────────────────────────
 
-/** A line, or with `ray` the half of it from p in the direction d; or a circle. */
-export type Curve = { kind: 'line'; p: Point; d: Point; ray?: boolean } | { kind: 'circle'; c: Point; r: number }
-
-const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1]
-const cross = (a: Point, b: Point) => a[0] * b[1] - a[1] * b[0]
-const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
-
-/** A locus as a curve, given the positions of the points it depends on (null if degenerate). */
-/** The curve of a locus that `point` is on (or nearest): of an angle's two rays, the one it took. */
-export function curveNear(locus: Locus, at: Map<string, Point>, point: Point): Curve | null {
-  const cs = curvesOf(locus, at)
-  return cs.length ? cs.reduce((best, c) => residual(point, c) < residual(point, best) ? c : best) : null
-}
-
-/** A locus as curves (two rays for an angle, one curve otherwise); empty if degenerate. */
-export function curvesOf(locus: Locus, at: Map<string, Point>): Curve[] {
-  const g = (q: string) => at.get(q)!
-  if (locus.kind === 'angle') {
-    const v = g(locus.vertex), y = g(locus.from)
-    const [a, b, c] = locus.angle.map(g)
-    if (dist(v, y) < 1e-12 || dist(a, b) < 1e-12 || dist(c, b) < 1e-12) return []
-    const theta = locus.supplement ? Math.PI - angleAt(a, b, c) : angleAt(a, b, c)
-    const d = sub(y, v)
-    const rot = (t: number): Point => [d[0] * Math.cos(t) - d[1] * Math.sin(t), d[0] * Math.sin(t) + d[1] * Math.cos(t)]
-    return [{ kind: 'line', p: v, d: rot(theta), ray: true }, { kind: 'line', p: v, d: rot(-theta), ray: true }]
-  }
-  if (locus.kind === 'area') {
-    const [u, v] = locus.base.map(g), [a, b, c] = locus.area.map(g)
-    const d = sub(v, u), len = Math.hypot(...d)
-    if (len < 1e-12) return []
-    const h = 2 * Math.abs(areaOf(a, b, c)) / len
-    const n: Point = [-d[1] / len * h, d[0] / len * h]
-    return h === 0 ? [{ kind: 'line', p: u, d }]
-      : [{ kind: 'line', p: [u[0] + n[0], u[1] + n[1]], d }, { kind: 'line', p: [u[0] - n[0], u[1] - n[1]], d }]
-  }
-  if (locus.kind === 'angle-bisector') {
-    const v = g(locus.vertex), [a, b] = locus.arms.map(g)
-    if (dist(a, v) < 1e-12 || dist(b, v) < 1e-12) return []
-    const ua = sub(a, v), ub = sub(b, v)
-    const na = Math.hypot(...ua), nb = Math.hypot(...ub)
-    const u: Point = [ua[0] / na, ua[1] / na], w: Point = [ub[0] / nb, ub[1] / nb]
-    let d: Point = locus.outer ? [u[0] - w[0], u[1] - w[1]] : [u[0] + w[0], u[1] + w[1]]
-    if (Math.hypot(...d) < 1e-9) {
-      if (locus.outer) return []        // the arms point the same way: no outer bisector
-      d = [-u[1], u[0]]                 // a straight angle: the bisector is the perpendicular
-    }
-    return [{ kind: 'line', p: v, d }]
-  }
-  const c = curveOf(locus, at)
-  return c ? [c] : []
-}
-
-export function curveOf(locus: Locus, at: Map<string, Point>): Curve | null {
-  const g = (q: string) => at.get(q)!
-  switch (locus.kind) {
-    case 'angle': case 'angle-bisector': case 'area': return curvesOf(locus, at)[0] ?? null
-    case 'line': {
-      const [a, b] = locus.through.map(g)
-      return dist(a, b) < 1e-12 ? null : { kind: 'line', p: a, d: sub(b, a) }
-    }
-    case 'parallel': {
-      const [a, b] = locus.to.map(g)
-      return dist(a, b) < 1e-12 ? null : { kind: 'line', p: g(locus.through), d: sub(b, a) }
-    }
-    case 'bisector': {
-      const [a, b] = locus.of.map(g)
-      if (dist(a, b) < 1e-12) return null
-      const d = sub(b, a)
-      return { kind: 'line', p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: [-d[1], d[0]] }
-    }
-    case 'circle': {
-      const r = dist(g(locus.radius[0]), g(locus.radius[1]))
-      return r < 1e-12 ? null : { kind: 'circle', c: g(locus.center), r }
-    }
-    case 'thales': {
-      const [a, b] = locus.ends.map(g)
-      const r = dist(a, b) / 2
-      return r < 1e-12 ? null : { kind: 'circle', c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r }
-    }
-    case 'perpendicular': {
-      const v = g(locus.at), d = sub(g(locus.to), v)
-      return Math.hypot(...d) < 1e-12 ? null : { kind: 'line', p: v, d: [-d[1], d[0]] }
-    }
-    case 'proportional': {
-      const len = ([x, y]: [string, string]) => dist(g(x), g(y))
-      const over = len(locus.over)
-      if (over < 1e-12) return null
-      const r = len(locus.times[0]) * len(locus.times[1]) / over
-      return r < 1e-12 ? null : { kind: 'circle', c: g(locus.center), r }
-    }
-    case 'apollonius': {
-      const len = ([x, y]: [string, string]) => dist(g(x), g(y))
-      const [u, v] = [g(locus.from), g(locus.to)]
-      const den = len(locus.ratio[1]), duv = dist(u, v)
-      if (den < 1e-12 || duv < 1e-12) return null
-      const k = len(locus.ratio[0]) / den
-      if (Math.abs(k - 1) < 1e-9) { const d = sub(v, u); return { kind: 'line', p: [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], d: [-d[1], d[0]] } }
-      // |pu| = k|pv|: centre (u - k²v)/(1 - k²), radius k|uv|/|1 - k²|.
-      const k2 = k * k
-      return { kind: 'circle', c: [(u[0] - k2 * v[0]) / (1 - k2), (u[1] - k2 * v[1]) / (1 - k2)], r: k * duv / Math.abs(1 - k2) }
-    }
-    case 'quadrance': {
-      // Σ s·|x - t|² = K. With S = Σ s nonzero: S|x - c|² = K - Σ s|t|² + S|c|², c = Σ s·t / S.
-      // With S zero: -2 x·w + Σ s|t|² = K, w = Σ s·t: a line perpendicular to w.
-      const q = ([x, y]: [string, string]) => dist(g(x), g(y)) ** 2
-      const K = locus.plus.reduce((a, seg) => a + q(seg), 0) - locus.minus.reduce((a, seg) => a + q(seg), 0)
-      let S = 0, w: [number, number] = [0, 0], T = 0
-      for (const { to, sign } of locus.terms) {
-        const t = g(to)
-        S += sign; w = [w[0] + sign * t[0], w[1] + sign * t[1]]; T += sign * (t[0] ** 2 + t[1] ** 2)
-      }
-      if (S !== 0) {
-        const c: [number, number] = [w[0] / S, w[1] / S]
-        const r2 = (K - T) / S + c[0] ** 2 + c[1] ** 2
-        return r2 < 1e-12 ? null : { kind: 'circle', c, r: Math.sqrt(r2) }
-      }
-      const wn = Math.hypot(...w)
-      if (wn < 1e-12) return null
-      // x·w = (T - K) / 2: the point along w at that height, and the line across it.
-      const h = (T - K) / 2 / (wn * wn)
-      return { kind: 'line', p: [w[0] * h, w[1] * h], d: [-w[1], w[0]] }
-    }
-    case 'through': {
-      const [a, b, c] = locus.points.map(g)
-      const found = circumcircle(a, b, c)
-      return found ? { kind: 'circle', c: found.c, r: found.r } : null
-    }
-    case 'turned': {
-      const [a, b] = locus.base.map(g), [e, f, h, k] = locus.turn.map(g)
-      const t = turnOf(e, f, h, k), d = sub(b, a)
-      if (Number.isNaN(t) || Math.hypot(...d) < 1e-12) return null
-      const r = locus.sign * t
-      return { kind: 'line', p: g(locus.through), d: [d[0] * Math.cos(r) - d[1] * Math.sin(r), d[0] * Math.sin(r) + d[1] * Math.cos(r)] }
-    }
-    case 'seen': {
-      // The chord u-v seen at turn t: the centre is on its perpendicular bisector, at cot t times half
-      // the chord from its midpoint, on the side that gives the turn (tried, not derived: one of two).
-      const [u, v] = locus.ends.map(g), [e, f, h, k] = locus.turn.map(g)
-      const t = turnOf(e, f, h, k), d = sub(v, u), L = Math.hypot(...d)
-      if (Number.isNaN(t) || L < 1e-12) return null
-      if (t < 1e-9 || Math.PI - t < 1e-9) return { kind: 'line', p: u, d }   // no turn: the chord's own line
-      const mid: Point = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], n: Point = [-d[1] / L, d[0] / L]
-      const off = (L / 2) / Math.tan(t)
-      // The turn is the same from every point of the circle but the chord's ends: tried at the point
-      // across the centre from the chord's midpoint.
-      for (const sd of [1, -1]) {
-        const c: Point = [mid[0] + sd * off * n[0], mid[1] + sd * off * n[1]]
-        const r = dist(c, u), away = sub(c, mid), al = Math.hypot(...away)
-        const far: Point = al > 1e-9 * r ? [c[0] + r * away[0] / al, c[1] + r * away[1] / al] : [c[0] + r * n[0], c[1] + r * n[1]]
-        if (Math.abs(turnOf(far, u, far, v) - t) < 1e-6) return { kind: 'circle', c, r }
-      }
-      return null
-    }
-  }
-}
-
-function intersect(u: Curve, v: Curve): Point[] | 'same' {
-  if (u.kind === 'circle' && v.kind === 'line') return intersect(v, u)
-  if (u.kind === 'line' && v.kind === 'line') {
-    const den = cross(u.d, v.d)
-    if (Math.abs(den) < 1e-12 * Math.hypot(...u.d) * Math.hypot(...v.d)) {
-      return Math.abs(cross(sub(v.p, u.p), u.d)) < 1e-9 * Math.hypot(...u.d) ? 'same' : []
-    }
-    const t = cross(sub(v.p, u.p), v.d) / den
-    return [[u.p[0] + t * u.d[0], u.p[1] + t * u.d[1]]]
-  }
-  if (u.kind === 'line' && v.kind === 'circle') {
-    const f = sub(u.p, v.c)
-    const a = dot(u.d, u.d), b = 2 * dot(f, u.d), c = dot(f, f) - v.r * v.r
-    const disc = b * b - 4 * a * c
-    if (disc < -1e-12 * a * v.r * v.r) return []
-    const s = Math.sqrt(Math.max(0, disc))
-    return [(-b - s) / (2 * a), (-b + s) / (2 * a)].map(t => [u.p[0] + t * u.d[0], u.p[1] + t * u.d[1]] as Point)
-  }
-  const [c1, c2] = [u as Extract<Curve, { kind: 'circle' }>, v as Extract<Curve, { kind: 'circle' }>]
-  const d = dist(c1.c, c2.c)
-  if (d < 1e-12) return Math.abs(c1.r - c2.r) < 1e-12 ? 'same' : []
-  if (d > c1.r + c2.r + 1e-12 || d < Math.abs(c1.r - c2.r) - 1e-12) return []
-  const a = (c1.r * c1.r - c2.r * c2.r + d * d) / (2 * d)
-  const h = Math.sqrt(Math.max(0, c1.r * c1.r - a * a))
-  const e = sub(c2.c, c1.c), m: Point = [c1.c[0] + a * e[0] / d, c1.c[1] + a * e[1] / d]
-  return [[m[0] - h * e[1] / d, m[1] + h * e[0] / d], [m[0] + h * e[1] / d, m[1] - h * e[0] / d]]
-}
-
-function residual(p: Point, curve: Curve): number {
-  if (curve.kind === 'circle') return Math.abs(dist(p, curve.c) - curve.r)
-  if (curve.ray && dot(sub(p, curve.p), curve.d) < 0) return dist(p, curve.p)
-  return Math.abs(cross(sub(p, curve.p), curve.d)) / Math.hypot(...curve.d)
-}
-
-/** Is c on the curve's half, if it is a ray? */
-function onRay(c: Point, curve: Curve, tol: number): boolean {
-  return curve.kind !== 'line' || !curve.ray || dot(sub(c, curve.p), curve.d) >= -tol * Math.hypot(...curve.d)
-}
-
-function isBetween(a: Point, b: Point, c: Point, tol: number): boolean {
-  const ac = sub(c, a), L = Math.hypot(...ac)
-  if (L < tol) return dist(a, b) < tol
-  if (Math.abs(cross(sub(b, a), ac)) / L > tol) return false
-  const t = dot(sub(b, a), ac) / (L * L)
-  return t >= -tol / L && t <= 1 + tol / L
+/** The curve of a locus that `point` is on (or nearest), in a plane: of an angle's two rays, the one it took. */
+export function curveNear(locus: Locus, at: Map<string, Point>, point: Point, plane: Plane = DEFAULT_PLANE): Curve | null {
+  const cs = plane.tools.curvesOf(locus, at)
+  return cs.length ? cs.reduce((best, c) => offCurve(point, c) < offCurve(point, best) ? c : best) : null
 }
 
 /**
@@ -813,12 +416,12 @@ function isBetween(a: Point, b: Point, c: Point, tol: number): boolean {
 function lineDomain(x: string, curve: Extract<Curve, { kind: 'line' }>, orders: Check[], at: Map<string, Point>, tol: number): { domain: [number, number]; applied: Set<Check> } {
   let lo = -Infinity, hi = Infinity
   const applied = new Set<Check>()
-  const tOf = (q: Point) => dot(sub(q, curve.p), curve.d) / dot(curve.d, curve.d)
+  const tOf = (q: Point) => paramOf(curve, q)
   for (const order of orders) {
     const [a, b, c] = order.fact.args
     const others = [a, b, c].filter(q => q !== x)
     if (others.length !== 2 || others.some(q => !at.has(q))) continue
-    if (others.some(q => residual(at.get(q)!, curve) > tol)) continue  // not on this line: a check instead
+    if (others.some(q => offCurve(at.get(q)!, curve) > tol)) continue  // not on this line: a check instead
     const [tA, tB, tC] = [a, b, c].map(q => q === x ? NaN : tOf(at.get(q)!))
     let range: [number, number]
     if (x === b) range = [Math.min(tA, tC), Math.max(tA, tC)]
@@ -934,6 +537,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     decisions.push({ step, ways, took })
     return took
   }
+  const plane = cp.plane ?? DEFAULT_PLANE
   const used: number[] = []
   let pi = 0
   let scale = 1e-9
@@ -943,7 +547,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     const step = cp.steps[k]
     const x = step.point
     const here = cp.checks.filter(c => c.step === k)
-    const orders = here.filter(c => c.fact.name === 'between' && new Set(c.fact.args).size === 3)
+    const orders = here.filter(c => wordOf(c.fact)?.chooses === 'order' && new Set(c.fact.args).size === 3)
     const target = options.targets?.get(x)
     let pos: Point | null = null
     let decided = new Set<Check>()   // order facts the construction itself guarantees
@@ -958,11 +562,11 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     } else if (step.kind === 'on') {
       // A locus of two rays (an angle) takes the one nearest where the point is wanted or was; a fresh
       // figure takes the first.
-      const curves = curvesOf(step.locus, at)
+      const curves = plane.tools.curvesOf(step.locus, at)
       if (!curves.length) return fail(`${describeLocus(step.locus)} is degenerate`)
       const near = target ?? options.previous?.get(x)
       const curve = curves.length === 1 ? curves[0]
-        : near ? curves.reduce((best, c) => residual(near, c) < residual(near, best) ? c : best)
+        : near ? curves.reduce((best, c) => offCurve(near, c) < offCurve(near, best) ? c : best)
         : curves[decide(k, curves.length)]
       if (curve.kind === 'line') {
         const found = lineDomain(x, curve, orders, at, tol())
@@ -974,19 +578,19 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
         // On a line unbounded both ways, a slider may run either way from its defining point; which
         // is a choice like a branch, unless a position decides it.
         const either = !isFinite(domain[0]) && !isFinite(domain[1]) && !target && !options.previous?.get(x)
-        const s = target ? sFromT(dot(sub(target, curve.p), curve.d) / dot(curve.d, curve.d), domain)
+        const s = target ? sFromT(paramOf(curve, target), domain)
           : either && decide(k, 2) === 1 ? -params[pi] : params[pi]
         const t = tFromS(s, domain)
-        pos = [curve.p[0] + t * curve.d[0], curve.p[1] + t * curve.d[1]]
+        pos = pointAt(curve, t)
         used.push(s)
       } else {
-        const theta = target ? Math.atan2(target[1] - curve.c[1], target[0] - curve.c[0]) : params[pi]
-        pos = [curve.c[0] + curve.r * Math.cos(theta), curve.c[1] + curve.r * Math.sin(theta)]
+        const theta = target ? paramOf(curve, target) : params[pi]
+        pos = pointAt(curve, theta)
         used.push(theta)
       }
       pi += 1
     } else {
-      const [us, vs] = step.loci.map(l => curvesOf(l, at))
+      const [us, vs] = step.loci.map(l => plane.tools.curvesOf(l, at))
       if (!us.length || !vs.length) return fail(`a locus of ${displayName(x)} is degenerate`)
       // Every pair of curves (an angle's locus is two rays); a point on a ray must be on its half.
       const found: Point[] = []
@@ -1000,7 +604,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       if (found.length === 0) return fail(`${step.loci.map(describeLocus).join(' and ')} do not meet`)
       const ok = found.filter(c => {
         at.set(x, c)
-        const good = orders.every(({ fact: { args: [a, b, d] } }) => isBetween(at.get(a)!, at.get(b)!, at.get(d)!, tol()))
+        const good = orders.every(({ fact }) => wordOf(fact)!.holds(plane.measures, fact.args.map(q => at.get(q)!), tol()))
         at.delete(x)
         return good
       })
@@ -1008,7 +612,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       decided = new Set(orders)
       // "The other intersection": a meeting point on a point x must differ from is ruled out.
       const coincides = (c: Point, q: string) => dist(c, at.get(q)!) <= tol()
-      const apart = here.filter(c => c.fact.name === 'distinct' && c.fact.args.includes(x))
+      const apart = here.filter(c => wordOf(c.fact)?.chooses === 'apart' && c.fact.args.includes(x))
         .map(({ fact: { args: [p, q] } }) => p === x ? q : p).filter(q => q !== x)
       const allowed = ok.filter(c => apart.every(q => !coincides(c, q)))
       if (allowed.length === 0) return fail(`where ${step.loci.map(describeLocus).join(' and ')} meet is ${apart.map(displayName).join(', ')}, which ${displayName(x)} must differ from`)
@@ -1029,7 +633,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     // Every fact whose last point is now placed, except the orders the construction decided.
     for (const c of here) {
       if (decided.has(c)) continue
-      if (!wordOf(c.fact)!.holds(euclidean, c.fact.args.map(p => at.get(p)!), tol())) violations.push({ step: k, what: describeFact(c.fact) })
+      if (!wordOf(c.fact)!.holds(plane.measures, c.fact.args.map(p => at.get(p)!), tol())) violations.push({ step: k, what: describeFact(c.fact) })
     }
   }
   options.onParams?.(used)
@@ -1120,17 +724,6 @@ function drawnBy(cp: ConstructionPlan): Drawn {
   return out
 }
 
-function toSegment(p: Point, a: Point, b: Point): number {
-  const ab = sub(b, a), L = dot(ab, ab)
-  const t = L > 0 ? Math.max(0, Math.min(1, dot(sub(p, a), ab) / L)) : 0
-  return dist(p, [a[0] + t * ab[0], a[1] + t * ab[1]])
-}
-
-function toLine(p: Point, a: Point, b: Point): number {
-  const L = dist(a, b)
-  return L > 0 ? Math.abs(cross(sub(b, a), sub(p, a))) / L : dist(p, a)
-}
-
 /**
  * How well a drawing reads: its worst near-miss. Relative to its size (the distance across its named
  * points), the nearest that two named points come, or that a named point comes to a segment, line or
@@ -1195,10 +788,9 @@ export function legibility(cp: ConstructionPlan, coords: Map<string, Point>, why
   ].filter(({ a, b }) => shown([a, b]))
   for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) {
     const s = pieces[i], t = pieces[j]
-    const u = sub(at(s.b), at(s.a)), v = sub(at(t.b), at(t.a))
-    const lu = Math.hypot(...u), lv = Math.hypot(...v)
+    const lu = dist(at(s.a), at(s.b)), lv = dist(at(t.a), at(t.b))
     if (lu === 0 || lv === 0) continue
-    const turn = Math.atan2(Math.abs(cross(u, v)), Math.abs(dot(u, v)))   // 0 to π/2
+    const turn = angleBetween(at(s.a), at(s.b), at(t.a), at(t.b))   // 0 to π/2
     const pair = `${s.a}${s.b} and ${t.a}${t.b}`
     if (s.finite && t.finite) apart(Math.abs(Math.log(lu / lv)), `${pair} nearly equal`)
     apart(turn, `${pair} nearly parallel`)
@@ -1223,12 +815,12 @@ export interface Realisation {
 /** Parameters at random, seeded by the plan. Which way a slider runs is a branch (`search`). */
 function sampler(cp: ConstructionPlan, seed = 0): () => number[] {
   const random = rng(hash(JSON.stringify(cp.steps)) + seed)
+  const plane = cp.plane ?? DEFAULT_PLANE
   return () => {
     const out: number[] = []
     for (const step of cp.steps) {
       if (step.kind === 'free') {
-        const r = Math.sqrt(random()), a = 2 * Math.PI * random()
-        out.push(r * Math.cos(a), r * Math.sin(a))
+        out.push(...plane.domain.sample(random))
       } else if (step.kind === 'on') {
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
