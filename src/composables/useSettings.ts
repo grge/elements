@@ -12,6 +12,11 @@ export interface Settings {
    * not talk about (figure.ts `lemmasInPlay`). Left off, or drawn faint, receding like scaffolding.
    */
   marksAside: 'off' | 'faint'
+  /**
+   * The plane a page is read in (docs/map.md): the Euclidean, or the hyperbolic plane drawn in the
+   * Poincaré disk. A plain switch until the redesign decides how planes are chosen (roadmap, 2.2).
+   */
+  plane: 'euclidean' | 'hyperbolic'
 }
 
 interface Choice<K extends keyof Settings> {
@@ -28,9 +33,15 @@ export const SETTING_CHOICES: Choice<keyof Settings>[] = [
     help: "Equalities a page's lemmas don't speak of, though they hold of its figure: the area of a parallelogram's halves, on the parallelogram's page.",
     options: [{ value: 'off', label: 'off' }, { value: 'faint', label: 'faint' }],
   },
+  {
+    key: 'plane',
+    label: 'Plane',
+    help: "Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey.",
+    options: [{ value: 'euclidean', label: 'Euclidean' }, { value: 'hyperbolic', label: 'hyperbolic' }],
+  },
 ]
 
-const DEFAULTS: Settings = { marksAside: 'off' }
+const DEFAULTS: Settings = { marksAside: 'off', plane: 'euclidean' }
 const KEY = 'elements.settings'
 
 function load(): Settings {
@@ -47,6 +58,11 @@ function load(): Settings {
 
 /** The settings, shared by every component; changing one is remembered. */
 export const settings = reactive<Settings>(load())
+
+/** Choose an option of a setting (from the settings pane, where the key is any setting's). */
+export function choose(key: keyof Settings, value: Settings[keyof Settings]) {
+  (settings as Record<string, unknown>)[key] = value
+}
 
 watch(settings, s => {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* private window: not remembered */ }

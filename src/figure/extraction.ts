@@ -20,7 +20,8 @@
 
 import { KnowledgeBase, unfoldTree, type GroundPredicate, type UnfoldNode } from '../logic/inference'
 import { FreshNames } from '../logic/names'
-import { WORDS, wordOf } from './words'
+import { WORDS, meaningOf, wordOf } from './words'
+import type { Plane } from '../planes/plane'
 import { DEPICTION, depictionOf } from './depiction'
 
 /** Words the construction model reads as constraints (words.ts: those with a `read`). */
@@ -85,4 +86,20 @@ export function extract(kb: KnowledgeBase, facts: readonly GroundPredicate[], op
   facts.forEach((fact, i) => { origin = i; walk(unfoldTree(fact, kb, { fresh }), false) })
   const list = (m: Map<string, DrawableFact>) => [...m.values()]
   return { constraints: list(sets.constraints), depicted: list(sets.depicted), unread: list(sets.unread), outline: list(sets.outline) }
+}
+
+/**
+ * An extraction as a plane reads it: a fact whose word has no meaning there (a turn, in the disk) is
+ * unread, neither built from nor drawn, and the page says so as it says of any unread fact.
+ */
+export function inPlane(x: Extraction, plane: Plane): Extraction {
+  const meaningless = (f: DrawableFact) => { const w = wordOf(f); return !!w && !meaningOf(w, plane.measures) }
+  const lost = x.constraints.filter(meaningless)
+  if (!lost.length && !x.depicted.some(meaningless)) return x
+  return {
+    constraints: x.constraints.filter(f => !meaningless(f)),
+    depicted: x.depicted.filter(f => !meaningless(f)),
+    unread: [...x.unread, ...lost],
+    outline: x.outline,
+  }
 }

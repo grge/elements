@@ -59,7 +59,7 @@
             <button
               v-for="o in c.options" :key="String(o.value)" role="radio"
               :class="{ current: settings[c.key] === o.value }" :aria-checked="settings[c.key] === o.value"
-              @click="settings[c.key] = o.value"
+              @click="choose(c.key, o.value)"
             >{{ o.label }}</button>
           </div>
           <p class="setting-help">{{ c.help }}</p>
@@ -187,7 +187,8 @@
 </template>
 
 <script setup lang="ts">
-import { settings, SETTING_CHOICES } from '../composables/useSettings'
+import { choose, settings, SETTING_CHOICES } from '../composables/useSettings'
+import { within } from '../standing/theory'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -292,9 +293,18 @@ onBeforeUnmount(() => {
 
 const { verificationMarks } = useVerification(() => ws.text.value, () => ws.kb.value)
 
-const marks = computed(() => verificationMarks.value)
-// A lemma that checks lends its marks to the figure.
-watch(verificationMarks, ms => ws.setVerified(ms.filter(m => m.type === 'verified').map(m => m.line)), { immediate: true })
+// Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
+// is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if
+// some other proof shows it (roadmap, phase 2.5).
+const marks = computed(() => verificationMarks.value.map(m => {
+  if (m.type !== 'verified' || within(m.reach, ws.theory.value)) return m
+  const outside = m.reach?.filter(x => !ws.theory.value?.has(x)) ?? []
+  return { ...m, beyond: true, note: true, message: outside.length
+    ? `✓ in the Euclidean plane. Its proof rests on ${outside.join(', ')}, which the ${ws.plane.value.id} plane is not known to have.`
+    : `✓ in the Euclidean plane. Its proof is not one the ${ws.plane.value.id} plane can be read into.` }
+}))
+// A lemma that checks, in the plane, lends its marks to the figure.
+watch(marks, ms => ws.setVerified(ms.filter(m => m.type === 'verified' && !m.beyond).map(m => m.line)), { immediate: true })
 // Completion offers each predicate once, with its arguments and the start of its doc comment.
 const completions = computed(() => {
   const seen = new Map<string, { name: string; args: string[]; doc?: string }>()

@@ -4,7 +4,8 @@ import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/
 import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
 import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
 import { showRule } from '../logic/rules'
-import { extract } from '../figure/extraction'
+import { extract, inPlane } from '../figure/extraction'
+import { DEFAULT_PLANE, PLANES } from '../planes'
 import { drawFigure, type Figure } from '../figure/figure'
 import { marksNow, mergedMarks } from './useClosure'
 import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/planner'
@@ -12,6 +13,7 @@ import { solve, type WitnessModel } from '../figure/solver'
 import { meaningOf, wordOf } from '../figure/words'
 import { factKey, type DrawableFact } from '../figure/extraction'
 import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
+import { lemmasIn, planeTheory } from '../standing/theory'
 
 /** The current construction of the figure: the planned program and its parameters. */
 export interface ConstructionState {
@@ -230,10 +232,25 @@ export function useWorkspace() {
     }
   }
 
-  /** The page's facts unfolded: what the planner builds from, what is drawn, what cannot be read. */
+  /** The plane the page is read in (the settings' plane switch). */
+  const plane = computed(() => PLANES[settings.plane] ?? DEFAULT_PLANE)
+  /** Its theory: the modules that hold in it (null: every one), standing/theory.ts. */
+  const theory = computed(() => planeTheory(plane.value, kb.value))
+  /**
+   * The page's knowledge base as the plane has it: its own rules (the user's) and those of the modules
+   * that hold there. The figure's marks are merged by it, so the disk never draws an equality only the
+   * parallel postulate proves.
+   */
+  const planeKb = computed(() => {
+    const rt = runtime.value, th = theory.value
+    if (!rt || th === null) return rt?.kb ?? null
+    return new KnowledgeBase(rt.kb.allRules().filter(r => !r.module || th.has(r.module)))
+  })
+
+  /** The page's facts unfolded: what the planner builds from, what is drawn, what cannot be read (in the plane). */
   const extraction = computed(() => {
     if (!runtime.value) return { constraints: [], depicted: [], unread: [], outline: [] }
-    try { return extract(runtime.value.kb, runtime.value.configuration.allFacts()) }
+    try { return inPlane(extract(runtime.value.kb, runtime.value.configuration.allFacts()), plane.value) }
     catch (e) { console.warn('Geometry extraction error:', e); return { constraints: [], depicted: [], unread: [], outline: [] } }
   })
   /** The constraints the planner builds the figure from. */
@@ -251,7 +268,8 @@ export function useWorkspace() {
     const own = 'items' in parsed.value
       ? parsed.value.items.flatMap(i => i.kind === 'lemma' && verifiedLines.value.has((i.sourceRef?.startLine ?? 1) - 1) ? [i.lemma] : [])
       : []
-    return [...libraryLemmas, ...own]
+    // In a plane other than the Euclidean, only the library's lemmas whose proofs rest within its theory.
+    return [...lemmasIn(libraryLemmas, theory.value), ...own]
   })
 
   /** The page's own `?` lines, checked or not: what it says, so which relations are in play. */
@@ -262,38 +280,39 @@ export function useWorkspace() {
   // tears down the whole page in production, editor included, which loses focus mid-typing.
   const drawn = computed(() => {
     if (!runtime.value) return null
-    try { return drawFigure(runtime.value.kb, extraction.value, provenLemmas.value, statement.value, settings.marksAside) }
+    try { return drawFigure(planeKb.value ?? runtime.value.kb, extraction.value, provenLemmas.value, statement.value, settings.marksAside) }
     catch (e) { console.warn('Figure error:', e); return null }
   })
   // Its marks merged by the forward closure (useClosure.ts): at once if the answer is remembered,
   // otherwise when the worker answers; until then only the marks that cannot change are drawn.
   const merged = shallowRef<{ from: Figure; figure: Figure } | null>(null)
   watch(drawn, f => {
-    const rt = runtime.value
-    if (!f || !rt || marksNow(rt.kb, extraction.value, f).settled) return
-    mergedMarks(rt.kb, extraction.value, f)
+    const k = planeKb.value
+    if (!f || !k || marksNow(k, extraction.value, f).settled) return
+    mergedMarks(k, extraction.value, f)
       .then(m => { if (drawn.value === f) merged.value = { from: f, figure: m } })
       .catch(e => console.warn('Closure error:', e))
   }, { immediate: true })
   const figure = computed(() => {
-    const f = drawn.value, rt = runtime.value
-    if (!f || !rt) return f
+    const f = drawn.value, k = planeKb.value
+    if (!f || !k) return f
     if (merged.value?.from === f) return merged.value.figure
-    return marksNow(rt.kb, extraction.value, f).figure
+    return marksNow(k, extraction.value, f).figure
   })
 
   // Positions from the last drawing: re-planning after an edit keeps points where they were. Only on
   // the same page: another page's points are another figure's, and a page opens on its own figure
   // (the one its thumbnail shows), not one shaped by the page read before it.
   let lastCoords: Map<string, Point> | undefined
-  let coordsPage = ''
+  let coordsPage = '', coordsPlane = ''
   const construction = shallowRef<ConstructionState | null>(null)
   watch(facts, fs => {
-    if (pageKey() !== coordsPage) { lastCoords = undefined; coordsPage = pageKey() }
+    // Points are kept only on the same page in the same plane: a Euclidean figure's points are no start for the disk's.
+    if (pageKey() !== coordsPage || plane.value.id !== coordsPlane) { lastCoords = undefined; coordsPage = pageKey(); coordsPlane = plane.value.id }
     if (fs.length === 0) { construction.value = null; return }
     try {
       const model = buildModel(fs, runtime.value?.configuration.allFacts().flatMap(f => f.args) ?? [])
-      const cp = planConstruction(model)
+      const cp = planConstruction(model, { plane: plane.value })
       const r = realise(cp, { previous: lastCoords })
       const coords = r.valid ? r.drawing.coords : undefined
       if (coords) lastCoords = coords
@@ -350,7 +369,7 @@ export function useWorkspace() {
   return {
     kb, predicates, userClauses, chapters,
     mode, selectedPred, selectedNamespace, readOnly, text, signature,
-    parseError, items, runtime, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
+    parseError, items, runtime, plane, theory, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
     readingLine, setReadingLine, drawnClause,
   }

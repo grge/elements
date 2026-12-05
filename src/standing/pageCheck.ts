@@ -25,6 +25,8 @@ import { KnowledgeBase } from '../logic/inference'
 import { checkByReplay, checkGroundQuery, checkLemma, checkWrittenProof } from '../logic/checker'
 import { showRule } from '../logic/rules'
 import type { Proof } from '../logic/proof'
+import { proofModules } from '../logic/modules'
+import { modulesOf } from '../logic/saturate'
 import { libraryLemmas } from '../language/libraryLemmas'
 import { checkConstruction } from '../figure/constructionStep'
 import { numericEvidence, type Evidence } from './evidence'
@@ -43,6 +45,8 @@ export interface PageMark extends Verdict {
   note?: boolean
   /** The proof found, for a ✓ that has one. */
   proof?: Proof
+  /** For a ✓ with a proof, the modules it rests on (logic/modules.ts, `proofModules`): which planes it holds in by that proof. */
+  reach?: string[]
 }
 
 /**
@@ -73,6 +77,8 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   const { text, rules } = request
   const parsed = parseSource(text)
   const runtime = buildRuntimeState(new KnowledgeBase([...rules]), parsed)
+  let analysis: ReturnType<typeof modulesOf> | undefined
+  const reachOf = (proof: Proof) => [...proofModules(proof, analysis ??= modulesOf(runtime.kb))]
 
   // Lemmas a written proof may cite (tools.md, option A), above it: for a book lemma, the book's
   // before it; for any other, the book's, which are all ✓, and this page's own found ✓ above it.
@@ -129,7 +135,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
         proof = check.proof
       }
       if (v.type === 'verified' && !bookPlace.has(lemmaKey(lemma))) pageCitable.push(lemma)
-      emit({ line, endLine, ...v, ...(v.type === 'verified' && proof ? { proof } : {}) })
+      emit({ line, endLine, ...v, ...(v.type === 'verified' && proof ? { proof, reach: reachOf(proof) } : {}) })
     } catch (error) {
       emit({ line, endLine, type: 'unproven', message: `could not be checked: ${error}` })
     }

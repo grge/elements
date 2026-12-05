@@ -139,12 +139,22 @@ The second plane, and the test of the map.
      meet there.
 
    *Done when* the neutral modules' figures draw in the disk.
-2. **A plain plane switch** (small; brought forward, December 2026, so the disk can be played with as
-   soon as it draws). One control on the page, "Euclidean | Hyperbolic", remembered in the settings.
-   It reads a module in either plane. Until step 5, a ✓ whose proof reaches beyond the neutral
-   modules shows grey in the disk. This is not the redesign.
+2. **A plain plane switch**: done (December 2026; brought forward so the disk can be played with as
+   soon as it draws).
+   - **The settings pane's "Plane"** reads the page in the Euclidean plane or the disk, and is
+     remembered in the browser.
+   - **The workspace plans in that plane.** A fact whose word has no meaning there is unread, and the
+     page says so (`inPlane`, extraction.ts).
+   - **The figure's marks** come from the library lemmas whose proofs rest within the plane's theory,
+     merged by the plane's own rules. In the disk I.5 marks a figure, and I.34 does not.
+   - **A ✓ shows grey in the disk** when its proof rests beyond the disk's theory, with a note naming
+     the modules. The checking worker sends each ✓'s reach.
+   - **The library lemmas' reaches** are in `library/reach.json` (`scripts/standing.ts
+     --write-reach`), held to the library by a test.
+   - **The disk's theory is, for now, the neutral list and the modules of definitions only**
+     (`standing/theory.ts`). Step 3 measures it.
+   - **The contents' thumbnails** stay Euclidean.
 
-   *Done when* every neutral module can be read in both planes.
 3. **The matrix in two planes** (small).
    - The neutral modules hold. Playfair fails, with its figure.
    - Area divides into a neutral and a Euclidean part.

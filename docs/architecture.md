@@ -54,6 +54,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
 | `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
 | `src/standing/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses, in a plane |
+| `src/standing/theory.ts`, `src/library/reach.json` | A plane's theory (for now: the disk's is the neutral list and the modules of definitions only), and the library lemmas' reaches, which say which ✓ hold in a plane by their proofs |
 | `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |

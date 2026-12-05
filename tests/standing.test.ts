@@ -11,10 +11,12 @@ import { modulesOf } from '../src/logic/saturate'
 import { proofModules } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { theories } from '../src/language/library'
+import { lemmasOf, theories } from '../src/language/library'
+import { lemmaKey, lemmasIn, planeTheory, REACH } from '../src/standing/theory'
+import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
-import { libraryRules } from './library'
+import { library, libraryRules } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
 
@@ -77,5 +79,48 @@ describe('reach: the modules a ✓ rests on', () => {
 
   it('takes I.34 beyond it: its proof uses the parallel postulate\'s module', () => {
     expect(reach('eq-lines a b c d: parallelogram a b c d').has('parallels')).toBe(true)
+  })
+})
+
+describe('reach.json: every library lemma\'s reach, as the page reads it', () => {
+  it('is the library\'s (regenerate with scripts/standing.ts --write-reach)', () => {
+    const a = modulesOf(kb)
+    const found: Record<string, string[]> = {}
+    for (const l of lemmasOf(library)) {
+      const plain = { ...l, steps: undefined }
+      let r = checkLemma(plain, kb, undefined, { explain: true })
+      if (r.result !== 'verified') r = checkLemma(plain, kb, undefined, { explain: true, distinctNames: true })
+      if (r.result !== 'verified' || !r.proof) continue
+      found[lemmaKey(l)] ??= [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
+    }
+    expect(REACH).toEqual(found)
+  }, 120_000)
+})
+
+describe('a plane\'s theory, for now', () => {
+  it('is every module in the Euclidean plane, and the neutral ones and those of definitions only in the disk', () => {
+    expect(planeTheory(PLANES.euclidean, kb)).toBeNull()
+    const disk = planeTheory(PLANES.hyperbolic, kb)!
+    for (const m of theories.neutral) expect(disk.has(m)).toBe(true)
+    expect(disk.has('parallelograms')).toBe(true)
+    expect(disk.has('parallels')).toBe(false)
+    expect(disk.has('turns')).toBe(false)
+  })
+
+  it('keeps the lemmas whose proofs rest within it: I.5 marks a figure in the disk, I.34 does not', () => {
+    const disk = planeTheory(PLANES.hyperbolic, kb)
+    const kept = lemmasIn(lemmasOf(library), disk).map(lemmaKey)
+    expect(kept).toContain('eq-lines a c b c: eq-triangle a b c')
+    expect(kept).not.toContain('eq-lines a b c d: parallelogram a b c d')
+    expect(lemmasIn(lemmasOf(library), null)).toHaveLength(lemmasOf(library).length)
+  })
+
+  it('reads a fact with no meaning in the plane as unread: a turn, in the disk', () => {
+    const x = extract(kb, [{ name: 'eq-turn', args: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] }])
+    expect(x.constraints.map(f => f.name)).toContain('eq-turn')
+    const there = inPlane(x, PLANES.hyperbolic)
+    expect(there.constraints.map(f => f.name)).not.toContain('eq-turn')
+    expect(there.unread.map(f => f.name)).toContain('eq-turn')
+    expect(inPlane(x, PLANES.euclidean)).toBe(x)
   })
 })

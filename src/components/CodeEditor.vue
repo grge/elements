@@ -36,6 +36,10 @@ export interface EditorMark {
   message: string
   /** Show the message under the line even with a ✓ (a written proof's construction step). */
   note?: boolean
+  /** For a ✓: the modules its proof rests on (standing/pageCheck.ts). */
+  reach?: string[]
+  /** A ✓ in the Euclidean plane whose proof rests on more than the plane the page is read in has: shown grey. */
+  beyond?: boolean
 }
 
 export interface EditorPredicate {
@@ -138,7 +142,7 @@ class MarkMarker extends GutterMarker {
   eq(other: MarkMarker) { return other.mark.type === this.mark.type && other.mark.message === this.mark.message }
   toDOM() {
     const el = document.createElement('span')
-    el.className = `mark ${this.mark.type}`
+    el.className = `mark ${this.mark.type}${this.mark.beyond ? ' beyond' : ''}`
     el.title = this.mark.message
     el.textContent = { verified: '✓', vacuous: '⊥', false: '✗', unproven: '?', alarm: '!', unknown: '…' }[this.mark.type]
     return el
@@ -502,6 +506,7 @@ const theme = EditorView.theme({
   '.cm-marks .cm-gutterElement': { textAlign: 'center' },
   '.mark': { textShadow: 'var(--ed-halo, none)', fontWeight: '700', fontSize: 'var(--ed-mark-size, 0.9em)', cursor: 'default' },
   '.mark.verified': { color: 'var(--ed-ok, #8ec88e)' },
+  '.mark.verified.beyond': { color: 'var(--ed-pending, #888)', fontWeight: '400' },
   '.mark.vacuous': { color: 'var(--ed-pending, #888)' },
   '.mark.false, .mark.alarm': { color: 'var(--ed-bad, #e88e8e)', fontWeight: '700' },
   '.mark.unproven': { color: 'var(--ed-pending, #888)' },

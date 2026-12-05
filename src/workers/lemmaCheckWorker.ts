@@ -24,8 +24,8 @@ self.onmessage = (event: MessageEvent<VerifyRequest>) => {
   const { requestId, ...request } = event.data
   const post = (r: VerifyResponse) => self.postMessage(r)
   try {
-    checkPage(request, kept, ({ line, endLine, type, message, note }) =>
-      post({ requestId, kind: 'mark', mark: { line, ...(endLine !== undefined ? { endLine } : {}), type, message, ...(note ? { note } : {}) } }))
+    checkPage(request, kept, ({ line, endLine, type, message, note, reach }) =>
+      post({ requestId, kind: 'mark', mark: { line, ...(endLine !== undefined ? { endLine } : {}), type, message, ...(note ? { note } : {}), ...(reach ? { reach } : {}) } }))
     post({ requestId, kind: 'done' })
   } catch (error) {
     post({ requestId, kind: 'error', message: `${error}` })

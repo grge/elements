@@ -2,7 +2,7 @@
  * Standing (docs/map.md, *How they meet*, *A lemma's standing*): which axioms hold in each plane, and
  * on which modules each ✓ rests.
  *
- *   npx vite-node scripts/standing.ts [--recheck] [theory]          default theory: neutral
+ *   npx vite-node scripts/standing.ts [--recheck] [--write-reach] [theory]          default theory: neutral
  *
  * 1. Satisfaction: every axiom of the library sampled in every plane (standing/satisfaction.ts), each
  *    module's state there, and the axioms that do not hold (with why) listed.
@@ -13,6 +13,10 @@
  * 3. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
  *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
  *    lemma ✓ with the whole library but not there needs what the theory leaves out.
+ *
+ * With `--write-reach` it writes every lemma's reach to src/library/reach.json, which the page reads to
+ * tell the ✓ that hold in a plane by their proofs (standing/theory.ts); a test holds the file to the
+ * library.
  *
  * It replaces scripts/theories.ts (phase 1.5).
  */
@@ -25,10 +29,15 @@ import { parseLemmas, type Lemma } from '../src/language/parser'
 import { theoryModules, rulesOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
 import { satisfaction } from '../src/standing/satisfaction'
+import { lemmaKey } from '../src/standing/theory'
+import { writeFileSync } from 'fs'
+import { resolve } from 'path'
 import { libraryRules as all, library } from '../tests/library'
 
 const args = process.argv.slice(2)
 const recheck = args.includes('--recheck')
+const writeReach = args.includes('--write-reach')
+const reaches: Record<string, string[]> = {}
 const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
 const full = new KnowledgeBase(all)
 const a = modulesOf(full)
@@ -90,6 +99,7 @@ for (const m of library) {
     if (r.result !== 'verified' || !r.proof) { notProved++; console.log(`    not proved (${r.result}): ${show(l)}`); continue }
     proved++
     const reach = [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
+    reaches[lemmaKey(l)] ??= reach
     const inTheory = reach.every(x => listed.has(x))
     if (inTheory) within++; else beyond++
     let note = inTheory ? `in ${theory}` : ''
@@ -105,3 +115,7 @@ for (const m of library) {
 console.log(`\n${proved} proved: ${within} by proofs within ${theory}, ${beyond} beyond it; ${notProved} not proved with the whole library`)
 if (recheck) console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
+if (writeReach) {
+  writeFileSync(resolve(__dirname, '../src/library/reach.json'), JSON.stringify(reaches, null, 1) + '\n')
+  console.log(`wrote ${Object.keys(reaches).length} reaches to src/library/reach.json`)
+}
