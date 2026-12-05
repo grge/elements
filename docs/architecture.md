@@ -267,7 +267,9 @@ rules alone, `modules.ts` works out:
 A search's first level is the rules of the modules its words need: those owning the goal's (or the
 asked) words and the seeds' words, everything those use, and every rule of no module. Only if that
 level reaches its fixpoint without the goal do the other modules' rules join (`levelOf`, in both
-`Saturation` and the core). The closure is the same, so verdicts are too. Measured on the book with
+`Saturation` and the core). Between the two, a module owning no words that uses only the first
+level's modules joins first: rules about the words already in play (Pasch, about order's words), so
+that a lemma needing them does not bring in every other theory with them (December 2026). The closure is the same, so verdicts are too. Measured on the book with
 all its rules: the same 75 lemmas, with 3.11M join steps against 5.01M; the windmill 250k against
 1.20M, since ratio never runs. `scripts/modules.ts` prints the analysis; `bench --one-level` runs
 without strata. Kept searches are keyed by their first level as well.

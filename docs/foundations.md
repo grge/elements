@@ -794,6 +794,66 @@ For the parallel postulate, which owns no words, this is the only page it has. A
 construction quickly as the transition (design.md, *A new figure is drawn by its construction*);
 clauses sharing one construction keep it.
 
+## The order module grows: Pasch
+
+December 2026, step 6's first move.
+
+**What went in.**
+- **A page owning no words, `pasch`,** after order. It holds the first build's rules not already in
+  the book:
+  - a point with a side is off the line, either side;
+  - a point off a line is on its own side, and twice across is back;
+  - nothing is on both sides (`false`);
+  - any two points of the line name it;
+  - Pasch's other three pieces: a segment with both ends on one side stays on it; a segment from a
+    point of the line to a point off it is on one side; and where a segment joining opposite sides
+    meets the line, it crosses it. With these, a segment with one part across the line is across as
+    a whole.
+
+  Each rule holds on 40 sampled figures. None of them is an own rule of a word, so the page owns
+  nothing, as the spike found it must.
+- **Same side's transitivity on the order page.** It is an own rule of `same-side`, so it has to be
+  there: on `pasch` it would make the page extend `same-side`, and join every search that needs order.
+  It costs nothing measurable.
+- **A level for modules owning no words** (`strata`, saturate.ts). Level 0 is the modules a lemma's
+  words need. Level 1 adds the modules owning no words that use only those. Level 2 is the rest.
+  Without it, a lemma needing Pasch brought every other theory in with it: the windmill's search
+  reached ratio, and I.34's page check found a proof through it.
+- **The parallelogram said with sides.** Its definition said the diagonals cross at an invented m (way
+  4 of *Six ways round*). Now it says each diagonal has the other two corners on opposite sides of
+  it: `opposite b d a c` and `opposite a c b d`. That follows from the parallels, but the proof is a
+  crossbar argument the engine cannot make, so it stays in the definition, as the crossing did.
+  - The diagonals' lemmas no longer write the parallelogram out to name m. They say
+    `parallelogram a b c d, collinear a m c, collinear b m d`, and Pasch's crossing piece gives the
+    betweens.
+  - I.33 says `opposite b d a c` where it said a crossing point m and two triangles.
+
+**What it cost.** The bench, whole book, goal first:
+
+| | Proved | Work | Goal time | `false` time |
+|---|---|---|---|---|
+| before | 75 | 18.16M | 19.4 s | 109.5 s |
+| Pasch's page, in the second level | 75 | 19.23M | 20.2 s | 122.3 s |
+| and the parallelogram with sides | 75 | 16.79M | 29.4 s | 67.3 s |
+| and a level for Pasch | 75 | 15.49M | 11.6 s | 42.4 s |
+
+Times vary with the machine's load; work does not.
+- **The parallelogram's lemmas** take a third of the work. I.35 takes a tenth (1.41M to 134k). The
+  invented m was a point every rule could match.
+- **The windmill** proves at level 1 in 0.85 s, against 2.5 s at level 0 before. Its squares are
+  parallelograms, so their diagonals now cross by Pasch.
+- **Gained:** nothing yet. The spike's gains (the complements, the ratio lemmas) do not come back.
+  The complements' proof cuts areas and needs no side step, so the spike's gain probably came from
+  the book as it was then, not from Pasch. What Pasch is for is the restatements still to come.
+
+**What it shows.** The first build's wall is gone, with no engine work beyond the level. Pasch's
+pieces are in the book, and once the parallelogram uses them they cost less than nothing. Removing
+an invented point pays twice: the statement reads as Euclid's, and the search has one point fewer
+to match.
+
+**Next:** the rectangle's lemmas without x and n (way 5), then the windmill's squares outside the
+triangle, then the blocked list.
+
 ## What next
 
 The plan, agreed November 2026 (*Modules and strata: the design*). Steps 1 and 2 of *Sides, step by
@@ -815,7 +875,8 @@ step* are done: the `false` option reverted, and the narrow experiment.
    (the parallel postulate); `tests/modules.test.ts` holds the book to it. Constructions have their
    own pages. Lemmas stay where they read, since a lemma is no rule and makes no module. Pasch's
    pieces as a module owning no words moves to step 6, where they are written.
-6. **The order module grows** (Pasch's pieces, from the first build, as a module owning no words):
+6. **The order module grows** (Pasch's pieces, from the first build, as a module owning no words;
+   begun, *The order module grows: Pasch*):
    - `same-side`/`opposite` and `inside`/`outside`, with Pasch's other half;
    - negations paired with their positives;
    - contrapositives written by hand, with their guards;

@@ -5,15 +5,14 @@
 
 # ══ Parallelograms ═══════════════════════════════════════════════════════════════════════════════
 
-# A parallelogram a-b-c-d: opposite sides run the same way, and its diagonals a-c and b-d cross (which
-# follows from the parallels, by an argument about sides the engine cannot make).
+# A parallelogram a-b-c-d: opposite sides run the same way, and each diagonal has the other two corners
+# on opposite sides of it, so that a-b-c-d goes round (which follows from the parallels, by an argument
+# about sides the engine cannot make).
 parallelogram a b c d:
     parallel a b d c
     parallel a d b c
-    between a m c
-    between b m d
-    triangle a b c
-    triangle c d a
+    opposite b d a c
+    opposite a c b d
 
 # Opposite sides are equal (I.34): the diagonal a-c makes two triangles with equal alternate angles at
 # both ends of a common side.
@@ -28,27 +27,13 @@ parallelogram a b c d:
 ? parallel a d b c:
     parallel a b d c
     eq-lines a b d c
-    between b m d
-    collinear a m c
-    triangle a b c
-    triangle c d a
+    opposite b d a c
 
-# The diagonals bisect each other: the triangles on a-b and c-d have equal alternate angles at both ends
-# of equal sides. The parallelogram is written out, to name where its diagonals cross.
-? midpoint m a c:
-    parallel a b d c
-    parallel a d b c
-    between a m c
-    between b m d
-    triangle a b c
-    triangle c d a
-? midpoint m b d:
-    parallel a b d c
-    parallel a d b c
-    between a m c
-    between b m d
-    triangle a b c
-    triangle c d a
+# The diagonals bisect each other: they cross, since each joins two corners on opposite sides of the
+# other (Pasch), and the triangles on a-b and c-d have equal alternate angles at both ends of equal
+# sides.
+? midpoint m a c: parallelogram a b c d, collinear a m c, collinear b m d
+? midpoint m b d: parallelogram a b c d, collinear a m c, collinear b m d
 
 # ══ Rectangles and squares ═══════════════════════════════════════════════════════════════════════
 

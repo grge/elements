@@ -36,7 +36,10 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       Still open from the engine side: a budget policy per level, and per-level diagnostics.
    2. **The order module grows:** Pasch's other half, `inside`/`outside` for circles, negations as
       paired words, contrapositives written by hand, then the rest of the six workarounds and the
-      blocked list. Then checking by module: set aside chosen clauses and see whether a lemma still
+      blocked list. Done: Pasch's pieces and the rest of E's side axioms, as a page owning no words
+      (`pasch`), with a search level of its own between the lemma's theories and the rest; and the
+      parallelogram said with sides, its diagonals' crossing a hypothesis Pasch places
+      (foundations.md, *The order module grows: Pasch*). Then checking by module: set aside chosen clauses and see whether a lemma still
       follows, which keeps the reason for skipping "which ✓ need the parallel postulate".
    3. **The hyperbolic plane** in the Poincaré disk. What a geometry supplies (points and how to sample
       them, each word's measure, loci and where they meet, drawing) is separated from what stays
@@ -160,8 +163,9 @@ cannot be written honestly without them, and designed as a whole.
   postulate: each an axiom because its proof needs sides, cases or sums. For a reader they are fine
   when the book says so; as the logic grows, keep them in one list and pay them back where it can.
 - **Hidden points in lemmas.** A definition's auxiliary points cannot be named from outside, so a
-  lemma about one writes the definition out (the parallelogram, twice, to name where its diagonals cross). Wider
-  signatures, or leave it.
+  lemma about one writes the definition out. Wider signatures, or leave it. (The parallelogram's
+  diagonals no longer need it: its definition says sides, and the lemma names the crossing as a
+  hypothesis that Pasch places.)
 - **Lines and circles as objects.** `parallel a b c d` talks about lines through point pairs; a line
   object would read better and suit other geometries. Not needed yet.
 - **Comparisons of size**, for the triangle inequality and Euclid I.16–25.

@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/kb/inference'
 import { analyseModules, inModule, needs, showProblem } from '../src/kb/modules'
-import { modulesOf, prepare, saturate } from '../src/kb/saturate'
+import { modulesOf, prepare, saturate, strata } from '../src/kb/saturate'
 import { checkLemma } from '../src/kb/checker'
 import { unfold } from '../src/kb/inference'
 import { FreshNames } from '../src/kb/names'
@@ -87,10 +87,13 @@ describe('the book as modules', () => {
   })
 
   it('keeps each axiom with its theory: on the page of the latest word it mentions, or one extending a word it mentions', () => {
+    // A page owning no words (Pasch) holds rules about other pages' words, kept apart on purpose so that
+    // a search reaches them only when its own theories fall short.
     const defined = prepare(new KnowledgeBase(bookRules)).defined
+    const owning = new Set([...analysis.owner.values(), ...analysis.extensions.keys()])
     const off: string[] = []
     for (const r of bookRules) {
-      if (!r.module || defined.has(r.head.name)) continue
+      if (!r.module || defined.has(r.head.name) || !owning.has(r.module)) continue
       const words = [r.head, ...r.body].map(a => a.name).filter(w => analysis.owner.has(w))
       const latest = words.map(w => analysis.owner.get(w)!).sort((a, b) => files.indexOf(b) - files.indexOf(a))[0]
       const extending = words.some(w => analysis.extensions.get(r.module!)?.has(w))
@@ -110,10 +113,13 @@ describe('strata', () => {
     return saturate(kb, frontier, { goal: { name: lemma.head.name, args: lemma.head.args } })
   }
 
-  it('finds the windmill among the modules its words need: ratio never runs', () => {
+  it('finds the windmill among the modules its words need, and Pasch: ratio never runs', () => {
+    // Its squares are parallelograms, whose diagonals cross by Pasch's pieces: a page owning no words,
+    // about order's words, which joins before the rest of the book.
     const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l x y')
     expect(s.holds({ name: 'eq-area', args: ['a', 'b', 'd', 'f', 'b', 'c'] })).toBe(true)
-    expect(s.level).toBe(0)
+    expect(s.level).toBe(1)
+    expect(strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first).toMatch(/ \| pasch$/)
   })
 
   it('keeps each knowledge base\'s own modules, though their rules read alike', () => {
@@ -128,7 +134,7 @@ describe('strata', () => {
   it('goes on to the rest of the book when those modules fall short', () => {
     // Chapter 2's midpoint: its proof, with the whole book, uses a rule of a later module.
     const s = searchFor('midpoint m a b: bisect a b m')
-    expect(s.level).toBe(1)
+    expect(s.level).toBe(2)
     expect(checkLemma(lemmaOf('midpoint m a b: bisect a b m'), kb).result).toBe('verified')
   })
 })

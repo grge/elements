@@ -1357,15 +1357,25 @@ export function modulesOf(kb: KnowledgeBase): ModuleAnalysis {
 
 /**
  * Strata (modules.ts): level 0 is the rules of the modules the search's words need (the goal's, or
- * those asked about, and the seeds'), with the rules of no module; level 1 is the rest. Undefined when
- * the words need every module, or the rules have none.
+ * those asked about, and the seeds'), with the rules of no module. Level 1 adds the modules owning no
+ * words that use only those: rules about the words already in play (Pasch's pieces, about order's
+ * words), which no lemma's words need but which reason within the lemma's own theories. The last level
+ * is the rest. Undefined when the words need every module, or the rules have none.
  */
 export function strata(kb: KnowledgeBase, words: Iterable<string>): { levelOf: (r: Rule) => number; first: string } | undefined {
   const analysis = modulesOf(kb)
   if (!analysis.modules.length) return undefined
   const first = needs(analysis, words)
   if (analysis.modules.every(m => first.has(m))) return undefined
-  return { levelOf: r => !r.module || first.has(r.module) ? 0 : 1, first: [...first].sort().join(' ') }
+  const owning = new Set([...analysis.owner.values(), ...analysis.extensions.keys()])
+  const about = new Set(analysis.modules.filter(m =>
+    !first.has(m) && !owning.has(m) && [...analysis.uses.get(m) ?? []].every(u => first.has(u))))
+  const rest = analysis.modules.some(m => !first.has(m) && !about.has(m))
+  const levelOf = (r: Rule) => !r.module || first.has(r.module) ? 0 : about.has(r.module) ? 1 : 2
+  return {
+    levelOf: about.size && rest ? levelOf : r => Math.min(levelOf(r), 1),
+    first: [...first].sort().join(' ') + (about.size ? ` | ${[...about].sort().join(' ')}` : ''),
+  }
 }
 
 export function saturate(

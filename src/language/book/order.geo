@@ -2,8 +2,8 @@
 #
 # When does a point lie between two others, and which side of a line is a point on? Order along a
 # line is betweenness; order in the plane is the two sides a line divides it into. This is Hilbert's
-# second group of axioms, with half of Pasch's axiom in System E's pieces, and all of it holds in the
-# hyperbolic plane too.
+# second group of axioms, with half of Pasch's axiom in System E's pieces (the rest is on the Pasch
+# page, which owns no words), and all of it holds in the hyperbolic plane too.
 
 # ── between
 
@@ -70,6 +70,9 @@ opposite x q a b: opposite p q a b, eq-point x p
 opposite p q x b: opposite p q a b, eq-point x a
 
 triangle a b p: same-side p q a b
+
+# Points on one side of the line with a third are on one side with each other.
+same-side p r a b: same-side p q a b, same-side q r a b
 
 # Across the line from a point on one side is across it from every point on that side.
 opposite p r a b: same-side p q a b, opposite q r a b
