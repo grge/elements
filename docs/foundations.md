@@ -862,7 +862,24 @@ crossing a-b at n, to carry the right angle across a-b. Now they say `rectangle 
   the angle.
 - The lemmas take 143k work against 572k. The bench: 75 proved, 14.57M against 15.49M.
 
-**Next:** the windmill's squares outside the triangle, then the blocked list.
+**The windmill said with inside** (way 4). Its definition put the squares outside the triangle with
+two crossing points: f-c crosses a-b at x, and a-d crosses b-c at y.
+- Those crossings say more than "outside". That a is inside the angle f-b-c, and c inside a-b-d,
+  needs the angle at b to be less than a right angle: with an obtuse angle at b the squares still
+  stand outside, but the angles at b no longer add. That is I.17, a comparison of sizes, so sides
+  alone cannot replace x and y.
+- So the definition says what the proof uses: `inside a f b c` and `inside c a b d`, with a comment
+  on why it is said and not derived. No invented points, and the figure needs no other change.
+- The windmill's lemmas prove at level 0, Pasch not needed, at 1.32M work against 3.0M, in 0.2 s.
+  The bench: 75 proved, 10.46M work against 14.57M, and the search for `false` 19 s against 42 s,
+  with none over budget (two before).
+
+**What the three show.** Each invented point removed made the search cheaper, by a quarter to a
+half, because every rule could match it. The book now checks in under two-thirds of the morning's
+work. The windmill also shows where order ends: some crossings stand for sizes, and those wait for
+inequalities (ledger).
+
+**Next:** the blocked list (*What sides block*).
 
 ## What next
 

@@ -113,12 +113,11 @@ describe('strata', () => {
     return saturate(kb, frontier, { goal: { name: lemma.head.name, args: lemma.head.args } })
   }
 
-  it('finds the windmill among the modules its words need, and Pasch: ratio never runs', () => {
-    // Its squares are parallelograms, whose diagonals cross by Pasch's pieces: a page owning no words,
-    // about order's words, which joins before the rest of the book.
-    const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l x y')
+  it('finds the windmill among the modules its words need: Pasch waits, and ratio never runs', () => {
+    // Pasch's pieces (a page owning no words, about order's words) would join next, before the rest.
+    const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l')
     expect(s.holds({ name: 'eq-area', args: ['a', 'b', 'd', 'f', 'b', 'c'] })).toBe(true)
-    expect(s.level).toBe(1)
+    expect(s.level).toBe(0)
     expect(strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first).toMatch(/ \| pasch$/)
   })
 
