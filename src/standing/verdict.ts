@@ -10,7 +10,7 @@
 
 import type { CheckResponse, StepResult, WrittenCheck } from '../logic/checker'
 import { displayName } from '../logic/names'
-import type { Evidence } from '../figure/evidence'
+import type { Evidence } from './evidence'
 
 /**
  * verified ✓ proven; vacuous ⊥ the hypotheses contradict each other; false ✗ a sampled figure refutes

@@ -28,13 +28,14 @@ the test of each step.
 
 1. **Names and the library**: done (December 2026).
    - `kb/` is now `logic/`, `geometry/` is `figure/`, and the `.geo` files are in `library/`.
-     `verdict.ts` and `pageCheck.ts` are in `standing/`. `evidence.ts` follows in step 5, since the
-     planner uses its margin.
+     `verdict.ts` and `pageCheck.ts` are in `standing/`. `evidence.ts` followed in step 5, since the
+     planner used its margin.
    - `library/contents.json` lists the modules in order, and names the neutral theory until phase 2
      works it out.
    - `language/library.ts` is the one loader: the app, the worker, the tests, the bench and the
      scripts all go through it, `extra/` included.
-   - There is no book type. `scripts/books.ts` is now `scripts/theories.ts`.
+   - There is no book type. `scripts/books.ts` became `scripts/theories.ts` (and in step 5
+     `scripts/standing.ts`).
    - Tests hold the files to the order and the order to uses.
 
    The suite (1052) and the bench are unchanged.
@@ -86,12 +87,25 @@ the test of each step.
 
    Every defined word's page draws as before: its scene is the same to a millionth of a millionth
    of a pixel. The suite passes (1067, with the planes tests).
-5. **Satisfaction and reach** (small).
-   - Every axiom is sampled in every plane. With one plane, that is a soundness test of the library.
-   - Every ✓ keeps the modules its proof used.
-   - `scripts/standing.ts`, replacing `scripts/theories.ts`, reports both.
+5. **Satisfaction and reach**: done (December 2026).
+   - **Satisfaction** (`standing/satisfaction.ts`). Every axiom is sampled in every plane. An axiom
+     is every rule of a module but a definition's own clause, and each is read as a claim, its head
+     from its body.
+     - Equality's laws are logic.
+     - A rule concluding `false`, or that two points are one, holds when no figure of its body can
+       be drawn with its points apart.
+     - A body the planner cannot draw is drawn by the solver.
+   - **The Euclidean column is pinned** (`tests/standing.test.ts`). Every module holds. Of 203 axioms,
+     every one holds but Pythagoras by turns, whose quarter turn no figure draws (*Later*).
+   - **Reach.** A ✓ keeps the modules its proof rests on (`logic/modules.ts`, `proofModules`).
+   - **`scripts/standing.ts`** reports satisfaction in every plane and each ✓'s reach. With
+     `--recheck` it checks again, in the named theory, the lemmas whose proofs reach beyond it. It
+     replaces `scripts/theories.ts`.
+   - **The evidence check moved to `standing/`.** It takes a plane, and its margins come from the
+     word table (`apart`).
 
-   *Done when* the Euclidean column of the matrix is pinned in a test and every axiom holds in it.
+   The suite passes (1075, with the new tests). The bench is unchanged, with and without witnesses.
+   Phase 1 is done.
 
 ### 2. The hyperbolic plane
 

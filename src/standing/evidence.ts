@@ -14,11 +14,13 @@
 import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
-import { buildModel, configurations, plan, type Point } from './planner'
-import { extract } from './extraction'
-import { holds, wordOf } from './words'
+import { buildModel, configurations, plan, type Point } from '../figure/planner'
+import { extract } from '../figure/extraction'
+import { holds, wordOf, MARGIN } from '../figure/words'
+import type { Plane } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
 
-export { holds }
+export { holds, MARGIN }
 
 /**
  * Evidence carries, where it found one, a witness: a figure in which every hypothesis holds, with a
@@ -33,8 +35,6 @@ export type Evidence =
 
 const SAMPLES = 24
 
-/** Distinct points this far apart, as a share of the figure's size, and triangles this much area. */
-export const MARGIN = 1e-3
 
 /**
  * Is this figure a witness of these facts? Each must hold (the figure was constructed to make them
@@ -42,7 +42,7 @@ export const MARGIN = 1e-3
  * points well apart, a triangle well clear of a line. A figure that only just scrapes through
  * witnesses nothing.
  */
-export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap<string, Point>): boolean {
+export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): boolean {
   const ps = [...coords.values()]
   if (!ps.length) return false
   const xs = ps.map(p => p[0]), ys = ps.map(p => p[1])
@@ -52,20 +52,14 @@ export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap
   return facts.every(f => {
     const pts = f.args.map(at)
     if (pts.some(p => !p)) return false
-    if (!holds(f, coords as Map<string, Point>)) return false
-    if (f.name === 'distinct') {
-      const [a, b] = pts as Point[]
-      return Math.hypot(a[0] - b[0], a[1] - b[1]) >= MARGIN * size
-    }
-    if (f.name === 'triangle') {
-      const [a, b, c] = pts as Point[]
-      return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2 >= MARGIN * size * size
-    }
-    return true
+    if (!holds(f, coords as Map<string, Point>, plane.measures)) return false
+    const apart = wordOf(f)?.apart
+    return !apart || apart(plane.measures, pts as Point[], size)
   })
 }
 
-export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES): Evidence {
+/** Evidence in a plane: the hypotheses' figures planned with its tools, the claim measured with its measures. */
+export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES, plane: Plane = DEFAULT_PLANE): Evidence {
   // Hypotheses and head are read like a page's facts (extraction.ts), sharing auxiliary names.
   const fresh = new FreshNames()
   const given = extract(kb, lemma.hypotheses.map(h => ({ name: h.name, args: h.args })), { fresh })
@@ -75,8 +69,8 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   // Points only the head mentions are arbitrary: free points of the figure.
   const model = buildModel(hypotheses)
   for (const p of lemma.head.args) if (!model.points.includes(p)) model.points.push(p)
-  const figures = configurations(plan(model), samples)
-  const witness = figures.find(coords => isWitness(hypotheses, coords))
+  const figures = configurations(plan(model, { plane }), samples)
+  const witness = figures.find(coords => isWitness(hypotheses, coords, plane))
   if (figures.length === 0) return { kind: 'none', why: 'no figure satisfies the hypotheses' }
 
   const known = new Set(hypotheses.flatMap(f => f.args))
@@ -95,7 +89,7 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   }
 
   for (const coords of figures) {
-    const failing = goal.find(f => !holds(f, coords))
+    const failing = goal.find(f => !holds(f, coords, plane.measures))
     if (failing) {
       return { kind: 'fails', samples: figures.length, coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}`, witness }
     }

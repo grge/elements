@@ -1,6 +1,6 @@
 /**
  * Named theories (language/library.ts, `theories`): a theory is a list of modules, and its lemmas are
- * checked with its rules alone (foundations.md, *Checking by module*; scripts/theories.ts reports a whole
+ * checked with its rules alone (foundations.md, *Checking by module*; scripts/standing.ts --recheck reports a whole
  * theory this way). The neutral theory is a stand-in until phase 2 works it out from the planes
  * (docs/map.md).
  */

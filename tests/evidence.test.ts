@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma } from '../src/logic/checker'
-import { numericEvidence, isWitness } from '../src/figure/evidence'
+import { numericEvidence, isWitness } from '../src/standing/evidence'
 import { verdict } from '../src/standing/verdict'
 import { parseLemmas, type Lemma } from '../src/language/parser'
 import { libraryLemmas, libraryRules } from './library'

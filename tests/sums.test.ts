@@ -11,7 +11,7 @@ import { checkLemma } from '../src/logic/checker'
 import { parseLemmas } from '../src/language/parser'
 import { libraryRules } from './library'
 import { holds } from '../src/figure/words'
-import { numericEvidence } from '../src/figure/evidence'
+import { numericEvidence } from '../src/standing/evidence'
 
 const kb = new KnowledgeBase(libraryRules)
 const check = (text: string) => checkLemma(parseLemmas(text)[0], kb, 2_000_000, { distinctNames: true }).result

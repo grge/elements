@@ -17,7 +17,7 @@ import { Saturation, prepare } from './saturate'
  * contradiction ran out of budget).
  *
  * Once the goal is derived, the hypotheses must be shown consistent. A caller that has a witness (a
- * figure in which every hypothesis holds: figure/evidence.ts) says so through `consistent`, and the
+ * figure in which every hypothesis holds: standing/evidence.ts) says so through `consistent`, and the
  * search for a contradiction is skipped. The logic knows nothing of figures; it only takes the answer.
  */
 export type CheckResult = 'verified' | 'vacuous' | 'not-provable' | 'out-of-budget' | 'invalid-query' | 'unshown'

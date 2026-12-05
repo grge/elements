@@ -13,7 +13,7 @@ import { extract } from '../src/figure/extraction'
 import { buildModel, plan, realise } from '../src/figure/planner'
 import { holds } from '../src/figure/words'
 import { libraryRules } from './library'
-import { numericEvidence } from '../src/figure/evidence'
+import { numericEvidence } from '../src/standing/evidence'
 import { parseLemmas } from '../src/language/parser'
 
 const kb = new KnowledgeBase(libraryRules)

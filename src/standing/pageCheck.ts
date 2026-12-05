@@ -27,7 +27,7 @@ import { showRule } from '../logic/rules'
 import type { Proof } from '../logic/proof'
 import { libraryLemmas } from '../language/libraryLemmas'
 import { checkConstruction } from '../figure/constructionStep'
-import { numericEvidence, type Evidence } from '../figure/evidence'
+import { numericEvidence, type Evidence } from './evidence'
 import { verdict, writtenVerdicts, type Verdict } from './verdict'
 
 export interface PageCheckRequest {

@@ -1,6 +1,6 @@
 /**
  * Every lemma in the book must be provable, as the app checks it: derived, with a witness, a figure in
- * which every hypothesis holds (figure/evidence.ts). Here the search for a contradiction still runs
+ * which every hypothesis holds (standing/evidence.ts). Here the search for a contradiction still runs
  * in full, so a false axiom still shows even though the app no longer searches; and every fact the
  * closure derives about the lemma's points must hold in the witness.
  *
@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma, checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
-import { numericEvidence } from '../src/figure/evidence'
+import { numericEvidence } from '../src/standing/evidence'
 import { holds, wordOf } from '../src/figure/words'
 import type { Lemma } from '../src/language/parser'
 import { libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'

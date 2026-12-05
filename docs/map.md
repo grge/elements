@@ -346,7 +346,7 @@ module.
 | Playfair `? collinear c d e: parallel a b c d, parallel a b c e` | ✓ | ✗ | the disk draws two parallels through c |
 | No rectangles, in the proposed hyperbolic module | ✗ | ✓ | an axiom there; the Euclidean plane has rectangles |
 
-This is the audit of the 20 lemmas that need more than the neutral theory (`scripts/theories.ts`).
+This is the audit of the 20 lemmas that need more than the neutral theory (`scripts/standing.ts --recheck`).
 - Those that hold in the disk, like the chord's foot, are neutral theorems still without a neutral
   proof.
 - Those that fail there are Euclidean, and their counterexamples can be shown.

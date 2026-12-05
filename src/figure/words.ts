@@ -17,6 +17,9 @@
  *             condition, the planner keeps the first)
  *   equation  a measure that removes one freedom, counted against the figure's freedoms (an equal
  *             spread, which no locus places, is only checked)
+ *   apart     for a word that rules out degenerate figures (`distinct`, `triangle`): does it hold with a
+ *             margin, at a figure's size? A figure that only just scrapes through witnesses nothing
+ *             (standing/evidence.ts, `isWitness`).
  *   chooses   what its checks choose as a plan is carried out: an `order` picks between meeting points
  *             and bounds a slider; `apart` rules out "the other intersection" 
  *   byNames   holds in any figure by its convention that distinct names are distinct points
@@ -59,6 +62,7 @@ export interface Word {
   loci?: { order: number; of: LociOf }[]
   equation?: boolean
   chooses?: 'order' | 'apart'
+  apart?(m: Measures, ps: readonly Point[], size: number): boolean
   byNames?(args: readonly string[]): boolean
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
@@ -66,6 +70,9 @@ export interface Word {
 
 /** Two points closer than this are one point: nothing to measure. */
 const same = (m: Measures, p: Point, q: Point) => m.distance(p, q) < 1e-12
+
+/** Distinct points this far apart, as a share of the figure's size, and triangles this much area: apart, not degenerate. */
+export const MARGIN = 1e-3
 
 /** Angles and spreads hold to this, in radians or as a spread: they do not scale with the figure. */
 const MEASURE_TOL = 1e-7
@@ -117,6 +124,7 @@ const TABLE: Word[] = [
     // Three points not on one line. Read as three pairs kept apart; that they are not on one line the
     // planner cannot impose, only check.
     name: 'triangle', arity: 3,
+    apart: (m, [a, b, c], size) => Math.abs(m.area(a, b, c)) >= MARGIN * size * size,
     read: ([a, b, c], r) => { r.distinct(a, b); r.distinct(b, c); r.distinct(a, c) },
     holds: (m, [a, b, c], tol) => m.distance(a, b) > tol && Math.abs(m.offLine(c, a, b)) > tol,
   },
@@ -140,6 +148,7 @@ const TABLE: Word[] = [
   },
   {
     name: 'distinct', arity: 2, chooses: 'apart',
+    apart: (m, [a, b], size) => m.distance(a, b) >= MARGIN * size,
     read: ([a, b], r) => r.distinct(a, b),
     byNames: ([a, b]) => a !== b,
     holds: (m, [a, b], tol) => m.distance(a, b) > tol,

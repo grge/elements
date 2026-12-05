@@ -946,7 +946,7 @@ lists the modules it includes, and a listed module that uses an unlisted one is 
 - **A book's list is checked** (`unlistedUses`, modules.ts). A listed module using one the list leaves
   out is reported with what it misses. The test leaves length out of the neutral book and gets angle,
   circles and angle-constructions back.
-- **`scripts/theories.ts [book]`** replaces the prototype `without.ts`. It checks every lemma of the whole
+- **`scripts/theories.ts [book]`** (now `scripts/standing.ts --recheck`) replaces the prototype `without.ts`. It checks every lemma of the whole
   book that the book can state, with the book's rules alone, as pages check (distinct names where the
   plain search falls short).
   - It reads the definitions of every construction page whose modules the book has. Definitions

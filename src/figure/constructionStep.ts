@@ -31,7 +31,7 @@ import type { Predicate } from '../language/parser'
 import { buildModel, centre, configurations, locusAlwaysExists, paramCount, pivots, plan, type Point, type Step } from './planner'
 import { extract } from './extraction'
 import { holds } from './words'
-import { MARGIN } from './evidence'
+import { MARGIN } from './words'
 
 const SAMPLES = 24
 

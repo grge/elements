@@ -1,0 +1,107 @@
+/**
+ * Standing (docs/map.md, *How they meet*, *A lemma's standing*): which axioms hold in each plane, and
+ * on which modules each ✓ rests.
+ *
+ *   npx vite-node scripts/standing.ts [--recheck] [theory]          default theory: neutral
+ *
+ * 1. Satisfaction: every axiom of the library sampled in every plane (standing/satisfaction.ts), each
+ *    module's state there, and the axioms that do not hold (with why) listed.
+ * 2. Reach: every lemma of the library checked with the whole library, as its page checks it (distinct
+ *    names where the plain search falls short), and the modules its proof rests on
+ *    (logic/modules.ts, `proofModules`). A ✓ whose reach the named theory includes (with the
+ *    definitions of the construction modules it can read) holds in that theory by its own proof.
+ * 3. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
+ *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
+ *    lemma ✓ with the whole library but not there needs what the theory leaves out.
+ *
+ * It replaces scripts/theories.ts (phase 1.5).
+ */
+import { KnowledgeBase } from '../src/logic/inference'
+import { checkLemma } from '../src/logic/checker'
+import { modulesOf, prepare } from '../src/logic/saturate'
+import { proofModules, unlistedUses } from '../src/logic/modules'
+import { showRule } from '../src/logic/rules'
+import { parseLemmas, type Lemma } from '../src/language/parser'
+import { theoryModules, rulesOf } from '../src/language/library'
+import { PLANES } from '../src/planes'
+import { satisfaction } from '../src/standing/satisfaction'
+import { libraryRules as all, library } from '../tests/library'
+
+const args = process.argv.slice(2)
+const recheck = args.includes('--recheck')
+const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
+const full = new KnowledgeBase(all)
+const a = modulesOf(full)
+const t0 = performance.now()
+
+// ── 1. Satisfaction ──
+for (const plane of Object.values(PLANES)) {
+  const { axioms, modules } = satisfaction(full, plane)
+  console.log(`satisfaction in the ${plane.id} plane: ${axioms.length} axioms`)
+  for (const [m, s] of modules) console.log(`  ${m.padEnd(20)} ${s}`)
+  for (const x of axioms) {
+    const v = x.verdict
+    if (v.kind === 'fails') console.log(`  ✗ ${x.module}: ${showRule(x.rule)}  (${v.failing})`)
+    if (v.kind === 'unread') console.log(`  ? ${x.module}: ${showRule(x.rule)}  (${v.why})`)
+  }
+}
+
+// ── The theory, and the construction modules it can read ──
+const own = theoryModules(library, theory)
+const list = own.map(m => m.id)
+const problems = unlistedUses(a, list)
+if (problems.length) {
+  for (const p of problems) console.log(`${p.module} uses ${p.missing.join(', ')}, which ${theory} leaves out`)
+  process.exit(1)
+}
+const defined = prepare(full).defined
+const listed = new Set(list)
+for (let grew = true; grew;) {
+  grew = false
+  for (const m of library) {
+    if (listed.has(m.id)) continue
+    const rules = all.filter(r => r.module === m.id)
+    if (rules.every(r => defined.has(r.head.name)) && [...a.uses.get(m.id) ?? []].every(u => listed.has(u))) { listed.add(m.id); grew = true }
+  }
+}
+const read = library.filter(m => listed.has(m.id) && !list.includes(m.id))
+console.log(`\ntheory ${theory}: ${list.join(', ')}`)
+console.log(`with the definitions of: ${read.map(m => m.id).join(', ') || 'none'}`)
+
+// ── 2. Reach ──
+const sayable = (l: Lemma) => [l.head, ...l.hypotheses].every(x => { const o = a.owner.get(x.name); return !o || listed.has(o) })
+const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
+const check = (l: Lemma, kb: KnowledgeBase, explain = false) => {
+  const plain = { ...l, steps: undefined }
+  const first = checkLemma(plain, kb, undefined, { explain })
+  return first.result === 'verified' ? first : checkLemma(plain, kb, undefined, { explain, distinctNames: true })
+}
+const theoryKb = recheck ? new KnowledgeBase(rulesOf([...own, ...read])) : null
+if (theoryKb) prepare(theoryKb)
+
+let proved = 0, within = 0, beyond = 0, notProved = 0, rechecked = 0, needs = 0
+console.log('\nreach: each ✓ and the modules its proof rests on')
+for (const m of library) {
+  const lemmas = parseLemmas(m.source)
+  if (!lemmas.length) continue
+  console.log(`${m.id}`)
+  for (const l of lemmas) {
+    const r = check(l, full, true)
+    if (r.result !== 'verified' || !r.proof) { notProved++; console.log(`    not proved (${r.result}): ${show(l)}`); continue }
+    proved++
+    const reach = [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
+    const inTheory = reach.every(x => listed.has(x))
+    if (inTheory) within++; else beyond++
+    let note = inTheory ? `in ${theory}` : ''
+    if (!inTheory && theoryKb && sayable(l)) {
+      rechecked++
+      const again = check(l, theoryKb).result === 'verified'
+      if (!again) needs++
+      note = again ? `in ${theory} by another proof` : `needs more than ${theory}`
+    }
+    console.log(`    ✓ ${show(l)}  [${reach.join(', ')}]${note ? `  ${note}` : ''}`)
+  }
+}
+console.log(`\n${proved} proved: ${within} by proofs within ${theory}, ${beyond} beyond it; ${notProved} not proved with the whole library`)
+if (recheck) console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
+console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)

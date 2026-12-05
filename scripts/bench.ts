@@ -32,7 +32,7 @@ import { closureQueries } from '../src/figure/marks'
 import { closureAnswers, assumedOf } from '../src/figure/closure'
 import { WORDS } from '../src/figure/words'
 import { DEPICTION } from '../src/figure/depiction'
-import { numericEvidence } from '../src/figure/evidence'
+import { numericEvidence } from '../src/standing/evidence'
 import { checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
 

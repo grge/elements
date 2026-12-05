@@ -17,7 +17,7 @@ import { checkLemma, checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
 import { extract } from '../src/figure/extraction'
 import { buildModel, plan, realise } from '../src/figure/planner'
-import { numericEvidence, type Evidence } from '../src/figure/evidence'
+import { numericEvidence, type Evidence } from '../src/standing/evidence'
 import { verdict } from '../src/standing/verdict'
 import { extra, libraryLemmas, libraryRules } from '../tests/library'
 

@@ -21,6 +21,7 @@
  */
 
 import type { Rule } from '../language/parser'
+import type { Proof } from './proof'
 
 /** The rules of a book file, each marked with its module. */
 export function inModule(rules: readonly Rule[], module: string): Rule[] {
@@ -154,4 +155,27 @@ export function unlistedUses(analysis: ModuleAnalysis, list: readonly string[]):
 /** A problem, as a line for a report or a test. */
 export function showProblem(p: ModuleProblem): string {
   return p.kind === 'cycle' ? `a cycle among ${p.modules.join(', ')}` : `${p.word}: ${p.kind} (${p.modules.join(', ')})`
+}
+
+/**
+ * The modules a proof rests on: its reach (docs/map.md, *A lemma's standing*). The module of each rule
+ * it applies; for a step the engine takes by a relation's recognised structure (an equivalence's
+ * chain, a difference's solver, an unfolded definition), the modules holding that relation's own rules,
+ * which are what the structure was proven from (its owner, and any module extending it); and the modules
+ * owning the words the lemma is stated in. A ✓ whose reach a plane's theory includes holds in that plane
+ * with no further search.
+ */
+export function proofModules(proof: Proof, analysis: ModuleAnalysis): Set<string> {
+  const out = new Set<string>()
+  const ownRules = (word: string) => {
+    const o = analysis.owner.get(word)
+    if (o) out.add(o)
+    for (const [m, words] of analysis.extensions) if (words.has(word)) out.add(m)
+  }
+  for (const step of proof.steps) {
+    if (step.by.kind === 'rule') { if (step.by.rule.module) out.add(step.by.rule.module) }
+    else ownRules(step.by.kind === 'solver' ? step.by.relation : step.fact.name)
+  }
+  for (const f of [proof.goal, ...proof.hypotheses]) { const o = analysis.owner.get(f.name); if (o) out.add(o) }
+  return out
 }

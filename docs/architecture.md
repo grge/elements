@@ -51,7 +51,8 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
 | `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
-| `src/figure/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses |
+| `src/standing/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses, in a plane |
+| `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
@@ -341,7 +342,7 @@ What it cannot do: case splits. Facts that need one can be stated with a `distin
 (the order of marched points holds once the first step is non-zero), and are on the
 [roadmap](roadmap.md).
 
-**Numeric evidence** (`figure/evidence.ts`) weighs every lemma against figures. Its hypotheses are
+**Numeric evidence** (`standing/evidence.ts`) weighs every lemma against figures. Its hypotheses are
 extracted and planned like any figure; about two dozen well-spread configurations are sampled, and the
 head, extracted too, is measured on each with the word table's `holds`. The first sample in which
 every hypothesis holds with a margin (distinct points at least a thousandth of the figure apart, a
