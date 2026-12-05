@@ -61,7 +61,7 @@ const scene = computed(() => {
 line, circle, path { fill: none; stroke: var(--dg-ink, currentColor); stroke-width: 1.6; }
 .point { fill: var(--dg-accent, currentColor); stroke: var(--dg-paper, transparent); stroke-width: 1; }
 .fill { stroke: none; }
-.rim { stroke-width: 0.8; opacity: 0.35; }
+.rim { fill: var(--dg-ink, currentColor); fill-opacity: 0.05; stroke-width: 0.8; stroke-opacity: 0.35; }
 .hatch { stroke-width: 0.9; opacity: 0.7; }
 .fallback {
   fill: var(--dg-accent, currentColor);

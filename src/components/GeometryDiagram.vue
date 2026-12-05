@@ -234,7 +234,7 @@ const freeable = new WeakMap<ConstructionPlan, Map<string, boolean>>()
 function canFree(state: ConstructionState, point: string): boolean {
   let cache = freeable.get(state.plan)
   if (!cache) freeable.set(state.plan, cache = new Map())
-  if (!cache.has(point)) cache.set(point, planConstruction(state.model, { free: [point] }).used >= state.plan.used)
+  if (!cache.has(point)) cache.set(point, planConstruction(state.model, { free: [point], plane: state.plan.plane }).used >= state.plan.used)
   return cache.get(point)!
 }
 
@@ -346,9 +346,10 @@ function startReveal() {
     revealed.value++
   }, Math.min(STEP_MS, MAX_MS / steps))
 }
-// A new construction (by its steps, not a recomputation with the same ones) is drawn afresh.
+// A new construction (by its steps, not a recomputation with the same ones) is drawn afresh; not one
+// this diagram made itself, re-ordering the plan so that a determined point can be dragged.
 watch(() => props.construction?.plan.steps.map(s => s.point).join(' ') ?? '', (key, old) => {
-  if (key && key !== old) startReveal()
+  if (key && key !== old) { if (props.construction?.plan !== local.value?.plan) startReveal() }
   else if (!key) stopReveal()
 })
 
@@ -448,7 +449,8 @@ function startInteraction(e: PointerEvent) {
   // makes it free without losing any fact.
   if (planning.value && !draggable(local.value!.plan, point)) {
     if (!canFree(local.value!, point)) return
-    const alt = planConstruction(local.value!.model, { free: [point] })
+    // In the plane the figure is drawn in (a plan made without it would be the Euclidean plane's).
+    const alt = planConstruction(local.value!.model, { free: [point], plane: local.value!.plan.plane })
     const r = realise(alt, { previous: witness.coords })
     if (!r.valid) return
     local.value = { ...local.value!, plan: alt, params: r.params }
@@ -605,8 +607,13 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
   opacity: 0.45;
 }
 
-/* The rim of the Poincaré disk: the edge of the plane, which no point reaches. Faint and fine. */
-.rim { fill: none; stroke: var(--dg-ink, #fff); stroke-width: 1.2; opacity: 0.35; pointer-events: none; }
+/* The rim of the Poincaré disk: the edge of the plane, which no point reaches. Faint and fine, the
+   plane inside it washed with a little ink, so the disk reads as the plane and the page round it not. */
+.rim {
+  fill: var(--dg-ink, #fff); fill-opacity: 0.05;
+  stroke: var(--dg-ink, #fff); stroke-width: 1.2; stroke-opacity: 0.35;
+  pointer-events: none;
+}
 
 /* Triangles of one area: hatched in the ink, light enough that lines read over them. */
 .crisp .fill { stroke: none; transition: opacity 0.15s; }
