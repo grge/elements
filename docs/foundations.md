@@ -161,6 +161,75 @@ rules, the book is the pages.
   rules from the two parallel axioms. Affine would be the real test, since it cuts chapter 1 into
   order and congruence.
 
+## The map: theories, geometries, models, books
+
+December 2026 (George). The layers of the system, and how each relates to the next and to the code,
+are to be worked out in their most natural form *before* the reorganisation and the interface
+redesign, even where that means significant refactoring. Both of those build on this map. What
+follows is the map as it stands, with what is settled and what is not.
+
+**The layers.**
+
+| Layer | What it is | Example | In the code now |
+|---|---|---|---|
+| Word | a primitive or defined predicate | `between`, `parallelogram` | rules in `.geo` files |
+| Module | a group of axioms with the words it owns | order, Pasch, parallels | a page, `kb/modules.ts` |
+| Theory | a set of modules, closed under their uses | neutral; Euclidean; hyperbolic (neutral and a hyperbolic parallels module) | `books` in `contents.json` (misnamed, below) |
+| Geometry | what a theory is about, up to isomorphism: one structure seen axiomatically, or as a group of motions (Klein) | hyperbolic geometry | not separate yet |
+| Model | an interpretation: a set of points and each primitive word's meaning in it, by its measures | the Euclidean plane; the Poincaré disk; the half-plane; Klein's disk | the relation table and `measure.ts`, Euclidean only |
+| Chart | how a model is drawn on a page: the pen | the disk drawn as itself; the half-plane drawn through the Cayley transform into the disk | `scene.ts`, the Pen |
+| Book | an arrangement of pages for a reader, written for a geometry | Euclid's book; a hyperbolic book | the contents' `pages` |
+| Page | a file: axioms, definitions, lemmas and prose | `order.geo` | one page is one module |
+
+**The relations between them.**
+- **A theory has many models, and they need not be alike.** The neutral theory's models include the
+  Euclidean plane *and* the hyperbolic plane, which are not isomorphic. So evidence for a neutral
+  lemma should come from figures in every model the theory has. The audit of step 7 is this:
+  a lemma that needs more than the neutral theory but holds in the disk is a neutral theorem without
+  a neutral proof.
+- **A geometry has many models that are alike.** The disk, the half-plane and Klein's model are one
+  geometry, related by isometries (the Cayley transform takes the half-plane to the disk, keeping
+  circles and angles). Any of them gives the same evidence. Which one to use is a matter of
+  computing and drawing, not of truth.
+- **So multiple models of one geometry are wanted** (George, December 2026). The disk, to read; the
+  half-plane, where computing is simpler, where the modular group's arithmetic lives, and as a
+  second view; Klein's model only as a view, since it bends circles into ellipses. In the code this
+  argues for separating the model from the chart: compute in one model, draw through a map into
+  another.
+- **A model satisfies a theory**, checked by sampling: every axiom of the theory holds on figures in
+  the model (as Pasch's rules were checked, December 2026), and the axioms it leaves out can fail
+  there (the parallel postulate in the disk).
+- **A book is checked in a theory and drawn in a model, through a chart.** Pages are shared between
+  books by reference (*How to organise it*). A page's lemmas carry the modules they need, which says
+  in which theories they can be checked.
+
+**Mismatches with the code, to resolve.**
+- **"Books" in `contents.json` are theories.** `books.neutral` is a set of modules closed under its
+  uses, not an arrangement for a reader. The contents' `pages` is two things at once: Euclid's book's
+  reading order, and the Euclidean theory's module list.
+- **A page is one module.** That suits axioms; it may not suit a page that wants to arrange axioms
+  from two modules for a reader. Whether books and modules can come apart at the page is open.
+- **The relation table mixes three things** (*What the relation table is now*, the session of
+  December 2026, and review-notes.md): a word's meaning in a model, what it asks of the planner, and
+  how it is drawn. The plan: a primitive table (meaning by the model's measures), a depiction table,
+  and a model interface beneath both (measures, loci as curves, sampling), with charts as pens.
+- **The model is hard-wired in five places:** the measures, the planner's loci (by word name), the
+  curves, sampling and drawing.
+
+**What a natural code layout would follow from it** (a sketch, not decided): `language/` for words,
+pages and books; `kb/` for modules and theories and checking; a `models/` layer with one directory
+per model (Euclidean plane, disk, half-plane), each supplying measures, curves and sampling; the
+planner and the solver over the model interface only; charts as pens; depiction above them all.
+
+**Open questions.**
+- Does a geometry need to exist in the code at all, or only theories and models? (It may be no more
+  than the name for a class of isomorphic models.)
+- Which models does a theory's evidence sample: all known, or those a book names?
+- Ideal points (the modular triangle's vertex at infinity) and points at infinity (projective):
+  objects of some models but not others, with their own words.
+- Motions as objects (Klein's lens): a page about the modular group would need maps one can name.
+- Where the reader chooses a model or a chart: per book, per page, or as a view (interface).
+
 ## System E
 
 Avigad, Dean and Mumma, "A formal system for Euclid's Elements", *Review of Symbolic Logic* 2

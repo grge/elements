@@ -56,8 +56,12 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       Existence (the continuity rules, System E's intersection axioms) only as far as the disk needs,
       since perpendicular bisectors can fail to meet there. With it, the list of geometries the
       interface could carry, and those it could not (foundations.md).
-2. **The reorganisation** (the consolidation). The book reorganised as a whole, worked from the
-   ledger:
+2. **The reorganisation** (the consolidation). First, the map of theories, geometries, models,
+   charts and books, and how each maps to the code, worked out in its most natural form, even at the
+   cost of significant refactoring (foundations.md, *The map*; George, December 2026). The
+   reorganisation and the interface redesign build on it. Multiple models of one geometry are
+   wanted (the disk and the half-plane for hyperbolic geometry). Then the book reorganised as a
+   whole, worked from the ledger:
    - names, and where each thing lives;
    - which words are of the plane and which are defined;
    - which rules are axioms and which theorems;
