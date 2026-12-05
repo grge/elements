@@ -30,7 +30,8 @@ import { buildModel, plan, realise } from '../src/figure/construction'
 import { drawFigure } from '../src/figure/figure'
 import { closureQueries } from '../src/figure/marks'
 import { closureAnswers, assumedOf } from '../src/figure/closure'
-import { RELATIONS } from '../src/figure/relations'
+import { WORDS } from '../src/figure/words'
+import { DEPICTION } from '../src/figure/depiction'
 import { numericEvidence } from '../src/figure/evidence'
 import { checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
@@ -123,7 +124,7 @@ function checking() {
 function pages() {
   const kb = new KnowledgeBase(libraryRules)
   const lemmas = lemmasOf(book)
-  const properties = [...RELATIONS.values()].flatMap(r => r.mark && typeof r.arity === 'number' ? [{ name: r.name, arity: r.arity }] : [])
+  const properties = [...DEPICTION.values()].flatMap(d => { const arity = WORDS.get(d.name)?.arity ?? d.arity; return d.mark && typeof arity === 'number' ? [{ name: d.name, arity }] : [] })
   console.log('page                        points  plan     realise  figure        marks closure')
   for (const [name, status] of kb.definitions()) {
     if (status.kind !== 'definition' || name === 'false') continue

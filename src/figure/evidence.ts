@@ -16,7 +16,7 @@ import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
 import { buildModel, configurations, plan, type Point } from './construction'
 import { extract } from './extraction'
-import { holds, relationOf } from './relations'
+import { holds, wordOf } from './words'
 
 export { holds }
 
@@ -82,15 +82,15 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   const known = new Set(hypotheses.flatMap(f => f.args))
   const claim = extract(kb, [{ name: lemma.head.name, args: lemma.head.args }], { fresh })
   // The head is evaluated, not drawn: a relation the figure cannot impose can still be measured.
-  const unmeasurable = claim.unread.find(f => !relationOf(f))
+  const unmeasurable = claim.unread.find(f => !wordOf(f))
   if (unmeasurable) return { kind: 'none', why: `${unmeasurable.name} cannot be measured`, witness }
   let goal = [...claim.constraints, ...claim.unread]
   // Points the head's own definition introduces would need witnesses: some point exists such that…
-  // Unless the relation table can measure the head itself (`right`: an angle of a right angle, whose
+  // Unless the word table can measure the head itself (`right`: an angle of a right angle, whose
   // definition adds an extension point).
   if (goal.some(f => f.args.some(a => a.includes('#') && !known.has(a)))) {
     const head = { name: lemma.head.name, args: [...lemma.head.args], depth: 0 }
-    if (!relationOf(head)?.holds) return { kind: 'none', why: 'the claim introduces points of its own', witness }
+    if (!wordOf(head)) return { kind: 'none', why: 'the claim introduces points of its own', witness }
     goal = [head]
   }
 

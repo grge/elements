@@ -30,7 +30,7 @@ import { FreshNames, displayName } from '../logic/names'
 import type { Predicate } from '../language/parser'
 import { buildModel, centre, configurations, locusAlwaysExists, paramCount, pivots, plan, type Point, type Step } from './construction'
 import { extract } from './extraction'
-import { holds } from './relations'
+import { holds } from './words'
 import { MARGIN } from './evidence'
 
 const SAMPLES = 24

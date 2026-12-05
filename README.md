@@ -105,8 +105,9 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
 The clauses form a knowledge base. A predicate's defining clause is read as *if and only if*, so
 hypotheses can be unfolded into what they mean; everything else is ordinary forward chaining. The
 engine recognises equality and symmetry in the rules by proving them, and uses that to run fast without
-knowing anything about geometry. To draw, the facts are unfolded as the logic unfolds them, and one
-table of relations (`src/figure/relations.ts`) says what each is to the figure: the leaves become
+knowing anything about geometry. To draw, the facts are unfolded as the logic unfolds them; the
+word table (`src/figure/words.ts`) says what each means and what the planner reads of it, and
+depiction (`src/figure/depiction.ts`) how it is drawn: the leaves become
 constraints for a planner that finds a ruler-and-compass construction (each point free, sliding on one
 locus, or where two loci meet), and the first drawn fact on each path is what the figure shows. Every
 fact is checked on each frame. Marks come from stated equalities and proven lemmas, in classes merged
@@ -120,7 +121,7 @@ src/
                 stress test
   language/     lexer, parser, and the library's loader
   logic/        inference: definitions, recognised structure, forward closure, checking, modules
-  figure/       from facts to figures: the relation table, extraction, the construction planner, the
+  figure/       from facts to figures: the word table and depiction, extraction, the construction planner, the
                 figure and its marks, numeric evidence, the numerical fallback
   standing/     verdicts: a proof weighed against figures, and checking a page
   composables/  page state, the knowledge base, the verification worker client

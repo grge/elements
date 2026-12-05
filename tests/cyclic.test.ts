@@ -13,7 +13,7 @@ import { drawFigure } from '../src/figure/figure'
 import { buildModel, plan, realise, describeLocus } from '../src/figure/construction'
 import { computeRenderTransform } from '../src/figure/view'
 import { buildScene } from '../src/figure/scene'
-import { holds, type Point } from '../src/figure/relations'
+import { holds, type Point } from '../src/figure/words'
 import { libraryRules } from './library'
 
 const kb = new KnowledgeBase(libraryRules)

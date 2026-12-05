@@ -7,7 +7,7 @@
 import { circleAt, type Figure } from './figure'
 import { segmentKey } from './classes'
 import { factKey } from './extraction'
-import { RELATIONS } from './relations'
+import { DEPICTION } from './depiction'
 import type { MarkSource } from './marks'
 import type { RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
@@ -248,7 +248,7 @@ export function buildScene(
   }
 
   // Marks (marks.ts): each class of equal blocks with at least two members on screen (a mark must have
-  // something to be equal to), marked as its relation says (relations.ts `classMark`). Classes of
+  // something to be equal to), marked as its word says (depiction.ts `classMark`). Classes of
   // equal segments get ticks, one more stroke for each class; classes of equal angles concentric
   // arcs, one more for each class, with their arms drawn as Byrne draws them; classes of parallel
   // lines arrows along their segments, one more for each class; classes of triangles of one area a
@@ -263,7 +263,7 @@ export function buildScene(
     const shown = cls.members.map((_, i) => i).filter(i => visible(cls.members[i]))
     // A class the closure knows to be right angles is drawn as squares (its relation's drawing), and
     // then even one member on screen is worth marking.
-    const as = cls.as ? RELATIONS.get(cls.as) : undefined
+    const as = cls.as ? DEPICTION.get(cls.as) : undefined
     if (as?.draw) {
       for (const mi of shown) {
         const member = cls.members[mi]
@@ -275,7 +275,7 @@ export function buildScene(
       }
       return
     }
-    const kind = RELATIONS.get(cls.name)?.classMark?.as
+    const kind = DEPICTION.get(cls.name)?.classMark?.as
     if (kind === 'arcs' && cls.k === 3) {
       // Each angle as drawn (a flipped one beside itself), each place once: a class needs two places
       // to be worth marking. Supplements side by side along a line are one place, and need no mark.

@@ -5,7 +5,8 @@ import { KnowledgeBase, type GroundPredicate } from '../src/logic/inference'
 import { buildRuntimeState } from '../src/logic/runtime'
 import { extract } from '../src/figure/extraction'
 import { buildModel, plan, realise, execute, drag, paramCount, unconstructed, describeFact, legibility, type Point, type ConstructionPlan } from '../src/figure/construction'
-import { RELATIONS } from '../src/figure/relations'
+import { WORDS } from '../src/figure/words'
+import { measures as euclidean } from '../src/planes/euclidean/measure'
 
 // The book plus Euclid I.2 and I.3 (tests/fixtures/constructions.geo), good stress tests for the planner.
 const kb = new KnowledgeBase([...libraryRules, ...fixtureRules])
@@ -33,7 +34,7 @@ function worstFact(facts: GroundPredicate[], c: Map<string, Point>): { residual:
       }
     }
     if (f.name === 'eq-angle' || f.name === 'supp' || f.name === 'eq-spread') {
-      const m = RELATIONS.get(f.name)!.residual!(f.args.map(n => c.get(n)!))
+      const m = WORDS.get(f.name)!.residual!(euclidean, f.args.map(n => c.get(n)!))
       r = Number.isNaN(m) ? 0 : m * scale    // radians, on the figure's scale like the rest
     }
     if (r / scale > worst.residual) worst = { residual: r / scale, fact: `${f.name} ${f.args.join(' ')}` }
@@ -253,10 +254,10 @@ describe('facts a plan does not construct', () => {
 
 describe('parallels', () => {
   it('holds for parallel lines and the same line, not for crossing ones', () => {
-    const p = RELATIONS.get('parallel')!
-    expect(p.holds([[0, 0], [1, 0], [0, 1], [3, 1]], 1e-9)).toBe(true)
-    expect(p.holds([[0, 0], [1, 0], [2, 0], [5, 0]], 1e-9)).toBe(true)
-    expect(p.holds([[0, 0], [1, 0], [0, 1], [3, 1.1]], 1e-9)).toBe(false)
+    const p = WORDS.get('parallel')!
+    expect(p.holds(euclidean, [[0, 0], [1, 0], [0, 1], [3, 1]], 1e-9)).toBe(true)
+    expect(p.holds(euclidean, [[0, 0], [1, 0], [2, 0], [5, 0]], 1e-9)).toBe(true)
+    expect(p.holds(euclidean, [[0, 0], [1, 0], [0, 1], [3, 1.1]], 1e-9)).toBe(false)
   })
   it('constructs a parallelogram: the fourth corner where two parallels meet', () => {
     const cp = plan(buildModel(factsOf('parallel a b d c\nparallel a d b c')))
@@ -288,9 +289,9 @@ describe('equal areas', () => {
   const size = (a: Point, b: Point, c: Point) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
 
   it('holds by the sizes of the triangles, whatever the order of their corners', () => {
-    const p = RELATIONS.get('eq-area')!
-    expect(p.holds([[0, 0], [2, 0], [0, 1], [5, 5], [5, 6], [7, 5]], 1e-9)).toBe(true)     // 1 and 1
-    expect(p.holds([[0, 0], [2, 0], [0, 1], [5, 5], [5, 7], [7, 5]], 1e-9)).toBe(false)    // 1 and 2
+    const p = WORDS.get('eq-area')!
+    expect(p.holds(euclidean, [[0, 0], [2, 0], [0, 1], [5, 5], [5, 6], [7, 5]], 1e-9)).toBe(true)     // 1 and 1
+    expect(p.holds(euclidean, [[0, 0], [2, 0], [0, 1], [5, 5], [5, 7], [7, 5]], 1e-9)).toBe(false)    // 1 and 2
   })
 
   it('places a corner on a parallel to its base, at the height that makes the area', () => {

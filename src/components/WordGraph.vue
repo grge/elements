@@ -190,7 +190,7 @@ marker.up path { fill: var(--ink); opacity: 1; }
 /* Open words rest on nothing: solid blocks of ink. */
 .node.leaf { background: var(--ink); color: var(--paper); }
 .node.leaf .node-args { color: var(--paper); opacity: 0.7; }
-/* A word of the plane: the relation table knows it itself. */
+/* A word of the plane: the word table knows it itself. */
 .node.plane::after {
   content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
   background: var(--accent);

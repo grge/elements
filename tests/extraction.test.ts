@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { extract } from '../src/figure/extraction'
 import { buildModel, plan } from '../src/figure/construction'
-import { relationOf } from '../src/figure/relations'
+import { wordOf } from '../src/figure/words'
 import { libraryRules, libraryLemmas } from './library'
 import { drawFigure } from '../src/figure/figure'
 import { parseRules } from '../src/language/parser'
@@ -53,7 +53,7 @@ describe('the planner does not notice', () => {
     it(name, () => {
       const x = extract(kb, [{ name, args: def.head.args }])
       // Only where the planner can read what is drawn (`right` is drawn as itself, a square).
-      if (!x.depicted.length || x.depicted.some(f => !relationOf(f)?.read)) return
+      if (!x.depicted.length || x.depicted.some(f => !wordOf(f)?.read)) return
       const fromConstraints = plan(buildModel(x.constraints))
       const fromDepicted = plan(buildModel(x.depicted))
       expect(fromConstraints.steps).toEqual(fromDepicted.steps)

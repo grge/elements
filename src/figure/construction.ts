@@ -1,7 +1,7 @@
 /**
  * Ruler-and-compass construction planning, execution and dragging.
  *
- * A figure is given by facts the construction model reads (relations.ts). The planner turns them
+ * A figure is given by facts the construction model reads (words.ts). The planner turns them
  * into a straight-line program: each point is either free (2 parameters), on one locus (1 parameter),
  * or where two loci meet (no parameters, a choice of intersection). Loci are built from points
  * already placed:
@@ -14,7 +14,7 @@
  * and from angles, parallels and areas (architecture.md, *From facts to a figure*), among them a right
  * angle's: the perpendicular at its vertex, and the circle on its arms (Thales).
  *
- * Every fact the figure states is a CHECK, evaluated on every frame by the relation table's `holds`. One
+ * Every fact the figure states is a CHECK, evaluated on every frame by the word table's `holds`. One
  * used to place a point holds by construction; one not used that keeps holding is a dependency (a
  * theorem), and one that fails is reported.
  * Order facts (between) are not equations: they choose which intersection to take, and restrict where
@@ -33,8 +33,10 @@
 
 import type { GroundPredicate } from '../logic/inference'
 import { displayName, isAuxiliary } from '../logic/names'
-import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from './measure'
-import { relationOf, type ModelReader } from './relations'
+import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from '../planes/euclidean/measure'
+import { wordOf, type ModelReader } from './words'
+import { depictionOf } from './depiction'
+import { measures as euclidean } from '../planes/euclidean/measure'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'
 
 export type Point = [number, number]
@@ -59,7 +61,7 @@ export interface ConstructionModel {
    * shared arm's point, `outer` the two points on the straight line either side of the vertex.
    */
   rights: { vertex: string; arm: string; outer: [string, string] }[]
-  /** The facts read, each held to by the drawing (relations.ts `holds`). */
+  /** The facts read, each held to by the drawing (words.ts `holds`). */
   facts: GroundPredicate[]
 }
 
@@ -72,7 +74,7 @@ export interface ConstructionModel {
 export function buildModel(facts: readonly GroundPredicate[], written: readonly string[] = []): ConstructionModel {
   const points: string[] = []
   const see = (p: string) => { if (!points.includes(p)) points.push(p) }
-  const mentioned = new Set(facts.flatMap(f => relationOf(f)?.read ? f.args : []))
+  const mentioned = new Set(facts.flatMap(f => wordOf(f)?.read ? f.args : []))
   written.filter(p => mentioned.has(p)).forEach(see)
   const groups: { points: Set<string>; depth: number }[] = []
   const segments = new UnionFind()
@@ -93,7 +95,7 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
   }
 
   for (const f of facts) {
-    const relation = relationOf(f)
+    const relation = wordOf(f)
     if (!relation?.read) continue
     f.args.forEach(see)
     relation.read(f.args, reader)
@@ -1027,7 +1029,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     // Every fact whose last point is now placed, except the orders the construction decided.
     for (const c of here) {
       if (decided.has(c)) continue
-      if (!relationOf(c.fact)!.holds(c.fact.args.map(p => at.get(p)!), tol())) violations.push({ step: k, what: describeFact(c.fact) })
+      if (!wordOf(c.fact)!.holds(euclidean, c.fact.args.map(p => at.get(p)!), tol())) violations.push({ step: k, what: describeFact(c.fact) })
     }
   }
   options.onParams?.(used)
@@ -1101,12 +1103,12 @@ function spread(coords: Map<string, Point>): number {
   return diam > 0 ? min / diam : 0
 }
 
-/** What a figure draws through its points, from the relation table's `draw` (figure.ts draws the same). */
+/** What a figure draws through its points, from depiction's `draw` (figure.ts draws the same). */
 interface Drawn { segments: [string, string][]; lines: string[][]; circles: { center: string | null; through: string[] }[] }
 
 function drawnBy(cp: ConstructionPlan): Drawn {
   const out: Drawn = { segments: [], lines: [], circles: [] }
-  for (const { fact } of cp.checks) relationOf(fact)?.draw?.(fact.args, {
+  for (const { fact } of cp.checks) depictionOf(fact)?.draw?.(fact.args, {
     line: ps => { out.lines.push([...ps]) },
     segment: (a, c) => { out.segments.push([a, c]) },
     circle: (o, ps) => { out.circles.push({ center: o, through: [...ps] }) },

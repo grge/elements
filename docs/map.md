@@ -356,7 +356,7 @@ This is the audit of the 20 lemmas that need more than the neutral theory (`scri
 **Three rules:**
 - **The engine names no word.** This is the rule today, kept.
 - **The planes name no word.** They are mathematics: measures, curves, maps and samples.
-- **The word table is the one place words meet planes,** as the relation table is today.
+- **The word table is the one place words meet planes** (`figure/words.ts`, since phase 1.2).
 
 **The layers.** Each arrow is an import. The logic and the planes never import each other. The figure
 layer joins words to planes, and standing sits above both, as `verdict.ts` does today.

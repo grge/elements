@@ -9,7 +9,8 @@ import { drawFigure, type Figure } from '../figure/figure'
 import { marksNow, mergedMarks } from './useClosure'
 import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/construction'
 import { solve, type WitnessModel } from '../figure/solver'
-import { relationOf } from '../figure/relations'
+import { wordOf } from '../figure/words'
+import { measures as euclidean } from '../planes/euclidean/measure'
 import { factKey, type DrawableFact } from '../figure/extraction'
 import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
 
@@ -334,9 +335,9 @@ export function useWorkspace() {
       const facts = unconstructed(c.plan).map(u => {
         const at = u.fact.args.map(p => witness.coords.get(p))
         // Met as closely as a solver can meet it, not exactly (SOLVED_TOL).
-        const r = relationOf(u.fact)!
+        const r = wordOf(u.fact)!
         const ps = at as Point[]
-        const holds = at.every(Boolean) && (r.residual ? !(r.residual(ps) > SOLVED_TOL) : r.holds(ps, SOLVED_TOL * scale))
+        const holds = at.every(Boolean) && (r.residual ? !(r.residual(euclidean, ps) > SOLVED_TOL) : r.holds(euclidean, ps, SOLVED_TOL * scale))
         return { fact: written.get(factKey(u.fact)) ?? { ...u.fact, depth: 0 }, point: u.point, holds }
       })
       return { witness, facts, points: new Set(facts.map(f => f.point)) }

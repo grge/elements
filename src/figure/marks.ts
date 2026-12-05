@@ -21,7 +21,7 @@
  * `mergeByClosure`): two classes are one when the engine derives one member of each equal. The
  * members stay those stated or proven; the closure only joins them.
  *
- * A relation can be an equivalence's flip (relations.ts `flipOf`): `supp a b c d e f` says a-b-c
+ * A relation can be an equivalence's flip (proven by the engine, logic/structure.ts): `supp a b c d e f` says a-b-c
  * equals the angle beside d-e-f. Its facts join the same classes, the second block flipped, so a class
  * is a union-find with parity: each member is in it as itself or flipped, and a flipped member is
  * marked on its other side (scene.ts). Whichever way most members are is drawn as themselves. A class
@@ -29,10 +29,21 @@
  */
 
 import type { Lemma } from '../language/parser'
-import type { Equivalence } from '../logic/structure'
+import type { Structure } from '../logic/structure'
 import type { DrawableFact } from './extraction'
 import { ParityUnionFind, UnionFind } from './classes'
-import { RELATIONS } from './relations'
+import { WORDS } from './words'
+
+/**
+ * What marks need of the engine's structure (logic/structure.ts), proven from the rules: which
+ * relations are equivalences, which are an equivalence's flip (`supp`, of `eq-angle`), and which are
+ * differences (`eq-turn`), whose blocks are pairs of points and whose block reversed, its pairs
+ * swapped, has the opposite value (the turn back).
+ */
+export type MarkStructure = Pick<Structure, 'equivalences' | 'flips' | 'differences'>
+
+/** A difference's block reordered to the opposite value: its two pairs swapped. */
+const reversal = (differences: { has(name: string): boolean }, name: string) => differences.has(name) ? [2, 3, 0, 1] : undefined
 
 export type MarkSource =
   | { kind: 'stated'; fact: DrawableFact }
@@ -78,11 +89,11 @@ export interface MarkClass {
 function* matches(lemma: Lemma, byName: Map<string, DrawableFact[]>): Generator<{ subst: Map<string, string>; facts: DrawableFact[] }> {
   // A hypothesis the figure's convention meets (`distinct`: two different names) is checked last,
   // once its variables are bound; it need not be written.
-  const conventional = (name: string) => !!RELATIONS.get(name)?.byNames
+  const conventional = (name: string) => !!WORDS.get(name)?.byNames
   const hyps = [...lemma.hypotheses].sort((a, b) => Number(conventional(a.name)) - Number(conventional(b.name)))
   const go = function* (i: number, subst: Map<string, string>, used: DrawableFact[]): Generator<{ subst: Map<string, string>; facts: DrawableFact[] }> {
     if (i === hyps.length) { yield { subst, facts: used }; return }
-    const c = RELATIONS.get(hyps[i].name)
+    const c = WORDS.get(hyps[i].name)
     if (c?.byNames && !(byName.get(hyps[i].name)?.length)) {
       const args = hyps[i].args.map(v => subst.get(v))
       if (args.every(a => a !== undefined) && c.byNames(args as string[])) yield* go(i + 1, subst, used)
@@ -108,13 +119,14 @@ export function equalities(
   outline: readonly DrawableFact[],
   depicted: readonly DrawableFact[],
   lemmas: readonly Lemma[],
-  equivalences: ReadonlyMap<string, Equivalence>,
+  structure: MarkStructure,
 ): Equality[] {
+  const { equivalences } = structure
   const out: Equality[] = []
   // An equivalence's own facts, or its flip's, read as the equivalence with the second block flipped.
   const asEquality = (name: string): { name: string; flip: boolean } | null => {
     if (equivalences.has(name)) return { name, flip: false }
-    const of = RELATIONS.get(name)?.flipOf
+    const of = structure.flips.get(name)?.of
     return of && equivalences.has(of) ? { name: of, flip: true } : null
   }
   for (const f of depicted) {
@@ -171,11 +183,12 @@ function normalised(cls: MarkClass): MarkClass {
 }
 
 /** Equalities into classes, one union-find (with parity, for flips) per equivalence. Blocks with a repeated point are skipped. */
-export function markClasses(known: readonly Equality[], equivalences: ReadonlyMap<string, Equivalence>): MarkClass[] {
+export function markClasses(known: readonly Equality[], structure: MarkStructure): MarkClass[] {
+  const { equivalences, differences } = structure
   const out: MarkClass[] = []
   for (const [name, eq] of equivalences) {
     if (eq.k < 2) continue
-    const reverse = RELATIONS.get(name)?.reverse
+    const reverse = reversal(differences, name)
     const uf = new ParityUnionFind()
     const members = new Map<string, MarkMember>()
     const edges: { a: string; b: string; source: MarkSource; flip: boolean }[] = []
@@ -183,8 +196,8 @@ export function markClasses(known: readonly Equality[], equivalences: ReadonlyMa
       if (e.name !== name || e.args.length !== 2 * eq.k) continue
       const blocks = [e.args.slice(0, eq.k), e.args.slice(eq.k)]
       // A block with a point twice is degenerate (a segment of one point, an angle with no arm); a block
-      // of lines (relations.ts `pairs`) only when a line is one point.
-      const degenerate = (b: string[]) => RELATIONS.get(name)?.pairs
+      // of lines (a difference's pairs) only when a line is one point.
+      const degenerate = (b: string[]) => differences.has(name)
         ? b.some((x, i) => i % 2 === 0 && x === b[i + 1])
         : new Set(b).size < b.length
       if (blocks.some(degenerate)) continue
@@ -260,6 +273,7 @@ export function closureQueries(
   classes: readonly MarkClass[],
   properties: readonly { name: string; of: string }[] = [],
   flips: readonly { name: string; of: string }[] = [],
+  differences: { has(name: string): boolean } = new Set<string>(),
 ): ClosureQuery[] {
   const out: ClosureQuery[] = []
   const rep = (c: MarkClass) => c.members[representative(c)].points
@@ -268,7 +282,7 @@ export function closureQueries(
     if (a.name !== b.name) continue
     out.push({ fact: { name: a.name, args: [...rep(a), ...rep(b)] }, pair: [i, j] })
     for (const f of flips) if (f.of === a.name) out.push({ fact: { name: f.name, args: [...rep(a), ...rep(b)] }, pair: [i, j], flip: true })
-    const reverse = RELATIONS.get(a.name)?.reverse
+    const reverse = reversal(differences, a.name)
     if (reverse) out.push({ fact: { name: a.name, args: [...rep(a), ...reverse.map(x => rep(b)[x])] }, pair: [i, j], flip: true })
   }
   classes.forEach((c, i) => {
@@ -335,7 +349,7 @@ export function settledClasses(classes: readonly MarkClass[], queries: readonly 
 }
 
 /**
- * Facts a ✓ lemma proves whose drawing is a mark (relations.ts `mark`: a right angle's square, a
+ * Facts a ✓ lemma proves whose drawing is a mark (depiction.ts `mark`: a right angle's square, a
  * supplement's arcs), matched against the outline as equalities are. Each is as deep as the deepest
  * fact its match used, and comes from where that fact came from.
  */

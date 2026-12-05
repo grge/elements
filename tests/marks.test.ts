@@ -19,7 +19,7 @@ import { buildScene } from '../src/figure/scene'
 import { libraryRules, libraryLemmas } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
-const { equivalences } = analyseStructure(kb.allRules())
+const structure = analyseStructure(kb.allRules())
 
 function figureFor(text: string, lemmas = libraryLemmas) {
   const rt = buildRuntimeState(kb, parseSource(text))
@@ -68,14 +68,14 @@ describe('equality chains', () => {
     ({ name: 'eq-lines', args: args.split(' '), depth: 0, source: { kind: 'stated', fact: { name: source, args: [], depth: 0 } } })
 
   it('joins p = x, x = y, y = q into one class, and explains p = q as the chain', () => {
-    const [cls] = markClasses([eq('p a x b', 'one'), eq('x b y c', 'two'), eq('y c q d', 'three')], equivalences)
+    const [cls] = markClasses([eq('p a x b', 'one'), eq('x b y c', 'two'), eq('y c q d', 'three')], structure)
     expect(cls.members.map(m => m.points.join(''))).toEqual(['ap', 'bx', 'cy', 'dq'])
     const path = chain(cls, 0, 3)
     expect(path.map(e => (e.source as { fact: { name: string } }).fact.name)).toEqual(['one', 'two', 'three'])
   })
 
   it('takes a segment either way round, and drops a statement of a segment equal to itself', () => {
-    expect(markClasses([eq('a b b a'), eq('a a c d')], equivalences)).toEqual([])
+    expect(markClasses([eq('a b b a'), eq('a a c d')], structure)).toEqual([])
   })
 
   it('marks a class only where two members are on screen', () => {
@@ -94,7 +94,7 @@ describe('classes merged by the closure', () => {
   // triangles would be five classes of 60° angles. The forward closure joins them.
   const merged = (name: string, args: string) => {
     const x = extract(kb, [{ name, args: args.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, structure), structure)
     const queries = closureQueries(classes)
     const sat = saturate(kb, [...x.constraints, ...x.outline])
     return { before: classes, after: mergeByClosure(classes, queries, queries.map(q => sat.holds(q.fact))) }
@@ -119,7 +119,7 @@ describe('classes merged by the closure', () => {
 describe('while the closure is pending', () => {
   it('draws only the classes that cannot change: the hexagon keeps its sides, its angles wait', () => {
     const x = extract(kb, [{ name: 'hexagon', args: 'o a b c d e f'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, structure), structure)
     expect(settledClasses(classes, closureQueries(classes)).map(c => c.name)).toEqual(['eq-lines'])
   })
 })
@@ -133,7 +133,7 @@ describe('right angles', () => {
 
   it('a class of equal angles the closure knows to be right is drawn as squares: drop-perpendicular', () => {
     const x = extract(kb, [{ name: 'drop-perpendicular', args: 'p e f m'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, structure), structure)
     const queries = closureQueries(classes, [{ name: 'right', of: 'eq-angle' }])
     const holds = closureAnswers(kb, [...x.constraints, ...x.outline], queries.map(q => q.fact), assumedOf([...new Set(x.constraints.flatMap(f => f.args))]))
     const merged = mergeByClosure(classes, queries, holds)
@@ -144,7 +144,7 @@ describe('right angles', () => {
     // The square's equal halves, a-b-c among them, are a class of three points like an angle's; that
     // a-b-c is a right angle says nothing of a-c-d or a-b-d.
     const x = extract(kb, [{ name: 'square', args: 'a b c d'.split(' ') }])
-    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, equivalences), equivalences)
+    const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, structure), structure)
     const queries = closureQueries(classes, [{ name: 'right', of: 'eq-angle' }])
     expect(queries.every(q => !('property' in q) || classes[q.property.cls].name === 'eq-angle')).toBe(true)
     const holds = closureAnswers(kb, [...x.constraints, ...x.outline], queries.map(q => q.fact), assumedOf([...new Set(x.constraints.flatMap(f => f.args))]))
@@ -248,33 +248,33 @@ describe('supplements are marked as equal angles, one of them on its other side'
   const show = (c: MarkClass) => c.members.map(m => `${m.points.join('')}${m.flipped ? '*' : ''}`).sort()
 
   it('a supplement joins one class, its second angle flipped: two marks, not four', () => {
-    const [cls] = markClasses([stated('a b c d e f', true)], equivalences)
+    const [cls] = markClasses([stated('a b c d e f', true)], structure)
     expect(show(cls)).toEqual(['abc', 'def*'])
   })
 
   it('an angle equal to one and supplementary to another: one class, the flipped one the fewer', () => {
-    const classes = markClasses([stated('a b c x y z'), stated('a b c d e f', true)], equivalences)
+    const classes = markClasses([stated('a b c x y z'), stated('a b c d e f', true)], structure)
     expect(classes).toHaveLength(1)
     expect(show(classes[0])).toEqual(['abc', 'def*', 'xyz'])
     // supplementary to two angles: those two are equal, and drawn as themselves; it is the flipped one
-    const [two] = markClasses([stated('a b c d e f', true), stated('a b c x y z', true)], equivalences)
+    const [two] = markClasses([stated('a b c d e f', true), stated('a b c x y z', true)], structure)
     expect(show(two)).toEqual(['abc*', 'def', 'xyz'])
   })
 
   it('an angle beside itself is a right angle: the class clashes', () => {
-    const [cls] = markClasses([stated('a b c x y z'), stated('a b c x y z', true)], equivalences)
+    const [cls] = markClasses([stated('a b c x y z'), stated('a b c x y z', true)], structure)
     expect(cls.clash).toBe(true)
     expect(cls.members.some(m => m.flipped)).toBe(false)
   })
 
   it('reads supp facts, stated and proven, as flipped equal angles', () => {
     const x = extract(kb, [{ name: 'supp', args: ['a', 'b', 'c', 'd', 'e', 'f'] }])
-    const known = equalities(x.outline, x.depicted, [], equivalences)
+    const known = equalities(x.outline, x.depicted, [], structure)
     expect(known).toMatchObject([{ name: 'eq-angle', args: ['a', 'b', 'c', 'd', 'e', 'f'], flip: true }])
   })
 
   it('the closure joins classes as supplements, flipping the joined part', () => {
-    const classes = markClasses([stated('a b c d e f'), stated('p q r s t u')], equivalences)
+    const classes = markClasses([stated('a b c d e f'), stated('p q r s t u')], structure)
     const queries = closureQueries(classes, [], [{ name: 'supp', of: 'eq-angle' }])
     expect(queries.map(q => q.fact.name)).toEqual(['eq-angle', 'supp'])
     const merged = mergeByClosure(classes, queries, [false, true])

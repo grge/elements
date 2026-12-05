@@ -13,7 +13,7 @@ import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma, checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
 import { numericEvidence } from '../src/figure/evidence'
-import { holds, relationOf } from '../src/figure/relations'
+import { holds, wordOf } from '../src/figure/words'
 import type { Lemma } from '../src/language/parser'
 import { libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'
 
@@ -65,7 +65,7 @@ describe('the book', () => {
       expect(witness, 'no figure of the hypotheses').toBeTruthy()
       // What the closure derived about the lemma's own points holds in the witness: otherwise an axiom
       // is false, or there is a bug.
-      const failing = check.facts.filter(f => relationOf(f) && f.args.every(a => !a.includes('#') && witness!.has(a)) && !holds(f, witness!))
+      const failing = check.facts.filter(f => wordOf(f) && f.args.every(a => !a.includes('#') && witness!.has(a)) && !holds(f, witness!))
       expect(failing.map(f => `${f.name} ${f.args.join(' ')}`)).toEqual([])
     }, 120_000)   // the full search for a contradiction runs to the budget of work (about 45 s at most)
   }

@@ -8,7 +8,8 @@ import { buildRuntimeState } from '../src/logic/runtime'
 import { extract } from '../src/figure/extraction'
 import { figureOf } from '../src/figure/figure'
 import { buildModel, plan, realise, execute } from '../src/figure/construction'
-import { relationOf } from '../src/figure/relations'
+import { wordOf } from '../src/figure/words'
+import { measures as euclidean } from '../src/planes/euclidean/measure'
 import { solve } from '../src/figure/solver'
 import { libraryRules, fixtureRules } from './library'
 
@@ -138,12 +139,12 @@ describe('geometry solver', () => {
     const { coords } = solve(model, undefined, attempt)
     const scale = Math.max(1, ...[...coords.values()].map(p => Math.hypot(...p)))
     for (const f of model.facts) {
-      const r = relationOf(f)!
+      const r = wordOf(f)!
       const ps = f.args.map(p => coords.get(p)!)
       // As the page judges a solved figure (useWorkspace's SOLVED_TOL): a measure by its residual,
       // an order or a distinctness at the figure's scale.
-      if (r.residual) expect(r.residual(ps), `${f.name} ${f.args.join(' ')}`).toBeLessThan(1e-3)
-      else expect(r.holds(ps, 1e-3 * scale), `${f.name} ${f.args.join(' ')}`).toBe(true)
+      if (r.residual) expect(r.residual(euclidean, ps), `${f.name} ${f.args.join(' ')}`).toBeLessThan(1e-3)
+      else expect(r.holds(euclidean, ps, 1e-3 * scale), `${f.name} ${f.args.join(' ')}`).toBe(true)
     }
   })
 

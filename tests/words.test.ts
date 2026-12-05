@@ -1,46 +1,52 @@
 /**
- * The relation table (relations.ts): the one place that says what a relation is to the figure.
- * Extraction, the construction model, the checks a drawing is held to and numeric evidence all read it.
+ * The word table (words.ts): what each word means, over a plane's measures, and what the planner reads
+ * of it; and depiction (depiction.ts): how it is drawn. Extraction, the construction model, the checks
+ * a drawing is held to and numeric evidence all read them.
  */
 
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { extract, CONSTRAINT_RELATIONS, DEPICTED_RELATIONS } from '../src/figure/extraction'
 import { buildModel, plan, execute } from '../src/figure/construction'
-import { RELATIONS, relationOf, holds, type Point } from '../src/figure/relations'
+import { WORDS, wordOf, holds, type Point } from '../src/figure/words'
+import { depictionOf } from '../src/figure/depiction'
 import { libraryRules } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
 
-describe('the relation table', () => {
-  it('is where extraction learns which relations are constraints and which are drawn', () => {
-    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'circle', 'collinear', 'cyclic', 'distinct', 'eq-angle', 'eq-area', 'eq-lines', 'eq-ratio', 'eq-spread', 'eq-turn', 'opposite', 'parallel', 'quad-sum', 'same-side', 'supp', 'triangle'])
-    expect(DEPICTED_RELATIONS.has('circle')).toBe(true)
+describe('the word table and depiction', () => {
+  it('is where extraction learns which words are constraints and which are drawn', () => {
+    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'collinear', 'cyclic', 'distinct', 'eq-angle', 'eq-area', 'eq-lines', 'eq-ratio', 'eq-spread', 'eq-turn', 'opposite', 'parallel', 'quad-sum', 'same-side', 'supp', 'triangle'])
+    expect(DEPICTED_RELATIONS.has('circle')).toBe(true)     // drawn as itself, read and measured through its definition
+    expect(CONSTRAINT_RELATIONS.has('circle')).toBe(false)
     expect(DEPICTED_RELATIONS.has('right')).toBe(true)     // drawn as itself, read through its definition
     expect(CONSTRAINT_RELATIONS.has('right')).toBe(false)
     expect(CONSTRAINT_RELATIONS.has('eq-point')).toBe(false)
   })
 
-  it('knows each relation\'s number of points: a fact with the wrong number is unread, not drawn', () => {
-    expect(relationOf({ name: 'circle', args: ['a', 'b'] })).toBeUndefined()
-    expect(relationOf({ name: 'collinear', args: ['a', 'b', 'c', 'd'] })).toBe(RELATIONS.get('collinear'))
+  it('knows each word\'s number of points: a fact with the wrong number is unread, not drawn', () => {
+    expect(depictionOf({ name: 'circle', args: ['a', 'b'] })).toBeUndefined()
+    expect(depictionOf({ name: 'circle', args: ['a', 'b', 'c'] })).toBeDefined()
+    expect(wordOf({ name: 'collinear', args: ['a', 'b', 'c', 'd'] })).toBe(WORDS.get('collinear'))
     const x = extract(kb, [{ name: 'circle', args: ['a', 'b'] }])
     expect(x.depicted).toEqual([])
     expect(x.unread.map(f => f.name)).toEqual(['circle'])
   })
 
-  it('reads an open circle (no definition in the knowledge base) as equal radii', () => {
+  it('reads a circle through its definition: an open one (none in the knowledge base) is drawn but unread', () => {
     const x = extract(new KnowledgeBase([]), [{ name: 'circle', args: ['o', 'a', 'b'] }])
-    expect(x.constraints.map(f => f.name)).toEqual(['circle'])
-    expect(buildModel(x.constraints).lengths).toEqual([[['a', 'o'], ['b', 'o']]])
+    expect(x.depicted.map(f => f.name)).toEqual(['circle'])
+    expect(x.unread.map(f => f.name)).toEqual(['circle'])
+    const defined = extract(kb, [{ name: 'circle', args: ['o', 'a', 'b'] }])
+    expect(buildModel(defined.constraints).lengths).toEqual([[['a', 'o'], ['b', 'o']]])
   })
 
-  it('evaluates every relation, with tolerance on the figure\'s scale', () => {
+  it('evaluates every word, with tolerance on the figure\'s scale', () => {
     const at = new Map<string, Point>([['a', [0, 0]], ['b', [2, 0]], ['c', [1, 0]], ['d', [0, 2]], ['e', [1e-9, 0]]])
     expect(holds({ name: 'between', args: ['a', 'c', 'b'] }, at)).toBe(true)
     expect(holds({ name: 'between', args: ['a', 'b', 'c'] }, at)).toBe(false)
     expect(holds({ name: 'collinear', args: ['a', 'b', 'c'] }, at)).toBe(true)
-    expect(holds({ name: 'circle', args: ['a', 'b', 'd'] }, at)).toBe(true)
+    expect(holds({ name: 'eq-lines', args: ['a', 'b', 'a', 'd'] }, at)).toBe(true)
     expect(holds({ name: 'eq-lines', args: ['a', 'c', 'c', 'b'] }, at)).toBe(true)
     // e is within tolerance of a: the same point, as far as the figure can tell.
     expect(holds({ name: 'eq-point', args: ['a', 'e'] }, at)).toBe(true)

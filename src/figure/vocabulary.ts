@@ -4,7 +4,7 @@
  *
  * A capability comes from one of three places:
  *
- *   itself      the relation table declares it (relations.ts): the plane's own meaning of the word.
+ *   itself      the word table or depiction declares it (words.ts, depiction.ts): the word's own meaning or drawing.
  *   definition  the word unfolds, through its definition, to words that have it: a vesica is drawn
  *               because its definition is circles, and the planner reads those.
  *   rules       the engine proves it from the word's own clauses (structure.ts): an equivalence, a
@@ -18,7 +18,8 @@
 import type { KnowledgeBase } from '../logic/inference'
 import { analyseStructure } from '../logic/structure'
 import { extract } from './extraction'
-import { RELATIONS, relationOf } from './relations'
+import { WORDS, wordOf } from './words'
+import { DEPICTION, depictionOf } from './depiction'
 
 /** Where a capability comes from, or 'none'. */
 export type Source = 'itself' | 'definition' | 'none'
@@ -39,7 +40,7 @@ export type Measure =
 export interface WordRow {
   name: string
   args: string[]
-  /** One of the thirteen words the plane knows (the relation table). */
+  /** One of the words the figure knows a meaning for (the word table, words.ts). */
   plane: boolean
   /** Mentioned by some clause (a word of the plane may go unused). */
   used: boolean
@@ -60,8 +61,8 @@ export interface WordRow {
 const RESERVED = new Set(['false'])
 const letters = (n: number) => Array.from({ length: n }, (_, i) => String.fromCharCode(97 + i))
 const unique = (xs: string[]) => [...new Set(xs)]
-/** The plane's words in the table's order, then anything else: lists read the same in every row. */
-const PLANE_ORDER = [...RELATIONS.keys()]
+/** The figure's words in the tables' order, then anything else: lists read the same in every row. */
+const PLANE_ORDER = [...new Set([...DEPICTION.keys(), ...WORDS.keys()])]
 const MARK_ORDER = ['ticks', 'arcs', 'square', 'arrows', 'hatch']
 const inOrder = (order: string[]) => (xs: string[]) => unique(xs).sort((a, b) =>
   ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99) || a.localeCompare(b))
@@ -77,8 +78,8 @@ function names(kb: KnowledgeBase): Map<string, number> {
 }
 
 function markOf(name: string): string | null {
-  const r = RELATIONS.get(name)
-  return r?.classMark?.as ?? (r?.mark ? (name === 'right' ? 'square' : 'arcs') : null)
+  const d = DEPICTION.get(name)
+  return d?.classMark?.as ?? (d?.mark ? (name === 'right' ? 'square' : 'arcs') : null)
 }
 
 /** One row per name the knowledge base mentions. */
@@ -90,13 +91,13 @@ export function vocabulary(kb: KnowledgeBase): WordRow[] {
   const used = names(kb)
   // The plane's words the knowledge base never mentions are still words it could use.
   const all = new Map(used)
-  for (const r of RELATIONS.values()) if (!all.has(r.name)) all.set(r.name, typeof r.arity === 'number' ? r.arity : r.arity.min)
+  for (const w of WORDS.values()) if (!all.has(w.name)) all.set(w.name, typeof w.arity === 'number' ? w.arity : w.arity.min)
 
   for (const [name, arity] of all) {
     const def = definitions.get(name)
     const defined = def?.kind === 'definition'
     const args = defined ? [...def.clause.head.args] : letters(arity)
-    const own = relationOf({ name, args })
+    const own = wordOf({ name, args }), depiction = depictionOf({ name, args })
     let x: ReturnType<typeof extract> | null = null
     try { x = extract(kb, [{ name, args }]) } catch { x = null }
     const others = (facts: { name: string }[] | undefined) => planeOrder((facts ?? []).map(f => f.name).filter(n => n !== name))
@@ -107,8 +108,8 @@ export function vocabulary(kb: KnowledgeBase): WordRow[] {
       : read.length ? { source: 'definition', detail: read } : { source: 'none', detail: [] }
 
     // The figure draws the first drawn word on each path.
-    const drawn = others(x?.depicted).filter(n => { const r = RELATIONS.get(n); return !!(r?.draw && r.depicted) })
-    const draws: Capability = own?.draw && own.depicted ? { source: 'itself', detail: [] }
+    const drawn = others(x?.depicted).filter(n => !!DEPICTION.get(n)?.draw)
+    const draws: Capability = depiction?.draw ? { source: 'itself', detail: [] }
       : drawn.length ? { source: 'definition', detail: drawn } : { source: 'none', detail: [] }
 
     // Marks: its own, or those of the equalities its unfolding passes through.
@@ -121,9 +122,9 @@ export function vocabulary(kb: KnowledgeBase): WordRow[] {
     // cannot measure stops it; a point the unfolding brings in leaves only the table's own measure.
     let measured: WordRow['measured']
     const leaves = x ? [...x.constraints, ...x.unread] : []
-    const unmeasurable = x ? x.unread.filter(f => !relationOf(f)).map(f => f.name) : [name]
+    const unmeasurable = x ? x.unread.filter(f => !wordOf(f)).map(f => f.name) : [name]
     const introduces = leaves.some(f => f.args.some(a => a.includes('#')))
-    if (own?.holds) measured = { source: 'itself', detail: [] }
+    if (own) measured = { source: 'itself', detail: [] }
     else if (unmeasurable.length || !defined) measured = { source: 'none', detail: unique(unmeasurable) }
     else if (introduces) measured = { source: 'hypothesis', detail: [] }
     else measured = { source: 'definition', detail: planeOrder(leaves.map(f => f.name)) }
@@ -134,7 +135,7 @@ export function vocabulary(kb: KnowledgeBase): WordRow[] {
     if (structure.symmetries.has(name)) discovered.push('symmetric')
 
     rows.push({
-      name, args, plane: RELATIONS.has(name), used: used.has(name), defined,
+      name, args, plane: WORDS.has(name), used: used.has(name), defined,
       constructs, draws, marks, measured,
       convention: !!own?.byNames,
       discovered,

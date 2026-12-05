@@ -38,13 +38,20 @@ the test of each step.
    - Tests hold the files to the order and the order to uses.
 
    The suite (1052) and the bench are unchanged.
-2. **The word table and depiction** (medium).
-   - `relations.ts` splits three ways: meaning written over measures, the loci each fact gives, and
-     depiction.
-   - `circle` and `right` stay in depiction only.
-   - Flips and reversals are read from the engine's recognised structure where it proves them.
+2. **The word table and depiction**: done (December 2026).
+   - `figure/relations.ts` is split in two:
+     - `figure/words.ts` holds each word's meaning, written over a plane's measures, and what the
+       planner reads of it;
+     - `figure/depiction.ts` holds how a word is drawn, and its marks.
+   - The measures are in `planes/plane.ts` (the interface) and `planes/euclidean/measure.ts`, which
+     took the formulas.
+   - `circle` is in depiction only: it is read and measured through its definition.
+   - `right` keeps a meaning, because evidence measures a right angle directly: its definition brings
+     in a point of its own.
+   - Flips (`supp`) and differences (`eq-turn`, `eq-ratio`) come from the engine's proven structure.
+     That gives `eq-ratio` the turn's reversal and pairs, which the table had left out.
 
-   *Done when* no word's meaning holds a formula, and every figure test passes unchanged.
+   The suite and the bench are unchanged.
 3. **The plane interface, with the Euclidean plane behind it** (large).
    - The interface covers measures, domain and sampling, tools (today's `curvesOf`) and motions,
      with the Euclidean plane as its own one model.
@@ -329,12 +336,10 @@ circles with shifted centres, so every intersection is one the planner already m
 book needs its own axioms from chapter 1 (antipodal points share many lines; `between` changes). A
 **rational trigonometry** book would sit beside the algebraic lens.
 
-**The geometry as a plug-in.** The relation table (`relations.ts`) is the boundary between logic and
-figure: each relation's reading, drawing and residual. Still outside it: loci and condition counts
-(`lociFor` and `countEquations` switch on relation names) and the solver's energies. The review of
-November 2026 proposes that the table hold primitives only (how to test, construct and sample each),
-and that depiction (how each written relation draws, defined or not) become a second table. That is
-the first step for every item in this section; do it when a lens or a sibling book is taken up.
+**The geometry as a plug-in.** Now *Next*, phase 1 (map.md): the word table (`words.ts`) holds each
+word's meaning over a plane's measures and its reading by the planner, and depiction (`depiction.ts`)
+how it is drawn. Still outside them: loci and condition counts (`lociFor` and `countEquations` switch
+on word names) and the solver's energies, which phase 1.3 moves behind the plane interface.
 
 ## Logic
 

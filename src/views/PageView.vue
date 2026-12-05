@@ -189,7 +189,7 @@
 <script setup lang="ts">
 import { settings, SETTING_CHOICES } from '../composables/useSettings'
 import type { Lemma } from '../language/parser'
-import { RELATIONS } from '../figure/relations'
+import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useWorkspace } from '../composables/useWorkspace'
 import { useVerification } from '../composables/useVerification'
@@ -464,7 +464,7 @@ function lemmaFocus(lemma: Lemma): { facts: GroundPredicate[]; points: string[];
       const blocks = [args.slice(0, cls.k), args.slice(cls.k)] as string[][]
       // A member is a block up to its symmetries: an angle by its vertex and its arms either way, any
       // other block by its points.
-      const angle = RELATIONS.get(cls.name)?.classMark?.as === 'arcs'
+      const angle = DEPICTION.get(cls.name)?.classMark?.as === 'arcs'
       const same = (m: string[], b: string[]) => angle
         ? m[1] === b[1] && new Set([m[0], m[2], b[0], b[2]]).size === 2
         : m.length === b.length && b.every(p => m.includes(p))

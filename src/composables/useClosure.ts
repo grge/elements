@@ -14,14 +14,24 @@ import type { Rule } from '../language/parser'
 import { fingerprint } from '../logic/rules'
 import type { Extraction } from '../figure/extraction'
 import type { Figure } from '../figure/figure'
-import { closureQueries, mergeByClosure, settledClasses } from '../figure/marks'
-import { RELATIONS } from '../figure/relations'
+import { closureQueries, mergeByClosure, settledClasses, type MarkClass } from '../figure/marks'
+import { DEPICTION } from '../figure/depiction'
 import { assumedOf } from '../figure/closure'
+import { analyseStructure } from '../logic/structure'
 
 /** Mark relations on one block (`right`, of an angle): asked of each class of marks. */
-const PROPERTIES = [...RELATIONS.values()].flatMap(r => r.mark && r.propertyOf ? [{ name: r.name, of: r.propertyOf }] : [])
-/** Relations that are an equivalence's flip (`supp`): the closure is asked them to join classes. */
-const FLIPS = [...RELATIONS.values()].flatMap(r => r.flipOf ? [{ name: r.name, of: r.flipOf }] : [])
+const PROPERTIES = [...DEPICTION.values()].flatMap(d => d.mark && d.propertyOf ? [{ name: d.name, of: d.propertyOf }] : [])
+
+/**
+ * What to ask the closure of a figure's classes. Relations that are an equivalence's flip (`supp`) are
+ * asked to join classes, and a difference's reversed blocks (`eq-turn`) too; both are proven from the
+ * knowledge base's rules (logic/structure.ts).
+ */
+function queriesOf(kb: KnowledgeBase, marks: readonly MarkClass[]) {
+  const st = analyseStructure(kb.allRules())
+  const flips = [...st.flips].map(([name, f]) => ({ name, of: f.of }))
+  return closureQueries(marks, PROPERTIES, flips, st.differences)
+}
 import type { ClosureRequest, ClosureResponse } from '../workers/closureWorker'
 
 export type Lane = 'page' | 'background'
@@ -105,7 +115,7 @@ const assumed = (x: Extraction) => assumedOf([...new Set(x.constraints.flatMap(f
  * otherwise only the classes that cannot change, with `settled: false` saying the rest are pending.
  */
 export function marksNow(kb: KnowledgeBase, x: Extraction, figure: Figure): { figure: Figure; settled: boolean } {
-  const queries = closureQueries(figure.marks, PROPERTIES, FLIPS)
+  const queries = queriesOf(kb, figure.marks)
   if (!queries.length) return { figure, settled: true }
   const holds = recall(keyOf(kb, closureFacts(x), queries.map(q => q.fact)))
   if (holds) return { figure: { ...figure, marks: mergeByClosure(figure.marks, queries, holds) }, settled: true }
@@ -114,7 +124,7 @@ export function marksNow(kb: KnowledgeBase, x: Extraction, figure: Figure): { fi
 
 /** The figure with its marks merged by the closure, when it answers; the figure unmerged if it fails. */
 export async function mergedMarks(kb: KnowledgeBase, x: Extraction, figure: Figure, lane: Lane = 'page'): Promise<Figure> {
-  const queries = closureQueries(figure.marks, PROPERTIES, FLIPS)
+  const queries = queriesOf(kb, figure.marks)
   if (!queries.length) return figure
   const facts = closureFacts(x)
   const holds = await ask(keyOf(kb, facts, queries.map(q => q.fact)), kb, facts, queries.map(q => q.fact), assumed(x), lane)

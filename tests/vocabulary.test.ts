@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { vocabulary } from '../src/figure/vocabulary'
-import { RELATIONS } from '../src/figure/relations'
+import { WORDS } from '../src/figure/words'
 import { parseRules } from '../src/language/parser'
 import { libraryRules } from './library'
 
@@ -16,8 +16,8 @@ const row = (name: string) => rows.find(r => r.name === name)!
 describe('the vocabulary', () => {
   it('has every word the book mentions, and every word of the plane', () => {
     const mentioned = new Set(libraryRules.flatMap(r => [r.head.name, ...r.body.map(b => b.name)]).filter(n => n !== 'false'))
-    expect(new Set(rows.map(r => r.name))).toEqual(new Set([...mentioned, ...RELATIONS.keys()]))
-    expect(rows.filter(r => r.plane)).toHaveLength(RELATIONS.size)
+    expect(new Set(rows.map(r => r.name))).toEqual(new Set([...mentioned, ...WORDS.keys()]))
+    expect(rows.filter(r => r.plane)).toHaveLength(WORDS.size)
   })
 
   it('says where each capability comes from', () => {

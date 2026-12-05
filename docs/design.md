@@ -83,7 +83,7 @@ definition with the propositions about it, each checked.
 **Index.** The contents can instead be browsed as an index (*chapters | index*, remembered): a table of
 every word the knowledge base mentions, the book's, the extra chapters', the user's, and the plane's
 words the book never uses, with what each can do and where that comes from. A solid accent dot: the plane
-knows it itself (the relation table). A ring: through its definition, listing the words it unfolds to.
+knows it itself (the word table, or depiction for drawing). A ring: through its definition, listing the words it unfolds to.
 A solid ink square: proved from its rules (structure.ts). The columns: chapter; defined or open;
 constructs (the planner reads it), draws, marks; measured (itself, via its definition, only as a
 hypothesis when unfolding brings in points a claim lacks, or not at all); convention (`distinct`'s
@@ -163,10 +163,10 @@ A drawable relation, fully, is a bundle of interpretations: equations (residuals
 of freedom they remove), loci for an unknown point given the others, choices (order facts that prune
 branches and bound sliders), and a drawing. Marks (ticks, arcs) are a different kind of thing: they
 depict *equivalence classes* across the whole figure, so they belong to equivalences, not relations
-(see *Equality chains*). Each relation's interpretations are gathered in one table
-(`src/figure/relations.ts`): its reading by the model, whether and how it is drawn, and its
-residual. Its loci join the table when the planner moves onto it; a new geometric primitive
-(`parallel`) would then be one entry.
+(see *Equality chains*). Each word's interpretations are gathered in two tables: the word table
+(`src/figure/words.ts`), its reading by the model and its meaning over a plane's measures; and
+depiction (`src/figure/depiction.ts`), whether and how it is drawn. Its loci join the word table when
+the planner moves onto it (roadmap, phase 1.3).
 
 ### What each relation draws
 
@@ -198,7 +198,7 @@ is not drawn, as the route is not.
 
 Decided (November 2026): no point is hidden. A definition may keep its lower levels' marks to itself,
 but a point outside its head is part of what it says, so it is drawn. `right` draws its definition
-too (`drawsBody` in the relation table), a level deeper and so fainter: the extension point d on a-b
+too (`drawsBody` in depiction), a level deeper and so fainter: the extension point d on a-b
 continued past b, and the angle c-b-d squared as well, which is the definition (an angle equal to its
 own supplement) made visible. A test holds every page of the book to it.
 
@@ -265,7 +265,7 @@ What a lemma can match is the figure's *outline*: the written facts and the defi
 down to what is drawn and no further. A lemma about circles matches drawn circles, never the radii a
 circle unfolds to, so a circle does not tick its own radii through a lemma that merely restates them.
 
-Each equivalence says in the relation table how its classes are marked and read (`classMark`): equal
+Each equivalence says in depiction how its classes are marked and read (`classMark`): equal
 segments share a number of ticks at their middle, equal angles a number of concentric arcs, parallel
 lines a number of arrows (chevrons) along them, all pointing one way within a class, set off the
 middle towards where they point so that a side both equal and parallel to another carries both clear
@@ -280,7 +280,7 @@ triangles overlap or tile a figure (the four halves of a parallelogram, made by 
 hatches the whole figure alike, which says less than it should; see the review notes.
 
 **Supplements are equal angles, one on its other side.** `supp a b c d e f` says a-b-c equals the
-angle beside d-e-f (relations.ts `flipOf`: `supp` is `eq-angle` with its second block flipped). So a
+angle beside d-e-f (a flip the engine proves, logic/structure.ts: `supp` is `eq-angle` with its second block flipped). So a
 supplement joins the classes of equal angles, its second angle flipped: a class is a union-find with
 parity, each member in it as itself or flipped, and one class holds both, so a supplement gives two
 marks, not four. A flipped member's arcs go on its other side, between one arm and the other
@@ -296,18 +296,18 @@ angle a supplement is equal to, not only that two angles make a line.
 **Equal turns are turning arrows.** Where a member's two lines meet, arcs turn from the first line to
 the second, the outermost ending in an arrowhead, as many as equal angles would have; both lines are
 drawn to the meeting, as far as the arcs. Which way it turns is what a turn says, so the arrow is the
-mark. A turn and the turn back are one member of a class, flipped (relations.ts `reverse`: the
-reordering of a block that gives the opposite value), as an angle and the angle beside it are: the
+mark. A turn and the turn back are one member of a class, flipped (a difference the engine proves, logic/structure.ts: its
+block with its pairs swapped gives the opposite value), as an angle and the angle beside it are: the
 chapter's lemma that turning back undoes a turn adds no second class. Lines that do not meet turn by
 nothing and have no place; a meeting off the page has none either.
 
-Some relations are marks too, not equalities: a right angle's square (`mark` in the relation table). They are drawn wherever a ✓ lemma proves them, as ticks are: `? right a c d:
+Some relations are marks too, not equalities: a right angle's square (`mark` in depiction). They are drawn wherever a ✓ lemma proves them, as ticks are: `? right a c d:
 perpendicular a c d, distinct a c` puts a square at c on every figure that uses `perpendicular`. And a
 class of equal angles the closure derives to be right is drawn as squares instead of arcs (see
 *Equality chains*).
 
 The figure takes distinct names for distinct points, and marks use the same convention: a lemma's
-`distinct` hypothesis is met by two different names (relations.ts `byNames`), and the closure assumes
+`distinct` hypothesis is met by two different names (words.ts `byNames`), and the closure assumes
 `distinct` of every two points of the figure, saturating again without it should that contradict the
 facts (`src/figure/closure.ts`).
 

@@ -13,7 +13,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
                          │          structure.ts     equivalences, substitution, symmetries, flips (proven)
           ┌──────────────┴───────────────┐
           ▼  checking (web worker)       ▼  drawing (main thread)
-   unfold hypotheses                  extract: unfold the page's facts, read through relations.ts
+   unfold hypotheses                  extract: unfold the page's facts, read through words.ts
    saturate (forward closure)           constraints → construction.ts: plan → realise → execute
    ✓ / ✗ beside each `?` line           depicted    → figure.ts; marks from stated and ✓ facts
                                        marks merged by the forward closure (second web worker)
@@ -35,7 +35,9 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/logic/checker.ts` | Checks a lemma or ground query: unfold, saturate, look for the goal |
 | `src/logic/runtime.ts`, `configuration.ts` | A page's runtime: the knowledge base extended with its rules, and its ground facts |
 | `src/logic/names.ts`, `rules.ts` | Fresh names for auxiliary objects; rule printing, fingerprints, a small cache |
-| `src/figure/relations.ts` | The relation table: what each relation the figure knows is to the model, the checks and the evidence |
+| `src/figure/words.ts` | The word table: what each word means, over a plane's measures, and what the planner reads of it |
+| `src/figure/depiction.ts` | How each word the figure draws as itself is drawn, and marked |
+| `src/planes/plane.ts`, `planes/euclidean/measure.ts` | What a plane supplies (its measures, for now), and the Euclidean plane's |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
 | `src/figure/figure.ts` | What the figure draws through the points: lines, circles, and its marks |
 | `src/figure/marks.ts` | Ticks and arcs: equalities stated or proven by ✓ lemmas, in classes with their chains |
@@ -44,7 +46,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model |
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
-| `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the relation table, its definition, or its rules (the contents' index) |
+| `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
 | `src/figure/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
@@ -337,10 +339,10 @@ What it cannot do: case splits. Facts that need one can be stated with a `distin
 
 **Numeric evidence** (`figure/evidence.ts`) weighs every lemma against figures. Its hypotheses are
 extracted and planned like any figure; about two dozen well-spread configurations are sampled, and the
-head, extracted too, is measured on each with the relation table's `holds`. The first sample in which
+head, extracted too, is measured on each with the word table's `holds`. The first sample in which
 every hypothesis holds with a margin (distinct points at least a thousandth of the figure apart, a
 triangle at least a thousandth of its square in area) is the witness. The samples choose their branches
-by the same search as a page's (below). The relation table's `holds` also measures
+by the same search as a page's (below). The word table's `holds` also measures
 `eq-point`, a relation the figure can evaluate but not impose). The verdict (`standing/verdict.ts`, above both
 the logic and the figures) combines the two: ✓ derived, with the hypotheses witnessed or searched to the
 end; ⊥ vacuous; ✗ not derived and refuted by a sampled figure (false); ? not derived, with the
@@ -364,18 +366,24 @@ comments with it. `tests/pageChecks.test.ts` checks the pages themselves, as the
 
 ## From facts to a figure
 
-**The relation table** (`relations.ts`) is the boundary between the logic and the figure: one entry
-per relation the drawing layer knows, with its number of points, how the construction model reads it
-(`read`), whether the figure draws it as itself (`depicted`) and how (`draw`, through a pen: a line, a
-finite straight line, a circle, an angle as an arc or a square), whether it holds at given positions
-(`holds`), and for the solver how far it is from holding (`residual`). Extraction, the model, the
-figure, the checks a drawing is held to and numeric evidence all ask the table instead of switching
-on names. Every element of the figure keeps the facts that made it (`meta` in `scene.ts`), so bringing
+**The word table and depiction** are the boundary between the logic and the figure (map.md, *The
+code*). The word table (`words.ts`) has one entry per word the figure knows a meaning for: its number
+of points, how the construction model reads it (`read`), whether it holds at given positions (`holds`)
+and, for the solver, how far it is from holding (`residual`). The meanings are written over a plane's
+measures (`planes/plane.ts`, `Measures`; the Euclidean plane's in `planes/euclidean/measure.ts`), not
+as formulas on coordinates. Depiction (`depiction.ts`) has one entry per word the figure draws as
+itself: how it is drawn (`draw`, through a pen: a line, a finite straight line, a circle, an angle as
+an arc or a square), whether its definition is drawn beneath it (`drawsBody`), and its marks
+(`classMark`, `mark`, `propertyOf`). A defined word can be in depiction alone (`circle`, read and
+measured through its definition). Which words are equivalences, an equivalence's flip (`supp`) or a
+difference (`eq-turn`, whose blocks are pairs and reverse to the turn back) the marks read from the
+engine's proven structure (`logic/structure.ts`), not from a table. Extraction, the model, the figure,
+the checks a drawing is held to and numeric evidence all ask the tables instead of switching on names. Every element of the figure keeps the facts that made it (`meta` in `scene.ts`), so bringing
 forward what a hovered fact draws is a lookup.
 
 **Extraction** (`extraction.ts`, `extract`) unfolds the page's facts as the logic does, all the way to
 open predicates, keeping the tree (`unfoldTree` in `inference.ts`), and reads three things off it. The
-*constraints* are the leaves the model can read (relations with a `read` in the table): what the
+*constraints* are the leaves the model can read (words with a `read` in the word table): what the
 planner builds from. What is *depicted* is the
 first drawn node on each path: `circle a b c` is defined (equal radii) and arrives at the planner as
 `eq-lines a b a c`, but is drawn as a circle, and its radii are not drawn again. Where unfolding stops
@@ -487,7 +495,7 @@ reads better). How well a figure reads (`legibility`) is its worst near-miss: tw
 together, a named point close to a segment, line or circle drawn through others that it is not on (a
 sliver triangle is one of these), or two drawn lines nearly but not exactly equal, parallel or
 perpendicular, which would suggest a relation the figure does not have. What is drawn comes from the
-relation table's `draw`, as for the figure itself. For each sample, branches are chosen by backtracking (`search`): every choice
+depiction's `draw`, as for the figure itself. For each sample, branches are chosen by backtracking (`search`): every choice
 nothing decides (which of two meeting points, which of a locus's two curves, which way a slider runs
 along a line unbounded both ways) takes its first way, and if a later step fails or a later fact does
 not hold, the latest choice at or before that step takes its next way. A choice is often decided only
@@ -569,7 +577,7 @@ beside the construction and the numbers; see the [roadmap](roadmap.md#the-workbe
 | `construction.test.ts` | 27 figures (including Euclid I.2 and I.3, kept as fixtures in `fixtures/constructions.geo`, and chains of equal angles): degrees of freedom, solver-free starting positions, 300 random drags each checked against every fact by an independent oracle; no point collapsing onto another |
 | `angles.test.ts` | angles and spreads: recognised structure, the chapter's lemmas, the measures |
 | `evidence.test.ts` | numeric evidence: every sampled book lemma holds in every sample; verdicts |
-| `extraction.test.ts`, `relations.test.ts` | the three readings of an unfolding; the relation table; the plan checking every fact it read |
+| `extraction.test.ts`, `words.test.ts` | the three readings of an unfolding; the word table and depiction; the plan checking every fact it read |
 | `geometry.test.ts` | the figure (each relation's drawing) and the numerical solver |
 | `marks.test.ts`, `provenance.test.ts` | marks from statements and proofs, equality chains, merging by the closure, right angles; where an element came from |
 | `emphasis.test.ts`, `thumbnails.test.ts` | bringing forward what a hovered fact draws; the contents' miniatures |

@@ -10,7 +10,7 @@ import { checkLemma } from '../src/logic/checker'
 import { analyseStructure } from '../src/logic/structure'
 import { parseLemmas, parseRules } from '../src/language/parser'
 import { holds } from '../src/figure/evidence'
-import { angle, spread } from '../src/figure/measure'
+import { angle, spread } from '../src/planes/euclidean/measure'
 import { libraryRules } from './library'
 import { readFileSync } from 'node:fs'
 

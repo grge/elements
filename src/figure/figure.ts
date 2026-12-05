@@ -1,6 +1,6 @@
 /**
  * What the figure draws, read from the depicted facts (extraction.ts), each drawn as its relation
- * says (relations.ts `draw`): lines, finite straight lines, circles, angles (arcs and right-angle
+ * says (depiction.ts `draw`): lines, finite straight lines, circles, angles (arcs and right-angle
  * squares), and the marks, classes of equal segments and equal angles stated or proven (marks.ts).
  * Every element has its depth (how many definitions were unfolded to reach it; the figure draws
  * deeper elements fainter) and the facts that made it, for the page to say where it came from.
@@ -13,9 +13,9 @@ import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import type { Lemma } from '../language/parser'
 import { analyseStructure } from '../logic/structure'
 import { factKey, type DrawableFact, type Extraction } from './extraction'
-import { relationOf, RELATIONS, type Pen } from './relations'
+import { DEPICTION, depictionOf, type Pen } from './depiction'
 import { UnionFind, mergeLines, segmentKey } from './classes'
-import { circumcircle, type Point } from './measure'
+import { circumcircle, type Point } from '../planes/euclidean/measure'
 import { equalities, markClasses, provenMarks, type MarkClass } from './marks'
 
 /** Every element says which facts made it, by key (extraction.ts `factKey`). */
@@ -70,7 +70,7 @@ export function lemmasInPlay(x: Extraction, lemmas: readonly Lemma[], statement?
 export function drawFigure(
   kb: KnowledgeBase, x: Extraction, lemmas: readonly Lemma[], statement?: readonly Lemma[], aside: 'off' | 'faint' = 'off',
 ): Figure | null {
-  const { equivalences } = analyseStructure(kb.allRules())
+  const structure = analyseStructure(kb.allRules()), { equivalences } = structure
   // Lemmas about what the page does not talk about: left off, or drawn faint (ASIDE levels deeper).
   const inPlay = lemmasInPlay(x, lemmas, statement)
   const set = new Set(inPlay)
@@ -78,17 +78,17 @@ export function drawFigure(
   lemmas = inPlay
   // Facts whose drawing is a mark are drawn wherever a lemma proves them, unless already written.
   const written = new Set(x.depicted.map(factKey))
-  const isMark = (name: string) => !!RELATIONS.get(name)?.mark && !equivalences.has(name)
+  const isMark = (name: string) => !!DEPICTION.get(name)?.mark && !equivalences.has(name)
   const deeper = <T extends { depth: number }>(e: T): T => ({ ...e, depth: e.depth + ASIDE })
   const proven = [
     ...provenMarks(x.outline, lemmas, isMark),
     ...provenMarks(x.outline, others, isMark).map(p => ({ ...p, fact: deeper(p.fact) })),
   ].filter(p => !written.has(factKey(p.fact)))
   const known = [
-    ...equalities(x.outline, x.depicted, lemmas, equivalences),
-    ...equalities(x.outline, [], others, equivalences).map(deeper),
+    ...equalities(x.outline, x.depicted, lemmas, structure),
+    ...equalities(x.outline, [], others, structure).map(deeper),
   ]
-  const figure = figureOf([...x.depicted, ...proven.map(p => p.fact)], markClasses(known, equivalences))
+  const figure = figureOf([...x.depicted, ...proven.map(p => p.fact)], markClasses(known, structure))
   for (const p of proven) figure?.provenBy.set(factKey(p.fact), p.facts)
   // A proven mark is made by the constructions its lemma matched: they are sources too.
   for (const f of x.outline) if (!figure?.sources.has(factKey(f))) figure?.sources.set(factKey(f), f)
@@ -97,7 +97,7 @@ export function drawFigure(
 
 /** The figure of the depicted facts; null when nothing is drawn. */
 export function figureOf(depicted: readonly (GroundPredicate & { depth?: number; origin?: number })[], marks: MarkClass[] = []): Figure | null {
-  const facts = depicted.filter(f => relationOf(f)?.depicted)
+  const facts = depicted.filter(f => depictionOf(f))
   if (!facts.length) return null
   const points: string[] = []
   for (const f of facts) for (const p of f.args) if (!points.includes(p)) points.push(p)
@@ -124,7 +124,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
       arms: (a, b, c) => strokes.push({ ends: [b, a], depth, facts: [key] }, { ends: [b, c], depth, facts: [key] }),
       sameLength: (a, b, c, d) => radii.union(segmentKey(a, b), segmentKey(c, d)),
     }
-    relationOf(f)!.draw?.(f.args, pen)
+    depictionOf(f)!.draw?.(f.args, pen)
   }
 
   const lines = mergeLines(groups, (into, from) => {

@@ -1,5 +1,7 @@
 /**
- * Angles, spreads and areas: the measures behind eq-angle, supp, eq-spread and eq-area (relations.ts).
+ * The Euclidean plane's measures (planes/plane.ts, `Measures`), as formulas on coordinates: distances,
+ * lines, circles, angles, spreads, turns and areas. The word table (figure/words.ts) writes each word's
+ * meaning over them; for example:
  *
  *   eq-angle a b c d e f       angle a-b-c (vertex b, unsigned, 0 to π) equals angle d-e-f
  *   eq-spread a b c d e f g h  the spread between lines a-b and c-d equals that between e-f and g-h
@@ -13,7 +15,8 @@
  * angle from its supplement, and needs no square root or trigonometry.
  */
 
-export type Point = [number, number]
+import type { Measures, Point } from '../plane'
+export type { Point }
 
 export function angle(a: Point, b: Point, c: Point): number {
   const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]
@@ -60,3 +63,42 @@ export function circumcircle(a: Point, b: Point, c: Point): { c: Point; r: numbe
 export function area(a: Point, b: Point, c: Point): number {
   return ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
 }
+
+const distance = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1])
+
+/** How far p is from the line through a and b, signed by its side: positive to the left of a→b (y up). */
+export function offLine(p: Point, a: Point, b: Point): number {
+  return ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / distance(a, b)
+}
+
+/** Where the foot of p falls on a-b, as a share of a-b: 0 at a, 1 at b. */
+export function along(p: Point, a: Point, b: Point): number {
+  const ab = distance(a, b)
+  return ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (ab * ab)
+}
+
+/**
+ * How far points are from lying on one circle: the farthest one's distance from the circle through the
+ * first three different points that make one. Null when there is nothing to measure (fewer than three
+ * different points); infinite when the different points are all on one line (on no circle).
+ */
+export function offCircle(ps: readonly Point[]): number | null {
+  const distinct: Point[] = []
+  for (const p of ps) if (!distinct.some(q => distance(p, q) < 1e-12)) distinct.push(p)
+  if (distinct.length < 3) return null
+  for (let i = 0; i < distinct.length; i++) for (let j = i + 1; j < distinct.length; j++) for (let k = j + 1; k < distinct.length; k++) {
+    const circle = circumcircle(distinct[i], distinct[j], distinct[k])
+    if (!circle) continue
+    return Math.max(0, ...distinct.map(p => Math.abs(distance(p, circle.c) - circle.r)))
+  }
+  return Infinity
+}
+
+/** The sine of the angle between lines a-b and c-d: 0 when they are parallel. */
+export function crossing(a: Point, b: Point, c: Point, d: Point): number {
+  const u = [b[0] - a[0], b[1] - a[1]], v = [d[0] - c[0], d[1] - c[1]]
+  return Math.abs(u[0] * v[1] - u[1] * v[0]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]))
+}
+
+/** The Euclidean plane's measures. */
+export const measures: Measures = { distance, offLine, along, offCircle, angle, area, crossing, turn, turnGap, spread }

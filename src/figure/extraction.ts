@@ -14,18 +14,20 @@
  *   unread       leaves the model cannot read (`eq-point`, `triangle`, a user's open predicate, a
  *                fact with the wrong number of points): reported, not silently dropped.
  *
- * What each relation is to the figure comes from one table, relations.ts.
+ * What each word is to the figure comes from two tables: what it means and what the planner reads of
+ * it (words.ts), and how it is drawn (depiction.ts).
  */
 
 import { KnowledgeBase, unfoldTree, type GroundPredicate, type UnfoldNode } from '../logic/inference'
 import { FreshNames } from '../logic/names'
-import { RELATIONS, relationOf } from './relations'
+import { WORDS, wordOf } from './words'
+import { DEPICTION, depictionOf } from './depiction'
 
-/** Relations the construction model reads as constraints (relations.ts: those with a `read`). */
-export const CONSTRAINT_RELATIONS: ReadonlySet<string> = new Set([...RELATIONS.values()].filter(r => r.read).map(r => r.name))
+/** Words the construction model reads as constraints (words.ts: those with a `read`). */
+export const CONSTRAINT_RELATIONS: ReadonlySet<string> = new Set([...WORDS.values()].filter(w => w.read).map(w => w.name))
 
-/** Relations the figure draws as themselves. `circle` is defined (equal radii) but drawn as a circle. */
-export const DEPICTED_RELATIONS: ReadonlySet<string> = new Set([...RELATIONS.values()].filter(r => r.depicted).map(r => r.name))
+/** Words the figure draws as themselves (depiction.ts). `circle` is defined (equal radii) but drawn as a circle. */
+export const DEPICTED_RELATIONS: ReadonlySet<string> = new Set(DEPICTION.keys())
 
 /**
  * A fact of the unfolding, with its depth: how many definitions were unfolded to reach it. A fact
@@ -71,11 +73,11 @@ export function extract(kb: KnowledgeBase, facts: readonly GroundPredicate[], op
     if (!seen || n.depth < seen.depth) into.set(key, { ...n.fact, depth: n.depth, origin })
   }
   const walk = (n: UnfoldNode, drawn: boolean) => {
-    const relation = relationOf(n.fact)
+    const depiction = depictionOf(n.fact)
     if (!drawn) add(sets.outline, n)
-    if (!drawn && relation?.depicted) { add(sets.depicted, n); drawn = !relation.drawsBody }
+    if (!drawn && depiction) { add(sets.depicted, n); drawn = !depiction.drawsBody }
     if (n.children) { n.children.forEach(c => walk(c, drawn)); return }
-    if (relation?.read) add(sets.constraints, n)
+    if (wordOf(n.fact)?.read) add(sets.constraints, n)
     else if (n.fact.name !== 'false') add(sets.unread, n)
   }
   // Shared across facts: two constructions in one drawing must not share auxiliary points.

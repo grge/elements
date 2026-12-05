@@ -10,7 +10,7 @@ import { analyseStructure } from '../src/logic/structure'
 import { checkLemma } from '../src/logic/checker'
 import { parseLemmas } from '../src/language/parser'
 import { libraryRules } from './library'
-import { holds } from '../src/figure/relations'
+import { holds } from '../src/figure/words'
 import { numericEvidence } from '../src/figure/evidence'
 
 const kb = new KnowledgeBase(libraryRules)

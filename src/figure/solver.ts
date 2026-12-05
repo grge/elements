@@ -6,7 +6,8 @@
  */
 
 import type { ConstructionModel } from './construction'
-import { RELATIONS } from './relations'
+import { WORDS } from './words'
+import { measures as euclidean } from '../planes/euclidean/measure'
 
 /** Positions for every point, and the energy left (0 when every fact holds). */
 export interface WitnessModel {
@@ -165,10 +166,10 @@ function measureGrad(cs: ConstructionModel['measures'], x: Coords, g: Grad, cidx
   let e = 0
   for (const c of cs) {
     const ids = c.args.map(p => cidx.get(p)!)
-    const residualOf = RELATIONS.get(c.name)?.residual
+    const residualOf = WORDS.get(c.name)?.residual
     if (!residualOf) continue
     const residual = () => {
-      const r = residualOf(c.args.map(p => { const i = cidx.get(p)!; return [x[i * 2], x[i * 2 + 1]] as [number, number] }))
+      const r = residualOf(euclidean, c.args.map(p => { const i = cidx.get(p)!; return [x[i * 2], x[i * 2 + 1]] as [number, number] }))
       return Number.isNaN(r) ? 0 : r
     }
     const r0 = residual()
