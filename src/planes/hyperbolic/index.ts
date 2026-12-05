@@ -5,7 +5,7 @@
  */
 
 import type { Coords, Domain, Energies, Plane, Point } from '../plane'
-import { apply, compose, rotation, toOrigin } from '../mobius'
+import { apply, cayley, compose, identity, rotation, toOrigin } from '../mobius'
 import { measures } from './measure'
 import { tools } from './tools'
 import { pens } from './pens'
@@ -136,4 +136,4 @@ const energies: Energies = {
   },
 }
 
-export const hyperbolic: Plane = { id: 'hyperbolic', measures, tools, domain, energies, pens, models: [{ id: 'disk' }] }
+export const hyperbolic: Plane = { id: 'hyperbolic', measures, tools, domain, energies, pens, models: [{ id: 'disk', label: 'the Poincaré disk', map: identity }, { id: 'half-plane', label: 'the half-plane', map: cayley }] }

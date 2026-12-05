@@ -14,11 +14,13 @@
  *   pens      what the figure draws through its points, as curves and arcs of the substrate: the line
  *             through two points, the finite line between them, a circle about a centre, the circle
  *             through three points;
- *   models    ways onto the canvas; the first one plans. One each for now (phase 2 brings the second).
+ *   models    ways onto the canvas; the first one plans, and the others are reached by a Möbius map:
+ *             the hyperbolic plane's disk and half-plane.
  * Motions (a plane's group, to move a figure without changing it) come with the disk (phase 2).
  */
 
 import type { Arc, Curve } from './substrate'
+import type { Mobius } from './mobius'
 
 
 /** A point of the planning model: for now, of the Euclidean plane as itself. */
@@ -174,8 +176,16 @@ export interface Pens {
 }
 
 /** A way onto the canvas. */
+/**
+ * A way onto the canvas: a Möbius map from the planning model (the first model) to this one, which
+ * keeps generalised circles generalised circles and angles as they are. The planner works in the
+ * planning model; a model is how its figures are shown, and a point dragged in it is mapped back.
+ */
 export interface Model {
   id: string
+  /** What the reader calls it. */
+  label: string
+  map: Mobius
 }
 
 export interface Plane {

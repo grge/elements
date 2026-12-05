@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { along, angle, area, distance, geodesic, meet, measures, offLine } from '../src/planes/hyperbolic/measure'
-import { apply, compose, inverse, rotation, toOrigin } from '../src/planes/mobius'
+import { apply, compose, derivative, inverse, mul, rotation, toOrigin } from '../src/planes/mobius'
 import { clipToRim, offCurve, paramOf, pointAt, type Curve } from '../src/planes/substrate'
 import { holds, meaningOf, WORDS } from '../src/figure/words'
 import { DEFAULT_PLANE, PLANES } from '../src/planes'
@@ -231,5 +231,49 @@ describe('the disk on the page', () => {
     const s = sceneOf('circumcentre', PLANES.euclidean)
     expect(s.rim).toBeUndefined()
     expect([...s.lines, ...s.segments].every(l => l.length === 5)).toBe(true)
+  })
+})
+
+describe('the half-plane, a second model', () => {
+  const [disk, halfPlane] = PLANES.hyperbolic.models
+
+  it('is reached from the disk by the Cayley transform: the disk to one side of a line, the rim to the line', () => {
+    expect(disk.id).toBe('disk'); expect(halfPlane.id).toBe('half-plane')
+    for (const z of [a, b, c, d, [0, 0] as Point]) {
+      const w = apply(halfPlane.map, z)
+      expect(w[1]).toBeLessThan(0)
+      const back = apply(inverse(halfPlane.map), w)
+      close(back[0], z[0]); close(back[1], z[1])
+    }
+    close(apply(halfPlane.map, [Math.cos(2), Math.sin(2)])[1], 0)
+  })
+
+  it('turns directions by its derivative, keeping angles', () => {
+    const m = halfPlane.map, z: Point = [0.2, -0.3], h = 1e-6
+    for (const dir of [[1, 0], [0.6, 0.8]] as Point[]) {
+      const moved = apply(m, [z[0] + h * dir[0], z[1] + h * dir[1]]), at = apply(m, z)
+      const numeric: Point = [(moved[0] - at[0]) / h, (moved[1] - at[1]) / h]
+      const exact = mul(derivative(m, z), dir)
+      close(numeric[0], exact[0], 4); close(numeric[1], exact[1], 4)
+    }
+  })
+
+  it('shows a disk figure above its edge: points carried by the map, lines ending on the edge', () => {
+    const kb = new KnowledgeBase(libraryRules)
+    const def = kb.definitionOf('circumcentre')!
+    const x = extract(kb, [{ name: 'circumcentre', args: def.head.args }])
+    const r = realise(plan(buildModel(x.constraints, def.head.args), { plane: PLANES.hyperbolic }))
+    const figure = drawFigure(kb, x, [])!
+    const t = computeRenderTransform({ coords: r.drawing.coords, energy: 0 }, 400, 400, 30, figure, 0, 0, PLANES.hyperbolic, halfPlane)!
+    const s = buildScene(figure, r.drawing.coords, t, 400, 400, 7, [], PLANES.hyperbolic, halfPlane)
+    expect(s.rim).toBeUndefined()
+    expect(s.edge).toBeDefined()
+    const edgeY = s.edge!.line[1]
+    for (const p of s.points) {
+      const w = apply(halfPlane.map, r.drawing.coords.get(p.name)!)
+      close(p.x, t.offsetX + (w[0] - t.minX) * t.scale, 6); close(p.y, t.offsetY + (w[1] - t.minY) * t.scale, 6)
+      expect(p.y).toBeLessThan(edgeY)
+    }
+    for (const l of s.lines) for (const i of [1, 3]) expect(Math.abs(l[i] - edgeY)).toBeLessThan(2)
   })
 })

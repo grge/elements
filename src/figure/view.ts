@@ -4,7 +4,8 @@
 
 import type { WitnessModel } from './solver'
 import { circleAt, type Figure } from './figure'
-import type { Plane } from '../planes/plane'
+import type { Model, Plane, Point } from '../planes/plane'
+import { apply, image, isIdentity } from '../planes/mobius'
 import { DEFAULT_PLANE } from '../planes'
 
 export interface RenderTransform {
@@ -30,20 +31,31 @@ export function computeRenderTransform(
   insetLeft = 0,
   insetBottom = 0,
   plane: Plane = DEFAULT_PLANE,
+  /** The model the plane is shown in: the figure is fitted as it shows it. */
+  model: Model = plane.models[0],
 ): RenderTransform | null {
   // Fit what is drawn: points only the planner's route uses are not (scene.ts).
   const drawn = figure ? new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))]) : null
-  const coords = drawn ? new Map([...witness.coords].filter(([p]) => drawn.has(p))) : witness.coords
+  const mapped = !isIdentity(model.map)
+  const M = (p: Point): Point => mapped ? apply(model.map, p) : p
+  const coords = new Map([...witness.coords].filter(([p]) => !drawn || drawn.has(p)).map(([p, c]) => [p, M(c)] as [string, Point]))
   if (!coords.size) return null
 
-  // A plane with a rim (the disk) is shown whole: its rim is fitted as the points are.
+  // A plane with a rim is shown whole where its model makes the rim a circle (the disk): the rim is
+  // fitted as the points are. Where the model makes it a line (the half-plane), the points' feet on it
+  // are, so the edge is in sight.
   const rim = plane.domain.rim
-  const ends = rim === undefined ? [] : [[-rim, -rim], [rim, rim]]
+  const shownRim = rim === undefined ? null : mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
+  const ends: number[][] = !shownRim ? []
+    : shownRim.kind === 'circle' ? [[shownRim.c[0] - shownRim.r, shownRim.c[1] - shownRim.r], [shownRim.c[0] + shownRim.r, shownRim.c[1] + shownRim.r]]
+    : [...coords.values()].map(q => { const [p, d] = [shownRim.p, shownRim.d], k = ((q[0] - p[0]) * d[0] + (q[1] - p[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]); return [p[0] + k * d[0], p[1] + k * d[1]] })
   const px = [...[...coords.values()].map(([x]) => x), ...ends.map(([x]) => x)]
   const py = [...[...coords.values()].map(([, y]) => y), ...ends.map(([, y]) => y)]
   const ax = [...px], ay = [...py]
   for (const circle of figure?.circles ?? []) {
-    const at = circleAt(circle, witness.coords, plane)
+    const planned = circleAt(circle, witness.coords, plane)
+    const found = planned && (mapped ? image(model.map, { kind: 'circle', c: planned.c, r: planned.r }) : { kind: 'circle' as const, ...planned })
+    const at = found?.kind === 'circle' ? found : null
     if (!at) continue
     ax.push(at.c[0] - at.r, at.c[0] + at.r)
     ay.push(at.c[1] - at.r, at.c[1] + at.r)

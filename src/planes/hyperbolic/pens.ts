@@ -7,9 +7,8 @@
 
 import type { Pens, Point } from '../plane'
 import { circumcircle } from '../substrate'
-import { inverse, toOrigin } from '../mobius'
+import { image, inverse, toOrigin } from '../mobius'
 import { distance, geodesic } from './measure'
-import { image } from './tools'
 
 export const pens: Pens = {
   line: (a, b) => geodesic(a, b),

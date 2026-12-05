@@ -33,6 +33,10 @@
 
       <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
+      <template v-if="scene.edge">
+        <path class="rim-side" :d="scene.edge.side" />
+        <line class="rim" :x1="scene.edge.line[0]" :y1="scene.edge.line[1]" :x2="scene.edge.line[2]" :y2="scene.edge.line[3]" />
+      </template>
 
       <g class="ghost" :mask="`url(#${uid}-ghost)`">
         <template v-for="(l, i) in scene.lines" :key="`gl${i}`">
@@ -132,6 +136,9 @@ import {
   type ConstructionPlan, type Point,
   curveNear,
 } from '../figure/planner'
+import type { Model } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
+import { apply, inverse, isIdentity } from '../planes/mobius'
 import { displayName, isAuxiliary } from '../logic/names'
 import { asteriskFor } from './asterisks'
 import type { ConstructionState, Solution } from '../composables/useWorkspace'
@@ -163,6 +170,8 @@ const props = defineProps<{
    * read-only pages; not while editing, where every keystroke would replay it.
    */
   animate?: boolean
+  /** The model to show the plane in, by id (the plan's plane's first, its planning model, if absent or not one of its). */
+  model?: string
 }>()
 
 const emit = defineEmits<{
@@ -222,8 +231,16 @@ function currentPadding() {
 }
 
 function fit(witness: WitnessModel) {
-  return computeRenderTransform(witness, viewportWidth.value, viewportHeight.value, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane)
+  return computeRenderTransform(witness, viewportWidth.value, viewportHeight.value, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane, shownModel.value)
 }
+
+/** The model the plane is shown in: the one asked for, if the plan's plane has it, else its planning model. */
+const shownModel = computed<Model>(() => {
+  const plane = local.value?.plan.plane ?? DEFAULT_PLANE
+  return plane.models.find(m => m.id === props.model) ?? plane.models[0]
+})
+/** A point of the shown model back in the planning model, where the plan is carried out. */
+const toPlanning = (p: Point): Point => isIdentity(shownModel.value.map) ? p : apply(inverse(shownModel.value.map), p)
 
 // ── how each point can be moved ──
 
@@ -409,7 +426,7 @@ const scene = computed(() => {
   } else {
     try { helpers = helpersFor(witness.coords) } catch { /* a step whose points are missing: draw without */ }
   }
-  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane)
+  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane, shownModel.value)
   const points = base.points.map(p => {
     const kind = kindOf(p.name)
     return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: `${displayName(p.name)}: ${TITLES[kind]}` }
@@ -464,11 +481,11 @@ function startInteraction(e: PointerEvent) {
 
   function onMove(ev: PointerEvent) {
     if (ev.pointerId !== e.pointerId) return
-    const world = screenToWorld(
+    const world = toPlanning(screenToWorld(
       (ev.clientX - rect.left) * (viewportWidth.value / rect.width),
       (ev.clientY - rect.top) * (viewportHeight.value / rect.height),
       transform!,
-    )
+    ))
     if (planning.value) {
       local.value = { ...local.value!, params: dragConstruction(local.value!.plan, local.value!.params, point!, world, lastCoords) }
       return
@@ -609,6 +626,7 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], (
 
 /* The rim of the Poincaré disk: the edge of the plane, which no point reaches. Faint and fine, the
    plane inside it washed with a little ink, so the disk reads as the plane and the page round it not. */
+.rim-side { fill: var(--dg-ink, #fff); fill-opacity: 0.05; stroke: none; pointer-events: none; }
 .rim {
   fill: var(--dg-ink, #fff); fill-opacity: 0.05;
   stroke: var(--dg-ink, #fff); stroke-width: 1.2; stroke-opacity: 0.35;

@@ -17,6 +17,8 @@ export interface Settings {
    * Poincaré disk. A plain switch until the redesign decides how planes are chosen (roadmap, 2.2).
    */
   plane: 'euclidean' | 'hyperbolic'
+  /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane (roadmap, 2.6). */
+  model: 'disk' | 'half-plane'
 }
 
 interface Choice<K extends keyof Settings> {
@@ -39,9 +41,15 @@ export const SETTING_CHOICES: Choice<keyof Settings>[] = [
     help: "Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey.",
     options: [{ value: 'euclidean', label: 'Euclidean' }, { value: 'hyperbolic', label: 'hyperbolic' }],
   },
+  {
+    key: 'model',
+    label: 'Model',
+    help: 'How the hyperbolic plane is shown: in the Poincaré disk, or in the half-plane above a line. One plane, drawn two ways, by a map that keeps circles circles and angles as they are. The figure is planned in the disk either way.',
+    options: [{ value: 'disk', label: 'disk' }, { value: 'half-plane', label: 'half-plane' }],
+  },
 ]
 
-const DEFAULTS: Settings = { marksAside: 'off', plane: 'euclidean' }
+const DEFAULTS: Settings = { marksAside: 'off', plane: 'euclidean', model: 'disk' }
 const KEY = 'elements.settings'
 
 function load(): Settings {

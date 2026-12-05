@@ -72,6 +72,7 @@
         class="figure"
         :figure="ws.figure.value"
         :construction="ws.construction.value"
+        :model="settings.model"
         :use-planner="usingConstruction"
         :solution="ws.solution.value"
         :veil="veil"

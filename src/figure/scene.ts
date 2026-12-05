@@ -20,6 +20,8 @@ import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
+import { apply, derivative, image, isIdentity, mul } from '../planes/mobius'
+import type { Model } from '../planes/plane'
 
 type Point = [number, number]
 
@@ -30,8 +32,13 @@ type Point = [number, number]
 export interface Scene {
   /** Lines through their points, extended across the viewport (or from rim to rim): [x1, y1, x2, y2, level, bulge?]. */
   lines: number[][]
-  /** The rim of a plane that has one (the disk): [cx, cy, r]. */
+  /** The rim of a plane that has one, as its model shows it, a circle (the disk): [cx, cy, r]. */
   rim?: number[]
+  /**
+   * The rim as a model shows it when it is a line (the half-plane): the line across the viewport, and
+   * the viewport's part on the plane's side of it, as SVG path data, for its wash.
+   */
+  edge?: { line: number[]; side: string }
   /** Circles: [cx, cy, r, level]. */
   circles: number[][]
   /** Finite lines: stated (`between`), an angle's arms, segments marked equal: [x1, y1, x2, y2, level, bulge?]. */
@@ -93,13 +100,25 @@ export function buildScene(
   tick = 7,
   helpers: readonly Helper[] = [],
   plane: Plane = DEFAULT_PLANE,
+  /** The model the plane is shown in (its first, the planning model, if none): coordinates are mapped into it. */
+  model: Model = plane.models[0],
 ): Scene {
   const tx = (x: number) => t.offsetX + (x - t.minX) * t.scale
   const ty = (y: number) => t.offsetY + (y - t.minY) * t.scale
+  // The model's map from the planning model: points through it; curves through three of their points,
+  // which a Möbius map keeps on one generalised circle; directions turned by its derivative.
+  const mapped = !isIdentity(model.map)
+  const M = (p: Point): Point => mapped ? apply(model.map, p) : p
+  const turnAt = (z: Point, d: Point): Point => mapped ? mul(derivative(model.map, z), d) : d
+  const circleShown = (c: { c: Point; r: number }): { c: Point; r: number } | null => {
+    if (!mapped) return c
+    const found = image(model.map, { kind: 'circle', c: c.c, r: c.r })
+    return found?.kind === 'circle' ? found : null
+  }
   // Points on screen only: the far end of an arm continued past its vertex, for marking the angle
   // beside an angle (a flipped member of a class of angles, marks.ts).
   const virtual = new Map<string, Point>()
-  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); return c ? [tx(c[0]), ty(c[1])] : null }
+  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); if (!c) return null; const m = M(c); return [tx(m[0]), ty(m[1])] }
   const reach = width + height
 
   // Depths: the shallowest element is level 0.
@@ -123,9 +142,18 @@ export function buildScene(
       // From rim to rim: a chord, or an arc with its bulge.
       const inside = clipToRim(curve, rim)
       if (!inside?.bounds) continue
+      // Ends on the rim, as the model shows it; an end the model sends to infinity (the rim's point the
+      // half-plane has at infinity) is drawn from a little short of it.
       const [lo, hi] = inside.bounds
-      const [p, q] = [pointAt(inside.curve, lo), pointAt(inside.curve, hi)]
-      const b = inside.curve.kind === 'circle' ? bulge(p, q, pointAt(inside.curve, (lo + hi) / 2)) * t.scale : 0
+      const end = (u: number, inward: number): Point => {
+        for (let k = 0; k < 8; k++) {
+          const w = M(pointAt(inside.curve, u + inward * (k ? 10 ** (k - 7) : 0) * (hi - lo)))
+          if (Number.isFinite(w[0]) && Number.isFinite(w[1]) && Math.hypot(...w) < 1e6) return w
+        }
+        return M(pointAt(inside.curve, u + inward * 0.1 * (hi - lo)))
+      }
+      const [p, q, mid] = [end(lo, 1), end(hi, -1), M(pointAt(inside.curve, (lo + hi) / 2))]
+      const b = inside.curve.kind === 'circle' || mapped ? bulge(p, q, mid) * t.scale : 0
       lines.push([tx(p[0]), ty(p[1]), tx(q[0]), ty(q[1]), level(line.depth) + (line.faint ? FAINT : 0), ...(b ? [b] : [])])
       meta.lines.push(line.facts)
       meta.keys.lines.push(`line ${line.points.join(' ')}`)
@@ -143,7 +171,8 @@ export function buildScene(
 
   const circles: number[][] = []
   for (const circle of figure.circles) {
-    const at = circleAt(circle, coords, plane)
+    const planned = circleAt(circle, coords, plane)
+    const at = planned && circleShown(planned)
     if (!at) continue
     const [c, r] = [at.c, at.r]
     circles.push([tx(c[0]), ty(c[1]), r * t.scale, level(circle.depth)])
@@ -154,7 +183,9 @@ export function buildScene(
   // The route: loci the construction used to place the touched point. Not part of the figure; drawn
   // apart, only while a point is touched (design.md, "The planner's route: shown on touch").
   const route: Scene['route'] = []
-  for (const h of helpers) {
+  for (const planned of helpers) {
+    const h = mapped ? shownHelper(planned) : planned
+    if (!h) continue
     if (h.kind === 'circle') {
       const r = h.r * t.scale
       if (r >= 1) route.push({ kind: 'circle', cx: tx(h.c[0]), cy: ty(h.c[1]), r })
@@ -183,7 +214,8 @@ export function buildScene(
     // The plane's finite line between them: straight, or an arc with its bulge.
     const [wa, wb] = [coords.get(a), coords.get(b)]
     const arc = wa && wb ? plane.pens.segment(wa, wb) : null
-    const off = arc && arc.curve.kind === 'circle' ? bulge(arc.from, arc.to, arcMiddle(arc)) * t.scale : 0
+    const middle = arc && (arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point)
+    const off = arc && (arc.curve.kind === 'circle' || mapped) ? bulge(M(arc.from), M(arc.to), M(middle!)) * t.scale : 0
     segments.push([p[0], p[1], q[0], q[1], lv, ...(off ? [off] : [])])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
     meta.keys.segments.push(`segment ${k}`)
@@ -202,7 +234,7 @@ export function buildScene(
     const [wv, we] = [coords.get(vertex), coords.get(end)]
     const arm = wv && we && !virtual.has(end) ? plane.pens.segment(wv, we) : null
     if (!arm) return Math.atan2(e[1] - v[1], e[0] - v[0])
-    const [dx, dy] = startDirection(arm)
+    const [dx, dy] = turnAt(wv!, startDirection(arm))
     return Math.atan2(dy * t.scale, dx * t.scale)
   }
   /** Arcs at b in angle a-b-c, n concentric ones; or a right angle's square. */
@@ -474,7 +506,7 @@ export function buildScene(
   // Points the figure mentions. A point only the planner's route uses (an auxiliary point inside a
   // definition drawn as itself, such as right's) is not drawn: like the route, it is how, not what.
   const mentioned = new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))])
-  const placed = [...coords].filter(([name]) => mentioned.has(name)).map(([name, [x, y]]) => ({ name, x: tx(x), y: ty(y) }))
+  const placed = [...coords].filter(([name]) => mentioned.has(name)).map(([name, c]) => { const [x, y] = M(c); return { name, x: tx(x), y: ty(y) } })
   // What passes through each point: segments and lines along it (both ways where it lies partway
   // along), circles along their tangent.
   for (const p of placed) {
@@ -500,7 +532,42 @@ export function buildScene(
     const [ux, uy] = labelDirection(taken.get(p.name) ?? [])
     return { ...p, lx: p.x + LABEL_OFFSET * ux, ly: p.y + LABEL_OFFSET * uy }
   })
-  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...(rim !== undefined ? { rim: [tx(0), ty(0), rim * t.scale] } : {}) }
+  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown() }
+
+  /** The rim as the model shows it: a circle, or a line with the plane's side of the viewport. */
+  function rimShown(): Pick<Scene, 'rim' | 'edge'> {
+    if (rim === undefined) return {}
+    const shown = mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
+    if (!shown) return {}
+    if (shown.kind === 'circle') return { rim: [tx(shown.c[0]), ty(shown.c[1]), shown.r * t.scale] }
+    const [ax, ay] = [tx(shown.p[0]), ty(shown.p[1])], len = Math.hypot(...shown.d)
+    const [ux, uy] = [shown.d[0] / len, shown.d[1] / len]
+    const inner = M([0, 0]), [ix, iy] = [tx(inner[0]), ty(inner[1])]
+    // The viewport cut by the line, keeping the part on the side of the centre's image.
+    const sideOf = (x: number, y: number) => (x - ax) * uy - (y - ay) * ux
+    const keep = Math.sign(sideOf(ix, iy))
+    const corners: Point[] = [[0, 0], [width, 0], [width, height], [0, height]]
+    const poly: Point[] = []
+    corners.forEach((c, i) => {
+      const d = corners[(i + 1) % 4], sc = sideOf(...c) * keep, sd = sideOf(...d) * keep
+      if (sc >= 0) poly.push(c)
+      if ((sc >= 0) !== (sd >= 0)) { const k = sc / (sc - sd); poly.push([c[0] + k * (d[0] - c[0]), c[1] + k * (d[1] - c[1])]) }
+    })
+    return {
+      edge: {
+        line: [ax - ux * reach, ay - uy * reach, ax + ux * reach, ay + uy * reach],
+        side: poly.length ? `M ${poly.map(([x, y]) => `${x} ${y}`).join(' L ')} Z` : '',
+      },
+    }
+  }
+
+  /** A route's curve, planned in the planning model, as the model shows it. */
+  function shownHelper(h: Helper): Helper | null {
+    const curve: Curve = h.kind === 'circle' ? { kind: 'circle', c: h.c, r: h.r } : { kind: 'line', p: h.p, d: h.d }
+    const shown = image(model.map, curve)
+    if (!shown) return null
+    return shown.kind === 'circle' ? { point: h.point, kind: 'circle', c: shown.c, r: shown.r } : { point: h.point, kind: 'line', p: shown.p, d: shown.d }
+  }
 }
 
 /** How far the middle of an arc from p to q stands off its chord, to the left of p→q. */

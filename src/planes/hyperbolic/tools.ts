@@ -11,21 +11,8 @@
 
 import type { Locus, Point, Tools } from '../plane'
 import type { Curve } from '../substrate'
-import { circumcircle } from '../substrate'
-import { abs, abs2, apply, compose, inverse, rotation, toOrigin, type Mobius } from '../mobius'
+import { abs, abs2, apply, compose, image, inverse, rotation, toOrigin, type Mobius } from '../mobius'
 import { angle, distance, geodesic } from './measure'
-
-/** The image of a whole line or circle under a Möbius map: through the images of three of its points. */
-export function image(m: Mobius, curve: Curve): Curve | null {
-  const pts: Point[] = curve.kind === 'line'
-    ? [curve.p, [curve.p[0] + curve.d[0], curve.p[1] + curve.d[1]], [curve.p[0] - curve.d[0], curve.p[1] - curve.d[1]]]
-    : [0, 2 * Math.PI / 3, 4 * Math.PI / 3].map(t => [curve.c[0] + curve.r * Math.cos(t), curve.c[1] + curve.r * Math.sin(t)] as Point)
-  const [a, b, c] = pts.map(p => apply(m, p))
-  const found = circumcircle(a, b, c)
-  if (found) return { kind: 'circle', c: found.c, r: found.r }
-  const d: Point = [b[0] - a[0], b[1] - a[1]]
-  return abs2(d) < 1e-24 ? null : { kind: 'line', p: a, d }
-}
 
 /** The motion taking a to the centre and b onto the positive real axis. */
 function frame(a: Point, b: Point): Mobius {

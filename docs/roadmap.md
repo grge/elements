@@ -208,10 +208,18 @@ The second plane, and the test of the map.
    - **Left to the redesign:** showing a ✗'s counterexample, and how axioms' standing shows (map.md,
      *Open questions*).
 
-6. **The half-plane, a second model** (small). The Cayley transform, with recentring by motions as a
-   view.
-
-   *Done when* any disk figure can be shown in the half-plane and dragged there.
+6. **The half-plane, a second model**: done (December 2026).
+   - **A plane's models** are now Möbius maps from its planning model: the disk is the identity, and
+     the half-plane is the Cayley transform (`planes/mobius.ts`, `cayley`).
+   - **The figure is planned in the disk either way,** and shown in the chosen model. Points are
+     carried by the map, and lines, finite lines and circles through three of their points. An
+     arm's direction is turned by the map's derivative, which keeps angles, so the marks stay true.
+     The rim is drawn as the model shows it: a circle, or a line with the plane's side washed.
+   - **The view fits the figure as the model shows it.** A point dragged in the half-plane is mapped
+     back into the disk.
+   - **The settings pane's "Model"** chooses the disk or the half-plane.
+   - **Not done: recentring by motions as a view.** The machinery is there (the disk's motions), but
+     the gesture is an interface decision, left to the redesign.
 
 ### 3. The affine plane
 
