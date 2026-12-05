@@ -11,8 +11,23 @@
 
 import type { Point } from './plane'
 
-/** A line, or with `ray` the half of it from p in the direction d; or a circle. */
-export type Curve = { kind: 'line'; p: Point; d: Point; ray?: boolean } | { kind: 'circle'; c: Point; r: number }
+/**
+ * A line, or with `ray` the half of it from p in the direction d; or a circle, or with `arc` the part
+ * of it from the angle `from` turning by `sweep` (anticlockwise when positive).
+ *
+ * A point's place along a curve is a parameter: p + t·d on a line; on a whole circle its angle; on an
+ * arc, how far round from its start, 0 to |sweep|.
+ */
+export type Curve =
+  | { kind: 'line'; p: Point; d: Point; ray?: boolean }
+  | { kind: 'circle'; c: Point; r: number; arc?: { from: number; sweep: number } }
+
+const TAU = 2 * Math.PI
+/** How far round an arc a direction from its centre lies, in the arc's own sense, 0 to 2π. */
+function roundFrom(arc: { from: number; sweep: number }, theta: number): number {
+  const t = arc.sweep >= 0 ? theta - arc.from : arc.from - theta
+  return ((t % TAU) + TAU) % TAU
+}
 
 /**
  * A piece of a curve between two of its points: a plane's finite line (a straight segment in the
@@ -64,28 +79,76 @@ export function intersect(u: Curve, v: Curve): Point[] | 'same' {
   return [[m[0] - h * e[1] / d, m[1] + h * e[0] / d], [m[0] + h * e[1] / d, m[1] - h * e[0] / d]]
 }
 
-/** How far a point is from a curve (from a ray's start, behind it). */
+/** How far a point is from a curve (from a ray's start, behind it; from an arc's nearer end, beyond it). */
 export function offCurve(p: Point, curve: Curve): number {
-  if (curve.kind === 'circle') return Math.abs(distance(p, curve.c) - curve.r)
+  if (curve.kind === 'circle') {
+    if (curve.arc && roundFrom(curve.arc, Math.atan2(p[1] - curve.c[1], p[0] - curve.c[0])) > Math.abs(curve.arc.sweep)) {
+      return Math.min(distance(p, pointAt(curve, 0)), distance(p, pointAt(curve, Math.abs(curve.arc.sweep))))
+    }
+    return Math.abs(distance(p, curve.c) - curve.r)
+  }
   if (curve.ray && dot(sub(p, curve.p), curve.d) < 0) return distance(p, curve.p)
   return Math.abs(cross(sub(p, curve.p), curve.d)) / Math.hypot(...curve.d)
 }
 
-/** Is c on the curve's half, if it is a ray? */
+/** Is c on the curve's half, if it is a ray, or on its arc, if it is an arc? (A point of the whole curve, by its direction.) */
 export function onRay(c: Point, curve: Curve, tol: number): boolean {
-  return curve.kind !== 'line' || !curve.ray || dot(sub(c, curve.p), curve.d) >= -tol * Math.hypot(...curve.d)
+  if (curve.kind === 'circle') {
+    if (!curve.arc) return true
+    const t = roundFrom(curve.arc, Math.atan2(c[1] - curve.c[1], c[0] - curve.c[0]))
+    const slack = tol / Math.max(curve.r, 1e-12)
+    return t <= Math.abs(curve.arc.sweep) + slack || t >= TAU - slack
+  }
+  return !curve.ray || dot(sub(c, curve.p), curve.d) >= -tol * Math.hypot(...curve.d)
 }
 
-/** The point at parameter t along a curve: p + t·d on a line, the angle t round a circle. */
+/** The point at parameter t along a curve: p + t·d on a line, the angle t round a circle, t round from an arc's start. */
 export function pointAt(curve: Curve, t: number): Point {
-  return curve.kind === 'line' ? [curve.p[0] + t * curve.d[0], curve.p[1] + t * curve.d[1]]
-    : [curve.c[0] + curve.r * Math.cos(t), curve.c[1] + curve.r * Math.sin(t)]
+  if (curve.kind === 'line') return [curve.p[0] + t * curve.d[0], curve.p[1] + t * curve.d[1]]
+  const theta = curve.arc ? curve.arc.from + Math.sign(curve.arc.sweep || 1) * t : t
+  return [curve.c[0] + curve.r * Math.cos(theta), curve.c[1] + curve.r * Math.sin(theta)]
 }
 
 /** The parameter of a point's place along a curve (its foot, on a line): `pointAt`'s inverse. */
 export function paramOf(curve: Curve, q: Point): number {
-  return curve.kind === 'line' ? dot(sub(q, curve.p), curve.d) / dot(curve.d, curve.d)
-    : Math.atan2(q[1] - curve.c[1], q[0] - curve.c[0])
+  if (curve.kind === 'line') return dot(sub(q, curve.p), curve.d) / dot(curve.d, curve.d)
+  const theta = Math.atan2(q[1] - curve.c[1], q[0] - curve.c[0])
+  return curve.arc ? roundFrom(curve.arc, theta) : theta
+}
+
+/**
+ * A curve within a rim (a circle about the origin: the disk's), and the parameters it runs between
+ * there: a line's chord, a circle's arc inside, a ray's or an arc's part from its start to where it
+ * first leaves. A whole circle inside is itself, unbounded (`bounds` null); a curve outside, none.
+ */
+export function clipToRim(curve: Curve, rim: number): { curve: Curve; bounds: [number, number] | null } | null {
+  const rimCircle: Curve = { kind: 'circle', c: [0, 0], r: rim }
+  const inside = (p: Point) => Math.hypot(p[0], p[1]) < rim
+  if (curve.kind === 'line') {
+    const met = intersect(curve, rimCircle)
+    if (met === 'same' || met.length < 2) return null
+    let [lo, hi] = met.map(p => paramOf(curve, p)).sort((x, y) => x - y)
+    if (curve.ray) { lo = Math.max(lo, 0); if (hi <= lo) return null }
+    return { curve, bounds: [lo, hi] }
+  }
+  const whole: Curve = { kind: 'circle', c: curve.c, r: curve.r }
+  const met = intersect(whole, rimCircle)
+  if (met === 'same') return null
+  if (met.length < 2 || distance(met[0], met[1]) < 1e-12) {
+    // Wholly inside or wholly outside (or touching): one of its points says which.
+    if (!inside(pointAt(whole, 0)) && !inside(pointAt(whole, Math.PI))) return null
+    return { curve, bounds: curve.arc ? [0, Math.abs(curve.arc.sweep)] : null }
+  }
+  const [ta, tb] = met.map(p => Math.atan2(p[1] - curve.c[1], p[0] - curve.c[0]))
+  if (!curve.arc) {
+    // The part inside: from one crossing to the other, the way that passes inside.
+    const sweep = ((tb - ta) % TAU + TAU) % TAU
+    const arc = inside(pointAt(whole, ta + sweep / 2)) ? { from: ta, sweep } : { from: tb, sweep: TAU - sweep }
+    return { curve: { ...curve, arc }, bounds: [0, arc.sweep] }
+  }
+  // An arc from a point inside: up to where it first crosses the rim.
+  const exit = Math.min(...[ta, tb].map(t => roundFrom(curve.arc!, t)), Math.abs(curve.arc.sweep))
+  return exit > 0 ? { curve, bounds: [0, exit] } : null
 }
 
 /** The circle through three points: its centre and radius; null if they are on one line (or two are one). */
@@ -116,4 +179,13 @@ export function toLine(p: Point, a: Point, b: Point): number {
 export function angleBetween(a: Point, b: Point, c: Point, d: Point): number {
   const u = sub(b, a), v = sub(d, c)
   return Math.atan2(Math.abs(cross(u, v)), Math.abs(dot(u, v)))
+}
+
+/** Is a point within a rim (a circle about the origin)? */
+export const insideRim = (p: Point, rim: number) => Math.hypot(p[0], p[1]) < rim
+
+/** A point outside a rim brought just within it, along its radius. */
+export function pullInside(p: Point, rim: number, margin = 1e-3): Point {
+  const k = (rim * (1 - margin)) / Math.hypot(p[0], p[1])
+  return [p[0] * k, p[1] * k]
 }

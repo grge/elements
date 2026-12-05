@@ -119,6 +119,8 @@ export interface Tools {
 
 /** Where points can be, and how to sample them. */
 export interface Domain {
+  /** A plane whose points lie within a circle about the origin of its planning model (the disk): its radius. */
+  rim?: number
   /** A free point at random, from a seeded generator: where a sampled figure starts. */
   sample(random: () => number): Point
   /**
@@ -152,6 +154,8 @@ export interface Energies {
   apart(x: Coords, g: Coords, pairs: readonly (readonly [number, number])[], minSep: number): number
   /** A weak push apart, within `minSep`, for every two of the n points nothing ties together (`tied` holds "i,j", i < j). */
   separation(x: Coords, g: Coords, tied: ReadonlySet<string>, minSep: number): number
+  /** For a plane with a rim: every point kept inside it. */
+  confine?(x: Coords, g: Coords): number
 }
 
 /**

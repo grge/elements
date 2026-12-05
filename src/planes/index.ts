@@ -4,8 +4,9 @@
  */
 
 import { euclidean } from './euclidean'
+import { hyperbolic } from './hyperbolic'
 import type { Plane } from './plane'
 
-export const PLANES: Record<string, Plane> = { euclidean }
+export const PLANES: Record<string, Plane> = { euclidean, hyperbolic }
 
 export const DEFAULT_PLANE: Plane = euclidean

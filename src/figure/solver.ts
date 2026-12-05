@@ -105,6 +105,7 @@ function computeGradient(plane: Plane, x: Coords, model: ConstructionModel, shap
     + E.apart(x, g, shape.apart, MIN_SEP)
     + measureGrad(plane, model.measures, x, g, cidx)
     + E.separation(x, g, constrained, MIN_SEP)
+  if (E.confine) e += E.confine(x, g)
   return [e, g]
 }
 

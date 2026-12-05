@@ -42,7 +42,7 @@ import { depictionOf } from './depiction'
 import type { LociContext } from './loci'
 import type { Locus, Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { angleBetween, circumcircle, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
+import { angleBetween, circumcircle, clipToRim, insideRim, pullInside, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'
 
 export type { Locus, Point, Curve }
@@ -413,7 +413,7 @@ export function curveNear(locus: Locus, at: Map<string, Point>, point: Point, pl
  * Where on a line (as a parameter t, point = p + t d) the order facts allow point `x` to be. Returns the
  * interval and the order facts it accounts for (those whose other two points lie on the line).
  */
-function lineDomain(x: string, curve: Extract<Curve, { kind: 'line' }>, orders: Check[], at: Map<string, Point>, tol: number): { domain: [number, number]; applied: Set<Check> } {
+function lineDomain(x: string, curve: Curve, orders: Check[], at: Map<string, Point>, tol: number): { domain: [number, number]; applied: Set<Check> } {
   let lo = -Infinity, hi = Infinity
   const applied = new Set<Check>()
   const tOf = (q: Point) => paramOf(curve, q)
@@ -558,6 +558,13 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
 
     if (step.kind === 'free') {
       pos = target ? [...target] : [params[pi], params[pi + 1]]
+      // In a plane with a rim, a free point is inside it: one dragged out stays just within; parameters
+      // that put it outside make no figure.
+      const rim = plane.domain.rim
+      if (rim !== undefined && !insideRim(pos, rim)) {
+        if (!target) return fail(`${displayName(x)} is outside the plane`)
+        pos = pullInside(pos, rim)
+      }
       used.push(pos[0], pos[1]); pi += 2
     } else if (step.kind === 'on') {
       // A locus of two rays (an angle) takes the one nearest where the point is wanted or was; a fresh
@@ -565,13 +572,20 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       const curves = plane.tools.curvesOf(step.locus, at)
       if (!curves.length) return fail(`${describeLocus(step.locus)} is degenerate`)
       const near = target ?? options.previous?.get(x)
-      const curve = curves.length === 1 ? curves[0]
+      const chosen = curves.length === 1 ? curves[0]
         : near ? curves.reduce((best, c) => offCurve(near, c) < offCurve(near, best) ? c : best)
         : curves[decide(k, curves.length)]
-      if (curve.kind === 'line') {
+      // In a plane with a rim (the disk), the part of the curve inside it, between its parameters there.
+      const clipped = plane.domain.rim === undefined ? { curve: chosen, bounds: null } : clipToRim(chosen, plane.domain.rim)
+      if (!clipped) return fail(`${describeLocus(step.locus)} lies outside the plane`)
+      const { curve, bounds } = clipped
+      if (curve.kind === 'line' || bounds) {
         const found = lineDomain(x, curve, orders, at, tol())
-        // A ray's point stays off its vertex: there it would make an angle with an arm of no length.
-        const domain: [number, number] = curve.ray ? [Math.max(RAY_START, found.domain[0]), found.domain[1]] : found.domain
+        // A ray's point stays off its vertex: there it would make an angle with an arm of no length. So
+        // does a point on an arc, off its ends.
+        const ray = (curve.kind === 'line' && curve.ray) || (curve.kind === 'circle' && !!curve.arc)
+        let domain: [number, number] = ray ? [Math.max(RAY_START, found.domain[0]), found.domain[1]] : found.domain
+        if (bounds) domain = [Math.max(domain[0], bounds[0]), Math.min(domain[1], bounds[1])]
         const applied = found.applied
         if (domain[0] > domain[1] + 1e-12) return fail(`no point of ${describeLocus(step.locus)} satisfies its order`)
         decided = applied
@@ -591,6 +605,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       pi += 1
     } else {
       const [us, vs] = step.loci.map(l => plane.tools.curvesOf(l, at))
+      const rim = plane.domain.rim
       if (!us.length || !vs.length) return fail(`a locus of ${displayName(x)} is degenerate`)
       // Every pair of curves (an angle's locus is two rays); a point on a ray must be on its half.
       const found: Point[] = []
@@ -598,7 +613,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       for (const u of us) for (const v of vs) {
         const f = intersect(u, v)
         if (f === 'same') { same++; continue }
-        found.push(...f.filter(c => onRay(c, u, tol()) && onRay(c, v, tol())))
+        found.push(...f.filter(c => onRay(c, u, tol()) && onRay(c, v, tol()) && (rim === undefined || insideRim(c, rim))))
       }
       if (same === us.length * vs.length) return fail(`${step.loci.map(describeLocus).join(' and ')} coincide`, true)
       if (found.length === 0) return fail(`${step.loci.map(describeLocus).join(' and ')} do not meet`)

@@ -6,10 +6,15 @@
 import { describe, it, expect } from 'vitest'
 import { along, angle, area, distance, geodesic, meet, measures, offLine } from '../src/planes/hyperbolic/measure'
 import { apply, compose, inverse, rotation, toOrigin } from '../src/planes/mobius'
-import { offCurve } from '../src/planes/substrate'
-import { meaningOf, WORDS } from '../src/figure/words'
-import { DEFAULT_PLANE } from '../src/planes'
+import { clipToRim, offCurve, paramOf, pointAt, type Curve } from '../src/planes/substrate'
+import { holds, meaningOf, WORDS } from '../src/figure/words'
+import { DEFAULT_PLANE, PLANES } from '../src/planes'
 import type { Point } from '../src/planes/plane'
+import { KnowledgeBase } from '../src/logic/inference'
+import { extract } from '../src/figure/extraction'
+import { buildModel, plan, realise } from '../src/figure/planner'
+import { theories } from '../src/language/library'
+import { libraryRules } from './library'
 
 const a: Point = [0.1, 0.2], b: Point = [-0.4, 0.3], c: Point = [0.3, -0.5], d: Point = [0.6, 0.55]
 const close = (x: number, y: number, digits = 10) => expect(x).toBeCloseTo(y, digits)
@@ -102,4 +107,84 @@ describe('words in the disk', () => {
     expect(there.holds(m, [[0.9, -0.1], [0.9, 0.1], [-0.9, -0.1], [-0.9, 0.1]], 1e-9)).toBe(true)
     expect(there.holds(m, [a, b, a, c], 1e-9)).toBe(false)
   })
+})
+
+describe('the disk\'s ruler and compass', () => {
+  const { tools } = PLANES.hyperbolic
+  const at = new Map<string, Point>([['a', a], ['b', b], ['c', c], ['o', [0.2, -0.1]]])
+  const onAll = (curve: Curve, ps: Point[]) => ps.forEach(p => close(offCurve(p, curve), 0, 9))
+  const pointsOf = (curve: Curve): Point[] => [0.3, 1.1, 2.4].map(t => pointAt(curve, curve.kind === 'circle' && curve.arc ? t / 10 : t / 3))
+
+  it('draws a circle about a centre: its points all as far from it, in the disk\'s distance', () => {
+    const [circle] = tools.curvesOf({ kind: 'circle', center: 'o', radius: ['a', 'b'] }, at)
+    for (const p of pointsOf(circle)) close(distance(p, [0.2, -0.1]), distance(a, b), 8)
+  })
+
+  it('draws the perpendicular bisector: its points as far from both ends', () => {
+    const [bis] = tools.curvesOf({ kind: 'bisector', of: ['a', 'b'] }, at)
+    const inside = clipToRim(bis, 1)!
+    for (const t of [0.2, 0.5, 0.8]) {
+      const p = pointAt(inside.curve, inside.bounds ? inside.bounds[0] + t * (inside.bounds[1] - inside.bounds[0]) : t)
+      close(distance(p, a), distance(p, b), 8)
+    }
+  })
+
+  it('draws the perpendicular at a point, at right angles to the line', () => {
+    const [perp] = tools.curvesOf({ kind: 'perpendicular', at: 'a', to: 'b' }, at)
+    const inside = clipToRim(perp, 1)!
+    const p = pointAt(inside.curve, inside.bounds![0] + 0.3 * (inside.bounds![1] - inside.bounds![0]))
+    close(angle(p, a, b), Math.PI / 2, 8)
+  })
+
+  it('draws the rays at an angle, either side of an arm', () => {
+    const rays = tools.curvesOf({ kind: 'angle', vertex: 'a', from: 'b', angle: ['b', 'c', 'a'], supplement: false }, at)
+    expect(rays).toHaveLength(2)
+    for (const ray of rays) {
+      const inside = clipToRim(ray, 1)!
+      const p = pointAt(inside.curve, inside.bounds![0] + 0.4 * (inside.bounds![1] - inside.bounds![0]))
+      close(angle(p, a, b), angle(b, c, a), 8)
+    }
+  })
+
+  it('gives no parallel ruler and no Thales circle', () => {
+    expect(tools.gives.has('parallel')).toBe(false)
+    expect(tools.gives.has('thales')).toBe(false)
+  })
+})
+
+describe('clipping to the rim', () => {
+  it('keeps a line\'s chord, and a geodesic\'s arc inside', () => {
+    const chord = clipToRim({ kind: 'line', p: [0, 0], d: [1, 0] }, 1)!
+    expect(chord.bounds).toEqual([-1, 1])
+    const g = geodesic(a, b)!
+    const inside = clipToRim(g, 1)!
+    expect(inside.curve.kind === 'circle' && inside.curve.arc).toBeTruthy()
+    for (const t of [0.01, 0.5, 0.99]) expect(Math.hypot(...pointAt(inside.curve, inside.bounds![1] * t))).toBeLessThan(1)
+    for (const p of [a, b]) expect(paramOf(inside.curve, p)).toBeLessThan(inside.bounds![1])
+  })
+
+  it('keeps a circle inside whole, and drops one outside', () => {
+    expect(clipToRim({ kind: 'circle', c: [0.1, 0], r: 0.3 }, 1)).toMatchObject({ bounds: null })
+    expect(clipToRim({ kind: 'circle', c: [5, 0], r: 0.3 }, 1)).toBeNull()
+  })
+})
+
+describe('the neutral words\' figures in the disk', () => {
+  const kb = new KnowledgeBase(libraryRules)
+  const neutral = new Set(theories.neutral)
+  const words = [...kb.definitions()].filter(([name, s]) => s.kind === 'definition' && name !== 'false' && neutral.has(s.clause.module ?? ''))
+
+  it('are the neutral modules\' words', () => expect(words.length).toBeGreaterThan(20))
+
+  for (const [name, status] of words) {
+    it(`${name} draws, inside the rim, with every fact holding`, () => {
+      if (status.kind !== 'definition') return
+      const x = extract(kb, [{ name, args: status.clause.head.args }])
+      const cp = plan(buildModel(x.constraints, status.clause.head.args), { plane: PLANES.hyperbolic })
+      const r = realise(cp)
+      expect(r.valid).toBe(true)
+      for (const p of r.drawing.coords.values()) expect(Math.hypot(...p)).toBeLessThan(1)
+      for (const f of x.constraints) expect(holds(f, r.drawing.coords, measures), `${f.name} ${f.args.join(' ')}`).toBe(true)
+    })
+  }
 })

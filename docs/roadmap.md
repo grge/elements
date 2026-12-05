@@ -121,13 +121,18 @@ The second plane, and the test of the map.
        beyond the common measures; `otherwise` lists further meanings, and `meaningOf` picks the
        first the plane can measure. `eq-turn`, `eq-spread` and `cyclic` have no meaning in the disk,
        and `parallel` there means not meeting: a condition, not an equation.
+     - **The disk's tools** (`planes/hyperbolic/tools.ts`): line, circle, bisector, perpendicular,
+       rays at an angle, and the angle's bisector. Each is worked out with its point at the centre and
+       carried back by a motion. There is no parallel ruler and no Thales circle.
+     - **Arcs in the substrate,** and curves clipped to a rim (`clipToRim`). In the planner, a domain
+       with a rim bounds sliders along arcs, reads orders along them, keeps meeting points and free
+       points inside, and holds a dragged point just within.
+     - **Sampling inside the rim,** with the solver's energies over the disk's measures (numerical
+       gradients, the gauge by the disk's motions, every point confined), and its pens.
+     - **Every neutral word draws in the disk,** all 23 of them, inside the rim with every fact
+       holding (`tests/hyperbolic.test.ts`). The Euclidean bench is unchanged.
    - Still to do:
-     - tools: line, circle, bisector, rays and perpendicular, as curves of the substrate, with arcs
-       kept inside the rim;
-     - sliders along arcs, and orders along them;
-     - sampling at every scale, so that large figures test what small ones hide;
-     - the solver's energies and starts inside the disk;
-     - pens, and the scene drawing arcs and the rim;
+     - the scene drawing arcs and the rim, and the view fitting the disk;
      - existence only as far as the disk needs, since perpendicular bisectors can fail to meet there.
 
    *Done when* the neutral modules' figures draw in the disk.
