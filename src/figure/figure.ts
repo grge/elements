@@ -15,8 +15,8 @@ import { analyseStructure } from '../logic/structure'
 import { factKey, type DrawableFact, type Extraction } from './extraction'
 import { DEPICTION, depictionOf, type Pen } from './depiction'
 import { UnionFind, mergeLines, segmentKey } from './classes'
-import { circumcircle } from '../planes/substrate'
-import type { Point } from '../planes/plane'
+import type { Plane, Point } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
 import { equalities, markClasses, provenMarks, type MarkClass } from './marks'
 
 /** Every element says which facts made it, by key (extraction.ts `factKey`). */
@@ -150,20 +150,15 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
 }
 
 /**
- * A circle of the figure at given positions: its centre and radius. About a centre, the mean distance
- * of its points; through its points alone, the circle through three of them not on one line. Null if
- * there is none.
+ * A circle of the figure at given positions, as the plane's pens draw it: about a centre, as far out
+ * as its points are on average; through its points alone, the circle through three of them not on one
+ * line. Null if there is none.
  */
-export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>): { c: Point; r: number } | null {
+export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): { c: Point; r: number } | null {
   const pts = circle.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
   if (circle.center !== null) {
     const c = coords.get(circle.center)
-    if (!c || !pts.length) return null
-    return { c, r: pts.reduce((sum, p) => sum + Math.hypot(p[0] - c[0], p[1] - c[1]), 0) / pts.length }
+    return c ? plane.pens.circle(c, pts) : null
   }
-  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) for (let k = j + 1; k < pts.length; k++) {
-    const found = circumcircle(pts[i], pts[j], pts[k])
-    if (found) return found
-  }
-  return null
+  return plane.pens.circleThrough(pts)
 }

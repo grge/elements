@@ -1,12 +1,13 @@
 /**
  * The Euclidean plane: its measures, its ruler and compass, where its points are and how to sample them,
- * the solver's energies, and its one model, itself.
+ * the solver's energies, its pens, and its one model, itself.
  */
 
 import type { Domain, Plane, Point } from '../plane'
 import { measures } from './measure'
 import { tools } from './tools'
 import { energies } from './energy'
+import { pens } from './pens'
 
 const domain: Domain = {
   // A free point: uniformly in the unit disk about the origin (the figure's scale is set by its first points).
@@ -39,4 +40,4 @@ const domain: Domain = {
   },
 }
 
-export const euclidean: Plane = { id: 'euclidean', measures, tools, domain, energies, models: [{ id: 'euclidean' }] }
+export const euclidean: Plane = { id: 'euclidean', measures, tools, domain, energies, pens, models: [{ id: 'euclidean' }] }

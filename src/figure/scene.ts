@@ -2,6 +2,11 @@
  * A figure in screen coordinates: what both the interactive diagram and the contents thumbnails draw.
  * Every element keeps the facts that made it (figure.ts), so the source can bring forward what a
  * fact draws, and the figure can say where an element came from.
+ *
+ * What a line, a finite line, a circle or an angle's arm is, through its points, the plane's pens say
+ * (planes/plane.ts, `Pens`), as curves and arcs of the substrate; this renders them. The Euclidean
+ * plane's are straight lines and the canvas's circles. Curved lines and finite lines (the disk's) are
+ * rendered from phase 2.1, which brings the first plane that has them: until then they are left out.
  */
 
 import { circleAt, type Figure } from './figure'
@@ -11,6 +16,9 @@ import { DEPICTION } from './depiction'
 import type { MarkSource } from './marks'
 import type { RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
+import type { Plane } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
+import { startDirection } from '../planes/substrate'
 
 type Point = [number, number]
 
@@ -81,6 +89,7 @@ export function buildScene(
   height: number,
   tick = 7,
   helpers: readonly Helper[] = [],
+  plane: Plane = DEFAULT_PLANE,
 ): Scene {
   const tx = (x: number) => t.offsetX + (x - t.minX) * t.scale
   const ty = (y: number) => t.offsetY + (y - t.minY) * t.scale
@@ -102,12 +111,14 @@ export function buildScene(
   const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
   const lines: number[][] = []
   for (const line of figure.lines) {
-    const pts = line.points.map(at).filter((p): p is Point => !!p)
+    const pts = line.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
     if (pts.length < 2) continue
-    const [[ax, ay], [bx, by]] = pts
-    const len = Math.hypot(bx - ax, by - ay)
+    const curve = plane.pens.line(pts[0], pts[1])
+    if (!curve || curve.kind !== 'line') continue
+    const [ax, ay] = [tx(curve.p[0]), ty(curve.p[1])], [dx, dy] = [curve.d[0] * t.scale, curve.d[1] * t.scale]
+    const len = Math.hypot(dx, dy)
     if (len < 1e-9) continue
-    const [ux, uy] = [(bx - ax) / len, (by - ay) / len]
+    const [ux, uy] = [dx / len, dy / len]
     lines.push([ax - ux * reach, ay - uy * reach, ax + ux * reach, ay + uy * reach, level(line.depth) + (line.faint ? FAINT : 0)])
     meta.lines.push(line.facts)
     meta.keys.lines.push(`line ${line.points.join(' ')}`)
@@ -115,7 +126,7 @@ export function buildScene(
 
   const circles: number[][] = []
   for (const circle of figure.circles) {
-    const at = circleAt(circle, coords)
+    const at = circleAt(circle, coords, plane)
     if (!at) continue
     const [c, r] = [at.c, at.r]
     circles.push([tx(c[0]), ty(c[1]), r * t.scale, level(circle.depth)])
@@ -152,6 +163,9 @@ export function buildScene(
     }
     const [p, q] = [at(a), at(b)]
     if (!p || !q || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return null
+    // The plane's finite line between them: straight here, as its ends on screen are.
+    const [wa, wb] = [coords.get(a), coords.get(b)]
+    if (wa && wb && plane.pens.segment(wa, wb)?.curve.kind !== 'line') return null
     segments.push([p[0], p[1], q[0], q[1], lv])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
     meta.keys.segments.push(`segment ${k}`)
@@ -161,6 +175,18 @@ export function buildScene(
   for (const s of figure.strokes) addSegment(s.ends[0], s.ends[1], level(s.depth), s.facts)
 
   const arcs: Scene['arcs'] = []
+  /**
+   * The direction (on screen) an angle's arm sets out in from its vertex: along the plane's finite line
+   * from the vertex to the arm's point, or straight to it on screen for an arm continued past the
+   * vertex on screen only.
+   */
+  const armDirection = (vertex: string, end: string, e: Point, v: Point): number => {
+    const [wv, we] = [coords.get(vertex), coords.get(end)]
+    const arm = wv && we && !virtual.has(end) ? plane.pens.segment(wv, we) : null
+    if (!arm) return Math.atan2(e[1] - v[1], e[0] - v[0])
+    const [dx, dy] = startDirection(arm)
+    return Math.atan2(dy * t.scale, dx * t.scale)
+  }
   /** Arcs at b in angle a-b-c, n concentric ones; or a right angle's square. */
   // Directions (screen angles) taken at each point by what is drawn there, for placing its label.
   const taken = new Map<string, number[]>()
@@ -171,7 +197,7 @@ export function buildScene(
     // An arm continued past the vertex only on screen is drawn after the arcs, just far enough to meet them.
     if (!virtual.has(na)) addSegment(nb, na, lv, facts)
     if (!virtual.has(nc)) addSegment(nb, nc, lv, facts)
-    const [ua, uc] = [Math.atan2(a[1] - b[1], a[0] - b[0]), Math.atan2(c[1] - b[1], c[0] - b[0])]
+    const [ua, uc] = [armDirection(nb, na, a, b), armDirection(nb, nc, c, b)]
     const reachA = Math.hypot(a[0] - b[0], a[1] - b[1]), reachC = Math.hypot(c[0] - b[0], c[1] - b[1])
     // A mark in the angle claims the direction it points into: a label there would cover it.
     let half = uc - ua

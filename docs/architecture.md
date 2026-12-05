@@ -37,9 +37,9 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/logic/names.ts`, `rules.ts` | Fresh names for auxiliary objects; rule printing, fingerprints, a small cache |
 | `src/figure/words.ts` | The word table: what each word means, over a plane's measures, and what the planner reads of it |
 | `src/figure/depiction.ts` | How each word the figure draws as itself is drawn, and marked |
-| `src/planes/plane.ts` | What a plane supplies: measures, tools (the loci its ruler and compass give, and the `Locus` kinds), domain, the solver's energies, models |
-| `src/planes/substrate.ts` | The canvas's curves (generalised circles): where they meet, how far a point is from one, where it sits along one |
-| `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `index.ts` (its domain, and the plane) |
+| `src/planes/plane.ts` | What a plane supplies: measures, tools (the loci its ruler and compass give, and the `Locus` kinds), domain, the solver's energies, pens (the line, finite line and circles the figure draws through points), models |
+| `src/planes/substrate.ts` | The canvas's curves (generalised circles) and arcs of them: where they meet, how far a point is from one, where it sits along one, which way an arc sets out |
+| `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `pens.ts` (straight lines, the canvas's circles), `index.ts` (its domain, and the plane) |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
 | `src/figure/figure.ts` | What the figure draws through the points: lines, circles, and its marks |

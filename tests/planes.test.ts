@@ -16,7 +16,7 @@ import { DEPICTION } from '../src/figure/depiction'
 import { solve } from '../src/figure/solver'
 import { DEFAULT_PLANE, PLANES } from '../src/planes'
 import type { Plane, Point } from '../src/planes/plane'
-import { intersect, offCurve, paramOf, pointAt, type Curve } from '../src/planes/substrate'
+import { intersect, offCurve, paramOf, pointAt, startDirection, type Curve } from '../src/planes/substrate'
 import { libraryRules } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
@@ -88,6 +88,38 @@ describe('a plane', () => {
   it('samples where its points can be: a realised figure is drawn in it', () => {
     const cp = plan(buildModel(factsOf('eq-triangle a b c')))
     expect(realise(cp).valid).toBe(true)
+  })
+})
+
+describe('a plane\'s pens', () => {
+  const { pens } = DEFAULT_PLANE
+
+  it('draw the Euclidean plane\'s lines and finite lines straight, through their points', () => {
+    const line = pens.line([0, 0], [2, 1])!
+    expect(line.kind).toBe('line')
+    for (const p of [[0, 0], [2, 1], [4, 2]] as Point[]) expect(offCurve(p, line)).toBeLessThan(1e-12)
+    const seg = pens.segment([1, 1], [4, 5])!
+    expect(seg.curve.kind).toBe('line')
+    expect([seg.from, seg.to]).toEqual([[1, 1], [4, 5]])
+    expect(startDirection(seg)).toEqual([3, 4])
+    expect(pens.line([1, 1], [1, 1])).toBeNull()
+    expect(pens.segment([1, 1], [1, 1])).toBeNull()
+  })
+
+  it('draw a circle about its centre as far out as its points are on average, or through three of its points', () => {
+    expect(pens.circle([0, 0], [[3, 4], [0, 5]])).toEqual({ kind: 'circle', c: [0, 0], r: 5 })
+    expect(pens.circle([0, 0], [])).toBeNull()
+    const c = pens.circleThrough([[1, 0], [-1, 0], [0, 1]])!
+    expect(c.c[0]).toBeCloseTo(0, 12); expect(c.c[1]).toBeCloseTo(0, 12); expect(c.r).toBeCloseTo(1, 12)
+    // The first three on one line make none; a fourth off it does.
+    expect(pens.circleThrough([[0, 0], [1, 0], [2, 0]])).toBeNull()
+    expect(pens.circleThrough([[0, 0], [1, 0], [2, 0], [1, 1]])).not.toBeNull()
+  })
+
+  it('set a circular arc out along its tangent, the way it runs', () => {
+    const curve: Curve = { kind: 'circle', c: [0, 0], r: 1 }
+    expect(startDirection({ curve, from: [1, 0], to: [0, 1] })).toEqual([-0, 1])
+    expect(startDirection({ curve, from: [1, 0], to: [0, -1], clockwise: true })).toEqual([0, -1])
   })
 })
 

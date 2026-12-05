@@ -11,11 +11,14 @@
  *   domain    where points can be, and how to sample them;
  *   energies  for the numeric solver, the structures of a figure (points on a line, equal lengths,
  *             orders, points kept apart) as energies over the planning model's coordinates;
+ *   pens      what the figure draws through its points, as curves and arcs of the substrate: the line
+ *             through two points, the finite line between them, a circle about a centre, the circle
+ *             through three points;
  *   models    ways onto the canvas; the first one plans. One each for now (phase 2 brings the second).
  * Motions (a plane's group, to move a figure without changing it) come with the disk (phase 2).
  */
 
-import type { Curve } from './substrate'
+import type { Arc, Curve } from './substrate'
 
 
 /** A point of the planning model: for now, of the Euclidean plane as itself. */
@@ -142,6 +145,21 @@ export interface Energies {
   separation(x: Coords, g: Coords, tied: ReadonlySet<string>, minSep: number): number
 }
 
+/**
+ * What the figure draws through its points (figure.ts, scene.ts), in the planning model: each null
+ * when the points make none (two points one, three on one line).
+ */
+export interface Pens {
+  /** The whole line through a and b. */
+  line(a: Point, b: Point): Curve | null
+  /** The finite line from a to b. */
+  segment(a: Point, b: Point): Arc | null
+  /** The circle about a centre through points meant to be on it: as far out as they are on average. */
+  circle(center: Point, through: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
+  /** The circle through points, its centre none of them: through the first three that make one. */
+  circleThrough(points: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
+}
+
 /** A way onto the canvas. */
 export interface Model {
   id: string
@@ -153,5 +171,6 @@ export interface Plane {
   tools: Tools
   domain: Domain
   energies: Energies
+  pens: Pens
   models: Model[]
 }

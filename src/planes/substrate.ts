@@ -14,6 +14,20 @@ import type { Point } from './plane'
 /** A line, or with `ray` the half of it from p in the direction d; or a circle. */
 export type Curve = { kind: 'line'; p: Point; d: Point; ray?: boolean } | { kind: 'circle'; c: Point; r: number }
 
+/**
+ * A piece of a curve between two of its points: a plane's finite line (a straight segment in the
+ * Euclidean plane, a circular arc in the disk). On a circle it runs anticlockwise from `from` to `to`
+ * unless `clockwise`.
+ */
+export interface Arc { curve: Curve; from: Point; to: Point; clockwise?: boolean }
+
+/** The direction an arc sets out in from its start: along a straight one, along the tangent of a circular one. */
+export function startDirection(arc: Arc): Point {
+  if (arc.curve.kind === 'line') return [arc.to[0] - arc.from[0], arc.to[1] - arc.from[1]]
+  const { c } = arc.curve, r: Point = [arc.from[0] - c[0], arc.from[1] - c[1]]
+  return arc.clockwise ? [r[1], -r[0]] : [-r[1], r[0]]
+}
+
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1]
 const cross = (a: Point, b: Point) => a[0] * b[1] - a[1] * b[0]

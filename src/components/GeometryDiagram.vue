@@ -386,7 +386,7 @@ const scene = computed(() => {
   } else {
     try { helpers = helpersFor(witness.coords) } catch { /* a step whose points are missing: draw without */ }
   }
-  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers)
+  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane)
   const points = base.points.map(p => {
     const kind = kindOf(p.name)
     return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: `${displayName(p.name)}: ${TITLES[kind]}` }

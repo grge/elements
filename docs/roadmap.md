@@ -74,11 +74,18 @@ the test of each step.
      - The evidence's margins (`distinct`, `triangle` by name) move with it to `standing/` in step 5.
 
    The suite (1052, and the 12 new tests) and the bench are unchanged.
-4. **Pens over figure objects** (medium).
-   - Lines, segments, circles and angles are asked of the plane and drawn as arcs of the substrate.
-   - `scene.ts` renders arcs.
+4. **Pens over figure objects**: done (December 2026).
+   - **A plane's pens** (`planes/plane.ts`, `Pens`) say what the figure draws through its points, as
+     curves and arcs of the substrate (`Arc`): the line through two points, the finite line between
+     them, a circle about a centre, and the circle through three points. The Euclidean plane's are in
+     `planes/euclidean/pens.ts`.
+   - **`figure.ts` and `scene.ts` ask the pens** for the figure's circles, lines and finite lines, and
+     the directions an angle's arms set out in. A plan's plane reaches the diagram's scene.
+   - **Curved lines and finite lines** (the disk's) are rendered from phase 2.1, which brings the
+     first plane that has them. Until then the scene leaves them out, and says so.
 
-   *Done when* every module draws as before, through the new pens.
+   Every defined word's page draws as before: its scene is the same to a millionth of a millionth
+   of a pixel. The suite passes (1067, with the planes tests).
 5. **Satisfaction and reach** (small).
    - Every axiom is sampled in every plane. With one plane, that is a soundness test of the library.
    - Every ✓ keeps the modules its proof used.
