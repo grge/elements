@@ -135,6 +135,8 @@ docs/           documentation
 - [Architecture](docs/architecture.md): how checking and drawing work, and why.
 - [Design](docs/design.md): the visual design, what is built and what is planned.
 - [Roadmap](docs/roadmap.md): what comes next, in order, then everything else that is open.
+- [Map](docs/map.md): the target (December 2026): modules, theories, planes and models, how they
+  meet, and the code layout the roadmap moves toward.
 - [Review notes](docs/review-notes.md): what writing the book has shown about the engine, with the
   measurements of the November 2026 review (`npx vite-node scripts/bench.ts` reproduces them).
 - [Engine](docs/engine.md): a design proposal (November 2026). It covers proofs the engine finds,

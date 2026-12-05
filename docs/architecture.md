@@ -2,7 +2,8 @@
 
 How elements turns Horn clauses into checked lemmas and draggable ruler-and-compass figures, and why
 it is built this way. For the language itself see [language.md](language.md); for the visual design
-see [design.md](design.md). For what it is for and where it is going, see the [README](../README.md) and the [roadmap](roadmap.md).
+see [design.md](design.md). For what it is for and where it is going, see the [README](../README.md) and the [roadmap](roadmap.md);
+the target layout, which the roadmap's first phase moves to, is in [map.md](map.md).
 
 ```
  the book (src/language/book/*.geo, in the order of contents.json) · user clauses · the text on the page

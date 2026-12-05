@@ -3,86 +3,171 @@
 What to work on, decided by what elements is for and the principles in the [README](../README.md).
 *Next* is the plan, in order; *Later* is what comes after it; the rest is everything else that is
 open, by area. The evidence behind the plan is in [review-notes.md](review-notes.md); how things work now is in
-[architecture.md](architecture.md). Done items leave this page (git history, design.md and book.md
+[architecture.md](architecture.md), and the target they move toward in [map.md](map.md). Done items leave this page (git history, design.md and book.md
 keep what was built and why).
 
 ## Next
 
-Two phases, in order (decided November 2026). The book as a probe is over: chapters 1–7 have first
-drafts, and the engine path (engine.md and its review) has landed: the matching core, provenance,
-replay, the cache and written proofs. What was built, and why, is in architecture.md, book.md,
-engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.md](consolidation.md).
+Five phases, in order (December 2026, George). The target is [map.md](map.md): words, modules and
+theories on one side; planes, models and views on the other; one library of modules read in a
+chosen plane, with no books. Each phase moves the code toward it.
 
-1. **Foundations.** The book's axioms made sound enough to share with another geometry, and a second
-   geometry to prove it. The analysis is in [foundations.md](foundations.md): where the axioms live,
-   which geometries could share them, and System E mapped onto elements. Done there: the inventory
-   of the book's workarounds for sides, and the first side words in the book (`same-side`,
-   `opposite`, `inside`). In order:
-   1. **Modules and strata** (foundations.md, *Modules and strata: the design*). A module is a file.
-      A word belongs to the file holding its own rules, and the order comes from which modules use
-      which. A book is a set of modules. Search runs in strata, the modules a search's words need
-      first, then the rest: scheduling, not meaning. The book declares its groups; no axiom is
-      special in the code (November 2026, George). Not chapter scoping: modules are included and
-      left out explicitly.
+The foundations work before this is done and recorded in [foundations.md](foundations.md):
+- modules and strata;
+- the module as the unit of content;
+- Pasch and the side words;
+- checking by module.
 
-      Done: the module analysis (`src/kb/modules.ts`) and strata in the engine, goal first (the same
-      75 lemmas with a third less work; architecture.md, *Searches run in strata*); and the book as
-      eighteen pages, each a module, listed in `book/contents.json` (foundations.md, *Pages as
-      modules: the move*). I.28 is now neutral. Every page opens as written, its figure following the
-      clause being read; word pages stay alongside while the final navigation is undecided. Rules into
-      theory modules is done too: every axiom is on its theory's page (the page of the latest word it
-      mentions; the parallel postulate's two, which extend `parallel`, excepted), and a test keeps it
-      so. Lemmas stay where they read best (I.5 beside side-angle-side), since lemmas make no module.
-      Still open from the engine side: a budget policy per level, and per-level diagnostics.
-   2. **The order module grows:** Pasch's other half, `inside`/`outside` for circles, negations as
-      paired words, contrapositives written by hand, then the rest of the six workarounds and the
-      blocked list. Done: Pasch's pieces and the rest of E's side axioms, as a page owning no words
-      (`pasch`), with a search level of its own between the lemma's theories and the rest; and the
-      parallelogram said with sides, its diagonals' crossing a hypothesis Pasch places. Then the
-      rectangle lost its helper points x and n, and the windmill its crossings x and y, said as
-      `inside` (foundations.md, *The order module grows: Pasch*). The blocked list and the theorems
-      taken as axioms turn out to need case splits, sizes or existence, not more sides: a decision
-      before going further (same section), and the order module stops here for now (December 2026,
-      George). Checking by module is done: books are lists of pages in `contents.json`, the neutral
-      book proves its own 41 lemmas, and `scripts/books.ts` says which ✓ need what a book leaves out
-      (foundations.md, *Checking by module*).
-   3. **The hyperbolic plane** in the Poincaré disk. What a geometry supplies (points and how to sample
-      them, each word's measure, loci and where they meet, drawing) is separated from what stays
-      shared. Then:
-      - figures drawn in the disk;
-      - a small constructions page;
-      - the neutral chapters checked in both models.
+The order module stops at the blocked list. That list needs case splits, sizes or existence, not
+more sides (*Later*).
 
-      Existence (the continuity rules, System E's intersection axioms) only as far as the disk needs,
-      since perpendicular bisectors can fail to meet there. With it, the list of geometries the
-      interface could carry, and those it could not (foundations.md).
-2. **The reorganisation** (the consolidation). First, the map of theories, geometries, models,
-   charts and books, and how each maps to the code, worked out in its most natural form, even at the
-   cost of significant refactoring (foundations.md, *The map*; George, December 2026). The
-   reorganisation and the interface redesign build on it. Multiple models of one geometry are
-   wanted (the disk and the half-plane for hyperbolic geometry). Then the book reorganised as a
-   whole, worked from the ledger:
-   - names, and where each thing lives;
-   - which words are of the plane and which are defined;
-   - which rules are axioms and which theorems;
-   - which construction words are descriptions and which are problems;
-   - pages sharing content by reference, the chapters' half of modules (the rules' half is in
-     *Foundations*);
-   - how a proved lemma becomes a tool ([tools.md](tools.md), option B), which is how the axioms that
-     are Euclid's theorems would be demoted;
-   - what a reader sees of a proof.
+### 1. The map in the code
 
-   Two things make it safe. The tests: every book lemma must stay ✓, and *Beyond the book* is a
-   regression set. And the index and graph views, which show the vocabulary and what rests on what.
+A refactor. Every verdict, figure and bench count stays the same, and the suite and the bench are
+the test of each step.
+
+1. **Names and the library** (small).
+   - The directories are renamed to the target layout (map.md, *The code*).
+   - `contents.json` becomes `library/contents.json` and lists the modules in order.
+   - A test holds the order to uses.
+   - No book type. The neutral list stays as the one named theory until phase 2 works it out.
+
+   *Done when* the app, tests, bench and scripts read the library through one loader, under the new
+   names.
+2. **The word table and depiction** (medium).
+   - `relations.ts` splits three ways: meaning written over measures, the loci each fact gives, and
+     depiction.
+   - `circle` and `right` stay in depiction only.
+   - Flips and reversals are read from the engine's recognised structure where it proves them.
+
+   *Done when* no word's meaning holds a formula, and every figure test passes unchanged.
+3. **The plane interface, with the Euclidean plane behind it** (large).
+   - The interface covers measures, domain and sampling, tools (today's `curvesOf`) and motions,
+     with the Euclidean plane as its own one model.
+   - The substrate: generalised circles, arcs, intersections and Möbius maps.
+   - `lociFor` and `countEquations` stop naming words.
+   - Most of the work is in `construction.ts`.
+
+   *Done when* the planner and the solver name no word and no formula, and the bench is unchanged.
+4. **Pens over figure objects** (medium).
+   - Lines, segments, circles and angles are asked of the plane and drawn as arcs of the substrate.
+   - `scene.ts` renders arcs.
+
+   *Done when* every module draws as before, through the new pens.
+5. **Satisfaction and reach** (small).
+   - Every axiom is sampled in every plane. With one plane, that is a soundness test of the library.
+   - Every ✓ keeps the modules its proof used.
+   - `scripts/standing.ts`, replacing `scripts/books.ts`, reports both.
+
+   *Done when* the Euclidean column of the matrix is pinned in a test and every axiom holds in it.
+
+### 2. The hyperbolic plane
+
+The second plane, and the test of the map.
+
+1. **The hyperbolic plane in the disk** (medium).
+   - Measures: distance, angle at a vertex by tangents, side, between, and area as defect.
+   - Tools: line, circle, bisector, rays and perpendicular.
+   - Sampling at every scale, so that large figures test what small ones hide.
+   - The disk's Möbius motions.
+   - `parallel` as a condition.
+   - Existence only as far as the disk needs, since perpendicular bisectors can fail to meet there.
+
+   *Done when* the neutral modules' figures draw in the disk.
+2. **The matrix in two planes** (small).
+   - The neutral modules hold. Playfair fails, with its figure.
+   - Area divides into a neutral and a Euclidean part.
+   - The theory common to both planes is worked out and tested equal to today's neutral list, which
+     then goes.
+
+   *Done when* the hyperbolic column is pinned beside the Euclidean one.
+3. **The hyperbolic module** (small). No rectangles, and similar triangles are congruent. Both are
+   Horn clauses, and both fail in the Euclidean plane.
+
+   *Done when* the matrix shows the module holding in the disk only.
+4. **Standing in two planes** (small).
+   - The neutral modules' 41 lemmas are checked in both planes.
+   - The 20 lemmas that need more are sorted into two kinds: neutral theorems still without a
+     neutral proof, and Euclidean ones, with their counterexamples.
+
+   *Done when* the sorting is recorded in foundations.md and its neutral theorems are listed as work.
+5. **The half-plane, a second model** (small). The Cayley transform, with recentring by motions as a
+   view.
+
+   *Done when* any disk figure can be shown in the half-plane and dragged there.
+6. **A plain plane switch** (small). Enough to read a module in either plane and see the marks
+   re-read. This is not the redesign.
+
+   *Done when* every neutral module can be read in both planes.
+
+### 3. The affine plane
+
+Medium. The Euclidean plane without distance or angle:
+- words with no meaning there, said so on the module;
+- the parallel ruler as a tool;
+- ordered affine modules, written so that parallelograms and midpoints no longer lean on length.
+
+What it splits feeds the reorganisation. The sphere could follow, with separation in place of
+order, if wanted then.
+
+### 4. The reorganisation
+
+The ledger ([consolidation.md](consolidation.md)) is worked through with the matrix and every
+lemma's standing in hand:
+- modules split where planes disagree, until no cell of the matrix is half true;
+- the library's order, curated so that what holds in more planes comes first, branching at the
+  parallel postulate;
+- names, and where each thing lives; the words `circle` and `cyclic`, `right`, `supp` and
+  `eq-spread`;
+- which words are primitive and which defined;
+- which rules are axioms and which theorems, with proved lemmas adopted as tools
+  ([tools.md](tools.md), option B), which is how the axioms that are Euclid's theorems would be
+  demoted;
+- which construction words are descriptions and which are problems;
+- what a reader sees of a proof.
+
+Two things make it safe:
+- The tests: every lemma must stay ✓, and *Beyond the book* is a regression set.
+- The index and graph views, which show the vocabulary and what rests on what.
+
+### 5. The interface redesign
+
+Built on the map:
+- the library read in a plane, with each module's state, and the order folding away what fails;
+- plane and model as views;
+- verdicts per plane, with their counterexamples;
+- plane pages and the atlas;
+- word pages across planes;
+- plates;
+- givens the reader chooses.
+
+How these concepts sit together on the screen is decided here (map.md, *What the interface must
+offer*).
 
 ## Later
 
-After the reorganisation, in no order:
-- **Inequalities**, the second foundational gap: no `<` in the book; I.6, I.7, I.18–20, the triangle
-  inequality (foundations.md, *What it teaches*, 6).
+After the five phases, in no order:
+- **Existence**: construction steps that become rules. It would prove angle-side-angle, and let the
+  hyperbolic plane's two parallels through a point be said directly.
+- **Further planes**:
+  - the sphere and the elliptic plane, with separation;
+  - the inversive plane, with ∞ and `cyclic` as a primitive;
+  - the projective plane, with lines as objects;
+  - finite planes, checked by enumeration (map.md, *The planes one by one*).
+- **Conic pens**: for Klein's disk, the globe and conics generally (below).
+- **Motions as objects, and ideal points**: the modular group in the half-plane.
+- **The algebraic lens**: measures read as polynomials.
+- **Inequalities**, the second foundational gap: no `<` in the book. They would serve:
+  - I.6, I.7 and I.16–25, with the triangle inequality (foundations.md, *What it teaches*, 6);
+  - I.39–40 and the windmill's acute angle, from the blocked list;
+  - angle sums: below two right angles in the disk, above them on the sphere.
 - **Cases**: proof by cases, which Horn clauses cannot do (*Open questions*, cases; foundations.md,
-  *Not sides*). Waiting on it: chapter 1's circumcentre (x between c and d, or beyond d), the shear and
-  the median, Pasch's "one side, the other or the line", and the case splits of E's proofs.
+  *Not sides*). Waiting on it:
+  - side-side-side and III.20, from the blocked list;
+  - chapter 1's circumcentre (x between c and d, or beyond d);
+  - the shear and the median;
+  - Pasch's "one side, the other or the line";
+  - the case splits of E's proofs.
 - **The quarter and Apollonius' median law**, quadrance's laws with coefficients, which one additive
   word cannot express. They would prove III.14 with the halves derived. Wanted: a way the engine could
   discover them from rules, not a declared linear form. The same question as Ceva and Menelaus: a
@@ -157,8 +242,9 @@ cannot be written honestly without them, and designed as a whole.
   existentials in heads, as provers such as ArgoCLP use), at the price of a lemma's meaning no longer
   being one least model. The one fork that changes what a lemma means.
 - **Sides of a line.** The figure knows which side a point is on; the logic does not, so every proof
-  across a line was told by a crossing point in its hypotheses. Now *Next*, 1: the inventory, System E
-  and the first words (`same-side`, `opposite`, `inside`) are in foundations.md. Options as first weighed:
+  across a line was told by a crossing point in its hypotheses. Done as far as sides go: the
+  inventory, System E, the side words (`same-side`, `opposite`, `inside`) and Pasch are in
+  foundations.md, and what is left needs cases, sizes or existence (*Later*). Options as first weighed:
   - `same-side` and `opposite-side` with their own axioms, as `between` has, following the
     diagrammatic consequences of Avigad, Dean and Mumma's system E (2009). Tarski defines the same two
     relations by exactly our crossing. Much is Horn; Pasch and "one side, the other or the line" need
@@ -341,8 +427,8 @@ layers, the boffin panel and an entry page.
 
 ## Code structure
 
-The layering (language → kb → geometry → composables → views) holds up. Worth doing when the code next
-changes nearby:
+The layering (language → kb → geometry → composables → views) holds up. The target layout is in
+[map.md](map.md), *The code*, and phase 1 moves to it. Worth doing when the code next changes nearby:
 
 - **`PageView.vue` holds the whole page** (themes, layout, contents, the steps in words). Split it when
   the page is reshaped, not before.
