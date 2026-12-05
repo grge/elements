@@ -30,11 +30,16 @@ import { modulesOf } from '../logic/saturate'
 import { libraryLemmas } from '../language/libraryLemmas'
 import { checkConstruction } from '../figure/constructionStep'
 import { numericEvidence, type Evidence } from './evidence'
+import { DEFAULT_PLANE, PLANES } from '../planes'
 import { verdict, writtenVerdicts, type Verdict } from './verdict'
 
 export interface PageCheckRequest {
   text: string
   rules: readonly Rule[]
+  /** The plane the page is read in: its lemmas' evidence is sampled there (the Euclidean, if none). */
+  plane?: string
+  /** Whether the page's own rules are assumed (not those of a module its plane's theory leaves out). */
+  ownRules?: boolean
 }
 
 /** A verdict for one line of the page (0-based), or for a lemma spanning lines up to `endLine`. */
@@ -75,8 +80,9 @@ libraryLemmas.forEach((l, i) => { if (!bookPlace.has(lemmaKey(l))) bookPlace.set
 /** Check every `?` line of the page, calling `emit` with each verdict as it is decided. */
 export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (mark: PageMark) => void): void {
   const { text, rules } = request
+  const plane = PLANES[request.plane ?? ''] ?? DEFAULT_PLANE
   const parsed = parseSource(text)
-  const runtime = buildRuntimeState(new KnowledgeBase([...rules]), parsed)
+  const runtime = buildRuntimeState(new KnowledgeBase([...rules]), request.ownRules === false ? parsed.filter(i => i.kind !== 'rule') : parsed)
   const present = new Set(rules.flatMap(r => r.module ? [r.module] : []))
   let analysis: ReturnType<typeof modulesOf> | undefined
   const reachOf = (proof: Proof) => [...proofModules(proof, analysis ??= modulesOf(runtime.kb))]
@@ -102,7 +108,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
       const lemma = item.lemma
       const kb = runtime.kb
       let ev: Evidence | null = null
-      try { ev = numericEvidence(lemma, kb) } catch { ev = null }
+      try { ev = numericEvidence(lemma, kb, undefined, plane) } catch { ev = null }
 
       let v: Verdict, proof: Proof | undefined
       if (lemma.steps) {
@@ -119,7 +125,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
           lemmas: citableFor(lemma),
           consistent: () => {
             if (!built.length) return !!ev?.witness
-            try { return !!numericEvidence({ head: lemma.head, hypotheses: [...lemma.hypotheses, ...built] }, kb).witness } catch { return false }
+            try { return !!numericEvidence({ head: lemma.head, hypotheses: [...lemma.hypotheses, ...built] }, kb, undefined, plane).witness } catch { return false }
           },
         })
         const vs = writtenVerdicts(written, ev)

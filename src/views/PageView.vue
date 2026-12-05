@@ -188,7 +188,8 @@
 
 <script setup lang="ts">
 import { choose, settings, SETTING_CHOICES } from '../composables/useSettings'
-import { within } from '../standing/theory'
+import { SATISFACTION, within } from '../standing/theory'
+import { order } from '../language/library'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -291,7 +292,16 @@ onBeforeUnmount(() => {
 
 // ── source, verification, contents ──
 
-const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value)
+/**
+ * The library module the page shows, when the plane's theory leaves it out (the parallel postulate's,
+ * read in the disk): its own rules are not assumed there, and the page says so.
+ */
+const moduleOutside = computed(() => {
+  const ns = ws.selectedNamespace.value, th = ws.theory.value
+  return ws.mode.value !== 'scratchpad' && ns && ns !== 'user' && th !== null && order.includes(ns) && !th.has(ns) ? ns : null
+})
+const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value,
+  () => ({ plane: ws.plane.value.id, ownRules: !moduleOutside.value }))
 
 // Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
 // is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if
@@ -594,7 +604,7 @@ const unreadNote = computed(() => {
  * not meet its facts (an error: the solver failed, the construction cannot be carried out from
  * here, or a fact does not hold in this drawing).
  */
-const notice = computed<{ level: 'solved' | 'error'; tag: string; text: string } | null>(() => {
+const notice = computed<{ level: 'solved' | 'error' | 'plane'; tag: string; text: string } | null>(() => {
   const sol = ws.solution.value
   if (sol) {
     const points = [...sol.points].map(displayName)
@@ -609,7 +619,18 @@ const notice = computed<{ level: 'solved' | 'error'; tag: string; text: string }
   if (!usingConstruction.value || !d) return null
   if (d.failure) return { level: 'error', tag: 'Stuck', text: `${displayName(d.failure.point)}: ${d.failure.reason}` }
   if (d.violations.length) return { level: 'error', tag: 'Not met', text: `Does not hold here: ${d.violations.map(v => v.what).join('; ')}` }
-  return null
+  return planeNotice.value
+})
+/** A page whose module does not hold in the plane it is read in, said: its axioms are not assumed, and its lemmas are read without them. */
+const planeNotice = computed<{ level: 'plane'; tag: string; text: string } | null>(() => {
+  const m = moduleOutside.value
+  if (!m) return null
+  const state = SATISFACTION[ws.plane.value.id]?.[m]
+  const why = state === 'fails' ? 'its axioms fail there'
+    : state === 'mixed' ? 'some of its axioms fail there'
+    : state === 'unread' ? 'its words have no meaning there'
+    : 'it rests on modules that do not'
+  return { level: 'plane', tag: 'Not here', text: `This page does not hold in the ${ws.plane.value.id} plane: ${why}. Its lemmas are checked without it.` }
 })
 watch(notice, async n => {
   await nextTick()
@@ -798,8 +819,8 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .notice-body { padding: 0.45rem 0.8rem; }
 .notice-star { font-family: var(--font-mono); font-weight: 400; font-size: 1.15em; line-height: 1; }
 
-.notice.solved .notice-tag { background: var(--ink); color: var(--paper); }
-.notice.solved .notice-body { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.notice.solved .notice-tag, .notice.plane .notice-tag { background: var(--ink); color: var(--paper); }
+.notice.solved .notice-body, .notice.plane .notice-body { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
 
 .notice.error { background: var(--accent); color: var(--paper); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-0.6deg); }
 .notice.error .notice-tag { font-size: 1.15rem; border-right: 3px solid var(--paper); }

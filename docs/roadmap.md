@@ -194,7 +194,14 @@ The second plane, and the test of the map.
      as a definition by satisfaction: each is an axiom, sampled. The bench is unchanged in proofs and
      work (75 proved, 11.58M), with slightly fewer derivations.
 
-5. **Standing in two planes** (small).
+5. **Standing in two planes** (small). Begun (December 2026):
+   - **A page's evidence is sampled in its plane.** In the disk, I.34 is ✗, refuted by a
+     parallelogram whose opposite sides differ.
+   - **A page's own rules are not assumed in a plane whose theory leaves its module out.** The
+     parallel postulate's page, read in the disk, no longer proves Playfair from itself.
+   - **Such a page says so** in a notice ("Not here").
+   - **An axiom being read marks its figure,** in planes that have its module.
+   - Still to come: the rest of this step, below.
    - The neutral modules' 41 lemmas are checked in both planes.
    - The 20 lemmas that need more are sorted into two kinds: neutral theorems still without a
      neutral proof, and Euclidean ones, with their counterexamples.

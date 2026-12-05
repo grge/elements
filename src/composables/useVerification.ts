@@ -9,7 +9,12 @@ type WorkerMessage =
   | { requestId: number; kind: 'error'; message: string }
 
 /** Checks the `?` lines of the text in a worker, as marks for the editor's gutter (standing/pageCheck.ts). */
-export function useVerification(text: () => string, kb: () => KnowledgeBase | null) {
+/**
+ * `reading`: the plane the page is read in (its evidence is sampled there), and whether the page's own
+ * rules may be assumed: not those of a module the plane's theory leaves out (the parallel postulate's
+ * page, read in the disk).
+ */
+export function useVerification(text: () => string, kb: () => KnowledgeBase | null, reading: () => { plane: string; ownRules: boolean } = () => ({ plane: 'euclidean', ownRules: true })) {
   const worker = new Worker(new URL('../workers/lemmaCheckWorker.ts', import.meta.url), { type: 'module' })
   const lastRequestId = ref(0)
   const verificationMarksState = ref<EditorMark[]>([])
@@ -41,7 +46,7 @@ export function useVerification(text: () => string, kb: () => KnowledgeBase | nu
       .map(x => verificationMarksState.value.find(m => m.line === x.i) ?? { line: x.i, type: 'unknown' as const, message: 'checking…' })
   }
 
-  watch([text, kb], ([textContent, currentKb]) => {
+  watch([text, kb, () => JSON.stringify(reading())], ([textContent, currentKb]) => {
     if (!textContent.trim() || !currentKb) {
       verificationMarksState.value = []
       return
@@ -61,6 +66,7 @@ export function useVerification(text: () => string, kb: () => KnowledgeBase | nu
         requestId,
         text: textContent,
         rules: currentKb.allRules() as Rule[],
+        ...reading(),
       })
     } catch {
       // The text does not parse (a line half typed): keep the marks until it does.

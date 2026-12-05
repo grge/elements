@@ -144,3 +144,31 @@ describe('an axiom on a page as written', () => {
     try { expect(area()).toBeUndefined() } finally { settings.plane = 'euclidean' }
   })
 })
+
+describe('a page read in the disk', () => {
+  /** A page checked as the worker checks it in the disk: in the disk's theory, its evidence sampled there. */
+  const inDisk = async (open: () => void) => {
+    const { settings } = await import('../src/composables/useSettings')
+    settings.plane = 'hyperbolic'
+    try {
+      open()
+      const ns = ws.selectedNamespace.value
+      const ownRules = ws.theory.value === null || ws.theory.value.has(ns)
+      const marks: PageMark[] = []
+      checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic', ownRules }, new KeptProofs(), m => marks.push(m))
+      const lines = ws.text.value.split('\n')
+      return { ownRules, at: (line: string) => marks.find(m => m.line === lines.findIndex(l => l.startsWith(line))) }
+    } finally { settings.plane = 'euclidean' }
+  }
+
+  it('does not assume the parallel postulate on its own page: Playfair is not a ✓ there', async () => {
+    const { ownRules, at } = await inDisk(() => ws.openPage('parallels'))
+    expect(ownRules).toBe(false)
+    expect(at('? collinear c d e: parallel a b c d, parallel a b c e')?.type).not.toBe('verified')
+  })
+
+  it('refutes I.34 with a figure in the disk: a parallelogram whose opposite sides differ', async () => {
+    const { at } = await inDisk(() => ws.openPredicate('parallelogram', 'parallelograms'))
+    expect(at('? eq-lines a b c d: parallelogram a b c d')?.type).toBe('false')
+  })
+})

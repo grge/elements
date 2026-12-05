@@ -11,6 +11,8 @@ interface VerifyRequest {
   requestId: number
   text: string
   rules: Rule[]
+  plane?: string
+  ownRules?: boolean
 }
 
 type VerifyResponse =
