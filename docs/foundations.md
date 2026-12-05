@@ -913,6 +913,46 @@ places m between c and d. It keeps `between a m b`: that a and b are across c-d 
 the rhombus's symmetry, not order. The vesica's lemmas take about three times the work (15k to 51k),
 the bench 10.80M against 10.46M, all 75 still proved.
 
+## Checking by module
+
+December 2026, step 7's first half, as decided in November (*Theory modules: a first split*): a book
+lists the modules it includes, and a listed module that uses an unlisted one is an error.
+
+**What was built.**
+- **Books in the contents.** `book/contents.json` has `books`, each a list of pages. The Euclidean
+  book is every page (`books.euclid`, language/book.ts). The first other book is `neutral`:
+  points-and-lines, order, pasch, length, circles, angle, angle-constructions and direction. That is
+  Euclid I.1–I.28 with order, what the hyperbolic plane shares.
+- **A book's list is checked** (`unlistedUses`, modules.ts). A listed module using one the list leaves
+  out is reported with what it misses. The test leaves length out of the neutral book and gets angle,
+  circles and angle-constructions back.
+- **`scripts/books.ts [book]`** replaces the prototype `without.ts`. It checks every lemma of the whole
+  book that the book can state, with the book's rules alone, as pages check (distinct names where the
+  plain search falls short).
+  - It reads the definitions of every construction page whose modules the book has. Definitions
+    assert nothing, so a parallelogram can be said in the neutral book, and I.34 checked there.
+  - It lists the pages the book could include: those whose modules use only the book's.
+- **Tests** (`tests/books.test.ts`): the neutral book proves its own pages; I.34 needs the postulate
+  and the perpendicular to a chord does not.
+
+**What it shows**, for the neutral book (4.3 s):
+- **Its own pages:** 41 of 41 lemmas proved with its rules alone.
+- **The rest of the book:** 25 lemmas can be said in it. 5 hold neutrally:
+  - the perpendicular from the centre to a chord's midpoint;
+  - equal chords' equal angles at the centre;
+  - the tangent from a point;
+  - the bisector's feet;
+  - the inscribed square's sides.
+
+  20 need what it leaves out: the parallels page, every parallelogram lemma, the rectangle, the
+  square, the midline, the trisection, the inscribed triangle, the chord's foot and the two tangents.
+- **"Needs more" is not "Euclidean".** It says the book has no neutral proof, not that none exists.
+  The chord's foot and the equal tangents hold in the hyperbolic plane; their proofs here go through
+  turns or the postulate. Telling those apart is what the second model is for: a lemma that needs more
+  and still holds in the disk is a neutral theorem without a neutral proof.
+- **Candidates:** parallels, turns and area use only the neutral book's modules. That is the finding of
+  November again: the uses graph does not know what is Euclidean. The list does.
+
 ## What next
 
 The plan, agreed November 2026 (*Modules and strata: the design*). Steps 1 and 2 of *Sides, step by
@@ -941,7 +981,7 @@ step* are done: the `false` option reverted, and the narrow experiment.
    - contrapositives written by hand, with their guards;
    - the rest of the six workarounds, then the blocked list (*Sides: the inventory*).
 7. **Checking by module, then the hyperbolic plane**: another set of modules, with its parallels
-   module and its figure.
+   module and its figure. Checking by module is done (*Checking by module*).
 
 Later, on the ledger:
 - continuity as rules (E's intersection axioms, so that construction checks prove existence);

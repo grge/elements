@@ -19,5 +19,17 @@
     "ratio",
     "proportion",
     "regular-figures"
-  ]
+  ],
+  "books": {
+    "neutral": [
+      "points-and-lines",
+      "order",
+      "pasch",
+      "length",
+      "circles",
+      "angle",
+      "angle-constructions",
+      "direction"
+    ]
+  }
 }

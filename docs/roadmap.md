@@ -42,8 +42,10 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       rectangle lost its helper points x and n, and the windmill its crossings x and y, said as
       `inside` (foundations.md, *The order module grows: Pasch*). The blocked list and the theorems
       taken as axioms turn out to need case splits, sizes or existence, not more sides: a decision
-      before going further (same section). Then checking by module: set aside chosen clauses and see whether a lemma still
-      follows, which keeps the reason for skipping "which ✓ need the parallel postulate".
+      before going further (same section), and the order module stops here for now (December 2026,
+      George). Checking by module is done: books are lists of pages in `contents.json`, the neutral
+      book proves its own 41 lemmas, and `scripts/books.ts` says which ✓ need what a book leaves out
+      (foundations.md, *Checking by module*).
    3. **The hyperbolic plane** in the Poincaré disk. What a geometry supplies (points and how to sample
       them, each word's measure, loci and where they meet, drawing) is separated from what stays
       shared. Then:

@@ -6,7 +6,8 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/kb/inference'
-import { analyseModules, inModule, needs, showProblem } from '../src/kb/modules'
+import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/kb/modules'
+import { books } from '../src/language/book'
 import { modulesOf, prepare, saturate, strata } from '../src/kb/saturate'
 import { checkLemma } from '../src/kb/checker'
 import { unfold } from '../src/kb/inference'
@@ -84,6 +85,14 @@ describe('the book as modules', () => {
     for (const [m, uses] of analysis.uses) {
       for (const u of uses) expect(files.indexOf(u), `${m} uses ${u}`).toBeLessThan(files.indexOf(m))
     }
+  })
+
+  it('has books that list every module their modules use', () => {
+    for (const [book, list] of Object.entries(books)) expect(unlistedUses(analysis, list), book).toEqual([])
+    // Leaving out a module others use is an error naming them, not a quiet drop.
+    const noLength = books.neutral.filter(m => m !== 'length')
+    expect(unlistedUses(analysis, noLength).map(u => u.module).sort()).toEqual(['angle', 'angle-constructions', 'circles'])
+    expect(unlistedUses(analysis, noLength).every(u => u.missing.includes('length'))).toBe(true)
   })
 
   it('keeps each axiom with its theory: on the page of the latest word it mentions, or one extending a word it mentions', () => {

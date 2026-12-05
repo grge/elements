@@ -31,6 +31,23 @@ export function bookPages(sources: Record<string, string>, list: readonly string
   })
 }
 
+/**
+ * The books: each a list of the pages (modules) it includes. The Euclidean book is every page; the
+ * others are listed in the contents' `books`. The neutral book is what holds without the parallel
+ * postulate, shared with the hyperbolic plane (foundations.md, *Checking by module*). A listed module
+ * that uses an unlisted one is an error (`unlistedUses`, kb/modules.ts), not dropped quietly.
+ */
+export const books: Record<string, readonly string[]> = { euclid: contents.pages, ...contents.books }
+
+/** A book's pages, in the contents' order. */
+export function pagesOf(pages: readonly BookPage[], book: string): BookPage[] {
+  const list = books[book]
+  if (!list) throw new Error(`no book ${book}`)
+  const missing = list.filter(id => !pages.some(p => p.id === id))
+  if (missing.length) throw new Error(`book ${book} lists ${missing.join(', ')}, which has no page`)
+  return pages.filter(p => list.includes(p.id))
+}
+
 /** The book's rules, each marked with its page's module. */
 export const rulesOf = (pages: readonly BookPage[]): Rule[] => pages.flatMap(p => inModule(parseRules(p.source), p.id))
 

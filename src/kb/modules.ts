@@ -138,6 +138,19 @@ export function needs(analysis: ModuleAnalysis, words: Iterable<string>): Set<st
   }
 }
 
+/**
+ * A book's list of modules, checked against the uses: each listed module that uses (or extends a word
+ * of) a module the list leaves out, with what it is missing. A book must list every module its modules
+ * use; nothing is dropped quietly (foundations.md, *Checking by module*).
+ */
+export function unlistedUses(analysis: ModuleAnalysis, list: readonly string[]): { module: string; missing: string[] }[] {
+  const listed = new Set(list)
+  return list.flatMap(m => {
+    const missing = [...analysis.uses.get(m) ?? []].filter(u => !listed.has(u)).sort()
+    return missing.length ? [{ module: m, missing }] : []
+  })
+}
+
 /** A problem, as a line for a report or a test. */
 export function showProblem(p: ModuleProblem): string {
   return p.kind === 'cycle' ? `a cycle among ${p.modules.join(', ')}` : `${p.word}: ${p.kind} (${p.modules.join(', ')})`
