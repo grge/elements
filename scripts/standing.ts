@@ -2,7 +2,7 @@
  * Standing (docs/map.md, *How they meet*, *A lemma's standing*): which axioms hold in each plane, and
  * on which modules each ✓ rests.
  *
- *   npx vite-node scripts/standing.ts [--recheck] [--write-reach] [theory]          default theory: neutral
+ *   npx vite-node scripts/standing.ts [--recheck] [--write] [theory]          default theory: neutral
  *
  * 1. Satisfaction: every axiom of the library sampled in every plane (standing/satisfaction.ts), each
  *    module's state there, and the axioms that do not hold (with why) listed.
@@ -14,9 +14,10 @@
  *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
  *    lemma ✓ with the whole library but not there needs what the theory leaves out.
  *
- * With `--write-reach` it writes every lemma's reach to src/library/reach.json, which the page reads to
- * tell the ✓ that hold in a plane by their proofs (standing/theory.ts); a test holds the file to the
- * library.
+ * With `--write` it writes each plane's satisfaction, module by module, to src/library/satisfaction.json
+ * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
+ * the ✓ that hold in it by their proofs (standing/theory.ts), and a test holds both to the library. The
+ * named theory is read from the satisfaction already written: after a change, write, then run again.
  *
  * It replaces scripts/theories.ts (phase 1.5).
  */
@@ -26,17 +27,18 @@ import { modulesOf, prepare } from '../src/logic/saturate'
 import { proofModules, unlistedUses } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { theoryModules, rulesOf } from '../src/language/library'
+import { rulesOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
 import { satisfaction } from '../src/standing/satisfaction'
-import { lemmaKey } from '../src/standing/theory'
+import { lemmaKey, namedTheories, theoryModules } from '../src/standing/theory'
 import { writeFileSync } from 'fs'
 import { resolve } from 'path'
 import { libraryRules as all, library } from '../tests/library'
 
 const args = process.argv.slice(2)
 const recheck = args.includes('--recheck')
-const writeReach = args.includes('--write-reach')
+const write = args.includes('--write')
+const columns: Record<string, Record<string, string>> = {}
 const reaches: Record<string, string[]> = {}
 const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
 const full = new KnowledgeBase(all)
@@ -46,6 +48,7 @@ const t0 = performance.now()
 // ── 1. Satisfaction ──
 for (const plane of Object.values(PLANES)) {
   const { axioms, modules } = satisfaction(full, plane)
+  columns[plane.id] = Object.fromEntries(modules)
   console.log(`satisfaction in the ${plane.id} plane: ${axioms.length} axioms`)
   for (const [m, s] of modules) console.log(`  ${m.padEnd(20)} ${s}`)
   for (const x of axioms) {
@@ -56,7 +59,9 @@ for (const plane of Object.values(PLANES)) {
 }
 
 // ── The theory, and the construction modules it can read ──
-const own = theoryModules(library, theory)
+const named = namedTheories(full)[theory]
+if (!named) { console.log(`no theory ${theory}`); process.exit(1) }
+const own = theoryModules(library, named)
 const list = own.map(m => m.id)
 const problems = unlistedUses(a, list)
 if (problems.length) {
@@ -115,7 +120,8 @@ for (const m of library) {
 console.log(`\n${proved} proved: ${within} by proofs within ${theory}, ${beyond} beyond it; ${notProved} not proved with the whole library`)
 if (recheck) console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
-if (writeReach) {
+if (write) {
+  writeFileSync(resolve(__dirname, '../src/library/satisfaction.json'), JSON.stringify(columns, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/reach.json'), JSON.stringify(reaches, null, 1) + '\n')
-  console.log(`wrote ${Object.keys(reaches).length} reaches to src/library/reach.json`)
+  console.log(`wrote satisfaction in ${Object.keys(columns).length} planes to src/library/satisfaction.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
 }

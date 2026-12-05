@@ -155,13 +155,26 @@ The second plane, and the test of the map.
      (`standing/theory.ts`). Step 3 measures it.
    - **The contents' thumbnails** stay Euclidean.
 
-3. **The matrix in two planes** (small).
-   - The neutral modules hold. Playfair fails, with its figure.
-   - Area divides into a neutral and a Euclidean part.
-   - The theory common to both planes is worked out and tested equal to today's neutral list, which
-     then goes.
+3. **The matrix in two planes**: done (December 2026).
+   - **The disk's column.** The neutral modules hold. `parallels` fails, with Playfair's
+     counterexample drawn inside the rim. Pythagoras and the intercept theorem fail, so `quadrance`
+     and `ratio` are mixed. `turns` and `cyclic` cannot be read there.
+   - **Area divides.**
+     - `area` keeps equal area as an equivalence, congruent triangles and cutting, and holds in both
+       planes.
+     - The shear (I.37) and the median (I.38) are a page of their own, `shear` ("Triangles between
+       parallels"), which owns no words and fails in the disk.
+     - `complements` moved to Parallelograms. The bench's work rose from 10.80M to 11.58M (75 proved,
+       as before), the shear's rules now waiting in the middle search level.
+   - **The matrix** is in `library/satisfaction.json` (`scripts/standing.ts --write`), pinned in
+     `tests/standing.test.ts` and held to the library there.
+   - **A plane's theory is read from it** (`standing/theory.ts`): the modules that hold, and those of
+     definitions only whose words the plane can read.
+   - **The neutral theory is worked out** as the theory the two planes have in common, which now
+     includes area. The list in `contents.json` is gone.
+   - **Evidence and satisfaction read a fact with no meaning in the plane as unread.**
+   - **Pinned as not drawing in the disk yet:** `bisector-feet`.
 
-   *Done when* the hyperbolic column is pinned beside the Euclidean one.
 4. **The hyperbolic module** (small). No rectangles, and similar triangles are congruent. Both are
    Horn clauses, and both fail in the Euclidean plane.
 

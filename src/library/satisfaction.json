@@ -1,0 +1,32 @@
+{
+ "euclidean": {
+  "points-and-lines": "holds",
+  "order": "holds",
+  "pasch": "holds",
+  "length": "holds",
+  "angle": "holds",
+  "direction": "holds",
+  "parallels": "holds",
+  "turns": "holds",
+  "area": "holds",
+  "shear": "holds",
+  "quadrance": "holds",
+  "cyclic": "holds",
+  "ratio": "holds"
+ },
+ "hyperbolic": {
+  "points-and-lines": "holds",
+  "order": "holds",
+  "pasch": "holds",
+  "length": "holds",
+  "angle": "holds",
+  "direction": "holds",
+  "parallels": "fails",
+  "turns": "unread",
+  "area": "holds",
+  "shear": "fails",
+  "quadrance": "mixed",
+  "cyclic": "unread",
+  "ratio": "mixed"
+ }
+}

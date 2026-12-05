@@ -15,8 +15,8 @@ import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
 import { buildModel, configurations, plan, type Point } from '../figure/planner'
-import { extract } from '../figure/extraction'
-import { holds, wordOf, MARGIN } from '../figure/words'
+import { extract, inPlane } from '../figure/extraction'
+import { holds, meaningOf, wordOf, MARGIN } from '../figure/words'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 
@@ -62,7 +62,8 @@ export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap
 export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES, plane: Plane = DEFAULT_PLANE): Evidence {
   // Hypotheses and head are read like a page's facts (extraction.ts), sharing auxiliary names.
   const fresh = new FreshNames()
-  const given = extract(kb, lemma.hypotheses.map(h => ({ name: h.name, args: h.args })), { fresh })
+  // A hypothesis with no meaning in the plane (a turn, in the disk) cannot be drawn there.
+  const given = inPlane(extract(kb, lemma.hypotheses.map(h => ({ name: h.name, args: h.args })), { fresh }), plane)
   if (given.unread.length) return { kind: 'none', why: `${given.unread[0].name} cannot be drawn` }
   const hypotheses = given.constraints
 
@@ -76,7 +77,8 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   const known = new Set(hypotheses.flatMap(f => f.args))
   const claim = extract(kb, [{ name: lemma.head.name, args: lemma.head.args }], { fresh })
   // The head is evaluated, not drawn: a relation the figure cannot impose can still be measured.
-  const unmeasurable = claim.unread.find(f => !wordOf(f))
+  const measurable = (f: { name: string; args: readonly string[] }) => { const w = wordOf(f); return !!w && !!meaningOf(w, plane.measures) }
+  const unmeasurable = [...claim.constraints, ...claim.unread].find(f => !measurable(f))
   if (unmeasurable) return { kind: 'none', why: `${unmeasurable.name} cannot be measured`, witness }
   let goal = [...claim.constraints, ...claim.unread]
   // Points the head's own definition introduces would need witnesses: some point exists such that…
@@ -84,7 +86,7 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   // definition adds an extension point).
   if (goal.some(f => f.args.some(a => a.includes('#') && !known.has(a)))) {
     const head = { name: lemma.head.name, args: [...lemma.head.args], depth: 0 }
-    if (!wordOf(head)) return { kind: 'none', why: 'the claim introduces points of its own', witness }
+    if (!measurable(head)) return { kind: 'none', why: 'the claim introduces points of its own', witness }
     goal = [head]
   }
 

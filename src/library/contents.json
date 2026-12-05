@@ -12,6 +12,7 @@
     "parallelograms",
     "turns",
     "area",
+    "shear",
     "squaring",
     "quadrance",
     "cyclic",
@@ -19,17 +20,5 @@
     "ratio",
     "proportion",
     "regular-figures"
-  ],
-  "theories": {
-    "neutral": [
-      "points-and-lines",
-      "order",
-      "pasch",
-      "length",
-      "circles",
-      "angle",
-      "angle-constructions",
-      "direction"
-    ]
-  }
+  ]
 }

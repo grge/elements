@@ -6,7 +6,8 @@
  * comment line.
  *
  * Modules in `library/extra/` (the stress test, *Beyond the book*) are outside the order: read like
- * any other, never part of a theory.
+ * any other, never part of a theory. Theories are not listed here: they are worked out from the planes
+ * (standing/theory.ts).
  *
  * Callers read the files their own way (Vite's glob in the app, the file system in Node) and pass the
  * sources here by file name, so that there is one reading of the library.
@@ -47,23 +48,6 @@ export function libraryModules(sources: Record<string, string>, list: readonly s
 /** The modules in `extra/`, outside the order, by file name. */
 export const extraModules = (sources: Record<string, string>): ModuleFile[] =>
   Object.entries(sources).sort(([a], [b]) => a.localeCompare(b)).map(([path, source]) => fileOf(path, source))
-
-/**
- * Named theories, each a list of modules closed under uses. Only the neutral theory, for now: a stand-in
- * for the theory common to the Euclidean and hyperbolic planes, which phase 2 works out from the planes
- * and tests equal to this list (docs/map.md; roadmap.md, *Next*). A listed module that uses an unlisted
- * one is an error (`unlistedUses`, logic/modules.ts), not dropped quietly.
- */
-export const theories: Record<string, readonly string[]> = contents.theories
-
-/** A named theory's modules, in the library's order. */
-export function theoryModules(modules: readonly ModuleFile[], theory: string): ModuleFile[] {
-  const list = theories[theory]
-  if (!list) throw new Error(`no theory ${theory}`)
-  const missing = list.filter(id => !modules.some(m => m.id === id))
-  if (missing.length) throw new Error(`theory ${theory} lists ${missing.join(', ')}, which has no file`)
-  return modules.filter(m => list.includes(m.id))
-}
 
 /** The modules' rules, each marked with its module. */
 export const rulesOf = (modules: readonly ModuleFile[]): Rule[] => modules.flatMap(m => inModule(parseRules(m.source), m.id))

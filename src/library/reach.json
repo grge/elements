@@ -321,51 +321,57 @@
  ],
  "eq-area a b c c d a: parallelogram a b c d": [
   "order",
+  "area",
   "direction",
-  "area"
+  "shear"
  ],
  "eq-area a b c a b d: parallelogram a b c d": [
   "order",
+  "area",
   "direction",
-  "area"
+  "shear"
  ],
  "eq-area b c d b c f: parallelogram a b c d, parallelogram e b c f, collinear a d e, distinct a e": [
   "points-and-lines",
   "order",
   "pasch",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-area a b c e b c: parallelogram a b c d, collinear a d e, distinct a e": [
   "points-and-lines",
   "order",
   "pasch",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-area a b m a m c: midpoint m b c, triangle a b c": [
   "points-and-lines",
   "order",
   "length",
-  "area"
+  "area",
+  "shear"
  ],
  "eq-area e b f k g d: complements a b c d k e f g h": [
   "points-and-lines",
   "order",
   "pasch",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-area a b d f b c: windmill a b c f g d e l": [
   "points-and-lines",
   "order",
   "length",
   "angle",
-  "direction",
-  "area"
+  "area",
+  "direction"
  ],
  "eq-area f b c f b a: square a b f g, between g a c": [
   "points-and-lines",
@@ -373,24 +379,27 @@
   "length",
   "pasch",
   "angle",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-area a b f l b d: windmill a b c f g d e l": [
   "points-and-lines",
   "order",
   "length",
   "angle",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-area a c e a c d: drop-corner a b c d e": [
   "points-and-lines",
   "order",
+  "area",
   "direction",
-  "area"
+  "shear"
  ],
  "eq-area f e c a b e: triangle-to-rectangle a b c e f g": [
   "points-and-lines",
@@ -398,9 +407,10 @@
   "length",
   "pasch",
   "angle",
+  "area",
   "direction",
   "parallels",
-  "area"
+  "shear"
  ],
  "eq-lines b c e f: right-triangles a b c d e f": [
   "points-and-lines",

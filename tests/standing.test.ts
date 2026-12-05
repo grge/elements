@@ -11,14 +11,15 @@ import { modulesOf } from '../src/logic/saturate'
 import { proofModules } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, parseRules } from '../src/language/parser'
-import { lemmasOf, theories } from '../src/language/library'
-import { lemmaKey, lemmasIn, planeTheory, REACH } from '../src/standing/theory'
+import { lemmasOf } from '../src/language/library'
+import { lemmaKey, lemmasIn, namedTheories, planeTheory, REACH, SATISFACTION } from '../src/standing/theory'
 import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
 import { library, libraryRules } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
+const neutral = namedTheories(kb).neutral
 
 describe('satisfaction in the Euclidean plane (pinned)', () => {
   const { axioms, modules } = satisfaction(kb, PLANES.euclidean)
@@ -31,7 +32,7 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
   it('has every module holding', () => {
     expect(Object.fromEntries(modules)).toEqual({
       'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      parallels: 'holds', turns: 'holds', area: 'holds', quadrance: 'holds', cyclic: 'holds', ratio: 'holds',
+      parallels: 'holds', turns: 'holds', area: 'holds', shear: 'holds', quadrance: 'holds', cyclic: 'holds', ratio: 'holds',
     })
   })
 
@@ -74,7 +75,7 @@ describe('reach: the modules a ✓ rests on', () => {
 
   it('keeps I.5 within the neutral theory', () => {
     const modules = reach('eq-angle a b c a c b: eq-lines a b a c, triangle a b c')
-    expect([...modules].every(m => theories.neutral.includes(m)), [...modules].join(', ')).toBe(true)
+    expect([...modules].every(m => neutral.includes(m)), [...modules].join(', ')).toBe(true)
   })
 
   it('takes I.34 beyond it: its proof uses the parallel postulate\'s module', () => {
@@ -101,7 +102,7 @@ describe('a plane\'s theory, for now', () => {
   it('is every module in the Euclidean plane, and the neutral ones and those of definitions only in the disk', () => {
     expect(planeTheory(PLANES.euclidean, kb)).toBeNull()
     const disk = planeTheory(PLANES.hyperbolic, kb)!
-    for (const m of theories.neutral) expect(disk.has(m)).toBe(true)
+    for (const m of neutral) expect(disk.has(m)).toBe(true)
     expect(disk.has('parallelograms')).toBe(true)
     expect(disk.has('parallels')).toBe(false)
     expect(disk.has('turns')).toBe(false)
@@ -123,4 +124,32 @@ describe('a plane\'s theory, for now', () => {
     expect(there.unread.map(f => f.name)).toContain('eq-turn')
     expect(inPlane(x, PLANES.euclidean)).toBe(x)
   })
+})
+
+describe('satisfaction in the disk (pinned)', () => {
+  const { axioms, modules } = satisfaction(kb, PLANES.hyperbolic)
+
+  it('has the neutral modules holding, the parallel postulate and the shear failing, and turns and cyclic unread', () => {
+    expect(Object.fromEntries(modules)).toEqual({
+      'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
+      parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'unread', ratio: 'mixed',
+    })
+  })
+
+  it('finds Playfair\'s counterexample: two lines through one point, both parallel to a third', () => {
+    const playfair = axioms.find(a => showRule(a.rule) === 'parallel a b e f: parallel a b c d, parallel c d e f')!
+    expect(playfair.verdict.kind).toBe('fails')
+    if (playfair.verdict.kind === 'fails') for (const p of playfair.verdict.coords.values()) expect(Math.hypot(...p)).toBeLessThan(1)
+  })
+
+  it('splits where the planes disagree: Pythagoras and the intercept theorem fail, the rest of quadrance and ratio unread or holding', () => {
+    const failing = axioms.filter(a => a.verdict.kind === 'fails').map(a => a.module)
+    expect([...new Set(failing)].sort()).toEqual(['parallels', 'quadrance', 'ratio', 'shear'])
+  })
+})
+
+describe('satisfaction.json: each plane\'s satisfaction, as the page reads it', () => {
+  it('is the library\'s (regenerate with scripts/standing.ts --write)', () => {
+    for (const plane of Object.values(PLANES)) expect(SATISFACTION[plane.id], plane.id).toEqual(Object.fromEntries(satisfaction(kb, plane).modules))
+  }, 120_000)
 })

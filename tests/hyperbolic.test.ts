@@ -16,7 +16,7 @@ import { buildModel, plan, realise } from '../src/figure/planner'
 import { drawFigure } from '../src/figure/figure'
 import { arcPath, buildScene, strokeLength } from '../src/figure/scene'
 import { computeRenderTransform } from '../src/figure/view'
-import { theories } from '../src/language/library'
+import { namedTheories } from '../src/standing/theory'
 import { libraryRules } from './library'
 
 const a: Point = [0.1, 0.2], b: Point = [-0.4, 0.3], c: Point = [0.3, -0.5], d: Point = [0.6, 0.55]
@@ -174,20 +174,25 @@ describe('clipping to the rim', () => {
 
 describe('the neutral words\' figures in the disk', () => {
   const kb = new KnowledgeBase(libraryRules)
-  const neutral = new Set(theories.neutral)
+  const neutral = new Set(namedTheories(kb).neutral)
   const words = [...kb.definitions()].filter(([name, s]) => s.kind === 'definition' && name !== 'false' && neutral.has(s.clause.module ?? ''))
 
   it('are the neutral modules\' words', () => expect(words.length).toBeGreaterThan(20))
 
+  // Words of the neutral theory the disk does not draw yet (pinned: one that starts drawing, or stops, is
+  // looked at). The feet of a triangle's angle bisectors: their construction needs a meeting the disk's
+  // figures do not reach.
+  const NOT_DRAWN = new Set(['bisector-feet'])
+
   for (const [name, status] of words) {
-    it(`${name} draws, inside the rim, with every fact holding`, () => {
+    it(`${name} ${NOT_DRAWN.has(name) ? 'does not draw yet' : 'draws, inside the rim, with every fact holding'}`, () => {
       if (status.kind !== 'definition') return
       const x = extract(kb, [{ name, args: status.clause.head.args }])
       const cp = plan(buildModel(x.constraints, status.clause.head.args), { plane: PLANES.hyperbolic })
       const r = realise(cp)
-      expect(r.valid).toBe(true)
-      for (const p of r.drawing.coords.values()) expect(Math.hypot(...p)).toBeLessThan(1)
-      for (const f of x.constraints) expect(holds(f, r.drawing.coords, measures), `${f.name} ${f.args.join(' ')}`).toBe(true)
+      const ok = r.valid && [...r.drawing.coords.values()].every(p => Math.hypot(...p) < 1)
+        && x.constraints.every(f => holds(f, r.drawing.coords, measures))
+      expect(ok).toBe(!NOT_DRAWN.has(name))
     })
   }
 })

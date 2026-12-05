@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/logic/inference'
 import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/logic/modules'
-import { order, theories } from '../src/language/library'
+import { order } from '../src/language/library'
+import { namedTheories } from '../src/standing/theory'
 import { modulesOf, prepare, saturate, strata } from '../src/logic/saturate'
 import { checkLemma } from '../src/logic/checker'
 import { unfold } from '../src/logic/inference'
@@ -93,10 +94,11 @@ describe('the library as modules', () => {
 
   it('has named theories that list every module their modules use', () => {
     expect(unlistedUses(analysis, order)).toEqual([])
-    for (const [theory, list] of Object.entries(theories)) expect(unlistedUses(analysis, list), theory).toEqual([])
+    for (const [theory, list] of Object.entries(namedTheories(new KnowledgeBase(libraryRules)))) expect(unlistedUses(analysis, list), theory).toEqual([])
     // Leaving out a module others use is an error naming them, not a quiet drop.
-    const noLength = theories.neutral.filter(m => m !== 'length')
-    expect(unlistedUses(analysis, noLength).map(u => u.module).sort()).toEqual(['angle', 'angle-constructions', 'circles'])
+    const noLength = namedTheories(new KnowledgeBase(libraryRules)).neutral.filter(m => m !== 'length')
+    expect(unlistedUses(analysis, noLength).map(u => u.module).sort())
+      .toEqual(['angle', 'angle-constructions', 'area', 'chords-and-tangents', 'circles', 'parallelograms', 'regular-figures', 'squaring'])
     expect(unlistedUses(analysis, noLength).every(u => u.missing.includes('length'))).toBe(true)
   })
 
@@ -128,11 +130,12 @@ describe('strata', () => {
   }
 
   it('finds the windmill among the modules its words need: Pasch waits, and ratio never runs', () => {
-    // Pasch's pieces (a page owning no words, about order's words) would join next, before the rest.
+    // Pages owning no words would join next, before the rest: Pasch's pieces (about order's words), and
+    // the shear and the median (about area's), which hold in fewer planes.
     const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l')
     expect(s.holds({ name: 'eq-area', args: ['a', 'b', 'd', 'f', 'b', 'c'] })).toBe(true)
     expect(s.level).toBe(0)
-    expect(strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first).toMatch(/ \| pasch$/)
+    expect(strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first).toMatch(/ \| pasch shear$/)
   })
 
   it('keeps each knowledge base\'s own modules, though their rules read alike', () => {

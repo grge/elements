@@ -1,22 +1,28 @@
 /**
- * A plane's theory, and the lemmas that hold in it by their proofs (docs/map.md, *A lemma's standing*).
+ * A plane's theory, the theories worked out from the planes, and the lemmas that hold in a plane by
+ * their proofs (docs/map.md, *How they meet*, *A lemma's standing*).
  *
- * A plane's theory is the modules that hold in it. The Euclidean plane's is every module. The disk's is
- * taken, until phase 2.3 measures it (satisfaction in two planes), to be the neutral theory and the
- * modules of definitions only, which assert nothing: what the map expects it to be.
+ * A plane's theory is the modules that hold in it: those all of whose axioms hold there, by sampling
+ * (satisfaction.ts), and those of definitions only, which assert nothing, wherever their words can be
+ * read (every module they use in the theory). The sampling is done once, by `scripts/standing.ts
+ * --write`, into `library/satisfaction.json`, which a test holds to the library (tests/standing.test.ts).
+ *
+ * Nothing is declared: the neutral theory is the theory the Euclidean and hyperbolic planes have in
+ * common.
  *
  * A ✓ holds in a plane by its proof when the modules its proof rests on (its reach) are in the plane's
- * theory. The library's lemmas' reaches are worked out once, by `scripts/standing.ts --write-reach`,
- * into `library/reach.json`, which a test holds to the library (tests/standing.test.ts): the page reads
- * them there rather than search every lemma again.
+ * theory. The library's lemmas' reaches are worked out once too, into `library/reach.json`.
  */
 
 import type { KnowledgeBase } from '../logic/inference'
+import { modulesOf } from '../logic/saturate'
 import type { Lemma } from '../language/parser'
-import { order, theories } from '../language/library'
+import type { ModuleFile } from '../language/library'
+import { order } from '../language/library'
 import type { Plane } from '../planes/plane'
 import reach from '../library/reach.json'
-import { axiomsOf } from './satisfaction'
+import satisfaction from '../library/satisfaction.json'
+import type { ModuleSatisfaction } from './satisfaction'
 
 /** A lemma by its text: `head args: hypothesis args, …`. */
 export const lemmaKey = (l: Lemma) =>
@@ -25,11 +31,49 @@ export const lemmaKey = (l: Lemma) =>
 /** The modules each library lemma's proof rests on, by its text; absent for one not proved. */
 export const REACH: Readonly<Record<string, readonly string[]>> = reach
 
-/** A plane's theory: the modules that hold in it; null for every module (the Euclidean plane). */
+/** Each plane's satisfaction, module by module, for the modules with axioms (library/satisfaction.json). */
+export const SATISFACTION: Readonly<Record<string, Readonly<Record<string, ModuleSatisfaction>>>> =
+  satisfaction as Record<string, Record<string, ModuleSatisfaction>>
+
+/**
+ * A plane's theory, in the library's order: the modules that hold in it, and the modules of definitions
+ * only whose uses are all in it. Null for a plane whose satisfaction was never sampled.
+ */
+export function theoryOf(planeId: string, kb: KnowledgeBase): string[] | null {
+  const column = SATISFACTION[planeId]
+  if (!column) return null
+  const uses = modulesOf(kb).uses
+  const theory = new Set(Object.keys(column).filter(m => column[m] === 'holds'))
+  for (let grew = true; grew;) {
+    grew = false
+    for (const m of order) {
+      if (theory.has(m) || m in column) continue
+      if ([...uses.get(m) ?? []].every(u => theory.has(u))) { theory.add(m); grew = true }
+    }
+  }
+  return order.filter(m => theory.has(m))
+}
+
+/** A plane's theory as a set; null when it is every module (the Euclidean plane), so that nothing need be filtered. */
 export function planeTheory(plane: Plane, kb: KnowledgeBase): ReadonlySet<string> | null {
-  if (plane.id === 'euclidean') return null
-  const withAxioms = new Set(axiomsOf(kb).map(r => r.module))
-  return new Set([...theories.neutral, ...order.filter(m => !withAxioms.has(m))])
+  const theory = theoryOf(plane.id, kb)
+  return theory === null || theory.length === order.length ? null : new Set(theory)
+}
+
+/** The theory some planes have in common: the modules in every one of theirs, in the library's order. */
+export function commonTheory(planeIds: readonly string[], kb: KnowledgeBase): string[] {
+  const theories = planeIds.map(id => new Set(theoryOf(id, kb) ?? order))
+  return order.filter(m => theories.every(t => t.has(m)))
+}
+
+/** The theories worked out from the planes, by name: the neutral theory, common to the Euclidean and hyperbolic planes. */
+export function namedTheories(kb: KnowledgeBase): Record<string, string[]> {
+  return { neutral: commonTheory(['euclidean', 'hyperbolic'], kb) }
+}
+
+/** A theory's modules, in the library's order. */
+export function theoryModules(modules: readonly ModuleFile[], theory: readonly string[]): ModuleFile[] {
+  return modules.filter(m => theory.includes(m.id))
 }
 
 /** Does a reach lie within a theory (every module, when the theory is null)? */

@@ -26,7 +26,7 @@ import { FreshNames, displayName } from '../logic/names'
 import type { Predicate, Rule } from '../language/parser'
 import type { Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { extract } from '../figure/extraction'
+import { extract, inPlane } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
 import { solve } from '../figure/solver'
 import { meaningOf, wordOf, MARGIN } from '../figure/words'
@@ -69,7 +69,7 @@ function merged(rule: Rule): Rule {
 
 /** A figure of the body by the numeric solver: every body fact held to the page's tolerance, every two points apart. */
 function solvedFigure(body: readonly GroundPredicate[], kb: KnowledgeBase, plane: Plane, fresh: FreshNames): { coords: Map<string, Point>; facts: GroundPredicate[] } | null {
-  const given = extract(kb, body, { fresh })
+  const given = inPlane(extract(kb, body, { fresh }), plane)
   if (given.unread.length) return null
   const model = buildModel(given.constraints)
   if (!model.points.length) return null
