@@ -38,8 +38,9 @@ engine.md and review-notes.md. What to revisit is in the ledger, [consolidation.
       paired words, contrapositives written by hand, then the rest of the six workarounds and the
       blocked list. Done: Pasch's pieces and the rest of E's side axioms, as a page owning no words
       (`pasch`), with a search level of its own between the lemma's theories and the rest; and the
-      parallelogram said with sides, its diagonals' crossing a hypothesis Pasch places
-      (foundations.md, *The order module grows: Pasch*). Then checking by module: set aside chosen clauses and see whether a lemma still
+      parallelogram said with sides, its diagonals' crossing a hypothesis Pasch places. Then the
+      rectangle lost its helper points x and n (foundations.md, *The order module grows:
+      Pasch*). Then checking by module: set aside chosen clauses and see whether a lemma still
       follows, which keeps the reason for skipping "which ✓ need the parallel postulate".
    3. **The hyperbolic plane** in the Poincaré disk. What a geometry supplies (points and how to sample
       them, each word's measure, loci and where they meet, drawing) is separated from what stays

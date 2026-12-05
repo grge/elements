@@ -208,7 +208,12 @@ so the lemmas that need it say it (x-c crosses a-b at n), and the definitions do
 sides need no sides; its angles and diagonals are a rectangle's, with the same crossing, and are not
 repeated. The rectangle's lemmas say the angles at a and b are equal rather than that b's is right:
 a `right` conclusion needs its own point beyond b, which a lemma's head cannot introduce. They check
-in about four seconds. Both figures draw with ruler and compass, so a rectangle written this way
+in about four seconds.
+
+Since December 2026 the lemmas say nothing of sides either: `rectangle a b c d` alone. The right
+angle at a already names a point past a (its definition's), and Pasch with one hand-written rule
+(points of a parallel to a-b are on one side of it) puts that point across a-b from c
+(foundations.md, *The order module grows: Pasch*). Both figures draw with ruler and compass, so a rectangle written this way
 sidesteps the solver's failure on four right angles.
 
 **Same side, as opposite sides twice** (November 2026). Corresponding angles, the angles on one side

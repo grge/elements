@@ -851,8 +851,18 @@ pieces are in the book, and once the parallelogram uses them they cost less than
 an invented point pays twice: the statement reads as Euclid's, and the search has one point fewer
 to match.
 
-**Next:** the rectangle's lemmas without x and n (way 5), then the windmill's squares outside the
-triangle, then the blocked list.
+**The rectangle without x and n** (way 5). Its two lemmas said d-a extended past a to x, with x-c
+crossing a-b at n, to carry the right angle across a-b. Now they say `rectangle a b c d` alone.
+- The point past a was there already: `right d a b` unfolds to one, its definition's.
+- One rule was added, on the direction page: `same-side c d a b: parallel a b d c, triangle a b c`.
+  Points of a line running the way a-b does, through a point off it, are on one side of it: a
+  segment between them across a-b would meet it. It is the first contrapositive written by hand
+  (*What it teaches*, 1), and holds without the postulate.
+- With it, Pasch's crossing puts the point past a across a-b from d, and so from c, and I.29 carries
+  the angle.
+- The lemmas take 143k work against 572k. The bench: 75 proved, 14.57M against 15.49M.
+
+**Next:** the windmill's squares outside the triangle, then the blocked list.
 
 ## What next
 

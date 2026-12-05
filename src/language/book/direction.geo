@@ -42,6 +42,10 @@ collinear a b c: parallel a b a c
 # So a line through d running the same way as a-b, and through c off a-b, keeps d off a-b too.
 triangle a b d: parallel a b d c, triangle a b c, distinct d c
 
+# And on the same side of a-b as c: a segment from c to d across a-b would meet it, and lines running
+# the same way never meet. (The contrapositive of Pasch's crossing, written by hand.)
+same-side c d a b: parallel a b d c, triangle a b c
+
 # ── alternate angles
 
 # Equal alternate angles make parallels (Euclid I.27): the line e-f crosses e-a at e and f-d at f, with
