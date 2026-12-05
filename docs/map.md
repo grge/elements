@@ -559,3 +559,33 @@ can be reopened.
 - **Ideal points and points at infinity.** These are objects of some planes but not others, with their
   own words (*Later*).
 - **Motions as objects.** A module about the modular group would need maps one can name (*Later*).
+
+### Found while reading pages in the disk (December 2026)
+
+Issues met in phase 2, recorded for the redesign, which decides what to do about them. Nothing here
+is decided.
+
+- **A module outside the plane's theory can be opened.** It comes in three kinds, which may want
+  different handling:
+  - its axioms fail there (the parallel postulate, the shear);
+  - some fail and some hold (quadrance, ratio), which the reorganisation's rule (no half-true cell)
+    would split;
+  - its words have no meaning there (turns, cyclic). This state might be made impossible to reach
+    rather than shown.
+- **What a page shows today in such a case is provisional.** A "Not here" notice gives the module's
+  state from `satisfaction.json` (any such page, not one in particular). The page's own axioms are not
+  assumed, and its lemmas are checked without it.
+- **Axioms have a standing per plane too** (✓ sampled, ✗ with a counterexample, unread). How to show
+  it is open. Reusing the lemmas' verdict marks for axioms could confuse, since a lemma's ✓ is a
+  proof and an axiom's is a sample. Today `satisfaction.json` keeps each module's state, not each
+  axiom's.
+- **A ✗ has a counterexample,** for lemmas (I.34 in the disk) and for axioms (Playfair). Nothing
+  shows the figure yet.
+- **Some figures the disk can only solve,** not construct: similar triangles (the third angle holds
+  only at the axiom's own conclusion) and quad-sum (no locus is a generalised circle). The page says
+  "Solved", which reads as a fault, though nothing is wrong.
+- **Words with no locus in the disk.** `parallel` there is a condition: two segments that never meet,
+  with no arrows, since in the disk parallelism is no equivalence. Correct, though it may look as if
+  nothing was drawn.
+- **Navigation:** whether a plane's reading hides, folds or shows the modules outside its theory, and
+  how the reader is offered a plane where a page holds.
