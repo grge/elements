@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { parseLemmas, parseRules } from '../src/language/parser'
 import { extraModules, libraryModules, lemmasOf, rulesOf } from '../src/language/library'
+import { SATISFACTION } from '../src/standing/theory'
 
 const read = (dir: string) => Object.fromEntries(readdirSync(dir).filter(f => f.endsWith('.geo')).map(f => [f, readFileSync(resolve(dir, f), 'utf8')]))
 const libraryDir = resolve(__dirname, '../src/library')
@@ -14,8 +15,17 @@ export const library = libraryModules(read(libraryDir))
 export const extra = extraModules(read(resolve(libraryDir, 'extra')))
 export const moduleFiles = library.map(m => m.file)
 export const moduleSource = (file: string) => library.find(m => m.file === file)!.source
-/** The library's rules, each marked with its module (logic/modules.ts). */
-export const libraryRules = rulesOf(library)
+/** Every rule of the library, each marked with its module (logic/modules.ts): every plane's modules together. */
+export const allRules = rulesOf(library)
+/**
+ * The Euclidean plane's theory: the rules of the modules that hold there, which is every module but the
+ * hyperbolic plane's. What Euclid's lemmas are checked with. Read from the satisfaction written
+ * (library/satisfaction.json) without working out the modules' uses, which every test file would pay
+ * for: a module the Euclidean column does not list has no axioms (its definitions read Euclid's words),
+ * or is new and not yet sampled, when `scripts/standing.ts --write` is run twice.
+ */
+export const euclidean = library.map(m => m.id).filter(m => (SATISFACTION.euclidean?.[m] ?? 'holds') === 'holds')
+export const libraryRules = allRules.filter(r => !r.module || euclidean.includes(r.module))
 export const libraryLemmas = lemmasOf(library)
 
 const fixture = (name: string) => readFileSync(resolve(__dirname, 'fixtures', name), 'utf8')

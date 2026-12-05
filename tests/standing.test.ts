@@ -16,9 +16,11 @@ import { lemmaKey, lemmasIn, namedTheories, planeTheory, REACH, SATISFACTION } f
 import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
-import { library, libraryRules } from './library'
+import { allRules, library, libraryRules } from './library'
 
-const kb = new KnowledgeBase(libraryRules)
+// Every module, as satisfaction samples them; the Euclidean plane's theory, as Euclid's lemmas are proved in.
+const kb = new KnowledgeBase(allRules)
+const euclid = new KnowledgeBase(libraryRules)
 const neutral = namedTheories(kb).neutral
 
 describe('satisfaction in the Euclidean plane (pinned)', () => {
@@ -29,17 +31,21 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
     expect(axioms.length).toBeGreaterThan(200)
   })
 
-  it('has every module holding', () => {
+  it('has every module holding but the hyperbolic plane\'s', () => {
     expect(Object.fromEntries(modules)).toEqual({
       'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      parallels: 'holds', turns: 'holds', area: 'holds', shear: 'holds', quadrance: 'holds', cyclic: 'holds', ratio: 'holds',
+      hyperbolic: 'fails', parallels: 'holds', turns: 'holds', area: 'holds', shear: 'holds', quadrance: 'holds', cyclic: 'holds', ratio: 'holds',
     })
   })
 
-  it('has every axiom holding but one it cannot sample: Pythagoras by turns, whose quarter turn no figure draws', () => {
+  it('has every axiom holding but the hyperbolic plane\'s two, and one it cannot sample: Pythagoras by turns, whose quarter turn no figure draws', () => {
     // roadmap.md, *Later*: a quarter turn as a locus.
     const other = axioms.filter(a => a.verdict.kind !== 'holds').map(a => `${a.verdict.kind} ${showRule(a.rule)}`)
-    expect(other).toEqual(['unread quad-sum b a b c a c: eq-turn b a b c b c b a, triangle a b c'])
+    expect(other).toEqual([
+      'fails false: right d a b, right a b c, right b c d, right c d a, opposite a c b d, opposite b d a c',
+      'fails eq-lines a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f',
+      'unread quad-sum b a b c a c: eq-turn b a b c b c b a, triangle a b c',
+    ])
   })
 
   it('reads equality\'s laws as logic, and a rule that two points are one as saying its body cannot be drawn', () => {
@@ -68,7 +74,7 @@ describe('an axiom that does not hold', () => {
 describe('reach: the modules a ✓ rests on', () => {
   const analysis = modulesOf(kb)
   const reach = (text: string) => {
-    const r = checkLemma(parseLemmas(`? ${text}`)[0], kb, undefined, { explain: true, distinctNames: true })
+    const r = checkLemma(parseLemmas(`? ${text}`)[0], euclid, undefined, { explain: true, distinctNames: true })
     expect(r.result).toBe('verified')
     return proofModules(r.proof!, analysis)
   }
@@ -85,12 +91,18 @@ describe('reach: the modules a ✓ rests on', () => {
 
 describe('reach.json: every library lemma\'s reach, as the page reads it', () => {
   it('is the library\'s (regenerate with scripts/standing.ts --write-reach)', () => {
+    // As the script finds them: in the Euclidean plane's theory, else in the disk's.
     const a = modulesOf(kb)
+    const disk = new KnowledgeBase(allRules.filter(r => !r.module || planeTheory(PLANES.hyperbolic, kb)!.has(r.module)))
+    const check = (l: ReturnType<typeof lemmasOf>[number], k: KnowledgeBase) => {
+      const plain = { ...l, steps: undefined }
+      const r = checkLemma(plain, k, undefined, { explain: true })
+      return r.result === 'verified' ? r : checkLemma(plain, k, undefined, { explain: true, distinctNames: true })
+    }
     const found: Record<string, string[]> = {}
     for (const l of lemmasOf(library)) {
-      const plain = { ...l, steps: undefined }
-      let r = checkLemma(plain, kb, undefined, { explain: true })
-      if (r.result !== 'verified') r = checkLemma(plain, kb, undefined, { explain: true, distinctNames: true })
+      let r = check(l, euclid)
+      if (r.result !== 'verified' || !r.proof) r = check(l, disk)
       if (r.result !== 'verified' || !r.proof) continue
       found[lemmaKey(l)] ??= [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
     }
@@ -99,13 +111,16 @@ describe('reach.json: every library lemma\'s reach, as the page reads it', () =>
 })
 
 describe('a plane\'s theory, for now', () => {
-  it('is every module in the Euclidean plane, and the neutral ones and those of definitions only in the disk', () => {
-    expect(planeTheory(PLANES.euclidean, kb)).toBeNull()
+  it('is every module but the hyperbolic plane\'s in the Euclidean plane, and the neutral ones, its own and those of definitions only in the disk', () => {
+    const euclidean = planeTheory(PLANES.euclidean, kb)!
+    expect(euclidean.has('hyperbolic')).toBe(false)
+    expect(euclidean.has('parallels')).toBe(true)
     const disk = planeTheory(PLANES.hyperbolic, kb)!
     for (const m of neutral) expect(disk.has(m)).toBe(true)
     expect(disk.has('parallelograms')).toBe(true)
     expect(disk.has('parallels')).toBe(false)
     expect(disk.has('turns')).toBe(false)
+    expect(disk.has('hyperbolic')).toBe(true)
   })
 
   it('keeps the lemmas whose proofs rest within it: I.5 marks a figure in the disk, I.34 does not', () => {
@@ -129,10 +144,10 @@ describe('a plane\'s theory, for now', () => {
 describe('satisfaction in the disk (pinned)', () => {
   const { axioms, modules } = satisfaction(kb, PLANES.hyperbolic)
 
-  it('has the neutral modules holding, the parallel postulate and the shear failing, and turns and cyclic unread', () => {
+  it('has the neutral modules and its own holding, the parallel postulate and the shear failing, and turns and cyclic unread', () => {
     expect(Object.fromEntries(modules)).toEqual({
       'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'unread', ratio: 'mixed',
+      hyperbolic: 'holds', parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'unread', ratio: 'mixed',
     })
   })
 

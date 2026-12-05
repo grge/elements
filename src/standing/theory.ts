@@ -14,7 +14,7 @@
  * theory. The library's lemmas' reaches are worked out once too, into `library/reach.json`.
  */
 
-import type { KnowledgeBase } from '../logic/inference'
+import { KnowledgeBase } from '../logic/inference'
 import { modulesOf } from '../logic/saturate'
 import type { Lemma } from '../language/parser'
 import type { ModuleFile } from '../language/library'
@@ -22,7 +22,7 @@ import { order } from '../language/library'
 import type { Plane } from '../planes/plane'
 import reach from '../library/reach.json'
 import satisfaction from '../library/satisfaction.json'
-import type { ModuleSatisfaction } from './satisfaction'
+import { axiomsOf, type ModuleSatisfaction } from './satisfaction'
 
 /** A lemma by its text: `head args: hypothesis args, …`. */
 export const lemmaKey = (l: Lemma) =>
@@ -37,17 +37,19 @@ export const SATISFACTION: Readonly<Record<string, Readonly<Record<string, Modul
 
 /**
  * A plane's theory, in the library's order: the modules that hold in it, and the modules of definitions
- * only whose uses are all in it. Null for a plane whose satisfaction was never sampled.
+ * only whose uses are all in it. A module with axioms not yet sampled in the plane is not in it. Null for
+ * a plane whose satisfaction was never sampled.
  */
 export function theoryOf(planeId: string, kb: KnowledgeBase): string[] | null {
   const column = SATISFACTION[planeId]
   if (!column) return null
   const uses = modulesOf(kb).uses
+  const withAxioms = new Set(axiomsOf(kb).map(r => r.module))
   const theory = new Set(Object.keys(column).filter(m => column[m] === 'holds'))
   for (let grew = true; grew;) {
     grew = false
     for (const m of order) {
-      if (theory.has(m) || m in column) continue
+      if (theory.has(m) || m in column || withAxioms.has(m)) continue
       if ([...uses.get(m) ?? []].every(u => theory.has(u))) { theory.add(m); grew = true }
     }
   }
@@ -83,4 +85,9 @@ export const within = (reach: readonly string[] | undefined, theory: ReadonlySet
 /** The library lemmas that hold in a plane by their proofs. */
 export function lemmasIn(lemmas: readonly Lemma[], theory: ReadonlySet<string> | null): Lemma[] {
   return theory === null ? [...lemmas] : lemmas.filter(l => within(REACH[lemmaKey(l)], theory))
+}
+
+/** A knowledge base as a theory has it: the rules of its modules, and every rule of no module (the user's). */
+export function theoryKb(kb: KnowledgeBase, theory: ReadonlySet<string> | null): KnowledgeBase {
+  return theory === null ? kb : new KnowledgeBase(kb.allRules().filter(r => !r.module || theory.has(r.module)))
 }

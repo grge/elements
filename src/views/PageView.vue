@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
 
 // ── source, verification, contents ──
 
-const { verificationMarks } = useVerification(() => ws.text.value, () => ws.kb.value)
+const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value)
 
 // Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
 // is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if
@@ -356,11 +356,11 @@ const indexRows = computed<IndexRow[]>(() => {
 })
 watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
   if (!contentsOpen.value) return
-  if (browse.value !== 'chapters') request(ws.kb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
+  if (browse.value !== 'chapters') request(ws.euclideanKb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
   else if (shownGroup.value) {
     const about = pageAbout(shownGroup.value.ns)
     const forPage = about ? ws.predicates.value.filter(p => p.name === about && !shownGroup.value!.items.includes(p)) : []
-    request(ws.kb.value, [...shownGroup.value.items, ...forPage])
+    request(ws.euclideanKb.value, [...shownGroup.value.items, ...forPage])
   }
 })
 

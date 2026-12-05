@@ -50,7 +50,9 @@ export type ModuleSatisfaction = 'holds' | 'fails' | 'mixed' | 'unread'
 
 /** The library's axioms: every rule of a module but a definition's own clause, in order. */
 export function axiomsOf(kb: KnowledgeBase): (Rule & { module: string })[] {
-  const clauses = new Set([...kb.definitions().values()].flatMap(s => s.kind === 'definition' ? [s.clause] : []))
+  // `false` is logic, not a word: none of its clauses is a definition, whatever the reading of
+  // definitions makes of them.
+  const clauses = new Set([...kb.definitions()].flatMap(([name, s]) => s.kind === 'definition' && name !== 'false' ? [s.clause] : []))
   return kb.allRules().filter((r): r is Rule & { module: string } => !!r.module && !clauses.has(r))
 }
 

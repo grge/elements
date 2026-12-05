@@ -5,8 +5,9 @@
  * - a written proof's steps were dropped from its page, so the page checked the bare lemma (III.32
  *   showed ?);
  * - a page checked its lemmas with every rule of the book, and one search, so the parallelogram was
- *   proved through Ratio's similar triangles. It is still checked with every rule, as the
- *   book's tests check it, but in strata (logic/modules.ts): the modules its words need first.
+ *   proved through Ratio's similar triangles. It is still checked with every rule of its plane's theory
+ *   (the Euclidean, here: every module but the hyperbolic plane's), as the book's tests check it, but in
+ *   strata (logic/modules.ts): the modules its words need first.
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
@@ -23,7 +24,7 @@ beforeAll(async () => { ws = (await import('../src/composables/useWorkspace')).u
 const checked = (name: string, ns: string) => {
   ws.openPredicate(name, ns)
   const text = ws.text.value
-  const rules = ws.kb.value.allRules()
+  const rules = ws.checkingKb.value.allRules()
   const marks: PageMark[] = []
   checkPage({ text, rules }, new KeptProofs(), m => marks.push(m))
   const lines = text.split('\n')
@@ -79,7 +80,7 @@ describe('a book lemma on its page', () => {
       ws.openPage(c.id)
       const lines = ws.text.value.split('\n')
       const marks: PageMark[] = []
-      checkPage({ text: ws.text.value, rules: ws.kb.value.allRules() }, new KeptProofs(), m => marks.push(m))
+      checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules() }, new KeptProofs(), m => marks.push(m))
       expect(marks.length, c.id).toBe(lines.filter(l => l.trimStart().startsWith('?')).length)
       for (const m of marks) expect(m.type, `${c.id}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
     }
@@ -124,7 +125,7 @@ describe('a book lemma on its page', () => {
     expect(ws.signature.value).toEqual(['a', 'b', 'c', 'd'])   // parallel's figure
     expect(ws.text.value).not.toMatch(/^# The parallel postulate/)
     const marks: PageMark[] = []
-    checkPage({ text: ws.text.value, rules: ws.kb.value.allRules() }, new KeptProofs(), m => marks.push(m))
+    checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules() }, new KeptProofs(), m => marks.push(m))
     const lemmas = marks.filter(m => m.type === 'verified')
     expect(lemmas.length).toBe(3)
     expect(marks.every(m => m.type === 'verified'), JSON.stringify(marks.map(m => [m.line, m.type]))).toBe(true)

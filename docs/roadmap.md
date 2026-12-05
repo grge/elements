@@ -175,10 +175,25 @@ The second plane, and the test of the map.
    - **Evidence and satisfaction read a fact with no meaning in the plane as unread.**
    - **Pinned as not drawing in the disk yet:** `bisector-feet`.
 
-4. **The hyperbolic module** (small). No rectangles, and similar triangles are congruent. Both are
-   Horn clauses, and both fail in the Euclidean plane.
+4. **The hyperbolic module**: done (December 2026).
+   - **`hyperbolic.geo`** ("The hyperbolic plane") holds two axioms: no rectangles (`false` given four
+     right angles round a quadrilateral), and similar triangles are congruent. It owns no words. In
+     the library's order it comes just before `parallels`, the branch the map describes.
+   - **The matrix:** both axioms fail in the Euclidean plane (the planner draws a rectangle, and
+     similar triangles of two sizes), and hold in the disk. The module is in the disk's theory only.
+   - **The library is read as a plane's theory, not as every module together,** since the two
+     branches contradict each other.
+     - The page checks its `?` lines with its plane's theory (`checkingKb`).
+     - The thumbnails are drawn with the Euclidean theory.
+     - A proof kept from an earlier check is replayed only if every module it rests on is present.
+     - The tests' `libraryRules` are the Euclidean theory, read from `satisfaction.json`; `allRules`
+       is every module.
+     - The script and the reach test find a lemma's proof in the Euclidean theory, else in the
+       disk's.
+   - **`false` is no longer read as a defined word** (logic/definitions.ts), nor are its clauses taken
+     as a definition by satisfaction: each is an axiom, sampled. The bench is unchanged in proofs and
+     work (75 proved, 11.58M), with slightly fewer derivations.
 
-   *Done when* the matrix shows the module holding in the disk only.
 5. **Standing in two planes** (small).
    - The neutral modules' 41 lemmas are checked in both planes.
    - The 20 lemmas that need more are sorted into two kinds: neutral theorems still without a

@@ -77,6 +77,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   const { text, rules } = request
   const parsed = parseSource(text)
   const runtime = buildRuntimeState(new KnowledgeBase([...rules]), parsed)
+  const present = new Set(rules.flatMap(r => r.module ? [r.module] : []))
   let analysis: ReturnType<typeof modulesOf> | undefined
   const reachOf = (proof: Proof) => [...proofModules(proof, analysis ??= modulesOf(runtime.kb))]
 
@@ -128,7 +129,10 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
       } else {
         const options = { consistent: () => !!ev?.witness, strict: true, distinctNames: true, explain: true }
         const key = lemmaKey(lemma)
-        const keptProof = kept.get(key)
+        // A proof kept from an earlier check is replayed only if its rules are all here: one found in
+        // another plane's theory (the Euclidean, when the page is read in the disk) is not.
+        const kept0 = kept.get(key)
+        const keptProof = kept0 && kept0.proof.steps.every(st => st.by.kind !== 'rule' || !st.by.rule.module || present.has(st.by.rule.module)) ? kept0 : undefined
         const check = (keptProof && checkByReplay(lemma, kb, keptProof, showRule, options)) ?? checkLemma(lemma, kb, undefined, options)
         if (check.result === 'verified' && check.proof) kept.set(key, { proof: check.proof, apart: !!check.apart })
         v = verdict(check, ev)

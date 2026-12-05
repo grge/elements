@@ -33,7 +33,8 @@ import { satisfaction } from '../src/standing/satisfaction'
 import { lemmaKey, namedTheories, theoryModules } from '../src/standing/theory'
 import { writeFileSync } from 'fs'
 import { resolve } from 'path'
-import { libraryRules as all, library } from '../tests/library'
+import { allRules, libraryRules as all, library } from '../tests/library'
+import { theoryOf } from '../src/standing/theory'
 
 const args = process.argv.slice(2)
 const recheck = args.includes('--recheck')
@@ -41,13 +42,18 @@ const write = args.includes('--write')
 const columns: Record<string, Record<string, string>> = {}
 const reaches: Record<string, string[]> = {}
 const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
+// Every module, for sampling every axiom and for the modules' uses; the Euclidean plane's theory, for
+// proofs, with the disk's for what that theory cannot prove (its own module's consequences).
+const everything = new KnowledgeBase(allRules)
 const full = new KnowledgeBase(all)
-const a = modulesOf(full)
+const a = modulesOf(everything)
+const diskTheory = theoryOf('hyperbolic', everything)
+const disk = diskTheory ? new KnowledgeBase(allRules.filter(r => !r.module || diskTheory.includes(r.module))) : null
 const t0 = performance.now()
 
 // ── 1. Satisfaction ──
 for (const plane of Object.values(PLANES)) {
-  const { axioms, modules } = satisfaction(full, plane)
+  const { axioms, modules } = satisfaction(everything, plane)
   columns[plane.id] = Object.fromEntries(modules)
   console.log(`satisfaction in the ${plane.id} plane: ${axioms.length} axioms`)
   for (const [m, s] of modules) console.log(`  ${m.padEnd(20)} ${s}`)
@@ -59,7 +65,7 @@ for (const plane of Object.values(PLANES)) {
 }
 
 // ── The theory, and the construction modules it can read ──
-const named = namedTheories(full)[theory]
+const named = namedTheories(everything)[theory]
 if (!named) { console.log(`no theory ${theory}`); process.exit(1) }
 const own = theoryModules(library, named)
 const list = own.map(m => m.id)
@@ -100,7 +106,8 @@ for (const m of library) {
   if (!lemmas.length) continue
   console.log(`${m.id}`)
   for (const l of lemmas) {
-    const r = check(l, full, true)
+    let r = check(l, full, true)
+    if ((r.result !== 'verified' || !r.proof) && disk) r = check(l, disk, true)
     if (r.result !== 'verified' || !r.proof) { notProved++; console.log(`    not proved (${r.result}): ${show(l)}`); continue }
     proved++
     const reach = [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))

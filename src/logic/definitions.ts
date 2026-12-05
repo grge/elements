@@ -79,6 +79,8 @@ function analyse(rules: readonly Rule[]): Map<string, DefinitionStatus> {
   const pending = new Map<string, { clauses: Rule[]; candidates: Rule[]; tried: number }>()
 
   for (const [p, clauses] of byHead) {
+    // `false` is logic, not a word: its clauses each say what cannot be, and none defines it.
+    if (p === 'false') { status.set(p, { kind: 'open', reason: 'logic: what cannot be' }); continue }
     const candidates = clauses.filter(c => c.body.length > 0 && !isRecursive(c))
     if (candidates.length === 0) {
       status.set(p, {

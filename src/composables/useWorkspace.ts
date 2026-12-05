@@ -13,7 +13,7 @@ import { solve, type WitnessModel } from '../figure/solver'
 import { meaningOf, wordOf } from '../figure/words'
 import { factKey, type DrawableFact } from '../figure/extraction'
 import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
-import { lemmasIn, planeTheory } from '../standing/theory'
+import { lemmasIn, planeTheory, theoryKb } from '../standing/theory'
 
 /** The current construction of the figure: the planned program and its parameters. */
 export interface ConstructionState {
@@ -241,11 +241,11 @@ export function useWorkspace() {
    * that hold there. The figure's marks are merged by it, so the disk never draws an equality only the
    * parallel postulate proves.
    */
-  const planeKb = computed(() => {
-    const rt = runtime.value, th = theory.value
-    if (!rt || th === null) return rt?.kb ?? null
-    return new KnowledgeBase(rt.kb.allRules().filter(r => !r.module || th.has(r.module)))
-  })
+  const planeKb = computed(() => runtime.value ? theoryKb(runtime.value.kb, theory.value) : null)
+  /** The library and the user's rules as the plane has them: what the page's `?` lines are checked with. */
+  const checkingKb = computed(() => theoryKb(kb.value, theory.value))
+  /** As the Euclidean plane has them: what the contents' thumbnails, drawn in it, are drawn with. */
+  const euclideanKb = computed(() => theoryKb(kb.value, planeTheory(DEFAULT_PLANE, kb.value)))
 
   /** The page's facts unfolded: what the planner builds from, what is drawn, what cannot be read (in the plane). */
   const extraction = computed(() => {
@@ -369,7 +369,7 @@ export function useWorkspace() {
   return {
     kb, predicates, userClauses, chapters,
     mode, selectedPred, selectedNamespace, readOnly, text, signature,
-    parseError, items, runtime, plane, theory, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
+    parseError, items, runtime, plane, theory, checkingKb, euclideanKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
     readingLine, setReadingLine, drawnClause,
   }
