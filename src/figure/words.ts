@@ -28,6 +28,12 @@
  *             figure's scale. A degenerate case (an angle with an arm of no length) counts as holding:
  *             nothing to measure.
  *   residual  for the numeric solver: how far an equation is from holding, 0 when it does.
+ *   uses      the measures its meaning needs beyond those every plane has (`turn`, `spread`, …): in a
+ *             plane without them, the word has that meaning no longer
+ *   otherwise other meanings, each with the measures it needs, for planes without the first's: the
+ *             first a plane can measure is the word's meaning there (`parallel`: of one direction in
+ *             the Euclidean plane, not meeting in the disk). A word with none a plane can measure has
+ *             no meaning in it (`meaningOf`).
  *
  * `right` is defined in the library, and the planner reads its definition, but it keeps a meaning here:
  * numeric evidence measures a right angle directly, since its definition brings in a point of its own
@@ -35,7 +41,7 @@
  * such, and it is only drawn (depiction.ts).
  */
 
-import type { Measures, Point } from '../planes/plane'
+import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
   areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, ratioLoci, rightAngleLoci, supplementLoci, turnLoci,
@@ -64,6 +70,15 @@ export interface Word {
   chooses?: 'order' | 'apart'
   apart?(m: Measures, ps: readonly Point[], size: number): boolean
   byNames?(args: readonly string[]): boolean
+  holds(m: Measures, ps: readonly Point[], tol: number): boolean
+  residual?(m: Measures, ps: readonly Point[]): number
+  uses?: OptionalMeasure[]
+  otherwise?: Meaning[]
+}
+
+/** A meaning of a word: whether it holds, and for an equation how far it is from holding, over measures. */
+export interface Meaning {
+  uses?: OptionalMeasure[]
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
 }
@@ -181,13 +196,15 @@ const TABLE: Word[] = [
     name: 'eq-turn', arity: 8, equation: true,
     loci: [{ order: 5, of: turnLoci }],
     read: (args, r) => r.measure('eq-turn', args),
-    ...measured((m, P) => m.turnGap(m.turn(P[0], P[1], P[2], P[3]), m.turn(P[4], P[5], P[6], P[7]))),
+    uses: ['turn', 'turnGap'],
+    ...measured((m, P) => m.turnGap!(m.turn!(P[0], P[1], P[2], P[3]), m.turn!(P[4], P[5], P[6], P[7]))),
   },
   {
     // The spread between lines a-b and c-d equals that between e-f and g-h.
     name: 'eq-spread', arity: 8,
     read: (args, r) => r.measure('eq-spread', args),
-    ...measured((m, P) => Math.abs(m.spread(P[0], P[1], P[2], P[3]) - m.spread(P[4], P[5], P[6], P[7]))),
+    uses: ['spread'],
+    ...measured((m, P) => Math.abs(m.spread!(P[0], P[1], P[2], P[3]) - m.spread!(P[4], P[5], P[6], P[7]))),
   },
   {
     // Triangle a-b-c has the area of triangle d-e-f, unsigned. The planner places a corner on the
@@ -207,7 +224,14 @@ const TABLE: Word[] = [
     name: 'parallel', arity: 4, equation: true,
     loci: [{ order: 1, of: parallelLoci }],
     read: (args, r) => r.measure('parallel', args),
-    ...measured((m, [a, b, c, e]) => same(m, a, b) || same(m, c, e) ? NaN : m.crossing(a, b, c, e)),
+    uses: ['crossing'],
+    ...measured((m, [a, b, c, e]) => same(m, a, b) || same(m, c, e) ? NaN : m.crossing!(a, b, c, e)),
+    // Where lines have no direction (the disk): the lines do not meet, or are one line. A condition,
+    // like an order fact: it chooses and checks, but removes no freedom.
+    otherwise: [{
+      uses: ['meet'],
+      holds: (m, [a, b, c, e]) => { if (same(m, a, b) || same(m, c, e)) return true; const x = m.meet!(a, b, c, e); return x === null || x === 'same' },
+    }],
   },
   {
     // Defined in the library (an angle equal to its own supplement), so the planner reads its
@@ -235,8 +259,9 @@ const TABLE: Word[] = [
     name: 'cyclic', arity: 4, equation: true,
     loci: [{ order: 8, of: concyclicLoci }],
     read: (args, r) => r.measure('cyclic', args),
-    holds: (m, ps, tol) => { const r = m.offCircle(ps); return r === null || r <= tol },
-    residual: (m, ps) => m.offCircle(ps) ?? 0,
+    uses: ['offCircle'],
+    holds: (m, ps, tol) => { const r = m.offCircle!(ps); return r === null || r <= tol },
+    residual: (m, ps) => m.offCircle!(ps) ?? 0,
   },
   {
     // The quadrances (squared lengths) of a-b and c-d together make that of e-f. Placed by the
@@ -268,11 +293,21 @@ export function wordOf(f: { name: string; args: readonly string[] }): Word | und
   return w && fits(w.arity, f) ? w : undefined
 }
 
+/** Does a plane have the measures a meaning uses? */
+const canMeasure = (m: Measures, uses: readonly OptionalMeasure[] = []) => uses.every(k => m[k] !== undefined)
+
+/** A word's meaning in a plane's measures: its first that the plane can measure, or none. */
+export function meaningOf(w: Word, m: Measures): Meaning | undefined {
+  if (canMeasure(m, w.uses)) return w
+  return w.otherwise?.find(o => canMeasure(m, o.uses))
+}
+
 /** Does a fact hold in a configuration, in a plane's measures, up to a tolerance relative to the figure's size? */
 export function holds(f: { name: string; args: readonly string[] }, coords: ReadonlyMap<string, Point>, m: Measures = DEFAULT_PLANE.measures): boolean {
   const w = wordOf(f)
+  const meaning = w && meaningOf(w, m)
   const ps = f.args.map(a => coords.get(a))
-  if (!w || ps.some(p => !p)) return true   // nothing to measure
+  if (!meaning || ps.some(p => !p)) return true   // nothing to measure
   const size = Math.max(1, ...[...coords.values()].flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]))
-  return w.holds(m, ps as Point[], 1e-7 * size)
+  return meaning.holds(m, ps as Point[], 1e-7 * size)
 }

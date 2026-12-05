@@ -29,7 +29,7 @@ import { DEFAULT_PLANE } from '../planes'
 import { extract } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
 import { solve } from '../figure/solver'
-import { wordOf, MARGIN } from '../figure/words'
+import { meaningOf, wordOf, MARGIN } from '../figure/words'
 import { numericEvidence } from './evidence'
 
 /** What sampling found of one axiom in a plane. */
@@ -80,7 +80,8 @@ function solvedFigure(body: readonly GroundPredicate[], kb: KnowledgeBase, plane
   if (ps.some((p, i) => ps.some((q, j) => j > i && plane.measures.distance(p, q) < MARGIN * size))) return null
   const ok = given.constraints.every(f => {
     const w = wordOf(f), at = f.args.map(q => coords.get(q)!)
-    return !w || (w.residual ? !(w.residual(plane.measures, at) > SOLVED_TOL) : w.holds(plane.measures, at, SOLVED_TOL * size))
+    const meaning = w && meaningOf(w, plane.measures)
+    return !meaning || (meaning.residual ? !(meaning.residual(plane.measures, at) > SOLVED_TOL) : meaning.holds(plane.measures, at, SOLVED_TOL * size))
   })
   return ok ? { coords, facts: given.constraints } : null
 }
@@ -117,11 +118,11 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
   if (!solved) return { kind: 'unread', why: 'no figure of its body, by construction or by the solver' }
   const claim = extract(kb, [{ name: rule.head.name, args: rule.head.args }], { fresh })
   const goal = [...claim.constraints, ...claim.unread]
-  if (goal.some(f => !wordOf(f) || f.args.some(q => !solved.coords.has(q)))) return { kind: 'unread', why: 'its head cannot be measured on the solver\'s figure' }
+  if (goal.some(f => !wordOf(f) || !meaningOf(wordOf(f)!, plane.measures) || f.args.some(q => !solved.coords.has(q)))) return { kind: 'unread', why: 'its head cannot be measured on the solver\'s figure' }
   const ps = [...solved.coords.values()]
   const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
   const failing = goal.find(f => {
-    const w = wordOf(f)!, at = f.args.map(q => solved.coords.get(q)!)
+    const w = meaningOf(wordOf(f)!, plane.measures)!, at = f.args.map(q => solved.coords.get(q)!)
     return w.residual ? w.residual(plane.measures, at) > SOLVED_TOL : !w.holds(plane.measures, at, SOLVED_TOL * size)
   })
   return failing ? { kind: 'fails', coords: solved.coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}` }

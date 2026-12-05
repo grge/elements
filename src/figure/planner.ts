@@ -37,7 +37,7 @@
 
 import type { GroundPredicate } from '../logic/inference'
 import { displayName, isAuxiliary } from '../logic/names'
-import { WORDS, wordOf, type ModelReader } from './words'
+import { WORDS, meaningOf, wordOf, type ModelReader } from './words'
 import { depictionOf } from './depiction'
 import type { LociContext } from './loci'
 import type { Locus, Plane, Point } from '../planes/plane'
@@ -604,7 +604,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       if (found.length === 0) return fail(`${step.loci.map(describeLocus).join(' and ')} do not meet`)
       const ok = found.filter(c => {
         at.set(x, c)
-        const good = orders.every(({ fact }) => wordOf(fact)!.holds(plane.measures, fact.args.map(q => at.get(q)!), tol()))
+        const good = orders.every(({ fact }) => holdsAt(fact, at, plane, tol()))
         at.delete(x)
         return good
       })
@@ -633,11 +633,17 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     // Every fact whose last point is now placed, except the orders the construction decided.
     for (const c of here) {
       if (decided.has(c)) continue
-      if (!wordOf(c.fact)!.holds(plane.measures, c.fact.args.map(p => at.get(p)!), tol())) violations.push({ step: k, what: describeFact(c.fact) })
+      if (!holdsAt(c.fact, at, plane, tol())) violations.push({ step: k, what: describeFact(c.fact) })
     }
   }
   options.onParams?.(used)
   return { coords: at, violations, decisions }
+}
+
+/** Does a fact read by the model hold at these positions, to a tolerance, in a plane? One with no meaning there is not held to. */
+function holdsAt(fact: GroundPredicate, at: ReadonlyMap<string, Point>, plane: Plane, tol: number): boolean {
+  const meaning = meaningOf(wordOf(fact)!, plane.measures)
+  return !meaning || meaning.holds(plane.measures, fact.args.map(p => at.get(p)!), tol)
 }
 
 /** How far a drawing got: a failure at a later step, or fewer violations, is nearer to a figure. */

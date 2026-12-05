@@ -112,39 +112,53 @@ the test of each step.
 The second plane, and the test of the map.
 
 1. **The hyperbolic plane in the disk** (medium).
-   - Measures: distance, angle at a vertex by tangents, side, between, and area as defect.
-   - Tools: line, circle, bisector, rays and perpendicular.
-   - Sampling at every scale, so that large figures test what small ones hide.
-   - The disk's Möbius motions.
-   - `parallel` as a condition.
-   - Existence only as far as the disk needs, since perpendicular bisectors can fail to meet there.
+   - Done (December 2026):
+     - **The disk's measures** (`planes/hyperbolic/measure.ts`): distance, side, the foot along a
+       line, angle, area as defect, and where two lines meet. Each moves its figure by a motion of
+       the disk, so that a point of it is at the centre.
+     - **Möbius maps** (`planes/mobius.ts`).
+     - **A word's meaning is chosen by the measures a plane has.** Each meaning says what it uses
+       beyond the common measures; `otherwise` lists further meanings, and `meaningOf` picks the
+       first the plane can measure. `eq-turn`, `eq-spread` and `cyclic` have no meaning in the disk,
+       and `parallel` there means not meeting: a condition, not an equation.
+   - Still to do:
+     - tools: line, circle, bisector, rays and perpendicular, as curves of the substrate, with arcs
+       kept inside the rim;
+     - sliders along arcs, and orders along them;
+     - sampling at every scale, so that large figures test what small ones hide;
+     - the solver's energies and starts inside the disk;
+     - pens, and the scene drawing arcs and the rim;
+     - existence only as far as the disk needs, since perpendicular bisectors can fail to meet there.
 
    *Done when* the neutral modules' figures draw in the disk.
-2. **The matrix in two planes** (small).
+2. **A plain plane switch** (small; brought forward, December 2026, so the disk can be played with as
+   soon as it draws). One control on the page, "Euclidean | Hyperbolic", remembered in the settings.
+   It reads a module in either plane. Until step 5, a ✓ whose proof reaches beyond the neutral
+   modules shows grey in the disk. This is not the redesign.
+
+   *Done when* every neutral module can be read in both planes.
+3. **The matrix in two planes** (small).
    - The neutral modules hold. Playfair fails, with its figure.
    - Area divides into a neutral and a Euclidean part.
    - The theory common to both planes is worked out and tested equal to today's neutral list, which
      then goes.
 
    *Done when* the hyperbolic column is pinned beside the Euclidean one.
-3. **The hyperbolic module** (small). No rectangles, and similar triangles are congruent. Both are
+4. **The hyperbolic module** (small). No rectangles, and similar triangles are congruent. Both are
    Horn clauses, and both fail in the Euclidean plane.
 
    *Done when* the matrix shows the module holding in the disk only.
-4. **Standing in two planes** (small).
+5. **Standing in two planes** (small).
    - The neutral modules' 41 lemmas are checked in both planes.
    - The 20 lemmas that need more are sorted into two kinds: neutral theorems still without a
      neutral proof, and Euclidean ones, with their counterexamples.
+   - Verdicts re-read in the switch, a ✗ opening its counterexample.
 
    *Done when* the sorting is recorded in foundations.md and its neutral theorems are listed as work.
-5. **The half-plane, a second model** (small). The Cayley transform, with recentring by motions as a
+6. **The half-plane, a second model** (small). The Cayley transform, with recentring by motions as a
    view.
 
    *Done when* any disk figure can be shown in the half-plane and dragged there.
-6. **A plain plane switch** (small). Enough to read a module in either plane and see the marks
-   re-read. This is not the redesign.
-
-   *Done when* every neutral module can be read in both planes.
 
 ### 3. The affine plane
 

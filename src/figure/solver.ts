@@ -9,7 +9,7 @@
  */
 
 import type { ConstructionModel } from './planner'
-import { WORDS } from './words'
+import { WORDS, meaningOf } from './words'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 
@@ -31,7 +31,8 @@ function measureGrad(plane: Plane, cs: ConstructionModel['measures'], x: Coords,
   let e = 0
   for (const c of cs) {
     const ids = c.args.map(p => cidx.get(p)!)
-    const residualOf = WORDS.get(c.name)?.residual
+    const word = WORDS.get(c.name)
+    const residualOf = word && meaningOf(word, plane.measures)?.residual
     if (!residualOf) continue
     const residual = () => {
       const r = residualOf(plane.measures, c.args.map(p => { const i = cidx.get(p)!; return [x[i * 2], x[i * 2 + 1]] as [number, number] }))

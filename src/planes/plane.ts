@@ -24,7 +24,11 @@ import type { Arc, Curve } from './substrate'
 /** A point of the planning model: for now, of the Euclidean plane as itself. */
 export type Point = [number, number]
 
-/** What can be measured in a plane. */
+/**
+ * What can be measured in a plane. The first five every plane elements knows has; the rest only some
+ * (lines have a direction, and so turns and spreads, only in the Euclidean plane). A word has meaning in
+ * a plane when the plane has every measure its meaning uses (figure/words.ts).
+ */
 export interface Measures {
   /** The distance from a to b. */
   distance(a: Point, b: Point): number
@@ -32,21 +36,26 @@ export interface Measures {
   offLine(p: Point, a: Point, b: Point): number
   /** Where the foot of p falls on a-b, as a share of a-b: 0 at a, 1 at b. */
   along(p: Point, a: Point, b: Point): number
-  /** How far the points are from lying on one circle (null with fewer than three different points; infinite when the different points are on one line). */
-  offCircle(ps: readonly Point[]): number | null
   /** The angle a-b-c at b, unsigned, 0 to π. */
   angle(a: Point, b: Point, c: Point): number
-  /** The signed area of triangle a-b-c. */
+  /** The signed area of triangle a-b-c (positive anticlockwise). */
   area(a: Point, b: Point, c: Point): number
+  /** How far the points are from lying on one circle (null with fewer than three different points; infinite when the different points are on one line). */
+  offCircle?(ps: readonly Point[]): number | null
   /** The sine of the angle between lines a-b and c-d: 0 when they have one direction. */
-  crossing(a: Point, b: Point, c: Point, d: Point): number
+  crossing?(a: Point, b: Point, c: Point, d: Point): number
+  /** Where lines a-b and c-d meet: the point, 'same' when they are one line, null when they do not meet. */
+  meet?(a: Point, b: Point, c: Point, d: Point): Point | 'same' | null
   /** The turn from line a-b to line c-d, round a half turn: only where lines have a direction. */
-  turn(a: Point, b: Point, c: Point, d: Point): number
+  turn?(a: Point, b: Point, c: Point, d: Point): number
   /** How far apart two turns are, round the half turn. */
-  turnGap(s: number, t: number): number
+  turnGap?(s: number, t: number): number
   /** Wildberger's spread between lines a-b and c-d. */
-  spread(a: Point, b: Point, c: Point, d: Point): number
+  spread?(a: Point, b: Point, c: Point, d: Point): number
 }
+
+/** The measures only some planes have. */
+export type OptionalMeasure = 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already
