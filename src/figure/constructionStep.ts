@@ -29,7 +29,9 @@ import type { ConstructionCheck } from '../logic/checker'
 import { FreshNames, displayName } from '../logic/names'
 import type { Predicate } from '../language/parser'
 import { buildModel, centre, configurations, locusAlwaysExists, paramCount, pivots, plan, type Point, type Step } from './planner'
-import { extract } from './extraction'
+import { extract, inPlane } from './extraction'
+import type { Plane } from '../planes/plane'
+import { DEFAULT_PLANE } from '../planes'
 import { holds } from './words'
 import { MARGIN } from './words'
 
@@ -60,17 +62,19 @@ export function checkConstruction(
   above: readonly Predicate[],
   newPoints: readonly string[],
   samples = SAMPLES,
+  /** The plane the construction is drawn in: its tools place the new points, its measures check them. */
+  plane: Plane = DEFAULT_PLANE,
 ): ConstructionCheck {
   const refuse = (why: string): ConstructionCheck => ({ ok: false, apart: false, determined: false, existence: 'witnessed', why })
   // The same fresh names for the facts above, before and after, so the two figures share their points.
-  const before = extract(kb, above.map(ground), { fresh: new FreshNames() })
-  const after = extract(kb, [...above, step].map(ground), { fresh: new FreshNames() })
+  const before = inPlane(extract(kb, above.map(ground), { fresh: new FreshNames() }), plane)
+  const after = inPlane(extract(kb, [...above, step].map(ground), { fresh: new FreshNames() }), plane)
   if (before.unread.length) return refuse(`${before.unread[0].name} cannot be drawn, so the construction cannot be checked`)
   if (after.unread.length) return refuse(`${step.name} cannot be drawn: a construction must be a figure`)
 
   // The figure of what is above, then the step's points after it, that figure's steps kept as they are.
-  const plan0 = plan(buildModel(before.constraints))
-  const plan1 = plan(buildModel(after.constraints), { after: plan0.steps })
+  const plan0 = plan(buildModel(before.constraints), { plane })
+  const plan1 = plan(buildModel(after.constraints), { after: plan0.steps, plane })
   const old = new Set(plan0.steps.map(s => s.point))
   const placing = plan1.steps.filter(s => !old.has(s.point))
 
@@ -116,7 +120,7 @@ function coincidence(kb: KnowledgeBase, step: Predicate, above: readonly Predica
     const renamed = { name: step.name, args: step.args.map(a => a === p ? q : a) }
     const facts = extract(kb, [ground(renamed)], { fresh: new FreshNames() }).constraints
     if (!facts.length || facts.some(f => f.args.some(a => !figures[0].has(a)))) continue
-    if (figures.every(coords => facts.every(f => holds(f, coords)))) {
+    if (figures.every(coords => facts.every(f => holds(f, coords, plan0.plane.measures)))) {
       return `${displayName(p)} is ${displayName(q)} in every figure: say so (eq-point), or use ${displayName(q)}`
     }
   }

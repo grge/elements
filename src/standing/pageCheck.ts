@@ -118,7 +118,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
         const written = checkWrittenProof(lemma, kb, {
           strict: true, distinctNames: true,
           construct: (step, above, newPoints) => {
-            const c = checkConstruction(kb, step, above, newPoints)
+            const c = checkConstruction(kb, step, above, newPoints, undefined, plane)
             if (c.ok) built.push(step)
             return c
           },

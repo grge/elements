@@ -973,6 +973,47 @@ lists the modules it includes, and a listed module that uses an unlisted one is 
 - **Candidates:** parallels, turns and area use only the neutral book's modules. That is the finding of
   November again: the uses graph does not know what is Euclidean. The list does.
 
+## Standing in two planes
+
+December 2026 (roadmap 2.5): the library's lemmas read in both planes, by `scripts/standing.ts
+--recheck`. Each lemma is proved in the Euclidean plane's theory. Its reach is the modules its proof
+rests on. If the neutral theory can state it and its reach goes beyond that theory, it is checked again
+with the neutral rules alone, and if it still fails there, it is weighed in the disk by sampling.
+
+Of the 97 lemmas proved, 45 rest within the neutral theory by their own proofs. Of the 32 the neutral
+theory can state but whose proofs reach beyond it:
+
+- **2 prove in the neutral theory by another proof.**
+- **24 fail in the disk: Euclidean,** each with a counterexample found by sampling:
+  - Playfair, and I.29's alternate and co-interior angles (Parallels);
+  - I.34 (opposite sides and angles of a parallelogram) and its diagonals bisecting each other
+    (Parallelograms);
+  - the rectangle's equal angles and diagonals, and the square's four equal sides;
+  - every lemma of Triangles between parallels: a parallelogram's halves, I.35, I.41, a median
+    halving a triangle, and the complements (I.43);
+  - the windmill's and squaring's equal areas;
+  - the trisection's equal parts.
+- **6 hold in every sample of the disk, but no proof in the neutral theory is known yet.** Holding in
+  both planes is evidence, not proof: a neutral theorem holds in every model of the neutral theory.
+  These are the work this sort leaves:
+  - I.33: `parallel a d b c: parallel a b d c, eq-lines a b d c, opposite b d a c`, the ends of equal
+    segments that never meet joined by lines that never meet;
+  - the midline: `parallel d e b c: midline a b c d e`;
+  - the foot of the perpendicular from a circle's centre halving the chord: `eq-lines a m m b:
+    chord-foot o a b m` (III.3's converse);
+  - the two tangents from a point: `eq-lines p a p b: tangents o a b p` and `eq-angle a p o b p o:
+    tangents o a b p`;
+  - the inscribed triangle's equal sides: `eq-lines a c c e: inscribed-triangle o a b c d e f`.
+
+  Their proofs here go through the Euclidean theories (Pythagoras for the chord, similar triangles
+  for the midline). Neutral proofs would go through congruence: hypotenuse-leg for the chord and the
+  tangents, side-angle-side for I.33. Some may need what the library does not have yet (the
+  hypotenuse-leg theorem is itself proved by Pythagoras here).
+- **None of the 32 resisted weighing in the disk.**
+
+What is not here yet: the counterexamples are found but not shown (map.md, *Open questions*), and the
+lemmas whose words have no meaning in the disk (turns, cyclic, ratio's) are not weighed there.
+
 ## What next
 
 The plan, agreed November 2026 (*Modules and strata: the design*). Steps 1 and 2 of *Sides, step by
@@ -1002,7 +1043,9 @@ step* are done: the `false` option reverted, and the narrow experiment.
    - the rest of the six workarounds, then the blocked list (*Sides: the inventory*).
 7. **Checking by module, then the hyperbolic plane**: another set of modules, with its parallels
    module and its figure. Checking by module is done (*Checking by module*). The hyperbolic plane
-   now comes after the map in code: the roadmap's phases 1 and 2, toward [map.md](map.md).
+   now comes after the map in code: the roadmap's phases 1 and 2, toward [map.md](map.md). Phase 2's standing in two
+   planes is recorded above (*Standing in two planes*); its six lemmas holding in both planes with no
+   neutral proof are the open work.
 
 Later, on the ledger:
 - continuity as rules (E's intersection axioms, so that construction checks prove existence);

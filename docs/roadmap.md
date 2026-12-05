@@ -194,20 +194,20 @@ The second plane, and the test of the map.
      as a definition by satisfaction: each is an axiom, sampled. The bench is unchanged in proofs and
      work (75 proved, 11.58M), with slightly fewer derivations.
 
-5. **Standing in two planes** (small). Begun (December 2026):
-   - **A page's evidence is sampled in its plane.** In the disk, I.34 is ✗, refuted by a
-     parallelogram whose opposite sides differ.
-   - **A page's own rules are not assumed in a plane whose theory leaves its module out.** The
-     parallel postulate's page, read in the disk, no longer proves Playfair from itself.
-   - **Such a page says so** in a notice ("Not here").
+5. **Standing in two planes**: done (December 2026).
+   - **The sort** is in foundations.md, *Standing in two planes* (`scripts/standing.ts --recheck`).
+     Of the 32 lemmas the neutral theory can state whose proofs reach beyond it, 2 prove there by
+     another proof, 24 fail in the disk and are Euclidean (with counterexamples), and 6 hold in both
+     planes with no neutral proof yet. Those six are listed as work: I.33, the midline, the chord's
+     foot, the two tangents (twice), and the inscribed triangle.
+   - **A page's evidence is sampled in its plane,** and in the disk I.34 is ✗.
+   - **A page's own rules are not assumed** in a plane whose theory leaves its module out, and the
+     page says so.
    - **An axiom being read marks its figure,** in planes that have its module.
-   - Still to come: the rest of this step, below.
-   - The neutral modules' 41 lemmas are checked in both planes.
-   - The 20 lemmas that need more are sorted into two kinds: neutral theorems still without a
-     neutral proof, and Euclidean ones, with their counterexamples.
-   - Verdicts re-read in the switch, a ✗ opening its counterexample.
+   - **A written proof's construction steps are drawn in the page's plane.**
+   - **Left to the redesign:** showing a ✗'s counterexample, and how axioms' standing shows (map.md,
+     *Open questions*).
 
-   *Done when* the sorting is recorded in foundations.md and its neutral theorems are listed as work.
 6. **The half-plane, a second model** (small). The Cayley transform, with recentring by motions as a
    view.
 

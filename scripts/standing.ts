@@ -12,7 +12,10 @@
  *    definitions of the construction modules it can read) holds in that theory by its own proof.
  * 3. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
  *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
- *    lemma ✓ with the whole library but not there needs what the theory leaves out.
+ *    lemma ✓ with the whole library but not there needs what the theory leaves out. Each of those is
+ *    then weighed in the disk (standing in two planes, roadmap 2.5): failing there, it is Euclidean, and
+ *    its counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
+ *    of it is known yet; and some cannot be weighed there. The sort is printed at the end.
  *
  * With `--write` it writes each plane's satisfaction, module by module, to src/library/satisfaction.json
  * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
@@ -30,6 +33,8 @@ import { parseLemmas, type Lemma } from '../src/language/parser'
 import { rulesOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
 import { satisfaction } from '../src/standing/satisfaction'
+import { numericEvidence } from '../src/standing/evidence'
+import { PLANES as planes } from '../src/planes'
 import { lemmaKey, namedTheories, theoryModules } from '../src/standing/theory'
 import { writeFileSync } from 'fs'
 import { resolve } from 'path'
@@ -100,6 +105,7 @@ const theoryKb = recheck ? new KnowledgeBase(rulesOf([...own, ...read])) : null
 if (theoryKb) prepare(theoryKb)
 
 let proved = 0, within = 0, beyond = 0, notProved = 0, rechecked = 0, needs = 0
+const sorted = { euclidean: [] as string[], both: [] as string[], unweighed: [] as string[] }
 console.log('\nreach: each ✓ and the modules its proof rests on')
 for (const m of library) {
   const lemmas = parseLemmas(m.source)
@@ -120,12 +126,27 @@ for (const m of library) {
       const again = check(l, theoryKb).result === 'verified'
       if (!again) needs++
       note = again ? `in ${theory} by another proof` : `needs more than ${theory}`
+      if (!again && disk) {
+        const ev = numericEvidence({ ...l, steps: undefined }, disk, undefined, planes.hyperbolic)
+        const where = `${m.id}: ${show(l)}`
+        if (ev.kind === 'fails') { sorted.euclidean.push(`${where}  (fails: ${ev.failing})`); note += '; fails in the disk' }
+        else if (ev.kind === 'holds') { sorted.both.push(`${where}  (${ev.samples} samples)`); note += '; holds in the disk' }
+        else { sorted.unweighed.push(`${where}  (${ev.why})`); note += `; not weighed in the disk: ${ev.why}` }
+      }
     }
     console.log(`    ✓ ${show(l)}  [${reach.join(', ')}]${note ? `  ${note}` : ''}`)
   }
 }
 console.log(`\n${proved} proved: ${within} by proofs within ${theory}, ${beyond} beyond it; ${notProved} not proved with the whole library`)
-if (recheck) console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
+if (recheck) {
+  console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
+  console.log(`\nof those, Euclidean (failing in the disk, with a counterexample): ${sorted.euclidean.length}`)
+  for (const x of sorted.euclidean) console.log(`  ${x}`)
+  console.log(`holding in both planes, with no proof in ${theory} yet: ${sorted.both.length}`)
+  for (const x of sorted.both) console.log(`  ${x}`)
+  console.log(`not weighed in the disk: ${sorted.unweighed.length}`)
+  for (const x of sorted.unweighed) console.log(`  ${x}`)
+}
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
 if (write) {
   writeFileSync(resolve(__dirname, '../src/library/satisfaction.json'), JSON.stringify(columns, null, 1) + '\n')
