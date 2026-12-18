@@ -62,7 +62,7 @@ export const areaLoci: LociOf = (args, { p, placed }) => {
  * perpendicular at the vertex, once the vertex and the other arm are. (The equal angles give a bisector
  * too, once the straight line is placed, which is the same perpendicular.)
  */
-export const rightAngleLoci: LociOf = (args, { p, placed, rank, between }) => {
+export const rightAngleLoci: LociOf = (args, { p, placed, rank, lines, between }) => {
   const [t1, t2] = [args.slice(0, 3), args.slice(3)]
   const v = t1[1]
   if (t2[1] !== v) return []
@@ -75,7 +75,16 @@ export const rightAngleLoci: LociOf = (args, { p, placed, rank, between }) => {
   if (a === b || a === v || b === v || !straight) return []
   const r = { vertex: v, arm: s, outer: [a, b] }
   const outer = r.outer.filter(q => placed(q)).sort((x, y) => rank(x) - rank(y))[0]
-  if (p === r.vertex && placed(r.arm) && outer) return [{ kind: 'thales', ends: [r.arm, outer] }]
+  if (p === r.vertex && placed(r.arm) && outer) {
+    // With p on a line through two placed points, one of them an end of that circle's diameter, p is
+    // also the foot of the perpendicular from the other end: what a plane with no Thales circle draws.
+    const drop = [[r.arm, outer], [outer, r.arm]].flatMap(([end, from]): Locus[] => {
+      const line = lines.find(l => l.includes(p) && l.includes(end))
+      const other = line?.filter(q => q !== p && q !== end && placed(q)).sort((x, y) => rank(x) - rank(y))[0]
+      return other ? [{ kind: 'drop', from, onto: [end, other] }] : []
+    })
+    return [{ kind: 'thales', ends: [r.arm, outer] }, ...drop]
+  }
   if (p === r.arm && placed(r.vertex) && outer) return [{ kind: 'perpendicular', at: r.vertex, to: outer }]
   if (r.outer.includes(p) && placed(r.vertex) && placed(r.arm)) return [{ kind: 'perpendicular', at: r.vertex, to: r.arm }]
   return []

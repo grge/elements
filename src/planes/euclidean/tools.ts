@@ -118,6 +118,7 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
       const h = (T - K) / 2 / (wn * wn)
       return { kind: 'line', p: [w[0] * h, w[1] * h], d: [-w[1], w[0]] }
     }
+    case 'drop': return null   // no plane with a Thales circle needs it
     case 'through': {
       const [a, b, c] = locus.points.map(g)
       const found = circumcircle(a, b, c)

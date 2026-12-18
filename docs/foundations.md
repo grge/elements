@@ -780,7 +780,7 @@ and `language/library.ts` reads it for the app, the tests, the bench and the scr
 | order | `between` `same-side` `opposite`, defines `inside` | axioms |
 | length | `eq-lines` | axioms |
 | circles | `circle` and the first constructions | constructions |
-| angle | `eq-angle` `supp`, defines `right` | axioms, the triangle criteria, I.5, I.15 |
+| angle | `eq-angle` `supp`, defines `right` `right-triangles` | axioms, the triangle criteria, hypotenuse-leg, I.5, I.15 |
 | angle-constructions | bisections, perpendiculars, `copy-angle` | constructions, and the first constructions' debts |
 | direction | `parallel`, defines `parallel-through` | axioms (I.27), I.28, I.31 |
 | parallels | extends `parallel` | the postulate (I.30, I.29) |
@@ -788,7 +788,7 @@ and `language/library.ts` reads it for the app, the tests, the bench and the scr
 | turns | `eq-turn` | axioms |
 | area | `eq-area`, defines `complements` | axioms, I.34-I.43 |
 | squaring | the windmill and squaring | constructions |
-| quadrance | `quad-sum`, defines `right-triangles` | axioms, hypotenuse-leg |
+| quadrance | `quad-sum` | axioms |
 | cyclic | `cyclic` | axioms (III.21) |
 | chords-and-tangents | chords, tangents, turns in a circle | constructions |
 | ratio | `eq-ratio` | axioms |
@@ -1013,6 +1013,20 @@ theory can state but whose proofs reach beyond it:
 
 What is not here yet: the counterexamples are found but not shown (map.md, *Open questions*), and the
 lemmas whose words have no meaning in the disk (turns, cyclic, ratio's) are not weighed there.
+
+**Since (19 December 2026): two are left, I.33 and the midline.** Hypotenuse-leg is now an axiom in
+Angle, in two rules (one general, one for the two feet of one perpendicular), in place of its proof
+by Pythagoras. It gives the chord's foot and both tangent lemmas. The second rule needs `distinct a
+m`: without it, a foot on an end of the chord makes every other end equal to it, and the library
+proves `false` there, though sampling, which keeps distinct names apart, passed it. The hexagon now
+says b and d lie inside the angles at o that their neighbours make, which gives the inscribed
+triangle. The bench proves 79 of 98 lemmas (75 before), with work up from 11.58M to 13.75M, mostly in
+the hexagon's search for `false`.
+
+I.33 and the midline hold in every sample of the disk (I.33 also in a separate search aimed at a
+counterexample), with no neutral proof known. Euclid's I.33 goes through I.29, which is the
+postulate. The textbook midline proof drops perpendiculars from the three corners onto d-e and needs
+that lines with a common perpendicular never meet.
 
 ## What next
 

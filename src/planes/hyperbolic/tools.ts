@@ -67,6 +67,16 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
       if (abs2([v[0] - to[0], v[1] - to[1]]) < 1e-24) return []
       return one(image(inverse(frame(v, to)), { kind: 'line', p: [0, 0], d: [0, 1] }))
     }
+    case 'drop': {
+      // With the point at the centre, a line not through it is a circle orthogonal to the rim, and
+      // the perpendicular to it from the centre is the diameter through that circle's centre.
+      const v = g(locus.from), m = toOrigin(v)
+      const full = geodesic(...locus.onto.map(q => apply(m, g(q))) as [Point, Point])
+      if (!full) return []
+      // A diameter passes through v itself: the perpendicular is the one at right angles to it.
+      const dir: Point = full.kind === 'line' ? [-full.d[1], full.d[0]] : full.c
+      return one(lineAt(v, dir))
+    }
     case 'angle': {
       // The two rays from the vertex at the angle (or its supplement) either side of the ray to `from`.
       const v = g(locus.vertex), y = g(locus.from)
@@ -92,4 +102,4 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
   }
 }
 
-export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'angle', 'angle-bisector']), curvesOf }
+export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector']), curvesOf }

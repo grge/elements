@@ -135,6 +135,8 @@ The second plane, and the test of the map.
        finite line as an arc, by its chord and bulge (`arcPath`). Ticks sit at the arc's middle, the
        rim is drawn faint, and the view fits the whole disk; the diagram and the thumbnails render
        it. The Euclidean scenes are unchanged, every page compared.
+   - **The foot of a perpendicular** (19 December): with no Thales circle, the disk draws it by
+     dropping the perpendicular (the `drop` locus). `bisector-feet` draws.
    - Still to do: existence only as far as the disk needs, since perpendicular bisectors can fail to
      meet there.
 
@@ -173,7 +175,6 @@ The second plane, and the test of the map.
    - **The neutral theory is worked out** as the theory the two planes have in common, which now
      includes area. The list in `contents.json` is gone.
    - **Evidence and satisfaction read a fact with no meaning in the plane as unread.**
-   - **Pinned as not drawing in the disk yet:** `bisector-feet`.
 
 4. **The hyperbolic module**: done (December 2026).
    - **`hyperbolic.geo`** ("The hyperbolic plane") holds two axioms: no rectangles (`false` given four
@@ -200,6 +201,8 @@ The second plane, and the test of the map.
      another proof, 24 fail in the disk and are Euclidean (with counterexamples), and 6 hold in both
      planes with no neutral proof yet. Those six are listed as work: I.33, the midline, the chord's
      foot, the two tangents (twice), and the inscribed triangle.
+     All but I.33 and the midline were proved on 19 December (foundations.md, *Standing in two
+     planes*).
    - **A page's evidence is sampled in its plane,** and in the disk I.34 is ✗.
    - **A page's own rules are not assumed** in a plane whose theory leaves its module out, and the
      page says so.

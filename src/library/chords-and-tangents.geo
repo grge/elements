@@ -24,8 +24,8 @@ chord-foot o a b m:
     right o m a
     distinct o m
 
-# The perpendicular from the centre bisects the chord (III.3's converse): Pythagoras on both sides of
-# its foot, in quadrances, the quarter turn there reaching both ends whichever side of m they lie.
+# The perpendicular from the centre bisects the chord (III.3's converse): hypotenuse-leg on the two
+# sides of its foot.
 ? eq-lines a m m b: chord-foot o a b m
 
 # Two equal chords, a-b and c-d, of the circle about o.
@@ -58,7 +58,7 @@ tangents o a b p:
     right o a p
     right o b p
 
-# Two tangents from one point are equal (hypotenuse-leg, by quadrance: Pythagoras twice).
+# Two tangents from one point are equal (hypotenuse-leg).
 ? eq-lines p a p b: tangents o a b p
 
 # And the line from that point to the centre halves the angle between them.

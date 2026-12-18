@@ -179,20 +179,15 @@ describe('the neutral words\' figures in the disk', () => {
 
   it('are the neutral modules\' words', () => expect(words.length).toBeGreaterThan(20))
 
-  // Words of the neutral theory the disk does not draw yet (pinned: one that starts drawing, or stops, is
-  // looked at). The feet of a triangle's angle bisectors: their construction needs a meeting the disk's
-  // figures do not reach.
-  const NOT_DRAWN = new Set(['bisector-feet'])
-
   for (const [name, status] of words) {
-    it(`${name} ${NOT_DRAWN.has(name) ? 'does not draw yet' : 'draws, inside the rim, with every fact holding'}`, () => {
+    it(`${name} draws, inside the rim, with every fact holding`, () => {
       if (status.kind !== 'definition') return
       const x = extract(kb, [{ name, args: status.clause.head.args }])
       const cp = plan(buildModel(x.constraints, status.clause.head.args), { plane: PLANES.hyperbolic })
       const r = realise(cp)
       const ok = r.valid && [...r.drawing.coords.values()].every(p => Math.hypot(...p) < 1)
         && x.constraints.every(f => holds(f, r.drawing.coords, measures))
-      expect(ok).toBe(!NOT_DRAWN.has(name))
+      expect(ok).toBe(true)
     })
   }
 })

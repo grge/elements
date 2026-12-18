@@ -81,6 +81,8 @@ export type Locus =
   | { kind: 'area'; base: [string, string]; area: [string, string, string] }
   /** The circle on `ends` as diameter: where a right angle's vertex is, its arms through the ends (Thales). */
   | { kind: 'thales'; ends: [string, string] }
+  /** The perpendicular dropped from \x60from\x60 to the line of \x60onto\x60: where it meets that line is the foot. */
+  | { kind: 'drop'; from: string; onto: [string, string] }
   /** The line through `at` perpendicular to the line from `at` to `to`. */
   | { kind: 'perpendicular'; at: string; to: string }
   /** The circle through three placed points (cyclic: a fourth point on their circle). */

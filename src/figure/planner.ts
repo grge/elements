@@ -216,6 +216,7 @@ export function pivots(l: Locus): string[] {
     case 'parallel': return [l.through]
     case 'angle': case 'angle-bisector': return [l.vertex]
     case 'perpendicular': return [l.at]
+    case 'drop': return [l.from]
     case 'turned': return [l.through]
     default: return []
   }
@@ -243,7 +244,7 @@ export function centre(l: Locus): string | null {
 export function locusAlwaysExists(l: Locus): boolean {
   switch (l.kind) {
     case 'line': case 'parallel': case 'perpendicular': case 'bisector': case 'angle': case 'angle-bisector':
-    case 'turned': case 'area': return true
+    case 'drop': case 'turned': case 'area': return true
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
@@ -487,6 +488,7 @@ export function describeLocus(l: Locus): string {
     case 'angle-bisector': return `the ${l.outer ? 'outer ' : ''}bisector of angle ${n([l.arms[0], l.vertex, l.arms[1]])}`
     case 'area': return `a parallel to ${n(l.base)} at the height that gives the area of ${n(l.area)}`
     case 'thales': return `the circle on ${n(l.ends)}`
+    case 'drop': return `the perpendicular from ${n([l.from])} to ${n(l.onto)}`
     case 'perpendicular': return `the perpendicular to ${n([l.at, l.to])} at ${n([l.at])}`
     case 'through': return `the circle through ${n(l.points)}`
     case 'proportional': return `the circle about ${n([l.center])} with radius the fourth proportional to ${n(l.over)}, ${n(l.times[0])} and ${n(l.times[1])}`

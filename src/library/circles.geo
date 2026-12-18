@@ -85,7 +85,8 @@ march a b c d e:
 
 # The regular hexagon in the circle about o through a: step the radius around the circle. Each new
 # vertex is where the circle meets the circle about the last vertex, at the point other than the one
-# before.
+# before. Every other vertex lies inside the angle at o that its neighbours make (b inside a-o-c,
+# d inside c-o-e): true of the figure, and said here since to derive it needs a comparison of sizes.
 hexagon o a b c d e f:
     eq-triangle o a b
     eq-triangle o b c
@@ -96,6 +97,10 @@ hexagon o a b c d e f:
     distinct e c
     eq-triangle o e f
     distinct f d
+    same-side b a o c
+    same-side b c o a
+    same-side d c o e
+    same-side d e o c
 
 # Every vertex is on the circle, and every side is a radius.
 ? circle o a f: hexagon o a b c d e f

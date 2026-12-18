@@ -32,14 +32,3 @@ quad-sum b a b c a c: between a b d, distinct a b, distinct b d, eq-angle a b c 
 # with a, b and c not on one line, make a right angle at b. A turn knows no sides, so this reaches
 # where the angle form cannot: the right angle at the foot of a perpendicular, towards either end.
 quad-sum b a b c a c: eq-turn b a b c b c b a, triangle a b c
-
-# Two right triangles, at b and at e, with the hypotenuses equal and a leg equal.
-right-triangles a b c d e f:
-    right a b c
-    right d e f
-    eq-lines a c d f
-    eq-lines a b d e
-
-# Hypotenuse-leg: their other legs are equal too. Euclid does not state it; here it is Pythagoras
-# twice, and taking away.
-? eq-lines b c e f: right-triangles a b c d e f

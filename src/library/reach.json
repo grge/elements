@@ -71,11 +71,13 @@
  ],
  "circle o a f: hexagon o a b c d e f": [
   "points-and-lines",
+  "order",
   "length",
   "circles"
  ],
  "eq-lines e f o a: hexagon o a b c d e f": [
   "points-and-lines",
+  "order",
   "length"
  ],
  "eq-lines a p a q: reflect a b p q": [
@@ -93,6 +95,12 @@
  "eq-lines a e b c: cut a b c d e": [
   "order",
   "length"
+ ],
+ "eq-lines b c e f: right-triangles a b c d e f": [
+  "points-and-lines",
+  "order",
+  "length",
+  "angle"
  ],
  "eq-angle a b c a c b: eq-lines a b a c": [
   "length",
@@ -412,13 +420,6 @@
   "parallels",
   "shear"
  ],
- "eq-lines b c e f: right-triangles a b c d e f": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle",
-  "quadrance"
- ],
  "right a m o: chord-midpoint o a b m": [
   "points-and-lines",
   "order",
@@ -429,11 +430,7 @@
   "points-and-lines",
   "order",
   "length",
-  "angle",
-  "direction",
-  "parallels",
-  "turns",
-  "ratio"
+  "angle"
  ],
  "eq-angle a o b c o d: equal-chords o a b c d": [
   "length",
@@ -449,15 +446,13 @@
   "points-and-lines",
   "order",
   "length",
-  "angle",
-  "quadrance"
+  "angle"
  ],
  "eq-angle a p o b p o: tangents o a b p": [
   "points-and-lines",
   "order",
   "length",
-  "angle",
-  "quadrance"
+  "angle"
  ],
  "eq-lines i e i f: bisector-feet a b c i e f": [
   "points-and-lines",

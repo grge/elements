@@ -116,6 +116,46 @@ eq-angle a b c d e f:
 # right angles, never equal. Said through right's definition, so that right stays a definition.
 triangle a b c: between a b d, eq-angle a b c c b d, distinct a b, distinct b d, distinct b c, distinct a c, distinct c d
 
+# ══ Hypotenuse-leg ═════════════════════════════════════════════════════════════════════════════════
+
+# Two right-angled triangles with equal hypotenuses, a-c and d-f, and one pair of legs equal, a-b and
+# d-e, have their other legs equal. True in both planes, and an axiom here as angle-angle-side is: its
+# proof sets the two triangles back to back, which needs the construction. Said through right's
+# definition, so that right stays a definition.
+eq-lines b c e f:
+    between a b g
+    distinct a b
+    distinct b g
+    eq-angle a b c c b g
+    between d e h
+    distinct d e
+    distinct e h
+    eq-angle d e f f e h
+    eq-lines a b d e
+    eq-lines a c d f
+
+# The same about one perpendicular: from o to the line at m, with a and b on that line as far from o.
+# Separate, since the right angle at m is said of a alone, and nothing puts m between a and b. a and m
+# must differ: an arm of no length is no right angle, and with it the rule would make every b equal a.
+eq-lines m a m b:
+    between o m g
+    distinct o m
+    distinct m g
+    distinct a m
+    eq-angle o m a a m g
+    collinear a m b
+    eq-lines o a o b
+
+# Two right triangles, at b and at e, with the hypotenuses equal and a leg equal.
+right-triangles a b c d e f:
+    right a b c
+    right d e f
+    eq-lines a c d f
+    eq-lines a b d e
+
+# Hypotenuse-leg: their other legs are equal too. Euclid does not state it.
+? eq-lines b c e f: right-triangles a b c d e f
+
 # ══ Triangles ════════════════════════════════════════════════════════════════════════════════════
 
 # The isosceles triangle (Euclid I.5): the angles at the base are equal. Pappus's proof: compare a-b-c
