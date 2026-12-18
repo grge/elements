@@ -1024,9 +1024,32 @@ triangle. The bench proves 79 of 98 lemmas (75 before), with work up from 11.58M
 the hexagon's search for `false`.
 
 I.33 and the midline hold in every sample of the disk (I.33 also in a separate search aimed at a
-counterexample), with no neutral proof known. Euclid's I.33 goes through I.29, which is the
-postulate. The textbook midline proof drops perpendiculars from the three corners onto d-e and needs
-that lines with a common perpendicular never meet.
+counterexample). **Both are left open** (19 December 2026, George). I.33 has no neutral proof known to
+us: Euclid's goes through I.29, which is the postulate.
+
+The midline has a route, spiked in `scripts/prototypes/midline.ts` and not added to the library. It is
+Saccheri's quadrilateral, using only side-angle-side and side-side-side, so no angles are added. All
+of its 61 steps and the head check, in about 80 s:
+
+1. Drop a perpendicular from a to d-e, with foot p, as Euclid does (I.12): the circle about a through d
+   meets the line again at y, and p is the midpoint of d-y.
+2. Double p through d to q and through e to r. Then there are right angles at q and r, and b-q = a-p =
+   c-r.
+3. The midpoints m of q-r and n of b-c give a line at right angles to both q-r and b-c.
+4. So the two are parallel (I.27).
+
+What keeps it out:
+
+- **A word for the other meeting.** `circle-line-intersection` may give d again. The spike adds
+  `second-meeting`; how construction words should work is the reorganisation's question.
+- **An axiom for want of cases:** a right angle stays right whichever way along the line its arm is
+  taken.
+- **A degenerate triangle.** With the angle at d already right, the circle only touches the line and
+  there is no y. The proof assumes it away, and random figures do not find it.
+- **Length.** About sixty steps, many on which side of which line a point is, at ten times a step's
+  usual budget.
+
+It is a test case for cases and existence (*Later*): with them it should be much shorter.
 
 ## What next
 
