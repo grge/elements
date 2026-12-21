@@ -489,7 +489,6 @@
   "order",
   "length",
   "direction",
-  "parallels",
   "turns"
  ],
  "eq-ratio d f f b e g g c: three-parallels a b c d e f g": [
@@ -517,6 +516,7 @@
   "order",
   "length",
   "direction",
+  "parallels",
   "turns",
   "ratio"
  ],
@@ -534,7 +534,6 @@
   "points-and-lines",
   "order",
   "direction",
-  "parallels",
   "turns",
   "ratio"
  ],
@@ -560,7 +559,6 @@
   "length",
   "angle",
   "direction",
-  "parallels",
   "turns"
  ],
  "eq-lines a c c e: inscribed-triangle o a b c d e f": [

@@ -95,17 +95,15 @@ export interface Difference {
   faithful: Rule | null
 }
 
-const MAX_SYMMETRY_ARITY = 5
 const MAX_BLOCK = 4
-
-function permutations(n: number): number[][] {
-  if (n === 0) return [[]]
-  const out: number[][] = []
-  for (const p of permutations(n - 1)) {
-    for (let i = 0; i <= p.length; i++) out.push([...p.slice(0, i), n - 1, ...p.slice(i)])
-  }
-  return out
-}
+/**
+ * The largest group the store is given. It indexes every reordering in a fact's orbit, which is cheap
+ * for groups of a few dozen but costs more than it saves for a word like `conic` (all 720 orderings
+ * of six points): such a word is left to its rules, as before. Matching that indexes a fact by its
+ * values and makes only the orderings a pattern's bound places allow would lift this (proposal,
+ * question 30).
+ */
+const MAX_STORED_GROUP = 120
 
 const isIdentity = (p: number[]) => p.every((x, i) => x === i)
 const consts = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i}`)
@@ -133,7 +131,8 @@ function provesUncached(rules: Rule[], seeds: GroundPredicate[], goal: GroundPre
 
 /**
  * Permutations of the first block that a clause for `p` states outright: a rule `p(σx, y): p(x, y)`
- * (or the same on the second block), or an axiom `p(x, σx)`.
+ * (or the same on the second block), or an axiom `p(x, σx)`. With k the whole arity, the
+ * reorderings of the word itself: `p(σx): p(x)`.
  */
 function statedBlockPermutations(p: string, k: number, rules: Rule[]): number[][] {
   const out = new Map<string, number[]>()
@@ -245,18 +244,20 @@ function analyse(rules: readonly Rule[]): Structure {
   }
 
   // ── symmetries of the remaining predicates ──
+  // The reorderings a word's own rules state outright (`p(σx): p(x)`), and all they compose to: read,
+  // not searched for, so a word of any arity costs only its group's size. Proposal, question 30: for
+  // every word of up to five places in both libraries this is exactly the group that trying every
+  // reordering proved.
   const symmetries = new Map<string, number[][]>()
   for (const [p, n] of arity) {
-    if (equivalences.has(p) || n < 2 || n > MAX_SYMMETRY_ARITY) continue
-    const fragment = own(p)
-    if (fragment.length === 0) continue
-    const args = consts('a', n)
+    if (equivalences.has(p) || n < 2) continue
     const mask = congruent.get(p)!
-    const group = permutations(n).filter(perm =>
+    const generators = statedBlockPermutations(p, n, own(p))
       // Only permutations that map substitutable positions to substitutable ones.
-      perm.every((j, i) => mask[j] === mask[i]) &&
-      (isIdentity(perm) || proves(fragment, [atom(p, args)], atom(p, apply(perm, args)))))
-    if (group.length > 1) symmetries.set(p, group)
+      .filter(perm => perm.every((j, i) => mask[j] === mask[i]))
+    if (!generators.length) continue
+    const group = generatedGroup(n, generators)
+    if (group.length <= MAX_STORED_GROUP) symmetries.set(p, group)
   }
 
   // ── differences: block equivalences of two unordered pairs, closed under exchanging middles ──

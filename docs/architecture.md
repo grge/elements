@@ -96,7 +96,9 @@ pairs of points), into which argument positions equals may be substituted, and w
 permutations a predicate is invariant under. Rules contain no constants, so a proof on fresh constants
 holds for every instance: what is recognised is proven, not guessed. (A block's reorderings are
 looked for among those the rules state directly, each proven, closed under composition; trying every
-reordering by proof is ruinous for blocks of four.) Nothing in the engine knows a predicate name; a map
+reordering by proof is ruinous for blocks of four. A word's own symmetries are read the same way, from
+the reorderings its rules state, at any arity; a group of more than 120 is left to its rules, since the
+store indexes every reordering of each fact.) Nothing in the engine knows a predicate name; a map
 colouring knowledge base with its own equivalence gets the same treatment (see `tests/structure.test.ts`).
 An equivalence whose rules prove it symmetric and transitive but not reflexive is an equivalence on a
 domain (*partial*): a block is in a class only once a fact puts it there or a rule with conditions

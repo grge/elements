@@ -75,6 +75,27 @@ describe('structure in a knowledge base that is not geometry', () => {
   })
 })
 
+describe('symmetries read from the reorderings the rules state (decision register, question 30)', () => {
+  it('composes them into a group, at any arity', () => {
+    // A sum of two squares and a third, six places: each pair unordered, the two terms exchanged.
+    const st = analyseStructure(parseRules(`
+      sum b a c d e f: sum a b c d e f
+      sum c d a b e f: sum a b c d e f
+      sum a b c d f e: sum a b c d e f
+    `))
+    expect(st.symmetries.get('sum')).toHaveLength(16)
+  })
+
+  it('leaves a group too large to store to its rules', () => {
+    // Every order of six points: 720 reorderings, more than the store indexes for (MAX_STORED_GROUP).
+    const st = analyseStructure(parseRules(`
+      six b a c d e f: six a b c d e f
+      six b c d e f a: six a b c d e f
+    `))
+    expect(st.symmetries.has('six')).toBe(false)
+  })
+})
+
 describe('an equivalence on a domain: symmetric and transitive, not reflexive (decision register, question 26)', () => {
   // Like an angle's size, which a degenerate angle does not have: a pair is equal to itself only once
   // something is said of it.
