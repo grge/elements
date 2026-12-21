@@ -62,17 +62,28 @@ export interface CheckOptions {
 const EQUAL = 'eq-point'
 
 /**
- * `distinct` for every two points of the facts and the goal, except those the facts or goal say are
- * one point (by `eq-point`, through any chain of them).
+ * The words the points-apart convention supplies between two names: `distinct`, and `defines-a-line`
+ * where the book has that word (decision register, question 54: two names are two points, and two
+ * points make a line).
  */
-function nonDegeneracy(facts: readonly GroundPredicate[], goal: GroundPredicate, exclude?: ReadonlySet<string>): GroundPredicate[] {
+function conventionWords(kb: KnowledgeBase): string[] {
+  const line = 'defines-a-line'
+  return kb.rulesWithHead(line).length || kb.rulesWithBody(line).length ? ['distinct', line] : ['distinct']
+}
+
+/**
+ * The convention's facts (`conventionWords`) for every two points of the facts and the goal, except
+ * those the facts or goal say are one point (by `eq-point`, through any chain of them).
+ */
+function nonDegeneracy(kb: KnowledgeBase, facts: readonly GroundPredicate[], goal: GroundPredicate, exclude?: ReadonlySet<string>): GroundPredicate[] {
+  const words = conventionWords(kb)
   const points = [...new Set([...facts, goal].flatMap(f => f.args))].filter(p => !exclude?.has(p))
   const parent = new Map(points.map(p => [p, p]))
   const find = (p: string): string => { const q = parent.get(p)!; if (q === p) return p; const r = find(q); parent.set(p, r); return r }
   for (const f of [...facts, goal]) if (f.name === EQUAL && f.args.length === 2) parent.set(find(f.args[0]), find(f.args[1]))
   const out: GroundPredicate[] = []
   for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
-    if (find(points[i]) !== find(points[j])) out.push({ name: 'distinct', args: [points[i], points[j]] })
+    if (find(points[i]) !== find(points[j])) for (const name of words) out.push({ name, args: [points[i], points[j]] })
   }
   return out
 }
@@ -138,7 +149,7 @@ function checkFrom(
   options: CheckOptions = {},
   exclude?: ReadonlySet<string>,
 ): CheckResponse {
-  const assumed = options.distinctNames ? nonDegeneracy(unfolded, goal, exclude) : []
+  const assumed = options.distinctNames ? nonDegeneracy(kb, unfolded, goal, exclude) : []
   const frontier = [...unfolded, ...assumed]
   const budget = { maxDerivations }
   const sat = saturate(kb, frontier, { goal, ...budget, ...(options.explain ? { provenance: true } : {}) })
@@ -229,7 +240,7 @@ export function checkByReplay(
   const seeds = withMissingHeadObjects(lemma.hypotheses.map(toGroundPredicate), lemma)
   const fresh = new FreshNames()
   const unfolded = dedupeFacts(seeds.flatMap(seed => unfold(seed, kb, new Set(), { fresh }).frontier))
-  const frontier = [...unfolded, ...(kept.apart ? nonDegeneracy(unfolded, goal) : [])]
+  const frontier = [...unfolded, ...(kept.apart ? nonDegeneracy(kb, unfolded, goal) : [])]
   const now = new Set(frontier.map(groundKey)), then = new Set(kept.proof.hypotheses.map(groundKey))
   if (now.size !== then.size || [...now].some(k => !then.has(k))) return null
   // Rules by their text, as the knowledge base has them now.
@@ -270,7 +281,7 @@ function citable(lemmas: readonly Lemma[], kb: KnowledgeBase): Rule[] {
     // A lemma is proved under the convention that its points are apart (`nonDegeneracy`), so it may be
     // cited only where they are: the same pairs, of its points and its definitions' points, as its proof
     // assumed. Without this, a lemma about different points could be cited for points that coincide.
-    const body = [...hypotheses, ...nonDegeneracy(hypotheses, toGroundPredicate(l.head))]
+    const body = [...hypotheses, ...nonDegeneracy(kb, hypotheses, toGroundPredicate(l.head))]
     const heads = unfold(toGroundPredicate(l.head), kb, new Set(), { fresh: new FreshNames() }).frontier
     if (heads.some(h => h.args.some(a => !l.head.args.includes(a)))) continue
     for (const head of heads) {
@@ -306,7 +317,7 @@ const citedKbs = new WeakMap<KnowledgeBase, Map<string, KnowledgeBase>>()
  * What the figures say of a construction step (figure/constructionStep.ts): the logic knows nothing
  * of figures, so the caller answers. `ok` when its new points are built from the points above, in
  * every sampled figure; `apart` when each new point stands apart from every other point in every one
- * of them (only then does the convention cover it); `determined` when the figure's freedom is
+ * of them (shown to the reader; the convention never covers a constructed point); `determined` when the figure's freedom is
  * unchanged; `existence` from the planner's step that places each new point.
  */
 export interface ConstructionCheck {
@@ -351,8 +362,8 @@ export const STEP_WORK = 300_000
  * Check a lemma's written proof (engine.md, *Writing a proof*): each `?` step from the hypotheses and
  * the steps above it, in order, then the head from all of them.
  * - A step naming points not above it is a construction, checked on the figures (`construct`); its
- *   facts, unfolded, join what is known, its new points named. The convention covers them only if
- *   the figures show them apart.
+ *   facts, unfolded, join what is known, its new points named. The convention does not cover
+ *   them: it is about the lemma's own names (decision register, question 29).
  * - Any other step is searched for from what is known, with a step's budget (`stepWork`): plain
  *   first, then under the convention (`distinctNames`). A step not found is still taken as given
  *   below, so one gap does not hide the rest; the lemma is then not ✓.
@@ -386,7 +397,7 @@ export function checkWrittenProof(
   const show = (goal: GroundPredicate): { proof: Proof | undefined; apart: boolean } | null => {
     const stepKb = withCited(kb, cited, goal)
     const attempt = (convention: boolean) => {
-      const frontier = [...known, ...(convention ? nonDegeneracy(known, goal, notApart) : [])]
+      const frontier = [...known, ...(convention ? nonDegeneracy(kb, known, goal, notApart) : [])]
       const sat = saturate(stepKb, frontier, { goal, maxWork: stepWork, maxDerivations, provenance: true })
       return sat.holds(goal) ? sat.explain(goal, frontier) ?? undefined : null
     }
@@ -412,7 +423,10 @@ export function checkWrittenProof(
         if (unshown) construction = refusal(`it says ${unshown.name} ${unshown.args.join(' ')} of the points above, which is not shown from them`)
       }
       steps.push({ line, step: pred, result: construction.ok ? 'constructed' : 'refused', newPoints, construction })
-      if (construction.ok) { drawn.push(pred); addFacts(pred, !construction.apart) }
+      // The convention is about the lemma's own names; a point the proof builds gets none of it, even
+      // where every sampled figure shows it apart: a case no sample hits may put it on another point
+      // (decision register, question 29). What the proof needs of it, it shows.
+      if (construction.ok) { drawn.push(pred); addFacts(pred, true) }
       else for (const a of newPoints) { above.add(a); notApart.add(a) }
       continue
     }

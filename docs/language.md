@@ -154,9 +154,10 @@ and the verdict weighs the two:
 A written proof is checked a step at a time (`checkWrittenProof`): each step by a short search from what
 is known (a step's budget, a tenth of a lemma's), each construction on sampled figures. A step not
 shown is still taken as given below, so later steps are checked; the lemma is then not ✓. A
-construction's new points are taken as different from the others (the convention, below) only if
-they stand apart from them in every figure; one that exists only as the figures witness it (two
-circles meeting) hedges the ✓: "follows, given its construction".
+construction's new points are never taken as different from the others (the convention, below, is
+about the lemma's own names), even where every sampled figure shows them apart: a case no sample hits
+may put one on another point. What the proof needs of them, it shows. A construction that exists only
+as the figures witness it (two circles meeting) hedges the ✓: "follows, given its construction".
 
 Forward chaining terminates: over a finite set of objects a set of Horn clauses reaches its least
 fixpoint after finitely many new facts. A recursive clause is never a definition, so unfolding cannot
@@ -175,7 +176,9 @@ the given point, "the other intersection".
 **Different names are different points.** A figure has always taken distinct names for distinct
 points. A lemma's check now does too, where it must (November 2026): a lemma that does not follow as
 written is checked again with `distinct` for every two of its points, named or introduced by a
-definition, except those it relates by `eq-point` itself (in a hypothesis or its claim). A ✓ found
+definition, except those it relates by `eq-point` itself (in a hypothesis or its claim). Where the book
+has the word `defines-a-line`, each two of them also define a line. A lemma cited in a proof is
+cited only where its points are apart in the same way. A ✓ found
 that way reads "follows, for figures whose points are all apart", the figures Euclid argues about; a
 plain ✓ holds of degenerate figures too. Should the hypotheses make two names one point, they cannot
 be apart, and the verdict (⊥) names the two. `eq-point` stays the way to say two names are one point.

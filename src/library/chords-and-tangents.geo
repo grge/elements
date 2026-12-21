@@ -121,7 +121,17 @@ tangent-chord o a b c t:
 
 # The angle between a tangent and a chord is the angle in the other segment (III.32): the tangent a-t
 # turns to the chord a-b as the chord is seen from c. The proof draws the far end e of the diameter
-# through a: a-b-e is the angle in a semicircle.
+# through a: a-b-e is the angle in a semicircle. That needs e and b apart, so the chord is not a
+# diameter (o, a, b a triangle); a chord through the centre is the next lemma, since the language has
+# no "or" to join the two cases.
 ? eq-turn a t a b c a c b:
     tangent-chord o a b c t
+    triangle o a b
     ? double a o e            # the diameter through a, to e
+
+# When the chord is a diameter, both angles are right: c sees it in a semicircle (III.31).
+? eq-turn a t a b c a c b:
+    right o a t
+    circle o a c
+    midpoint o a b
+    ? semicircle a c b o

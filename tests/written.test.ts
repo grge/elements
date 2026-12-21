@@ -143,6 +143,25 @@ describe('checking a written proof', () => {
   }, 60_000)
 })
 
+describe('the points-apart convention (decision register, questions 29 and 54)', () => {
+  it('covers a lemma\'s own names, never a point its proof constructs', () => {
+    // III.32 draws the diameter's far end e; with the chord a diameter, e is b. Every sampled figure
+    // shows e apart, but the convention does not say so: the lemma needs the chord not a diameter.
+    const tangentChord = (extra: string) => `? eq-turn a t a b c a c b:\n    tangent-chord o a b c t\n${extra}    ? double a o e\n`
+    expect(check(tangentChord('')).head.result).not.toBe('verified')
+    expect(check(tangentChord('    triangle o a b\n')).head.result).toBe('verified')
+  }, 60_000)
+
+  it('says two names make a line, where the book has the word', () => {
+    const book = (rules: string) => new KnowledgeBase(parseRules(rules))
+    const lemma = parseLemmas('? joined a b: -')[0]
+    const options = { consistent: () => true, strict: true, distinctNames: true }
+    expect(checkWrittenProof(lemma, book('joined a b: defines-a-line a b'), options).head.result).toBe('verified')
+    expect(checkWrittenProof(lemma, book('joined a b: distinct a b'), options).head.result).toBe('verified')
+    expect(checkWrittenProof(lemma, book('joined a b: other a b'), options).head.result).not.toBe('verified')
+  }, 60_000)
+})
+
 /**
  * A construction is "let d be such that…": sound only if the claim does not name d, and if the step
  * says nothing of the points above beyond where d is. Each of these once proved a false lemma, caught

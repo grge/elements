@@ -491,6 +491,14 @@
   "direction",
   "turns"
  ],
+ "eq-turn a t a b c a c b: right o a t, circle o a c, midpoint o a b": [
+  "points-and-lines",
+  "order",
+  "length",
+  "angle",
+  "direction",
+  "turns"
+ ],
  "eq-ratio d f f b e g g c: three-parallels a b c d e f g": [
   "points-and-lines",
   "order",
