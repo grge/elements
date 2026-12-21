@@ -170,7 +170,8 @@ like any other (symmetry, substitution of equals, how it spreads along segments 
 axioms be stated honestly, such as Euclid's first postulate: two *distinct* points determine a line.
 
 A rule may conclude `false` (`false: eq-point a b, distinct a b`), and a lemma whose hypotheses derive
-it is reported as ⊥. The drawing reads `distinct` too: it rules out an intersection that would land on
+it is reported as ⊥, except a lemma that claims it: `? false: …` says the hypotheses contradict each
+other, and is ✓ when they do. The drawing reads `distinct` too: it rules out an intersection that would land on
 the given point, "the other intersection".
 
 **Different names are different points.** A figure has always taken distinct names for distinct

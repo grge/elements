@@ -161,14 +161,17 @@ function checkFrom(
   if (!sat.holds(goal)) {
     return sat.holds(FALSE) ? vacuous(facts) : { result: sat.exhausted ? 'out-of-budget' : 'not-provable', facts }
   }
+  // The proof the search found, before any other search on these facts carries it on.
+  const proof = options.explain ? sat.explain(goal, frontier) ?? undefined : undefined
+  const verified = (extra: Partial<CheckResponse> = {}): CheckResponse => ({ result: 'verified', facts, ...(proof ? { proof } : {}), ...extra })
+  // A claim that the hypotheses are contradictory (`? false: …`) holds when they are (decision
+  // register, question 27): that is what it says. Any other claim is not shown by a contradiction.
+  if (goal.name === FALSE.name && goal.args.length === 0) return verified()
   // The goal follows; the hypotheses must also be consistent, or the ✓ would hide a contradiction.
   // Nothing to fear if `false` cannot be derived at all from these kinds of facts; a witness shows
   // it at once (a figure has its points apart, so it witnesses the convention too); otherwise the
   // search is carried on to the end, looking for `false`.
   if (sat.holds(FALSE)) return vacuous(facts)
-  // The proof the search found, before any other search on these facts carries it on.
-  const proof = options.explain ? sat.explain(goal, frontier) ?? undefined : undefined
-  const verified = (extra: Partial<CheckResponse> = {}): CheckResponse => ({ result: 'verified', facts, ...(proof ? { proof } : {}), ...extra })
   if (!mayDerive(kb, frontier, FALSE.name)) return verified()
   if (options.consistent?.()) return verified({ witnessed: true })
   const search = saturate(kb, frontier, { goal: FALSE, ...budget })

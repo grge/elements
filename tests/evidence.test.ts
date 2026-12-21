@@ -118,3 +118,19 @@ describe('a claim whose definition adds points is measured as itself', () => {
     expect(one('? right a b c: circle o a b, circle o a c, distinct b a, distinct b c').kind).toBe('fails')
   })
 })
+
+describe('a claim that the hypotheses contradict each other (decision register, question 27)', () => {
+  it('is ✓ when they do', () => {
+    const l = lemma('false: triangle a b c, collinear a b c')
+    expect(checkLemma(l, kb).result).toBe('verified')
+    expect(verdict(checkLemma(l, kb), numericEvidence(l, kb)).type).toBe('verified')
+  })
+
+  it('is not when they do not', () => {
+    expect(checkLemma(lemma('false: triangle a b c'), kb).result).toBe('not-provable')
+  })
+
+  it('leaves any other claim from contradictory hypotheses vacuous', () => {
+    expect(checkLemma(lemma('between a b c: triangle a b c, collinear a b c'), kb).result).toBe('vacuous')
+  })
+})
