@@ -147,6 +147,7 @@ thales-converse a b c o:
 # vertical angles at o; then the rectangle's diagonals are equal, and o halves both.
 ? eq-lines o a o b:
     thales-converse a b c o
+    # proof: hint
     ? double b o d
     ? eq-angle a o d c o b
     ? eq-lines a d c b
@@ -162,6 +163,7 @@ thales-converse a b c o:
 # cross between its corners.
 ? eq-turn k d k e f d f e:
     nine-point a b c d e f n k
+    # proof: hint
     ? eq-lines f a f k           # Thales' converse, in a-k-b
     ? right a k c                # not shown: order
     ? eq-lines e a e k           # Thales' converse, in a-k-c

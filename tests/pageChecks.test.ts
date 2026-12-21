@@ -51,8 +51,9 @@ describe('a written proof on its page', () => {
     const { lines, marks } = checked('thales-converse', 'beyond')
     const step = lines.indexOf('    ? double b o d')
     expect(step).toBeGreaterThan(1)
-    expect(lines[step - 2]).toBe('? eq-lines o a o b:')
-    expect(marks.find(m => m.line === step - 2)?.type).toBe('verified')
+    const head = lines.lastIndexOf('? eq-lines o a o b:', step)
+    expect(step - head).toBeLessThanOrEqual(3)   // its hypothesis and its tag between
+    expect(marks.find(m => m.line === head)?.type).toBe('verified')
     expect(marks.find(m => m.line === step)?.message).toMatch(/^constructs d/)
   })
 })

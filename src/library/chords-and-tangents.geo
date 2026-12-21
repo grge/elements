@@ -127,11 +127,8 @@ tangent-chord o a b c t:
 ? eq-turn a t a b c a c b:
     tangent-chord o a b c t
     triangle o a b
+    # proof: hint
     ? double a o e            # the diameter through a, to e
 
 # When the chord is a diameter, both angles are right: c sees it in a semicircle (III.31).
-? eq-turn a t a b c a c b:
-    right o a t
-    circle o a c
-    midpoint o a b
-    ? semicircle a c b o
+? eq-turn a t a b c a c b: right o a t, circle o a c, midpoint o a b

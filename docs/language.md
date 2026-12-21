@@ -156,6 +156,11 @@ and the verdict weighs the two:
 3. **Look** for the head. The search stops as soon as the head appears, unless `false` is derivable at
    all from the kinds of facts involved; then it runs to the end to rule out a contradiction.
 
+A written proof is tagged, by a comment on the line before its first step: `# proof: hint` when the
+search leans on it, `# proof: for the reader` when it is there to be read. The language ignores the
+tag; the tests try every written proof without its steps and fail on a hint no longer needed, on a
+reader's proof the search needs, and on a proof with no tag (`src/language/proofTags.ts`).
+
 A written proof is checked a step at a time (`checkWrittenProof`): each step by a short search from what
 is known (a step's budget, a tenth of a lemma's), each construction on sampled figures. A step not
 shown is still taken as given below, so later steps are checked; the lemma is then not ✓. A

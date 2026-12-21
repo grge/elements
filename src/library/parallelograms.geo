@@ -76,6 +76,7 @@ midline a b c d e:
 # d-b-c-f is a parallelogram (I.33): d-f, which is d-e, runs the way b-c does.
 ? parallel d e b c:
     midline a b c d e
+    # proof: for the reader
     ? double d e f            # continue d-e past e by its own length, to f
     ? eq-angle a e d c e f    # vertical angles
     ? eq-lines a d c f        # side-angle-side
