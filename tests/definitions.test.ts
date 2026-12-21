@@ -24,6 +24,16 @@ describe('definitions', () => {
     expect(proves('r a b: r b a, s a', '? s a: r a b', [])).toBe('not-provable')
   })
 
+  it('keeps a word defined when a rule concluding one of its own words mentions it', () => {
+    // Circular only if unfolding through definitions alone goes on for ever (decisions.md, question 23):
+    // the rule about q is read with the definition of d in its place, so d is still defined.
+    // (q has rules of its own, so unfolding d stops at q.)
+    const rules = 'd a b: q a b, s a\nq a b: d a b, t b\nq a b: q b a'
+    expect(status(rules, 'd', [])?.kind).toBe('definition')
+    // Unfolding for ever is still circular: d through e and back.
+    expect(status('d a: e a, s a\ne a: d a, t a', 'd', [])?.kind).not.toBe('definition')
+  })
+
   it('keeps a predicate defined when an extra clause follows from the definition', () => {
     const extra = 'eq-triangle a b c: eq-triangle b c a'
     expect(status(extra, 'eq-triangle')?.kind).toBe('definition')

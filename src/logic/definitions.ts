@@ -71,7 +71,14 @@ function analyse(rules: readonly Rule[]): Map<string, DefinitionStatus> {
     reachCache.set(p, out)
     return out
   }
-  const isRecursive = (r: Rule) =>
+  // A word's only clause is its definition (docs/language.md), wherever else the word is used: a rule that
+  // mentions it is read with the definition in its place (saturate.ts, `expandDefined`), so a rule
+  // concluding one of the definition's own words is no cycle. Only unfolding for ever would be: the
+  // word met again through definitions alone.
+  const only = (p: string) => { const c = byHead.get(p); return c?.length === 1 && c[0].body.length > 0 ? c[0] : undefined }
+  const unfoldsTo = (from: Rule, p: string, seen = new Set<string>()): boolean =>
+    from.body.some(b => b.name === p || (!seen.has(b.name) && !!seen.add(b.name) && !!only(b.name) && unfoldsTo(only(b.name)!, p, seen)))
+  const isRecursive = (r: Rule) => only(r.head.name) === r ? unfoldsTo(r, r.head.name) :
     r.body.some(b => b.name === r.head.name || reachable(b.name).has(r.head.name))
 
   const status = new Map<string, DefinitionStatus>()

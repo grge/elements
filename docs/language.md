@@ -79,9 +79,12 @@ rule fires whenever some value makes the body hold.
 A clause can be a **definition**, read as *if and only if*, or a one-way implication. There is no
 syntax for the difference; the definition is recognised:
 
-> A predicate is **defined** by clause `D` when `D` has a non-empty body, `D` is not recursive (the
-> predicate is not reachable from `D`'s own body through the rules), and every other clause for the
-> predicate is provable from `D`. When several clauses qualify, the first in source order is used.
+> A predicate is **defined** by clause `D` when `D` has a non-empty body, `D` is not recursive, and
+> every other clause for the predicate is provable from `D`. A predicate's only clause is recursive
+> when unfolding it through definitions alone meets the predicate again, so it would unfold for ever;
+> a rule elsewhere that concludes one of its words and mentions it is no cycle, since that rule is
+> read with the definition in its place. A clause among several is recursive when the predicate is
+> reachable from its body through the rules. When several clauses qualify, the first in source order is used.
 > Every other predicate is **open**: it is derived, never unfolded.
 
 This is exactly the case in which the completion of all the predicate's clauses is a single
