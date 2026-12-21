@@ -266,7 +266,11 @@ function citable(lemmas: readonly Lemma[], kb: KnowledgeBase): Rule[] {
   const out: Rule[] = []
   for (const l of lemmas) {
     const fresh = new FreshNames()
-    const body = dedupeFacts(l.hypotheses.flatMap(h => unfold(toGroundPredicate(h), kb, new Set(), { fresh }).frontier))
+    const hypotheses = dedupeFacts(l.hypotheses.flatMap(h => unfold(toGroundPredicate(h), kb, new Set(), { fresh }).frontier))
+    // A lemma is proved under the convention that its points are apart (`nonDegeneracy`), so it may be
+    // cited only where they are: the same pairs, of its points and its definitions' points, as its proof
+    // assumed. Without this, a lemma about different points could be cited for points that coincide.
+    const body = [...hypotheses, ...nonDegeneracy(hypotheses, toGroundPredicate(l.head))]
     const heads = unfold(toGroundPredicate(l.head), kb, new Set(), { fresh: new FreshNames() }).frontier
     if (heads.some(h => h.args.some(a => !l.head.args.includes(a)))) continue
     for (const head of heads) {

@@ -2,6 +2,7 @@
  * Written proofs (engine.md, *Writing a proof*; tools.md, *A construction step*): `?` lines in a
  * lemma's body, each checked from what is above it, constructions on the figures, then the head.
  */
+import { readFileSync } from 'fs'
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkWrittenProof, citedLemma } from '../src/logic/checker'
@@ -128,6 +129,17 @@ describe('checking a written proof', () => {
     const by = cited.steps[0].proof!.steps.flatMap(st => st.by.kind === 'rule' ? [citedLemma(st.by.rule)] : [])
     expect(by).toContain(thalesConverse)
     expect(cited.head.result).toBe('verified')
+  }, 60_000)
+
+  it('cites a lemma only where its points are apart, as they were when it was proved', () => {
+    // Any two points of a line name it: true of different points. Cited with c and d one point, it
+    // would put any point on any line, and so prove that any three points are on one line.
+    const pointsAndLines = new KnowledgeBase(parseRules(readFileSync(new URL('../src/library/points-and-lines.geo', import.meta.url), 'utf8')))
+    const options = { consistent: () => true, strict: true, distinctNames: true }
+    const twoPoints = parseLemmas('? collinear c d e: collinear a b c, collinear a b d, collinear a b e')[0]
+    const anyThree = parseLemmas('? collinear x y z:\n    triangle x y w\n    triangle y z w\n    ? triangle w x y\n')[0]
+    expect(checkWrittenProof(anyThree, pointsAndLines, { ...options, lemmas: [] }).head.result).toBe('not-provable')
+    expect(checkWrittenProof(anyThree, pointsAndLines, { ...options, lemmas: [twoPoints] }).head.result).not.toBe('verified')
   }, 60_000)
 })
 
