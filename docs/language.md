@@ -99,6 +99,11 @@ conjunction, so it is still Horn. Consequences:
 - Axioms about a predicate in terms of itself (common notion 3 for `eq-lines`) are recursive, so they
   are never taken for definitions. The geometry primitives (`eq-point`, `eq-lines`, `between`,
   `collinear`, `distinct`) are open; `circle` is defined (`circle a b c: eq-lines a b a c`).
+- Nothing marks a definition, so a slip shows another way. Planes read only open words, never
+  definitions; an open word no plane reads cannot be placed in any plane, and is listed as such
+  (`src/standing/unread.ts`). A definition given a second rule by mistake becomes one. A new axiom
+  about a word the planes read does not, and a new word with axioms of its own is listed until a plane
+  reads it.
 
 **Unfolding** replaces an atom of a defined predicate by its definition's body, recursively, until only
 open predicates remain. A definition's body-only variables are a construction's auxiliary points; each
