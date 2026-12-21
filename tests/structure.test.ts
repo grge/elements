@@ -75,6 +75,35 @@ describe('structure in a knowledge base that is not geometry', () => {
   })
 })
 
+describe('an equivalence on a domain: symmetric and transitive, not reflexive (decision register, question 26)', () => {
+  // Like an angle's size, which a degenerate angle does not have: a pair is equal to itself only once
+  // something is said of it.
+  const rules = parseRules(`
+    eq-point x x: -
+    size c d a b: size a b c d
+    size a b e f: size a b c d, size c d e f
+    big c d: big a b, size a b c d
+    size a b a b: proper a b
+  `)
+
+  it('is recognised as an equivalence of pairs, partial', () => {
+    expect(analyseStructure(rules).equivalences.get('size')).toMatchObject({ k: 2, partial: true })
+  })
+
+  it('computes the same closure as the reference engine', () => {
+    const kb = new KnowledgeBase(rules)
+    const seeds = ['size a b c d', 'big a b', 'proper p q'].map(g)
+    const ref = new Set(forwardClosure(kb, seeds, 100_000).map(groundKey))
+    const sat = saturate(kb, seeds)
+    for (const goal of ['size a b a b', 'size c d a b', 'big c d', 'big d c', 'size p q p q', 'size q p q p', 'size x y x y', 'big x y'].map(g)) {
+      expect(sat.holds(goal)).toBe(ref.has(groundKey(goal)))
+    }
+    // A pair never mentioned is equal to nothing, not even itself.
+    expect(sat.holds(g('size x y x y'))).toBe(false)
+    expect(sat.holds(g('size p q p q'))).toBe(true)
+  })
+})
+
 describe('flips: an equivalence with one side reversed, recognised by proof (November 2026)', () => {
   // Two-colouring the edges of a graph: an edge a-b has the same colour as c-d, or the other one. Same
   // colour is an equivalence on edges (blocks of two points), other colour its flip. Nothing geometric.

@@ -98,6 +98,10 @@ holds for every instance: what is recognised is proven, not guessed. (A block's 
 looked for among those the rules state directly, each proven, closed under composition; trying every
 reordering by proof is ruinous for blocks of four.) Nothing in the engine knows a predicate name; a map
 colouring knowledge base with its own equivalence gets the same treatment (see `tests/structure.test.ts`).
+An equivalence whose rules prove it symmetric and transitive but not reflexive is an equivalence on a
+domain (*partial*): a block is in a class only once a fact puts it there or a rule with conditions
+derives it of itself, and a block never mentioned matches nothing, not even itself. An angle's size,
+which a degenerate angle does not have, is the case it is for.
 
 **Flips** (November 2026). A relation `p` between two blocks is an equivalence `q`'s *flip* when the
 rules of the two prove three things:

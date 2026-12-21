@@ -482,16 +482,19 @@ export class Saturation {
    */
   private unionTuples(p: string, k1: string, k2: string, sign = 0): boolean {
     const c = this.classesOf(p)
+    // Of an equivalence on a domain, a block said of itself is new: it is now in the domain.
+    let fresh = false
+    if (this.st.equivalences.get(p)?.partial) for (const k of k1 === k2 ? [k1] : [k1, k2]) if (!c.parent.has(k)) { this.indexTuple(p, k); c.parent.set(k, k); fresh = true }
     const r1 = this.rootIn(c.parent, k1), r2 = this.rootIn(c.parent, k2)
     if (this.signed.has(p)) {
       c.par ??= new Map(); c.odd ??= new Set()
       if (r1 === r2) {
-        if ((this.parityOf(c, k1) ^ this.parityOf(c, k2)) === sign || c.odd.has(r1)) return false
+        if ((this.parityOf(c, k1) ^ this.parityOf(c, k2)) === sign || c.odd.has(r1)) return fresh
         if (!c.parent.has(k1)) { this.indexTuple(p, k1); c.parent.set(k1, k1) }
         c.odd.add(r1)
         return true
       }
-    } else if (r1 === r2) return false
+    } else if (r1 === r2) return fresh
     if (!c.parent.has(k1)) this.indexTuple(p, k1)
     if (!c.parent.has(k2) && k2 !== k1) this.indexTuple(p, k2)
     const [win, lose] = r1 < r2 ? [r1, r2] : [r2, r1]
@@ -594,13 +597,15 @@ export class Saturation {
       if (f.args.length !== 2 * qe.k) return false
       const c = this.classesOf(q)
       const k1 = this.tupleKey(q, qe, f.args.slice(0, qe.k)), k2 = this.tupleKey(q, qe, f.args.slice(qe.k))
+      if (qe.partial && !c.parent.has(k1)) return false
       const r = this.rootIn(c.parent, k1)
       if (r !== this.rootIn(c.parent, k2)) return false
       return !!c.odd?.has(r) || (this.parityOf(c, k1) ^ this.parityOf(c, k2)) === (flip ? 1 : 0)
     }
     const e = this.st.equivalences.get(f.name)
     if (e && f.args.length === 2 * e.k) {
-      if (this.tupleRoot(f.name, this.tupleKey(f.name, e, f.args.slice(0, e.k)))
+      const k1 = this.tupleKey(f.name, e, f.args.slice(0, e.k))
+      if ((!e.partial || this.classesOf(f.name).parent.has(k1)) && this.tupleRoot(f.name, k1)
         === this.tupleRoot(f.name, this.tupleKey(f.name, e, f.args.slice(e.k)))) return true
       const d = this.st.differences.get(f.name)
       return d ? this.differenceHolds(f.name, e, d, f.args) : false
@@ -986,6 +991,7 @@ export class Saturation {
     if (first || second) {
       const known = (first ?? second)!
       const knownKey = this.tupleKey(p, e, known)
+      if (e.partial && !cls.parent.has(knownKey)) return
       const root = this.tupleRoot(p, knownKey)
       for (const m of classMembers(root)) {
         if (!fits(knownKey, m)) continue
@@ -1043,7 +1049,7 @@ export class Saturation {
     // mentioned.) Only tuples consistent with what is bound can match: generate them from the block
     // with fewer unbound variables (bound positions fixed, the rest over every point), each paired
     // with its images in the other block.
-    if (want === 1) return
+    if (want === 1 || e.partial) return
     const pool = [...(mask[0] ? this.reps : this.names)]
     const blocks = [args.slice(0, k), args.slice(k)]
     const unbound = (b: readonly string[]) => b.filter(v => !s.has(v)).length

@@ -24,6 +24,13 @@ export interface Equivalence {
   k: number
   /** Permutations of a block that preserve the relation (always includes the identity). */
   blockGroup: number[][]
+  /**
+   * Its own rules prove it symmetric and transitive but not reflexive: an equivalence on a domain (a
+   * partial equivalence). A block is then equivalent to itself only once it is in some class, because
+   * a fact puts it there or a rule with conditions (its domain) derives it of itself. So a block
+   * never mentioned matches nothing. (Proposal, question 26: degenerate angles have no value.)
+   */
+  partial?: boolean
 }
 
 export interface Structure {
@@ -187,17 +194,17 @@ function analyse(rules: readonly Rule[]): Structure {
     const fragment = own(p)
     if (fragment.length === 0 || k > MAX_BLOCK) continue
     const [a, b, c] = [consts('a', k), consts('b', k), consts('c', k)]
-    const isEquivalence =
-      proves(fragment, [], atom(p, [...a, ...a])) &&
+    const isPartial =
       proves(fragment, [atom(p, [...a, ...b])], atom(p, [...b, ...a])) &&
       proves(fragment, [atom(p, [...a, ...b]), atom(p, [...b, ...c])], atom(p, [...a, ...c]))
-    if (!isEquivalence) continue
+    if (!isPartial) continue
+    const partial = !proves(fragment, [], atom(p, [...a, ...a]))
     // Reorderings of a block that preserve the relation: those the rules state directly, each proven,
     // and the group they generate. (Trying all k! reorderings by proof is ruinous for k = 4: each one
     // that fails has to be refuted by an exhaustive closure.)
     const generators = statedBlockPermutations(p, k, fragment)
       .filter(perm => proves(fragment, [atom(p, [...a, ...b])], atom(p, [...apply(perm, a), ...b])))
-    equivalences.set(p, { k, blockGroup: generatedGroup(k, generators) })
+    equivalences.set(p, { k, blockGroup: generatedGroup(k, generators), ...(partial ? { partial } : {}) })
   }
 
   // ── the equality: a binary equivalence that other predicates admit substitution for ──
@@ -222,7 +229,7 @@ function analyse(rules: readonly Rule[]): Structure {
   let congruent = new Map<string, boolean[]>()
   let best = -1
   for (const [p, e] of equivalences) {
-    if (e.k !== 1) continue
+    if (e.k !== 1 || e.partial) continue
     const c = congruenceFor(p)
     const count = [...c.values()].reduce((s, mask) => s + mask.filter(Boolean).length, 0)
     if (count > best) { best = count; equality = p; congruent = c }

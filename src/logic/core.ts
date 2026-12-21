@@ -74,6 +74,8 @@ class Rel {
   /** flip: the equivalence it flips. */
   of: Rel | null = null
   signed = false
+  /** an equivalence on a domain (structure.ts): a block never mentioned matches nothing */
+  partial = false
   difference: Difference | null = null
   sum: Sum | null = null
   // stored
@@ -268,7 +270,7 @@ export class Core {
     const e = st.equivalences.get(name)
     if (name === this.eqName && arity === 2) r.kind = 'eq'
     else if (e && arity === 2 * e.k) {
-      r.kind = 'equiv'; r.k = e.k; r.group = e.blockGroup
+      r.kind = 'equiv'; r.k = e.k; r.group = e.blockGroup; r.partial = !!e.partial
       r.signed = [...(st.flips?.values() ?? [])].some(f => f.of === name)
       r.difference = st.differences.get(name) ?? null
       const pairs = r.difference?.pairs ? st.equivalences.get(r.difference.pairs) : undefined
@@ -410,16 +412,20 @@ export class Core {
   /** Join two keys' classes; `sign` 1: they are each other's flip. As saturate.ts's `unionTuples`. */
   private union(r: Rel, k1: number, k2: number, sign = 0): boolean {
     const c = this.classesOf(r)
+    // Of an equivalence on a domain, a block said of itself is new: it is now in the domain.
+    let fresh = false
+    if (r.partial) for (const k of k1 === k2 ? [k1] : [k1, k2]) if (!c.parent.has(k)) { this.indexKey(r, k); c.parent.set(k, k); fresh = true }
+    if (fresh) r.stamp++
     const r1 = this.root(c, k1), r2 = this.root(c, k2)
     if (r.signed) {
       if (r1 === r2) {
-        if ((this.parity(c, k1) ^ this.parity(c, k2)) === sign || c.odd!.has(r1)) return false
+        if ((this.parity(c, k1) ^ this.parity(c, k2)) === sign || c.odd!.has(r1)) return fresh
         if (!c.parent.has(k1)) { this.indexKey(r, k1); c.parent.set(k1, k1) }
         c.odd!.add(r1)
         r.stamp++
         return true
       }
-    } else if (r1 === r2) return false
+    } else if (r1 === r2) return fresh
     if (!c.parent.has(k1)) this.indexKey(r, k1)
     if (!c.parent.has(k2) && k2 !== k1) this.indexKey(r, k2)
     const [win, lose] = this.keyNameLess(r, r1, r2) ? [r1, r2] : [r2, r1]
@@ -520,13 +526,14 @@ export class Core {
       const q = r.kind === 'flip' ? r.of! : r
       const c = this.classesOf(q)
       const k1 = this.tupleKey(q, ids, 0), k2 = this.tupleKey(q, ids, q.k)
+      if (q.partial && !c.parent.has(k1)) return false
       const rt = this.root(c, k1)
       if (rt !== this.root(c, k2)) return false
       return c.odd!.has(rt) || (this.parity(c, k1) ^ this.parity(c, k2)) === (r.kind === 'flip' ? 1 : 0)
     }
     if (r.kind === 'equiv') {
-      const c = this.classesOf(r)
-      if (this.root(c, this.tupleKey(r, ids, 0)) === this.root(c, this.tupleKey(r, ids, r.k))) return true
+      const c = this.classesOf(r), k1 = this.tupleKey(r, ids, 0)
+      if ((!r.partial || c.parent.has(k1)) && this.root(c, k1) === this.root(c, this.tupleKey(r, ids, r.k))) return true
       return r.difference ? this.differenceHolds(r, ids) : false
     }
     if (r.keys.has(this.canonKey(r, ids))) return true
@@ -965,6 +972,7 @@ export class Core {
     const known = first ?? second
     if (known) {
       const knownKey = this.tupleKey(q, known, 0)
+      if (q.partial && !cls.parent.has(knownKey)) return false
       const rt = this.root(cls, knownKey)
       for (const m of cls.members.get(rt) ?? [rt]) {
         if (!fits(knownKey, m)) continue
@@ -1005,7 +1013,8 @@ export class Core {
       }
     }
     // A tuple never mentioned is a class of its own: it matches only reflexively, never as its own flip.
-    if (want === 1) return false
+    // (Of an equivalence on a domain, not even reflexively.)
+    if (want === 1 || q.partial) return false
     const pool = mask0 ? this.reps() : this.namesOrder
     const unboundIn = (from: number) => { let n = 0; for (let i = 0; i < k; i++) if (!this.bound[sl[from + i]]) n++; return n }
     const from = unboundIn(0) <= unboundIn(k) ? 0 : k
