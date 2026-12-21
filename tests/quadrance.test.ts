@@ -62,7 +62,8 @@ describe('the planner places points by quadrance', () => {
 
 describe('numeric evidence for the rules that take quad-sum as a hypothesis', () => {
   // Before quad-sum was placed, these had no figure: evidence could say nothing of them.
-  const rules = kb.allRules().filter(r => r.body.some(a => a.name === 'quad-sum'))
+  // The book's rules (equals for equals, which the knowledge base supplies, is no module's).
+  const rules = kb.allRules().filter(r => r.module && r.body.some(a => a.name === 'quad-sum'))
 
   it('the book has such rules, and each holds in the figures', () => {
     expect(rules.length).toBeGreaterThanOrEqual(8)

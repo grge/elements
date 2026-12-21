@@ -7,6 +7,7 @@
 
 import type { Predicate, Rule } from '../language/parser'
 import { analyseDefinitions, type DefinitionStatus } from './definitions'
+import { equalityRules } from './equality'
 import { FreshNames } from './names'
 
 // ── Knowledge Base ────────────────────────────────────────────────────
@@ -23,7 +24,9 @@ export class KnowledgeBase {
   private definitionStatus: Map<string, DefinitionStatus> | undefined
 
   constructor(rules: Rule[], options: KnowledgeBaseOptions = {}) {
-    this.rules = rules
+    // Equals for equals is logic, supplied here for every word the rules do not define (equality.ts).
+    this.rules = options.definitions ? rules : [...rules, ...equalityRules(rules)]
+    rules = this.rules
     this.byHead = new Map()
     this.byBody = new Map()
     this.definitionStatus = options.definitions

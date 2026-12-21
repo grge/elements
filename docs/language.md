@@ -184,7 +184,11 @@ be apart, and the verdict (⊥) names the two. `eq-point` stays the way to say t
 
 Equality of points (`eq-point`) and of segments (`eq-lines`) is written as ordinary clauses:
 reflexivity, symmetry, transitivity, substitution of equals into other predicates. Those clauses are
-the whole meaning. For speed the engine proves which predicates are equivalences, into which argument
+the whole meaning, with one exception: **equals for equals** for points is logic, so no module has to
+say it. Wherever the rules use `eq-point`, the knowledge base supplies, for every word that is not a
+definition, the clause that lets an equal point stand in each of its places (`src/logic/equality.ts`).
+A definition needs none, since it unfolds into words that have it; a clause a module already states is
+not added twice; and the clauses supplied belong to no module, so they hold in every theory. For speed the engine proves which predicates are equivalences, into which argument
 positions equals may be substituted, and which argument permutations leave a predicate unchanged, and
 uses union-find and canonical argument orders instead of firing those clauses. It computes the same
 closure; see [architecture.md](architecture.md#the-knowledge-base).
