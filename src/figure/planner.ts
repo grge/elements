@@ -523,6 +523,12 @@ export interface ExecuteOptions {
    * along a line unbounded both ways. Missing entries take the first way.
    */
   branches?: readonly number[]
+  /**
+   * Where the ways at each such choice start, in turn, as fractions of a turn: way k of `branches` is
+   * way k + ⌊start·ways⌋ of the choice, counted round. Without it every drawing prefers the first way,
+   * and sampled figures all take the same crossing (`configurations`).
+   */
+  starts?: (choice: number) => number
   /** Desired positions: choose parameters that put each point as near as possible to these. */
   targets?: Map<string, Point>
   /** Called with the parameters actually used (useful together with `targets`). */
@@ -533,11 +539,12 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
   const at = new Map<string, Point>()
   const violations: Drawing['violations'] = []
   const decisions: Drawing['decisions'] = []
-  /** A choice nothing decided: record it, and take the way `branches` says (the first by default). */
+  /** A choice nothing decided: record it, and take the way `branches` says (the first by default), counted from `starts`. */
   const decide = (step: number, ways: number): number => {
     const took = Math.min(options.branches?.[decisions.length] ?? 0, ways - 1)
+    const start = options.starts ? Math.floor(options.starts(decisions.length) * ways) : 0
     decisions.push({ step, ways, took })
-    return took
+    return (took + start) % ways
   }
   const plane = cp.plane ?? DEFAULT_PLANE
   const used: number[] = []
@@ -675,16 +682,17 @@ const MAX_TRIES = 64
  * before that step that has a way left, take the next way, and carry on. A choice can be decided only
  * by facts that mention points placed after it (that the squares of a windmill stand outside the
  * triangle shows only where their lines cross), so the first way is a preference, not a commitment.
- * Deterministic: the same parameters give the same figure. Returns the parameters as used (a slider
- * that ran the other way has its sign flipped) with the drawing, the first that satisfies every fact,
- * or else the one that got furthest.
+ * Deterministic: the same parameters (and `starts`) give the same figure. With `starts`, each choice
+ * begins from the way it says rather than the first (ExecuteOptions). Returns the parameters as used (a
+ * slider that ran the other way has its sign flipped) with the drawing, the first that satisfies every
+ * fact, or else the one that got furthest.
  */
-export function search(cp: ConstructionPlan, params: readonly number[]): { drawing: Drawing; params: number[] } {
+export function search(cp: ConstructionPlan, params: readonly number[], starts?: (choice: number) => number): { drawing: Drawing; params: number[] } {
   let branches: number[] = []
   let best: { drawing: Drawing; params: number[] } | null = null
   for (let tries = 0; tries < MAX_TRIES; tries++) {
     let used: number[] = []
-    const drawing = execute(cp, params, { branches, onParams: p => { used = p } })
+    const drawing = execute(cp, params, { branches, starts, onParams: p => { used = p } })
     if (!best || miss(drawing) < miss(best.drawing)) best = { drawing, params: used }
     if (good(drawing)) return best
     const failed = drawing.failure?.step ?? Math.min(...drawing.violations.map(v => v.step))
@@ -890,13 +898,17 @@ export function unconstructed(cp: ConstructionPlan, samples = 12): Unconstructed
 
 /**
  * Up to `n` different configurations of a plan that satisfy every fact and are well spread (no two
- * points nearly coincide): the figures on which a claim is tested numerically.
+ * points nearly coincide): the figures on which a claim is tested numerically. Each starts its choices
+ * of crossing at random (`search`'s `starts`), so a claim false only at the other crossing of two
+ * circles is caught; seeded by the plan, so the same plan gives the same figures.
  */
 export function configurations(cp: ConstructionPlan, n: number, attempts = 40 * n): Map<string, Point>[] {
   const sample = sampler(cp, 1)
+  const random = rng(hash(JSON.stringify(cp.steps)) + 2)
   const out: Map<string, Point>[] = []
   for (let i = 0; i < attempts && out.length < n; i++) {
-    const { drawing } = search(cp, sample())
+    const starts: number[] = []
+    const { drawing } = search(cp, sample(), k => { while (starts.length <= k) starts.push(random()); return starts[k] })
     if (good(drawing) && spread(drawing.coords) >= MIN_SPREAD) out.push(drawing.coords)
   }
   return out

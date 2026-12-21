@@ -459,13 +459,13 @@ on word names) and the solver's energies, which phase 1.3 moves behind the plane
 - **Show a ✗'s counterexample**: clicking the mark draws the figure that breaks the lemma, the failing
   fact marked. Lemmas whose head introduces points of their own get no evidence yet: they need a
   witness search.
-- **Bug: sampled figures always take the same crossing** (found 19 December 2026, not fixed).
-  `search` takes the first branch that satisfies the facts, so every figure from `configurations`
-  chooses alike, and a claim false only for the other crossing reads "holds in all 24 sampled figures".
-  Example: `? eq-lines a e c d: triangle a b c, eq-triangle a b d, eq-triangle b c e` is ? today and
-  should be ✗ (add `same-side d c a b, opposite e a b c` and it fails). Satisfaction samples the same
-  way, so an axiom could pass wrongly too. The fix is to sample the branches as well as the
-  parameters; afterwards run `scripts/standing.ts --write`, which samples the axioms again.
+- **Fixed: sampled figures always took the same crossing** (found 19 December 2026, fixed 22 December).
+  `search` took the first branch that satisfied the facts, so every figure from `configurations` chose
+  alike, and a claim false only for the other crossing read "holds in all 24 sampled figures". Now each
+  sampled figure starts its choices at random, seeded by the plan (`search`'s `starts`); the drawing on
+  screen still prefers the first way. The example, `? eq-lines a e c d: triangle a b c, eq-triangle a b
+  d, eq-triangle b c e`, is now ✗ (tests/evidence.test.ts). Sampling the axioms again
+  (`scripts/standing.ts --write`) changed nothing.
 - **Proofs** (built November 2026, [engine.md](engine.md)): every ✓ carries the proof the engine
   found (not shown: consolidation.md, *What a reader sees of a proof*); proofs an author writes as `?` lines in a lemma's body, with
   constructions checked on the figures; proofs kept and replayed instead of searched again; the
