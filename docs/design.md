@@ -124,6 +124,7 @@ text at least 4.5:1 on the paper). The page takes the palette of the plane it is
 | Euclidean | `#0a3fd0` | `#ffffff` | `#ffc21a` |
 | hyperbolic | `#b01c12` | `#fff4e2` | `#ffe066` |
 | sphere | `#4b1f6f` | `#f8effc` | `#ffb84a` |
+| elliptic | `#593a10` | `#fbf1de` | `#ffc24d` |
 | affine | `#0a4f46` | `#f3ecdc` | `#ffc845` |
 | projective | `#121419` | `#ece7dc` | `#f2b705` |
 | several | `#f3ecdc` | `#1d1b17` | `#b8221a` |
