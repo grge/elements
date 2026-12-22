@@ -12,6 +12,9 @@ import { DEFAULT_PLANE } from '../planes'
 /** The model a plane is first shown in: its planning model, unless it says another. */
 export const firstModel = (plane: Plane): Model => plane.models.find(m => m.first) ?? plane.models[0]
 
+/** How far a label's centre sits from its point, in pixels. */
+export const LABEL_OFFSET = 22
+
 export interface RenderTransform {
   minX: number
   minY: number
@@ -44,6 +47,15 @@ export function computeRenderTransform(
   const M = (p: Point): Point => mapped ? apply(model.map, p) : p
   const coords = new Map([...witness.coords].filter(([p, c]) => (!drawn || drawn.has(p)) && !(plane.domain.infinity && atInfinity(c) && !model.globe)).map(([p, c]) => [p, M(c)] as [string, Point]))
   if (!coords.size) return null
+
+  // A finite plane is shown whole, clear of the text, whatever is on it.
+  if (plane.finite) {
+    const all = [...plane.finite.places.flat(), ...plane.finite.strands.flat(2), ...(plane.finite.frame ? [[-1, -1], [1, 1]] : [])]
+    const [xs, ys] = [0, 1].map(i => all.map(p => p[i])), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const left = Math.min(insetLeft, width * 0.6) + padding, foot = Math.min(insetBottom, height * 0.4)
+    const scale = Math.max(20, Math.min((width - padding - left) / (x1 - x0), (height - foot - 2 * padding) / (y1 - y0)))
+    return { minX: 0, minY: 0, scale, offsetX: (left + width - padding) / 2 - scale * (x0 + x1) / 2, offsetY: (height - foot) / 2 - scale * (y0 + y1) / 2 }
+  }
 
   // A globe is shown whole, clear of the text, whatever is on it: its middle, and its radius as the scale.
   if (model.globe) {

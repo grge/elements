@@ -1,7 +1,7 @@
 /**
  * The verdict shown beside a `?` line: the proof search's result, weighed against numeric evidence
  * (evidence.ts). Not derived and failing in a sampled figure is false; not derived and holding in
- * every sample is probably true; derived yet failing in a sample is an alarm (a false axiom or a bug).
+ * every sample is probably true, or true, where every figure was tried (a finite plane); derived yet failing in a sample is an alarm (a false axiom or a bug).
  * Derived, with hypotheses neither witnessed by a figure nor searched to the end, is not a ✓.
  *
  * It weighs a proof against figures, so it sits above both the logic (logic/) and the figures (figure/); the
@@ -24,6 +24,8 @@ export type VerdictType = 'verified' | 'vacuous' | 'false' | 'unproven' | 'alarm
 export interface Verdict {
   type: VerdictType
   message: string
+  /** For a ✓, that it is true on every figure there is, not that it was derived. */
+  every?: boolean
   /** For a `?`, the figures it held on; none if it has no figure. */
   samples?: number
   /** For a ✗ a figure shows: what fails, and the figure it fails on. */
@@ -51,6 +53,7 @@ export function verdict(check: CheckResponse, evidence: Evidence | null): Verdic
         : { type: 'verified', message: check.apart ? say('mark.follows-apart') : say('mark.follows') }
     default:
       if (ev?.kind === 'fails') return { type: 'false', message: say('mark.false', { fact: ev.failing }), ...against }
+      if (ev?.kind === 'holds' && ev.every) return { type: 'verified', every: true, message: say('mark.every') }
       if (ev?.kind === 'holds') return { type: 'unproven', message: say('mark.but-holds', { unproven, samples: ev.samples }), samples: ev.samples }
       return { type: 'unproven', message: ev?.kind === 'none' ? say('mark.no-figures', { unproven, why: ev.why }) : unproven }
   }
@@ -90,7 +93,7 @@ export function writtenVerdicts(check: WrittenCheck, evidence: Evidence | null):
   const steps = check.steps.map(stepVerdict)
   const head = verdict(check.head, evidence)
   const gap = check.steps.find(s => s.result === 'not-shown' || s.result === 'refused')
-  if (gap && (head.type === 'verified' || head.type === 'unproven')) {
+  if (gap && !head.every && (head.type === 'verified' || head.type === 'unproven')) {
     const line = gap.line, construction = gap.result === 'refused'
     const message = head.type === 'verified'
       ? construction ? say('proof.gap-construction', { line }) : say('proof.gap-step', { line })

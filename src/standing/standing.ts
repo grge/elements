@@ -2,7 +2,8 @@
  * A library statement's standing in a plane, as its page marks it (decision register, question 42):
  *
  *   verified      ✓  a lemma the plane's theory proves: by the proof on record, which rests only on
- *                    modules it has (library/reach.json), or by another (library/proved.json);
+ *                    modules it has (library/reach.json), or by another (library/proved.json); or, in a
+ *                    finite plane, true on every figure there is (`every`);
  *   unproven      ?  true on every figure tried (`samples`), or with no figure to try (none);
  *   false         ✗  a figure shows it failing, given in `coords`;
  *   meaningless      it uses a word the plane does not read: no mark.
@@ -24,6 +25,8 @@ import { DISCOVERY, PROVED, REACH, lemmaKey, within } from './theory'
 
 export interface Standing {
   type: 'verified' | 'unproven' | 'false' | 'meaningless'
+  /** For a `✓`, that every figure was tried, not that it was proved. */
+  every?: boolean
   /** For a `?`, the figures it held on: none, if it has no figure. */
   samples?: number
   /** For a `✗`, what fails (`eq-length a b c d`), and the figure it fails on. */
@@ -59,18 +62,18 @@ const wordsOf = (item: Statement['item']) =>
 /** A statement's standing by figures drawn in the plane. */
 export function tried(item: Statement['item'], kb: KnowledgeBase, plane: Plane): Standing {
   if (unreadIn(wordsOf(item), kb, plane).length) return { type: 'meaningless' }
+  const held = ({ every, samples }: { every?: boolean; samples: number }): Standing => every && samples ? { type: 'verified', every } : { type: 'unproven', samples }
   if (item.kind === 'rule') {
     const v = satisfies(item.rule, kb, plane)
-    return v.kind === 'fails' ? { type: 'false', failing: v.failing, coords: v.coords } : { type: 'unproven', samples: v.kind === 'holds' ? v.samples : 0 }
+    return v.kind === 'fails' ? { type: 'false', failing: v.failing, coords: v.coords } : held(v.kind === 'holds' ? v : { samples: 0 })
   }
   // A lemma that claims `false`, or that two named points are one, says that its hypotheses have no
   // figure with its points apart; a figure of them is where it fails (satisfaction.ts reads an axiom so).
   const { head, hypotheses } = item.lemma
   if (head.name === 'false' || uniquenessMerged(item.lemma)) {
     const v = satisfies({ head, body: hypotheses }, kb, plane)
-    return v.kind === 'fails' ? { type: 'false', failing: v.failing, coords: v.coords } : { type: 'unproven', samples: v.kind === 'holds' ? v.samples : 0 }
+    return v.kind === 'fails' ? { type: 'false', failing: v.failing, coords: v.coords } : held(v.kind === 'holds' ? v : { samples: 0 })
   }
   const ev = numericEvidence({ head, hypotheses }, kb, undefined, plane)
-  return ev.kind === 'fails' ? { type: 'false', failing: ev.failing, coords: ev.coords }
-    : { type: 'unproven', samples: ev.kind === 'holds' ? ev.samples : 0 }
+  return ev.kind === 'fails' ? { type: 'false', failing: ev.failing, coords: ev.coords } : held(ev.kind === 'holds' ? ev : { samples: 0 })
 }

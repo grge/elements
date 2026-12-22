@@ -225,7 +225,7 @@ export function useTether(ws: ReturnType<typeof useWorkspace>, state: PlaneFigur
    * solver's closest try would show what the page does not say, so nothing is drawn. On a page being
    * written it is, and the notice says it falls short.
    */
-  const noFigure = computed(() => ws.readOnly.value && unmet.value)
+  const noFigure = computed(() => state.impossible.value || (ws.readOnly.value && unmet.value))
 
   /**
    * How the figure was drawn, when that needs saying: solved numerically (mild), or a figure that does

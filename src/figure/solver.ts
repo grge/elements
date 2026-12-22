@@ -168,6 +168,8 @@ export function solve(
   /** The plane to solve in. */
   plane: Plane = DEFAULT_PLANE,
 ): WitnessModel {
+  // A finite plane's figures can all be tried, so what the planner did not find there is not there to be solved for.
+  if (plane.finite) return { coords: new Map(), energy: Infinity }
   const random = rng([...model.points].sort().join(' ').split('').reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261))
   const pts = [...model.points].sort()
   const cidx = new Map(pts.map((p, i) => [p, i]))

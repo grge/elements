@@ -19,7 +19,7 @@
       @hover-point="p => (t.pointHover.value = p)"
       @hover-element="e => (t.elementHover.value = e)"
     >
-      <template #empty><span class="empty">{{ t.state.meaningless.value ? say('figure.unread') : say('figure.empty') }}</span></template>
+      <template #empty><span class="empty">{{ t.state.meaningless.value ? say('figure.unread') : t.state.impossible.value ? say('figure.none') : say('figure.empty') }}</span></template>
     </GeometryDiagram>
     <h2 v-if="pane" class="name">{{ lookOf(plane.id).name }}</h2>
 

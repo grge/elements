@@ -106,9 +106,10 @@ export function discover(kb: KnowledgeBase, plane: Plane, modules: readonly { id
     ].filter((f): f is boolean => f !== null)
     const some = figures.filter(Boolean).length
     const count = some > 0 && some < figures.length ? { figures: `${some}/${figures.length}` } : {}
-    if (failing.length) out[id] = { verdict: 'fails', known: 'sampled', failing, ...count }
+    const known = plane.finite && tried.every(t => t.verdict.kind !== 'holds' || t.verdict.logic || t.verdict.every) ? 'every figure' as const : 'sampled' as const
+    if (failing.length) out[id] = { verdict: 'fails', known, failing, ...count }
     else if (figures.length > 0 && some === 0) out[id] = { verdict: 'empty', known: 'no figure' }
-    else out[id] = { verdict: 'holds', ...(figures.length ? { known: 'sampled' as const } : {}), ...count }
+    else out[id] = { verdict: 'holds', ...(figures.length ? { known } : {}), ...count }
   }
   return out
 }

@@ -55,13 +55,21 @@ export function incidence(kind: Incidence['kind'], q: Order): Incidence {
   const join = (a: number, b: number) => joins[a * n + b]
   const crossings = lines.map((k, i) => lines.map((_, j) => i === j ? null : k.find(p => sets[j].has(p)) ?? null))
 
-  const ratio = (a: number, b: number, c: number, d: number) => {
+  const measured = (a: number, b: number, c: number, d: number) => {
     const line = join(a, b)
     if (line < 0 || new Set([a, b, c, d]).size < 4 || !sets[line].has(c) || !sets[line].has(d)) return null
     // Seen from a point off the line.
     const from = points[points.findIndex((_, i) => !sets[line].has(i))]
     const see = (i: number, j: number) => det(from, points[i], points[j])
     return F.mul(F.mul(see(a, c), see(b, d)), F.inv(F.mul(see(a, d), see(b, c))))
+  }
+
+  // Asked for again and again, so each is worked out once: -1 not yet, -2 for no cross-ratio.
+  const ratios = new Int8Array(n ** 4).fill(-1)
+  const ratio = (a: number, b: number, c: number, d: number) => {
+    const k = ((a * n + b) * n + c) * n + d
+    if (ratios[k] === -1) ratios[k] = measured(a, b, c, d) ?? -2
+    return ratios[k] < 0 ? null : ratios[k]
   }
 
   const conic = (ps: readonly number[]) => {

@@ -119,7 +119,7 @@
 <script setup lang="ts">
 import { ref, computed, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
 import { OPTIONS, settings } from '../composables/useSettings'
-import { coloursOf, lookOf, NEUTRAL, PLANE_COLOURS } from '../composables/usePlanes'
+import { coloursOf, lookOf, NEUTRAL, PLANE_COLOURS, tileOf } from '../composables/usePlanes'
 import { say } from '../text'
 import { book, order } from '../language/book'
 import { DEFAULT_PLANE } from '../planes'
@@ -129,7 +129,7 @@ import { useStandings } from '../composables/useStandings'
 import { useTether, type Hovers } from '../composables/useTether'
 import { useThumbnails } from '../composables/useThumbnails'
 import { moduleItems, moduleStatements, moduleTitle, type Namespace } from '../composables/useKB'
-import { useRoute, type Route } from '../composables/useRoute'
+import { useRoute, type PlaneId, type Route } from '../composables/useRoute'
 import { markOfVerdict, type Mark } from '../standing/marks'
 import { statementKey, type Statement } from '../standing/standing'
 import { theoryKb } from '../standing/theory'
@@ -154,7 +154,7 @@ const settingsOpen = ref(false)
 const readings = computed(() => ws.planes.value.map((plane, i) => ({ plane, theory: ws.theories.value[i], kb: theoryKb(ws.kb.value, ws.theories.value[i]) })))
 const several = computed(() => readings.value.length > 1)
 const pageColours = computed(() => several.value ? { ...coloursOf(NEUTRAL), '--accent-on-ink': '#ffc21f' }
-  : { ...PLANE_COLOURS[ws.plane.value.id], '--accent-on-ink': ON_INK[ws.plane.value.id] })
+  : { ...PLANE_COLOURS[ws.plane.value.id], '--accent-on-ink': ON_INK[tileOf(ws.plane.value.id as PlaneId)] })
 /** The accent on a block of ink, where the page's own is too light to read. */
 const ON_INK: Readonly<Record<string, string>> = { projective: '#8a5a00', affine: '#8a5200', euclidean: '#0a3fd0', hyperbolic: '#b01c12', sphere: '#6a2a9e', elliptic: '#8a5200', inversive: '#9a1259' }
 

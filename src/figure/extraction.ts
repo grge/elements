@@ -91,8 +91,17 @@ export function extract(kb: KnowledgeBase, facts: readonly GroundPredicate[], op
 /**
  * An extraction as a plane reads it: a fact whose word has no meaning there (a turn, in the disk) is
  * unread, neither built from nor drawn, and the page says so as it says of any unread fact.
+ *
+ * In a finite plane, where a figure is found by trying places, any word with a meaning is as good as any
+ * other: one the planner has no way to impose (a conic) is built from too. All but `eq-point`: distinct
+ * names are distinct points in every figure.
  */
 export function inPlane(x: Extraction, plane: Plane): Extraction {
+  if (plane.finite) {
+    const means = (f: DrawableFact) => { const w = wordOf(f); return !!w && w.name !== 'eq-point' && !!meaningOf(w, plane.measures) }
+    const leaves = [...x.constraints, ...x.unread]
+    return { constraints: leaves.filter(means), depicted: x.depicted.filter(means), unread: leaves.filter(f => !means(f)), outline: x.outline }
+  }
   const meaningless = (f: DrawableFact) => { const w = wordOf(f); return !!w && !meaningOf(w, plane.measures) }
   const lost = x.constraints.filter(meaningless)
   if (!lost.length && !x.depicted.some(meaningless)) return x

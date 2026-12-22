@@ -199,7 +199,7 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
    */
   const solution = computed<Solution | null>(() => {
     const c = construction.value
-    if (!c || c.valid) return null
+    if (!c || c.valid || impossible.value) return null
     if (c.found) return { witness: { coords: c.found, energy: 0 }, facts: [], points: new Set(), found: true }
     try {
       // From the construction's own attempt: it places every point it can, on the right side of
@@ -223,6 +223,9 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
     } catch (e) { console.warn('Solver error:', e); return null }
   })
 
+  /** In a finite plane, where every figure is tried: is there none? Then nothing is drawn, on any page. */
+  const impossible = computed(() => !!plane.value.finite && !!construction.value && !construction.value.valid && !construction.value.found)
+
   /** When the figure cannot be constructed with the tools in hand but could be with all of them: those it lacks. */
   const lacking = computed<ReadonlySet<ToolId>>(() => {
     const c = construction.value
@@ -237,6 +240,6 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
     construction.value = c
   }
 
-  return { plane, theory, meaningless, extraction, facts, figure, construction, drawing, solution, shown, lacking, setConstruction }
+  return { plane, theory, meaningless, impossible, extraction, facts, figure, construction, drawing, solution, shown, lacking, setConstruction }
 }
 export type PlaneFigureState = ReturnType<typeof usePlaneFigure>

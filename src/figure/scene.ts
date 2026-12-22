@@ -15,7 +15,8 @@ import { segmentKey } from './classes'
 import { factKey } from './extraction'
 import { DEPICTION } from './depiction'
 import type { MarkSource } from './marks'
-import type { RenderTransform } from './view'
+import { finiteScene } from './finiteScene'
+import { LABEL_OFFSET, type RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
@@ -27,8 +28,23 @@ import { apart, ball, facing, from, heading, round, way, type Seen, type Turn } 
 
 type Point = [number, number]
 
-/** What is drawn on a globe: a line, circle or segment, a tick or a mark, in its two parts (globe.ts). */
-export interface BallStroke extends Seen { kind: 'circles' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
+/**
+ * What is drawn as a path whatever its kind, on a globe or in a finite plane's diagram: a line, circle or
+ * segment, a tick or a mark. On a globe it is in two parts (globe.ts); elsewhere all of it is `near`.
+ */
+export interface Stroke extends Seen { kind: 'lines' | 'circles' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
+
+/** A finite plane, whole, behind its figure (finiteScene.ts). */
+export interface Diagram {
+  /** Every point of it; `on` a line of the figure. */
+  dots: { x: number; y: number; on: boolean }[]
+  /** Every line of it, as SVG path data. */
+  lines: string
+  order: number
+  /** The square it lies in, and the arrows that join its opposite edges. */
+  frame?: string
+  joins?: string
+}
 
 /**
  * Every element ends with its level: 0 for the shallowest in the figure, one more for each
@@ -48,12 +64,15 @@ export interface Scene {
    * the viewport's part on the plane's side of it, as SVG path data, for its wash.
    */
   edge?: { line: number[]; side: string }
+  /** On a globe, the ball as seen. */
+  ball?: { c: Point; r: number }
+  /** In a finite plane, all of it. */
+  diagram?: Diagram
   /**
-   * On a globe, the ball as seen, and everything drawn on it but its points and hatchings: `lines`,
-   * `circles`, `segments`, `ticks` and `arcs` are then empty, and a stroke's `kind` and `i` are where
-   * its `meta` is.
+   * On either, everything drawn but points and hatchings: `lines`, `circles`, `segments`, `ticks` and
+   * `arcs` are then empty, and a stroke's `kind` and `i` are where its `meta` is.
    */
-  ball?: { c: Point; r: number; strokes: BallStroke[] }
+  strokes?: Stroke[]
   /** Circles: [cx, cy, r, level]. */
   circles: number[][]
   /** Finite lines: stated (`between`), an angle's arms, segments marked equal: [x1, y1, x2, y2, level, bulge?]. */
@@ -61,7 +80,7 @@ export interface Scene {
   /** Tick marks across segments marked equal, one per stroke; equal segments share a number of ticks. */
   ticks: number[][]
   /** Points, each with where its label goes: in the widest gap between what is drawn at it. */
-  points: { name: string; x: number; y: number; lx: number; ly: number; far?: boolean }[]
+  points: { name: string; x: number; y: number; lx: number; ly: number; far?: boolean; /** The second place of a point shown at two. */ twin?: boolean }[]
   /**
    * Marks drawn as paths: arcs at angles' vertices marking equal angles, as Byrne marks them (equal
    * angles share a number of concentric arcs), arcs of angles drawn as themselves (`supplementary`), Byrne's
@@ -120,6 +139,7 @@ export function buildScene(
   /** How a globe is turned; if not given, to show the figure's points. */
   turn?: Turn,
 ): Scene {
+  if (plane.finite) return finiteScene(figure, coords, t, tick, plane.finite)
   const tx = (x: number) => t.offsetX + (x - t.minX) * t.scale
   const ty = (y: number) => t.offsetY + (y - t.minY) * t.scale
   // The model's map from the planning model: points through it; curves through three of their points,
@@ -146,7 +166,7 @@ export function buildScene(
   const lifted = new Map<string, V>()
   const on = (p: string): V => { let v = lifted.get(p); if (!v) lifted.set(p, v = up(coords.get(p)!)); return v }
   const places = { circles: [] as V[][], segments: [] as V[][] }
-  const strokes: BallStroke[] = []
+  const strokes: Stroke[] = []
   // Points on screen only: the far end of an arm continued past its vertex, for marking the angle
   // beside an angle (a flipped member of a class of angles, marks.ts).
   const virtual = new Map<string, Point>()
@@ -653,8 +673,8 @@ export function buildScene(
   // along), circles along their tangent.
   if (globe) {
     const drawn = [
-      ...places.circles.map((ps, i): BallStroke => ({ kind: 'circles', i, level: circles[i][3], ...globe.path(ps) })),
-      ...places.segments.map((ps, i): BallStroke => ({ kind: 'segments', i, level: segments[i][4], ...globe.path(ps) })),
+      ...places.circles.map((ps, i): Stroke => ({ kind: 'circles', i, level: circles[i][3], ...globe.path(ps) })),
+      ...places.segments.map((ps, i): Stroke => ({ kind: 'segments', i, level: segments[i][4], ...globe.path(ps) })),
     ]
     strokes.unshift(...drawn)
     // Which ways what is drawn leaves each point: the places along it a little way off, on its side of the ball.
@@ -691,7 +711,7 @@ export function buildScene(
   if (globe) {
     // What is behind first, for what is in front to be over it.
     points.sort((a, b) => Number(b.far) - Number(a.far))
-    return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale, strokes }, ...(plane.domain.infinity ? { infinity: topSeen() } : {}) }
+    return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale }, strokes, ...(plane.domain.infinity ? { infinity: topSeen() } : {}) }
   }
   return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown(), ...(spot ? { infinity: spot } : {}) }
 
@@ -786,10 +806,6 @@ export function strokeLength([x1, y1, x2, y2, , b]: readonly number[]): number {
   const r = (c * c / 4 + b * b) / (2 * Math.abs(b)), half = Math.asin(Math.min(1, c / (2 * r)))
   return r * (Math.abs(b) > r ? 2 * Math.PI - 2 * half : 2 * half)
 }
-
-/** Which elements of a scene to bring forward: those made by the given facts. */
-/** How far a label's centre sits from its point, in pixels. */
-const LABEL_OFFSET = 22
 
 /**
  * The direction (a unit vector on screen) for a label: the middle of the widest gap between the

@@ -33,6 +33,10 @@
  * figure is stable), the valid sample that reads best (`legibility`) is kept and then improved by a
  * short local search; no numerical solver is involved.
  *
+ * In a finite plane (planes/finite/) the steps say how a figure can be thought of as built, but where its
+ * points are is found by trying places (finite.ts): a figure's parameters are then every point's place, in
+ * the order of the steps, and any point can be dragged.
+ *
  * Background: constructive constraint solving by loci intersection (e.g. Gao & Chou, "Solving geometric
  * constraint systems I/II", 1998); detecting dependencies on witness configurations (Michelucci &
  * Foufou, 2006); the same "each point defined by at most two loci" diagrams as AlphaGeometry (2024).
@@ -43,6 +47,7 @@ import { displayName, isAuxiliary } from '../logic/names'
 import { WORDS, meaningOf, wordOf, type ModelReader } from './words'
 import { depictionOf } from './depiction'
 import type { LociContext } from './loci'
+import { clearest, everyFigure, nearest, type Sought } from './finite'
 import type { Locus, Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { angleBetween, atInfinity, circumcircle, clipToRim, insideRim, pullInside, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
@@ -78,7 +83,7 @@ export interface ConstructionModel {
 export function buildModel(facts: readonly GroundPredicate[], written: readonly string[] = []): ConstructionModel {
   const points: string[] = []
   const see = (p: string) => { if (!points.includes(p)) points.push(p) }
-  const mentioned = new Set(facts.flatMap(f => wordOf(f)?.read ? f.args : []))
+  const mentioned = new Set(facts.flatMap(f => wordOf(f) ? f.args : []))
   written.filter(p => mentioned.has(p)).forEach(see)
   const groups: { points: Set<string>; depth: number }[] = []
   const segments = new UnionFind()
@@ -99,10 +104,11 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
   }
 
   for (const f of facts) {
+    // One with no `read` is a finite plane's (extraction.ts, `inPlane`): only checked.
     const relation = wordOf(f)
-    if (!relation?.read) continue
+    if (!relation) continue
     f.args.forEach(see)
-    relation.read(f.args, reader)
+    relation.read?.(f.args, reader)
     read.push({ name: f.name, args: [...f.args] })
   }
 
@@ -337,6 +343,7 @@ export interface PlanOptions {
  * A point with two loci available is placed at once: delaying it can never use more equations.
  */
 export function plan(model: ConstructionModel, options: PlanOptions = {}): ConstructionPlan {
+  if (options.plane?.finite) return planOnce(model, options, new Set())
   // Two loci can be one curve because of a theorem the planner cannot see from the facts' shapes: a
   // point on a circle about the midpoint of a-c, and the right angle it makes at a and c (Thales).
   // Then they are one condition, not two. Found by carrying the plan out; that locus is set aside for
@@ -599,6 +606,7 @@ export interface ExecuteOptions {
 }
 
 export function execute(cp: ConstructionPlan, params: readonly number[], options: ExecuteOptions = {}): Drawing {
+  if (cp.plane?.finite) return laidOut(cp, params, options)
   const at = new Map<string, Point>()
   const violations: Drawing['violations'] = []
   const decisions: Drawing['decisions'] = []
@@ -743,6 +751,21 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
   return { coords: at, violations, decisions }
 }
 
+// ───────────────────────────── finite planes ─────────────────────────────
+
+/** A plan's figure as one to be found by trying places (finite.ts). */
+const sought = (cp: ConstructionPlan): Sought => ({ plane: cp.plane, facts: cp.checks.map(c => c.fact), names: cp.steps.map(s => s.point) })
+const placesOf = (cp: ConstructionPlan, figure: ReadonlyMap<string, Point>): number[] => cp.steps.flatMap(s => figure.get(s.point)!)
+
+/** A figure of a finite plane from its points' places: each the point of the plane there, and which facts do not hold. */
+function laidOut(cp: ConstructionPlan, params: readonly number[], options: ExecuteOptions): Drawing {
+  const { places, indexOf } = cp.plane.finite!
+  const coords = new Map(cp.steps.map(({ point }, k): [string, Point] =>
+    [point, places[indexOf(options.targets?.get(point) ?? [params[2 * k] ?? 0, params[2 * k + 1] ?? 0])][0]]))
+  options.onParams?.(placesOf(cp, coords))
+  return { coords, decisions: [], violations: cp.checks.filter(c => !holdsAt(c.fact, coords, cp.plane, 1e-7)).map(c => ({ step: c.step, what: describeFact(c.fact) })) }
+}
+
 /** Does a fact read by the model hold at these positions, to a tolerance, in a plane? One with no meaning there is not held to. */
 function holdsAt(fact: GroundPredicate, at: ReadonlyMap<string, Point>, plane: Plane, tol: number): boolean {
   const meaning = meaningOf(wordOf(fact)!, plane.measures)
@@ -801,6 +824,13 @@ function hash(s: string): number {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return h >>> 0
+}
+
+/** A finite plane's figure to be drawn: with the points there were where they were, if it can be; else the one that reads best. */
+function settle(cp: ConstructionPlan, previous?: ReadonlyMap<string, Point>): Realisation {
+  const figure = (previous?.size ? clearest(sought(cp), previous) : null) ?? clearest(sought(cp))
+  const params = figure ? placesOf(cp, figure) : cp.steps.flatMap((_, k) => cp.plane.finite!.places[k % cp.plane.finite!.places.length][0])
+  return { params, drawing: laidOut(cp, params, {}), valid: !!figure }
 }
 
 /** Below this spread, distinct points look like one. */
@@ -960,6 +990,7 @@ export interface Unconstructed { fact: GroundPredicate; step: number; point: str
  * angle copied at `c`.
  */
 export function unconstructed(cp: ConstructionPlan, samples = 12): Unconstructed[] {
+  if (cp.plane.finite) return []
   const sample = sampler(cp, 7)
   let failing: Set<string> | undefined
   for (let i = 0, seen = 0; i < samples * 4 && seen < samples; i++) {
@@ -986,6 +1017,11 @@ export function unconstructed(cp: ConstructionPlan, samples = 12): Unconstructed
  * circles is caught; seeded by the plan, so the same plan gives the same figures.
  */
 export function configurations(cp: ConstructionPlan, n: number, attempts = 40 * n): Map<string, Point>[] {
+  if (cp.plane.finite) {
+    const found: Map<string, Point>[] = [], { plane, facts, names } = sought(cp)
+    everyFigure(plane, facts, names, f => found.push(f) >= n)
+    return found
+  }
   const sample = sampler(cp, 1)
   const random = rng(hash(JSON.stringify(cp.steps)) + 2)
   const out: Map<string, Point>[] = []
@@ -1000,6 +1036,7 @@ export function configurations(cp: ConstructionPlan, n: number, attempts = 40 * 
 export function realise(cp: ConstructionPlan, options: { previous?: Map<string, Point>; attempts?: number } = {}): Realisation {
   const counts = cp.steps.map(paramCount)
   const total = counts.reduce((a, b) => a + b, 0)
+  if (cp.plane.finite) return settle(cp, options.previous)
   const sample = sampler(cp, 0, true)
 
   if (options.previous && options.previous.size > 0) {
@@ -1069,6 +1106,7 @@ function polish(cp: ConstructionPlan, start: Realisation, score: number): Realis
 // ───────────────────────────── dragging ─────────────────────────────
 
 export function draggable(cp: ConstructionPlan, point: string): boolean {
+  if (cp.plane.finite) return true
   const step = cp.steps.find(s => s.point === point)
   return !!step && step.kind !== 'meet'
 }
@@ -1082,6 +1120,7 @@ export function draggable(cp: ConstructionPlan, point: string): boolean {
  */
 export function drag(cp: ConstructionPlan, params: readonly number[], point: string, world: Point, previous?: Map<string, Point>): number[] {
   const k = cp.steps.findIndex(s => s.point === point)
+  if (k >= 0 && cp.plane.finite) return placesOf(cp, nearest(sought(cp), laidOut(cp, params, {}).coords, point, world))
   if (k < 0 || cp.steps[k].kind === 'meet') return [...params]
   // Re-run the construction with the dragged point aimed at `world`; everything placed before it is
   // unchanged, so its parameter is the projection of `world` onto its locus within its allowed range.

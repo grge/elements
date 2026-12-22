@@ -16,11 +16,15 @@
  *             through three points;
  *   models    ways onto the canvas; the first one plans, and the others are reached by a Möbius map:
  *             the hyperbolic plane's disk and half-plane.
+ *   finite    for a plane with only so many points, its points and lines themselves, and how they are
+ *             drawn: its figures are found by trying every place (figure/finite.ts), not by curves.
  * Motions (a plane's group, to move a figure without changing it) are the disk's so far (mobius.ts).
  */
 
 import type { Arc, Curve } from './substrate'
 import type { Mobius } from './mobius'
+import type { Incidence } from './finite/incidence'
+import type { Layout } from './finite/layout'
 
 
 /** A point of the planning model: for now, of the Euclidean plane as itself. */
@@ -97,12 +101,19 @@ export interface Measures {
   crossed?(k: readonly Point[], l: readonly Point[]): { cos: number; sin: number } | null
   /** The inverse of p in the circle through a, b and c (null where there is none): only where inversion is a map of the plane. */
   invert?(p: Point, a: Point, b: Point, c: Point): Point | null
+  /**
+   * The cross-ratio (a, b; c, d) where it is a number of a finite field (null of any but four different
+   * points of a line): elsewhere it is measured in `projective` coordinates.
+   */
+  ratio?(a: Point, b: Point, c: Point, d: Point): number | null
+  /** Are the points on one conic, where that is a yes or no (a finite plane)? */
+  onConic?(ps: readonly Point[]): boolean
   /** The ideal end of the ray from a through b, on the canvas: only where rays have ends (the hyperbolic plane's rim). */
   end?(a: Point, b: Point): Point
 }
 
 /** The measures only some planes have. */
-export type OptionalMeasure = 'offLine' | 'opposite' | 'quarter' | 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'crossed' | 'invert' | 'end'
+export type OptionalMeasure = 'offLine' | 'opposite' | 'quarter' | 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'crossed' | 'invert' | 'ratio' | 'onConic' | 'end'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already
@@ -276,8 +287,18 @@ export interface Model {
   globe?: boolean
 }
 
+/** A finite plane's points and lines, and their picture: a point of a figure is one of the places. */
+export interface Finite extends Layout {
+  /** How many numbers its coordinates are made of; a line has one point more in a projective plane, as many in an affine one. */
+  order: number
+  structure: Incidence
+  /** Which point of the plane a place is: itself, or the point drawn nearest it. */
+  indexOf(p: Point): number
+}
+
 export interface Plane {
   id: string
+  finite?: Finite
   measures: Measures
   tools: Tools
   domain: Domain

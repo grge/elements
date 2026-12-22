@@ -39,6 +39,7 @@
  * `supplementary`'s loci place (loci.ts); `circle` is equal radii. Both are only drawn (depiction.ts).
  */
 
+import type { GroundPredicate } from '../logic/inference'
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
@@ -85,6 +86,11 @@ export interface Meaning {
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
   gaps?(m: Measures, ps: readonly Point[]): number[]
+  /**
+   * What it says of fewer of its points than all: a search that places points one at a time gives up
+   * on a figure as soon as one of these fails (figure/finite.ts).
+   */
+  early?(args: readonly string[]): GroundPredicate[]
 }
 
 /** Two points closer than this are one point: nothing to measure. */
@@ -335,10 +341,11 @@ const TABLE: Word[] = [
     uses: ['crossing'],
     ...measured((m, [a, b, c, e]) => same(m, a, b) || same(m, c, e) ? NaN : m.crossing!(a, b, c, e)),
     // Where lines have no direction (the disk): the lines do not meet, or are one line. A condition,
-    // like an order fact: it chooses and checks, but removes no freedom.
+    // like an order fact: it chooses and checks, but removes no freedom. One point names no line, and is
+    // parallel only to another, so that two parallels to one line are parallel (a finite plane tries it).
     otherwise: [{
       uses: ['meet'],
-      holds: (m, [a, b, c, e]) => { if (same(m, a, b) || same(m, c, e)) return true; const x = m.meet!(a, b, c, e); return x === null || x === 'same' },
+      holds: (m, [a, b, c, e]) => { if (same(m, a, b) || same(m, c, e)) return same(m, a, b) && same(m, c, e); const x = m.meet!(a, b, c, e); return x === null || x === 'same' },
     }],
   },
   {
@@ -471,6 +478,15 @@ const TABLE: Word[] = [
       const [n1, d1] = crossRatio(q.slice(0, 4)), [n2, d2] = crossRatio(q.slice(4, 8))
       return [(n1 * d2 - n2 * d1) / (Math.hypot(n1, d1) * Math.hypot(n2, d2) + 1e-18), ...offTwoLines(q)]
     },
+    // In a finite plane, a number of its field: of four different points on a line, twice.
+    otherwise: [{
+      uses: ['ratio'],
+      holds: (m, [a, b, c, d, e, f, g, h]) => { const x = m.ratio!(a, b, c, d); return x !== null && x === m.ratio!(e, f, g, h) },
+      early: args => [args.slice(0, 4), args.slice(4)].flatMap(([a, b, c, d]) => [
+        { name: 'collinear', args: [a, b, c] }, { name: 'collinear', args: [a, b, d] },
+        ...[[a, b], [a, c], [a, d], [b, c], [b, d], [c, d]].map(args => ({ name: 'distinct', args })),
+      ]),
+    }],
   },
   {
     // a, b, c, d on one line, a and b separating c and d: to go from c to d along the line, closed
@@ -492,6 +508,7 @@ const TABLE: Word[] = [
       const rows = P.map(p => { const [x, y, z] = unit3(m.projective!(p)); return [x * x, y * y, z * z, x * y, y * z, z * x] })
       return Math.abs(determinant(rows)) / rows.reduce((s, r) => s * Math.hypot(...r), 1)
     }),
+    otherwise: [{ uses: ['onConic'], holds: (m, ps) => m.onConic!(ps) }],
   },
   {
     // The rays a-b and c-d run to one ideal point: only where rays have ends (the hyperbolic plane).

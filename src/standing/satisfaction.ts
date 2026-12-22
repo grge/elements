@@ -17,6 +17,9 @@
  *     chooses) is drawn by the numeric solver instead, as the page does: one figure, held to the page's
  *     tolerance, every two points apart.
  *
+ * In a finite plane every figure is tried instead (figure/finite.ts), two names of an axiom at one point
+ * among them, for a rule holds of those too: there what holds is certain.
+ *
  * Sampling is only as good as its samples, so the matrix is pinned in a test (tests/standing.test.ts):
  * a module that starts or stops holding somewhere fails the suite until someone looks at it.
  */
@@ -30,12 +33,14 @@ import { extract, inPlane } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
 import { exactFigure } from '../figure/newton'
 import { meaningOf, wordOf } from '../figure/words'
-import { numericEvidence, solvedFigure, uniquenessMerged, SOLVED_TOL } from './evidence'
+import { claimOf, failingIn, numericEvidence, solvedFigure, uniquenessMerged, SOLVED_TOL } from './evidence'
+import { everyFigure } from '../figure/finite'
+import { say } from '../text'
 
 /** What sampling found of one axiom in a plane. */
 export type AxiomVerdict =
   /** It held in every figure sampled (`samples`, 0 when it says no figure can be drawn and none could; `solved`, a figure of the solver's). */
-  | { kind: 'holds'; samples: number; solved?: boolean; logic?: boolean }
+  | { kind: 'holds'; samples: number; solved?: boolean; logic?: boolean; every?: boolean }
   | { kind: 'fails'; coords: Map<string, Point>; failing: string }
   /** Not sampled: its body cannot be drawn, or its head cannot be measured, in this plane. */
   | { kind: 'unread'; why: string }
@@ -119,8 +124,38 @@ function failingOn(goal: readonly GroundPredicate[], coords: ReadonlyMap<string,
 
 /** One axiom in a plane. */
 export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT_PLANE, samples?: number): AxiomVerdict {
+  if (plane.finite) return onEveryFigure(axiom, kb, plane)
   const verdict = onFigures(axiom, kb, plane, samples)
   return verdict.kind === 'fails' || (verdict.kind === 'holds' && verdict.logic) ? verdict : failsOnTwins(merged(axiom), kb, plane) ?? verdict
+}
+
+/** Places tried for an axiom: enough for every figure of any in the book, in the largest finite plane (a few seconds, for the longest). */
+const AXIOM_LIMIT = 30_000_000
+
+/** One axiom, on every figure of a finite plane. It holds of figures with points together too, and applies (`samples`) where it has one with them apart. */
+function onEveryFigure(axiom: Rule, kb: KnowledgeBase, plane: Plane): AxiomVerdict {
+  const rule = merged(axiom), [x, y] = rule.head.args, unique = rule.head.name === 'eq-point'
+  if (unique && x === y) return { kind: 'holds', samples: 0, logic: true }
+  const read = (r: Rule) => {
+    const fresh = new FreshNames()
+    const given = inPlane(extract(kb, r.body.map(b => ({ name: b.name, args: b.args })), { fresh }), plane)
+    return { given, fresh, names: [...new Set([...given.constraints.flatMap(f => f.args), ...(r.head.name === 'false' ? [] : r.head.args)])] }
+  }
+  const { given, fresh, names } = read(rule)
+  if (given.unread.length) return { kind: 'unread', why: say('mark.cannot-draw', { word: given.unread[0].name }) }
+  const aim = rule.head.name === 'false' ? null : claimOf(rule.head, kb, plane, fresh, new Set(names))
+  if (aim && 'why' in aim) return { kind: 'unread', why: aim.why }
+  let bad: { coords: Map<string, Point>; failing: string } | undefined
+  const { every } = everyFigure(plane, given.constraints, names, coords => {
+    const failing = aim ? failingIn(aim.goal, coords, plane) : 'false'
+    if (failing) bad = { coords, failing }
+    return !!bad
+  }, { together: true, limit: AXIOM_LIMIT })
+  if (bad) return { kind: 'fails', ...bad }
+  const one = unique ? uniquenessMerged({ head: rule.head, hypotheses: rule.body }) : null
+  const met = one ? read({ ...rule, head: one.head, body: one.hypotheses }) : { given, names }
+  const { figures } = everyFigure(plane, met.given.constraints, met.names, () => true)
+  return { kind: 'holds', samples: figures, every }
 }
 
 /** One axiom, on figures with every two of its points apart. */

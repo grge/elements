@@ -1,5 +1,5 @@
 <template>
-  <div class="geometry-diagram" ref="containerRef" :class="{ dragging: dragging !== null || turning, turns: !!scene?.ball }">
+  <div class="geometry-diagram" ref="containerRef" :class="[{ dragging: dragging !== null || turning, turns: !!scene?.ball }, scene?.diagram && `order-${scene.diagram.order}`]">
     <svg
       v-if="scene"
       :width="viewportWidth"
@@ -10,11 +10,11 @@
     >
       <defs>
         <!-- Left of the veil the figure is drawn as a dotted ghost; right of it, crisp. -->
-        <linearGradient :id="`${uid}-in`" gradientUnits="userSpaceOnUse" :x1="veilAt - VEIL_FADE" :x2="veilAt + VEIL_FADE" y1="0" y2="0">
+        <linearGradient :id="`${uid}-in`" gradientUnits="userSpaceOnUse" :x1="fadeAt - VEIL_FADE" :x2="fadeAt + VEIL_FADE" y1="0" y2="0">
           <stop offset="0" stop-color="black" />
           <stop offset="1" stop-color="white" />
         </linearGradient>
-        <linearGradient :id="`${uid}-out`" gradientUnits="userSpaceOnUse" :x1="veilAt - VEIL_FADE" :x2="veilAt + VEIL_FADE" y1="0" y2="0">
+        <linearGradient :id="`${uid}-out`" gradientUnits="userSpaceOnUse" :x1="fadeAt - VEIL_FADE" :x2="fadeAt + VEIL_FADE" y1="0" y2="0">
           <stop offset="0" stop-color="white" />
           <stop offset="1" stop-color="black" />
         </linearGradient>
@@ -38,12 +38,19 @@
           <template v-for="(f, i) in scene.fills" :key="`bf${i}`">
             <path v-if="f.far" class="fill" :d="f.far" :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
           </template>
-          <template v-for="s in scene.ball.strokes" :key="`b ${strokeKey(s)}`">
+          <template v-for="s in scene.strokes" :key="`b ${strokeKey(s)}`">
             <path v-if="s.far" :class="strokeClass(s)" :d="s.far" :style="inked(strokeLook(s), s.farLength)" />
           </template>
           <template v-for="(r, i) in scene.route" :key="`br${i}`"><path v-if="r.kind === 'seen'" class="route" :d="r.far" /></template>
         </g>
       </template>
+
+      <!-- A finite plane: all its points and lines, behind the figure. -->
+      <g v-if="scene.diagram" class="diagram">
+        <path v-if="scene.diagram.frame" class="frame" :d="scene.diagram.frame" />
+        <path v-if="scene.diagram.joins" class="frame joined" :d="scene.diagram.joins" />
+        <path class="every" :d="scene.diagram.lines" />
+      </g>
 
       <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
@@ -72,10 +79,8 @@
       <g class="crisp" :class="{ pen: pen }" :mask="`url(#${uid}-crisp)`" :style="{ '--pen-ms': `${penMs}ms` }">
         <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
           :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
-        <template v-if="scene.ball">
-          <template v-for="s in scene.ball.strokes" :key="`n ${strokeKey(s)}`">
-            <path v-if="s.near" :class="strokeClass(s)" :d="s.near" :style="inked(strokeLook(s), s.nearLength)" />
-          </template>
+        <template v-for="s in scene.strokes" :key="`n ${strokeKey(s)}`">
+          <path v-if="s.near" :class="strokeClass(s)" :d="s.near" :style="inked(strokeLook(s), s.nearLength)" />
         </template>
         <!-- Keyed by what they are drawn through, so a new element is a new node, and the pen draws it. -->
         <template v-for="(l, i) in penLines" :key="keys.lines[i]">
@@ -94,13 +99,15 @@
           <path v-else-if="r.kind === 'seen'" class="route" :d="r.near" />
           <circle v-else class="route" :cx="r.cx" :cy="r.cy" :r="r.r" />
         </template>
-        <text v-for="p in scene.points" :key="`t${p.name}`" class="label" :class="{ aux: p.aux, lit: lit(p.name), dim: dimPoint(p.name), far: p.far }" :x="p.lx" :y="p.ly" text-anchor="middle" dominant-baseline="central">{{ p.label }}</text>
+        <!-- The plane's other points, over the lines that go through them. -->
+        <circle v-for="(p, i) in scene.diagram?.dots" :key="`d${i}`" class="place" :class="{ on: p.on }" :cx="p.x" :cy="p.y" :r="p.on ? 4.5 : 3.5" />
+        <text v-for="p in scene.points" :key="`t${p.name}${p.twin ? '~' : ''}`" class="label" :class="{ aux: p.aux, lit: lit(p.name), dim: dimPoint(p.name), far: p.far }" :x="p.lx" :y="p.ly" text-anchor="middle" dominant-baseline="central">{{ p.label }}</text>
       </g>
 
       <!-- Wide invisible strokes over each element: hovering one says where it came from. -->
       <g v-if="!dragging && !turning" class="hits">
-        <template v-if="scene.ball">
-          <path v-for="(s, i) in scene.ball.strokes" :key="`hb${i}`" :d="`${s.far} ${s.near}`" @pointerenter="hoverElement(madeBy(s))" @pointerleave="hoverElement(null)" />
+        <template v-if="scene.strokes">
+          <path v-for="(s, i) in scene.strokes" :key="`hb${i}`" :d="`${s.far} ${s.near}`" @pointerenter="hoverElement(madeBy(s))" @pointerleave="hoverElement(null)" />
         </template>
         <path v-for="(f, i) in scene.fills" :key="`hf${i}`" class="hit-fill" :d="f.d"
           @pointerenter="hoverElement(scene.meta.fills[i])" @pointerleave="hoverElement(null)" />
@@ -123,7 +130,7 @@
       <!-- Points stay crisp and grabbable everywhere, even under the text. -->
       <g
         v-for="p in scene.points"
-        :key="p.name"
+        :key="`${p.name}${p.twin ? '~' : ''}`"
         class="pt"
         :class="[p.kind, { aux: p.aux, active: dragging === p.name, lit: lit(p.name), dim: dimPoint(p.name), far: p.far }]"
         :data-point="p.name"
@@ -155,7 +162,7 @@ import { solve, type WitnessModel } from '../figure/solver'
 import type { Figure } from '../figure/figure'
 import type { ElementRef } from '../figure/provenance'
 import { computeRenderTransform, screenToWorld, type RenderTransform } from '../figure/view'
-import { arcPath, buildScene, emphasise, strokeLength, type BallStroke, type Emphasis, type Helper } from '../figure/scene'
+import { arcPath, buildScene, emphasise, strokeLength, type Stroke, type Emphasis, type Helper } from '../figure/scene'
 import { facing, placeAt, turned, type Turn } from '../figure/globe'
 import type { GroundPredicate } from '../logic/inference'
 import {
@@ -239,6 +246,8 @@ let animationFrame: number | null = null
 
 const planning = computed(() => !!(props.usePlanner && local.value))
 const veilAt = computed(() => props.veil ?? 0)
+/** Where the ghost gives way to the figure: with no text over it, before its edge. */
+const fadeAt = computed(() => veilAt.value || -VEIL_FADE)
 
 const baseWitness = computed<WitnessModel | null>(() => {
   if (!props.figure || !props.construction) return null
@@ -307,7 +316,7 @@ function kindOf(point: string): PointKind {
   const step = local.value!.plan.steps.find(s => s.point === point)
   if (!step || step.kind === 'free') return 'free'
   if (step.kind === 'on') return 'slide'
-  return canFree(local.value!, point) ? 'fixed' : 'locked'
+  return draggable(local.value!.plan, point) || canFree(local.value!, point) ? 'fixed' : 'locked'
 }
 
 const TITLES: Record<PointKind, string> = {
@@ -343,12 +352,12 @@ function look(level: number | undefined, kind: 'lines' | 'circles' | 'segments' 
   return { ...(base ?? {}), opacity: '0.18' }
 }
 // On a globe, every stroke is a path: which of the scene's elements it is says how it is drawn.
-const strokeLook = (s: BallStroke) => s.kind === 'ticks' ? look(s.level, 'segments', scene.value!.meta.ticks[s.i]) : look(s.level, s.kind, s.i)
-const strokeClass = (s: BallStroke) => s.kind === 'ticks' ? 'arc' : s.kind === 'arcs' ? ['arc', s.mark] : 'curve'
-const strokeKey = (s: BallStroke) => s.kind === 'circles' || s.kind === 'segments' ? keys.value[s.kind][s.i] : `${s.kind}${s.i}`
-function madeBy(s: BallStroke): ElementRef {
+const strokeLook = (s: Stroke) => s.kind === 'ticks' ? look(s.level, 'segments', scene.value!.meta.ticks[s.i]) : look(s.level, s.kind, s.i)
+const strokeClass = (s: Stroke) => s.kind === 'ticks' ? 'arc' : s.kind === 'arcs' ? ['arc', s.mark] : 'curve'
+const strokeKey = (s: Stroke) => s.kind === 'lines' || s.kind === 'circles' || s.kind === 'segments' ? keys.value[s.kind][s.i] : `${s.kind}${s.i}`
+function madeBy(s: Stroke): ElementRef {
   const m = scene.value!.meta
-  return s.kind === 'circles' ? { facts: m.circles[s.i], mark: null } : s.kind === 'arcs' ? m.arcs[s.i] : m.segments[s.kind === 'ticks' ? m.ticks[s.i] : s.i]
+  return s.kind === 'lines' || s.kind === 'circles' ? { facts: m[s.kind][s.i], mark: null } : s.kind === 'arcs' ? m.arcs[s.i] : m.segments[s.kind === 'ticks' ? m.ticks[s.i] : s.i]
 }
 const lit = (name: string) => !!emphasis.value?.points.has(name)
 /** Does the focus pick out elements (facts or marks), not only points? Then the rest recedes. */
@@ -717,6 +726,22 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, ()
 
 /* A rim whose opposite points are one: an arrow on each half, both running the way they are joined. */
 .joins { fill: none; stroke: var(--dg-soft, #888); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* A finite plane, whole: its lines hardly there, fainter the more of them, and its points small and
+   quiet, the ones on the figure's lines in ink. */
+.diagram { pointer-events: none; }
+.diagram path { fill: none; stroke: var(--dg-ink, #fff); stroke-linecap: round; stroke-linejoin: round; }
+.every { stroke-width: 1.5; opacity: 0.32; }
+/* The more lines, the finer they are drawn. */
+.order-4 { --dg-stroke: 2.6; }
+.order-5 { --dg-stroke: 2.4; }
+.order-3 .every { opacity: 0.17; }
+.order-4 .every { stroke-width: 1.2; opacity: 0.15; }
+.order-5 .every { stroke-width: 1.2; opacity: 0.11; }
+.frame { stroke-width: 1.2; stroke-dasharray: 3 6; opacity: 0.6; }
+.frame.joined { stroke-width: 1.6; stroke-dasharray: none; opacity: 0.75; }
+.crisp > circle.place { fill: var(--dg-soft, #888); stroke: var(--dg-paper, #000); stroke-width: 2; stroke-dasharray: none; animation: none; pointer-events: none; }
+.crisp > circle.place.on { fill: var(--dg-ink, #fff); }
 
 /* The point at infinity. */
 .infinity { fill: var(--dg-soft, #888); font-size: 34px; pointer-events: none; }

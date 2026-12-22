@@ -43,6 +43,8 @@ missing here, and on an entry nothing uses.
   The plane's name, in the bar at the foot and in sentences.
 - `plane.affine`: affine
   The plane's name, in the bar at the foot and in sentences.
+- `plane.finite`: order-{order} {plane}
+  A finite plane, `order-4 projective`.
 - `plane.projective`: projective
   The plane's name, in the bar at the foot and in sentences.
 
@@ -68,6 +70,10 @@ missing here, and on an entry nothing uses.
   Opens the list of modules.
 - `bar.remove`: Remove
   Over a chosen module: takes it away.
+- `bar.order`: Order
+  Of a finite plane, beside its tile.
+- `bar.real`: ℝ
+  Among the orders: the plane with every number, not a finite one.
 - `bar.model`: Model
   Names the hyperbolic plane's two pictures, for a screen reader.
 - `bar.disk`: Disk
@@ -249,6 +255,8 @@ missing here, and on an entry nothing uses.
 
 - `figure.unread`: no meaning
   In place of a figure, where the plane does not read the statement's words.
+- `figure.none`: no such figure
+  In place of the figure, in a finite plane: every one has been tried.
 - `figure.empty`: no figure
   In place of the figure.
 - `figure.point`: {point}: {how}
@@ -411,6 +419,8 @@ missing here, and on an entry nothing uses.
   …: a line not yet checked.
 - `mark.proved`: proved
   ✓: beside the figure, when the statement is chosen.
+- `mark.every`: every figure
+  ✓: true on every figure there is, in a finite plane.
 - `mark.fails`: fails
   ✗: the figure shows it failing.
 - `mark.figures`: {samples} figures
