@@ -130,7 +130,10 @@ A book used to do three jobs. Each now has a better home:
 
 The rules for the library:
 
-- **One order, curated once,** in `contents.json`.
+- **One order, curated once,** in `contents.json`. (Going with the new library: the order is then
+  worked out, not written. Chapter files name their modules, and the chapters, then each chapter's
+  modules, go in an order the modules' needs allow, what most others rest on first:
+  `src/language/chapters.ts`.)
   - It must respect uses: a module comes after the modules whose words it uses. A test holds it to
     that.
   - Beyond that, the curation follows Euclid: what holds in more planes comes first. He proves
