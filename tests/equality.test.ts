@@ -34,8 +34,9 @@ describe('equals for equals', () => {
   it('is not added again where a module states it, under any names', () => {
     const stated = equalityRules(parseRules(book + '\nr y q: eq-point p y, r p q'))
     expect(stated.filter(r => r.head.name === 'r')).toHaveLength(1)
-    // The book states it by hand for its measures: none of those places is added again.
-    const added = equalityRules(libraryRules)
-    expect(added.filter(r => r.head.name === 'eq-angle' || r.head.name === 'eq-length')).toEqual([])
+    // The book leaves it to the engine, for its measures as for every word: one rule a place.
+    const added = equalityRules(libraryRules).filter(r => r.head.name === 'eq-length')
+    expect(added).toHaveLength(4)
+    expect(equalityRules([...libraryRules, ...added]).filter(r => r.head.name === 'eq-length')).toEqual([])
   })
 })

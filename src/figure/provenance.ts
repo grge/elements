@@ -3,8 +3,8 @@
  * that made it, each with the written fact it was unfolded from and how deep; for a mark, the chain
  * of equalities that makes it equal to the others.
  *
- *   circle a b c, in eq-triangle a b c (line 2), one level down
- *   ab = bc (proven, of eq-triangle a b c) = ac (proven, of eq-triangle a b c)
+ *   circle a b c, in equilateral a b c (line 2), one level down
+ *   ab = bc (proven, of equilateral a b c) = ac (proven, of equilateral a b c)
  */
 
 import type { GroundPredicate } from '../logic/inference'

@@ -190,7 +190,7 @@
 <script setup lang="ts">
 import { choose, settings, SETTING_CHOICES } from '../composables/useSettings'
 import { DISCOVERY, within } from '../standing/theory'
-import { order } from '../language/library'
+import { order } from '../language/book'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -304,7 +304,9 @@ const moduleOutside = computed(() => {
 const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value,
   () => {
     const ns = ws.selectedNamespace.value
-    return { plane: ws.plane.value.id, ownRules: !moduleOutside.value, ...(ns && order.includes(ns) ? { module: ns } : {}) }
+    // A word's page gathers its clauses from the modules that have them, and is proved in all their scopes.
+    const modules = ws.mode.value === 'predicate' && ns !== 'user' ? { modules: ws.pageModules.value } : {}
+    return { plane: ws.plane.value.id, ownRules: !moduleOutside.value, ...(ns && order.includes(ns) ? { module: ns, ...modules } : {}) }
   })
 
 // Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory

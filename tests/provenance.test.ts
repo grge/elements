@@ -25,21 +25,21 @@ function page(text: string) {
 
 describe('provenance', () => {
   it('says which written fact a circle came from, and how deep', () => {
-    const { figure, say } = page('circle o a b\neq-triangle a b c')
+    const { figure, say } = page('circle o a b\nequilateral a b c')
     const deep = figure.circles.find(c => c.depth === 1)!
-    expect(say({ facts: deep.facts, mark: null })).toEqual({ text: expect.stringMatching(/^circle [ab] [ab] c, in eq-triangle a b c \(line 2\), one level down/), origins: [1] })
+    expect(say({ facts: deep.facts, mark: null })).toEqual({ text: expect.stringMatching(/^circle [ab] [ab] c, in equilateral a b c \(line 2\), one level down/), origins: [1] })
     const top = figure.circles.find(c => c.center === 'o')!
     expect(say({ facts: top.facts, mark: null }).text).toBe('circle o a b (line 1)')
   })
 
   it('explains a mark as its chain: stated and proven equalities', () => {
-    const { figure, say } = page('eq-triangle a b c\neq-length a b p q')
+    const { figure, say } = page('equilateral a b c\neq-length a b p q')
     const ci = figure.marks.findIndex(m => m.k === 2)
     const cls = figure.marks[ci]
     const pq = cls.members.findIndex(m => m.points.join('') === 'pq')
     const { text, origins } = say({ facts: [], mark: { mark: ci, member: pq } })
     expect(text).toMatch(/^pq = ab \(stated: eq-length a b p q \(line 2\)\) = /)
-    expect(text).toContain('(proven, of eq-triangle a b c (line 1))')
+    expect(text).toContain('(proven, of equilateral a b c (line 1))')
     expect(origins.sort()).toEqual([0, 1])
   })
 

@@ -1,324 +1,313 @@
 {
- "collinear a b d: between a b c, collinear a c d, distinct a c": [
-  "points-and-lines",
-  "order"
+ "collinear c d e: collinear a b c, collinear a b d, collinear a b e": [
+  "lines",
+  "points"
  ],
- "eq-length o p o q: circle o a p, circle o a q": [
+ "triangle a d e: triangle a b c, collinear a b d, collinear a c e": [
+  "lines",
+  "points"
+ ],
+ "four-points b c d a: four-points a b c d": [
+  "lines"
+ ],
+ "four-points b a c d: four-points a b c d": [
+  "lines"
+ ],
+ "collinear a b d: parallel a b c d, collinear a b c": [
+  "lines",
+  "points",
+  "parallel-lines"
+ ],
+ "collinear c d e: parallel a b c d, parallel a b a c, collinear a b e": [
+  "lines",
+  "points",
+  "parallel-lines"
+ ],
+ "eq-point a x: triangle a b c, collinear a b x, collinear a c x": [
+  "lines",
+  "two-lines-meet-once"
+ ],
+ "collinear c d e: parallel a b c d, parallel a b c e": [
+  "lines",
+  "parallel-lines",
+  "one-parallel"
+ ],
+ "triangle a c d: parallelogram a b c d": [
+  "lines",
+  "points",
+  "parallel-lines"
+ ],
+ "parallelogram b c d a: parallelogram a b c d": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "one-parallel"
+ ],
+ "collinear a b d: between a b c, collinear a c d": [
+  "between",
+  "lines",
+  "points"
+ ],
+ "between a c d: between a b d, between b c d": [
+  "between"
+ ],
+ "inside x a b c: triangle a b c, between a x c": [
+  "between",
+  "lines",
+  "points",
+  "sides-of-a-line"
+ ],
+ "other-side a c p q: between a p b, triangle p q a, same-side b c p q": [
+  "between",
+  "lines",
+  "sides-of-a-line"
+ ],
+ "between a c d: between a b c, between b c d": [
+  "between",
+  "lines",
+  "points",
+  "lines-go-on-for-ever"
+ ],
+ "triangle a b d: triangle a b c, between c b x, between a x d": [
+  "between",
+  "lines",
+  "points"
+ ],
+ "between a x c: other-side a c b d, other-side b d a c, meet x a c b d": [
+  "between",
+  "lines",
+  "sides-of-a-line",
+  "lines-go-on-for-ever"
+ ],
+ "eq-length a l b g: between d a l, between d b g, eq-length d a d b, eq-length d l d g": [
+  "between",
   "length"
  ],
- "eq-length a b b c: eq-triangle a b c": [
+ "eq-point b c: between a b c, eq-length a b a c": [
+  "between",
   "length"
  ],
- "eq-length a c b c: eq-triangle a b c": [
-  "length"
+ "eq-angle a e c b e d: between a e b, between c e d": [
+  "between",
+  "lines",
+  "points",
+  "angle"
  ],
- "eq-triangle a b c: eq-length a b a c, eq-length a b b c": [
-  "length",
-  "circles"
- ],
- "eq-triangle b c a: eq-triangle a b c": [
-  "length",
-  "circles"
- ],
- "eq-length a c b d: vesica a b c d": [
-  "order",
-  "length"
- ],
- "eq-length a c a d: vesica a b c d": [
-  "order",
-  "length"
- ],
- "eq-length c a c b: vesica a b c d": [
-  "order",
-  "length"
+ "collinear c e d: between a e b, eq-angle a e c b e d, other-side c d a b": [
+  "between",
+  "lines",
+  "points",
+  "sides-of-a-line",
+  "angle"
  ],
  "midpoint b a c: double a b c": [
-  "order",
+  "between",
   "length",
-  "circles"
+  "midpoints"
  ],
- "double a b c: midpoint b a c": [
-  "order",
+ "double a m b: midpoint m a b": [
+  "between",
   "length",
-  "circles"
+  "midpoints"
  ],
- "distinct a c: double a b c, distinct a b": [
-  "points-and-lines",
-  "order",
-  "length"
- ],
- "eq-length a b d e: march a b c d e": [
-  "order",
-  "length"
- ],
- "eq-length a c c e: march a b c d e": [
-  "order",
-  "length"
- ],
- "eq-length a c b d: march a b c d e": [
-  "order",
-  "length"
- ],
- "between a c e: march a b c d e, distinct a b": [
-  "points-and-lines",
-  "order",
-  "length"
- ],
- "between a b e: march a b c d e, distinct a b": [
-  "points-and-lines",
-  "order",
-  "length"
- ],
- "circle o a f: hexagon o a b c d e f": [
-  "points-and-lines",
-  "order",
+ "eq-point m n: midpoint m a b, midpoint n a b": [
+  "between",
+  "lines",
+  "points",
   "length",
-  "circles"
+  "midpoints"
  ],
- "eq-length e f o a: hexagon o a b c d e f": [
-  "points-and-lines",
-  "order",
+ "eq-point c d: double a b c, double a b d": [
+  "between",
+  "lines",
+  "points",
   "length"
  ],
- "eq-length a p a q: reflect a b p q": [
-  "points-and-lines",
+ "eq-length a c d f: double a b c, double d e f, eq-length a b d e": [
+  "between",
   "length"
  ],
- "eq-length b p b q: reflect a b p q": [
-  "points-and-lines",
+ "eq-length a b d e: equal-steps a b c d e": [
+  "between",
   "length"
  ],
- "eq-length a l b c: transfer a b c l": [
-  "order",
-  "length"
- ],
- "eq-length a e b c: cut a b c d e": [
-  "order",
-  "length"
- ],
- "eq-length b c e f: right-triangles a b c d e f": [
-  "points-and-lines",
-  "order",
+ "midpoint c a e: equal-steps a b c d e, between a c e": [
+  "between",
   "length",
-  "angle"
+  "midpoints"
+ ],
+ "eq-angle b c a e f d: eq-length b a e d, eq-length b c e f, eq-angle a b c d e f": [
+  "length",
+  "angle",
+  "congruent-triangles"
+ ],
+ "eq-length c a f d: eq-angle a b c d e f, eq-angle b c a e f d, eq-length b c e f, triangle a b c": [
+  "lines",
+  "length",
+  "angle",
+  "congruent-triangles"
+ ],
+ "eq-angle a b c d e f: copy-angle a b c d e f": [
+  "length",
+  "angle",
+  "congruent-triangles"
+ ],
+ "eq-length a c b d: midpoint m a b, midpoint m c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles"
+ ],
+ "eq-angle c a b d b a: midpoint m a b, midpoint m c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles"
  ],
  "eq-angle a b c a c b: eq-length a b a c": [
   "length",
-  "angle"
+  "angle",
+  "congruent-triangles"
  ],
  "eq-length a b a c: eq-angle a b c a c b, triangle a b c": [
-  "points-and-lines",
+  "lines",
   "length",
-  "angle"
+  "angle",
+  "congruent-triangles"
  ],
- "eq-angle a b c b c a: eq-triangle a b c": [
+ "eq-angle a b c b c a: eq-length a b a c, eq-length b a b c": [
   "length",
-  "angle"
+  "angle",
+  "congruent-triangles"
  ],
- "eq-angle b c a c a b: eq-triangle a b c": [
+ "eq-angle a b d d b c: bisect-angle a b c d": [
+  "between",
+  "lines",
+  "points",
   "length",
-  "angle"
- ],
- "eq-angle a e c b e d: between a e b, between c e d, distinct a e, distinct e b, distinct c e, distinct e d": [
-  "points-and-lines",
-  "order",
-  "angle"
- ],
- "eq-angle a b d d b c: bisect-angle a b c d, distinct a b": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
+  "angle",
+  "congruent-triangles"
  ],
  "midpoint m a b: bisect a b m": [
-  "points-and-lines",
-  "order",
+  "between",
+  "lines",
   "length",
-  "pasch",
+  "sides-of-a-line",
   "angle",
-  "circles"
- ],
- "right a c d: perpendicular a c d, distinct a c": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "eq-angle e m p p m f: drop-perpendicular p e f m": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
-  "angle"
- ],
- "eq-angle a b c d e g: copy-angle a b c e g d": [
-  "length",
-  "angle"
+  "midpoints",
+  "congruent-triangles"
  ],
  "eq-angle p a b q a b: reflect a b p q": [
-  "points-and-lines",
+  "points",
   "length",
-  "angle"
+  "angle",
+  "congruent-triangles"
  ],
  "eq-angle a p b a q b: reflect a b p q": [
-  "points-and-lines",
-  "length",
-  "angle"
- ],
- "eq-length x a x b: vesica a b c d, between c x d, distinct c x": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "eq-length x a x b: vesica a b c d, between c d x, distinct c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "parallel e a f d: eq-angle a e f d f g, between e f g, between d f x, same-side a d e f, triangle a e f, distinct f d, distinct f x, distinct f g": [
-  "points-and-lines",
-  "order",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "parallel e a f d: supplementary a e f e f d, between d f x, same-side a d e f, triangle a e f, distinct f d, distinct f x": [
-  "points-and-lines",
-  "order",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "parallel a b p q: parallel-through a b p q": [
-  "points-and-lines",
-  "order",
+  "points",
   "length",
   "angle",
-  "direction"
+  "congruent-triangles"
  ],
- "eq-length p q a b: parallel-through a b p q": [
-  "points-and-lines",
-  "order",
-  "length"
- ],
- "collinear c d e: parallel a b c d, parallel a b c e": [
-  "points-and-lines",
-  "direction",
-  "parallels"
- ],
- "eq-angle a e f d f g: parallel e a f d, between e f g, between d f x, same-side a d e f, triangle a e f, distinct f d, distinct f x, distinct f g": [
-  "points-and-lines",
-  "order",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "supplementary a e f e f d: parallel e a f d, between d f x, same-side a d e f, triangle a e f, distinct f d, distinct f x": [
-  "points-and-lines",
-  "order",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "eq-length a b c d: parallelogram a b c d": [
-  "points-and-lines",
-  "order",
+ "eq-angle a o b c o d: eq-length o a o b, eq-length o a o c, eq-length o a o d, eq-length a b c d": [
   "length",
-  "pasch",
   "angle",
-  "direction",
-  "parallels"
+  "congruent-triangles"
  ],
- "eq-length a d b c: parallelogram a b c d": [
-  "points-and-lines",
-  "order",
+ "eq-length a b c d: eq-length o a o b, eq-length o a o c, eq-length o a o d, eq-angle a o b c o d": [
   "length",
-  "pasch",
   "angle",
-  "direction",
-  "parallels"
+  "congruent-triangles"
  ],
- "eq-angle a b c c d a: parallelogram a b c d": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "parallel a d b c: parallel a b d c, eq-length a b d c, other-side b d a c": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "midpoint m a c: parallelogram a b c d, collinear a m c, collinear b m d": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "angle",
-  "circles",
-  "direction",
-  "parallels"
- ],
- "midpoint m b d: parallelogram a b c d, collinear a m c, collinear b m d": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "angle",
-  "circles",
-  "direction",
-  "parallels"
- ],
- "eq-angle d a b a b c: rectangle a b c d": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "eq-length a c b d: rectangle a b c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "eq-length b c c d: square a b c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "eq-length c d d a: square a b c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
-  "angle",
-  "direction",
-  "parallels"
- ],
- "parallel d e b c: midline a b c d e": [
-  "points-and-lines",
-  "order",
-  "length",
-  "direction",
+ "eq-ratio a b e f g h k l: eq-ratio a b c d g h i j, eq-ratio c d e f i j k l": [
   "ratio"
  ],
+ "eq-ratio c d a b g h e f: eq-ratio a b c d e f g h": [
+  "ratio"
+ ],
+ "eq-ratio a b a c d e d f: between a b c, between d e f, eq-ratio a b b c d e e f": [
+  "between",
+  "ratio"
+ ],
+ "eq-area a b c d e f: eq-length a b d e, eq-length b c e f, eq-length a c d f": [
+  "length",
+  "area",
+  "congruent-triangles"
+ ],
+ "eq-area a b c d e f: eq-angle a b c d e f, eq-angle b c a e f d, eq-length b c e f, triangle a b c": [
+  "lines",
+  "length",
+  "angle",
+  "area",
+  "congruent-triangles"
+ ],
+ "eq-area m a c m b d: midpoint m a b, midpoint m c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "area"
+ ],
+ "parallel a e f d: eq-angle a e f d f g, between e f g, same-side a d e f": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "exterior-angle"
+ ],
+ "parallel a b p q: parallel-through a b p q": [
+  "lines",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "congruent-triangles",
+  "exterior-angle"
+ ],
+ "eq-angle a e f d f g: parallel a e f d, between e f g, same-side a d e f": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles"
+ ],
+ "eq-angle d a b a b c: angle-sum a b c d e": [
+  "between",
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "parallels-and-angles"
+ ],
+ "eq-angle e a c a c b: angle-sum a b c d e": [
+  "between",
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "parallels-and-angles"
+ ],
+ "eq-angle b a c a c g: triangle a b c, parallel a b c g, other-side b g a c": [
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles"
+ ],
  "eq-turn a b e f c d e f: parallel a b c d": [
-  "direction",
+  "lines",
+  "points",
+  "parallel-lines",
   "turns"
  ],
  "eq-turn c d a b g h e f: eq-turn a b c d e f g h": [
@@ -327,296 +316,1218 @@
  "eq-turn a b e f g h k l: eq-turn a b c d g h i j, eq-turn c d e f i j k l": [
   "turns"
  ],
- "eq-area a b c c d a: parallelogram a b c d": [
-  "order",
-  "area",
-  "direction",
-  "shear"
+ "other-side b d a c: parallelogram a b c d": [
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
+  "exterior-angle"
  ],
- "eq-area a b c a b d: parallelogram a b c d": [
-  "order",
-  "area",
-  "direction",
-  "shear"
- ],
- "eq-area b c d b c f: parallelogram a b c d, parallelogram e b c f, collinear a d e, distinct a e": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
- ],
- "eq-area a b c e b c: parallelogram a b c d, collinear a d e, distinct a e": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
- ],
- "eq-area a b m a m c: midpoint m b c, triangle a b c": [
-  "points-and-lines",
-  "order",
+ "eq-length a b d c: parallelogram a b c d": [
+  "lines",
   "length",
-  "area",
-  "shear"
+  "parallel-lines",
+  "sides-of-a-line",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
- "eq-area e b f k g d: complements a b c d k e f g h": [
-  "points-and-lines",
-  "order",
-  "pasch",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
- ],
- "eq-area a b d f b c: windmill a b c f g d e l": [
-  "points-and-lines",
-  "order",
-  "length",
+ "eq-angle a b c c d a: parallelogram a b c d": [
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
   "angle",
-  "area",
-  "direction"
+  "parallels-and-angles",
+  "exterior-angle"
  ],
- "eq-area f b c f b a: square a b f g, between g a c": [
-  "points-and-lines",
-  "order",
-  "length",
-  "pasch",
+ "midpoint m a c: parallelogram a b c d, meet m a c b d": [
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
   "angle",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
+  "lines-go-on-for-ever",
+  "midpoints",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
- "eq-area a b f l b d: windmill a b c f g d e l": [
-  "points-and-lines",
-  "order",
+ "parallel a b c d: midpoint m a c, midpoint m b d, triangle a b c": [
+  "between",
+  "lines",
+  "points",
   "length",
+  "parallel-lines",
+  "sides-of-a-line",
   "angle",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
+  "congruent-triangles",
+  "exterior-angle"
  ],
- "eq-area a c e a c d: drop-corner a b c d e": [
-  "points-and-lines",
-  "order",
-  "area",
-  "direction",
-  "shear"
- ],
- "eq-area f e c a b e: triangle-to-rectangle a b c e f g": [
-  "points-and-lines",
-  "order",
+ "parallel a d b c: parallel a b d c, eq-length a b d c, other-side b d a c, triangle a b c": [
+  "lines",
   "length",
-  "pasch",
-  "angle",
-  "area",
-  "direction",
-  "parallels",
-  "shear"
+  "parallel-lines",
+  "sides-of-a-line",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
- "right a m o: chord-midpoint o a b m": [
-  "points-and-lines",
-  "order",
+ "parallel d e b c: midline a b c d e": [
+  "between",
+  "lines",
+  "points",
   "length",
-  "angle"
+  "parallel-lines",
+  "one-parallel"
  ],
- "eq-length a m m b: chord-foot o a b m": [
-  "points-and-lines",
-  "order",
+ "parallel p q s r: varignon a b c d p q r s": [
+  "between",
+  "lines",
   "length",
-  "angle"
+  "parallel-lines",
+  "one-parallel"
  ],
- "eq-angle a o b c o d: equal-chords o a b c d": [
+ "collinear c g f: triangle a b c, midpoint d b c, midpoint e a c, midpoint f a b, between a g d, between b g e": [
+  "between",
+  "lines",
   "length",
-  "angle"
+  "parallel-lines"
  ],
- "right o b p: tangent-from o e p b f": [
-  "points-and-lines",
-  "order",
+ "eq-ratio a d d b a e e c: triangle a b c, between a d b, between a e c, parallel d e b c": [
+  "between",
+  "lines",
+  "parallel-lines",
+  "ratio",
+  "parallels-and-proportion"
+ ],
+ "eq-ratio d f f b e g g c: triangle a b c, between a d f, between d f b, between a e g, between e g c, parallel d e b c, parallel f g b c": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "lines-go-on-for-ever",
+  "ratio",
+  "parallels-and-proportion"
+ ],
+ "eq-ratio d e b c a d a b: midline a b c d e": [
+  "between",
+  "lines",
   "length",
-  "angle"
+  "ratio",
+  "parallels-and-proportion"
  ],
- "eq-length p a p b: tangents o a b p": [
-  "points-and-lines",
-  "order",
+ "eq-ratio g d g a d b c b: triangle a b c, midpoint d b c, midpoint e a c, between a g d, between b g e": [
+  "between",
+  "lines",
+  "points",
   "length",
-  "angle"
- ],
- "eq-angle a p o b p o: tangents o a b p": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "eq-length i e i f: bisector-feet a b c i e f": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "concyclic a b d e: right a d b, right a e b, triangle a b d, triangle a b e": [
-  "points-and-lines",
-  "order",
-  "angle",
-  "turns",
-  "cyclic"
- ],
- "concyclic a b c d: eq-turn b a b c d a d c, triangle a b c, triangle a d c": [
-  "points-and-lines",
-  "turns",
-  "cyclic"
- ],
- "eq-turn c a c b d a d b: inscribed o a b c d": [
-  "points-and-lines",
-  "length",
-  "turns",
-  "cyclic"
- ],
- "eq-turn b a b c d a d c: inscribed o a b c d": [
-  "points-and-lines",
-  "length",
-  "turns",
-  "cyclic"
- ],
- "eq-turn b a b c b c b a: semicircle a b c o": [
-  "points-and-lines",
-  "order",
-  "length",
-  "direction",
-  "turns"
- ],
- "eq-turn a t a b c a c b: right o a t, circle o a c, midpoint o a b": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle",
-  "direction",
-  "turns"
- ],
- "eq-ratio d f f b e g g c: three-parallels a b c d e f g": [
-  "points-and-lines",
-  "order",
-  "direction",
-  "parallels",
-  "ratio"
- ],
- "parallel d e b c: midsegment a b c d e": [
-  "points-and-lines",
-  "order",
-  "length",
-  "direction",
-  "ratio"
- ],
- "eq-ratio d e b c a d a b: midsegment a b c d e": [
-  "points-and-lines",
-  "order",
-  "length",
-  "ratio"
- ],
- "eq-ratio g d g a c d c b: medians a b c d e g": [
-  "points-and-lines",
-  "order",
-  "length",
-  "direction",
-  "parallels",
-  "turns",
-  "ratio"
- ],
- "eq-ratio p a p c p d p b: crossing-chords o a b c d p": [
-  "points-and-lines",
-  "order",
-  "length",
-  "direction",
-  "parallels",
-  "turns",
-  "cyclic",
-  "ratio"
- ],
- "eq-ratio b d d c a b a c: bisector-cut a b c d e": [
-  "points-and-lines",
-  "order",
-  "direction",
-  "turns",
-  "ratio"
- ],
- "eq-ratio a d d c d c d b: mean-proportional a b o c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle",
-  "direction",
-  "parallels",
-  "turns",
-  "ratio"
- ],
- "eq-length a b b c: inscribed-square o a b c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle"
- ],
- "eq-turn b a b c b c b a: inscribed-square o a b c d": [
-  "points-and-lines",
-  "order",
-  "length",
-  "angle",
-  "direction",
-  "turns"
- ],
- "eq-length a c c e: inscribed-triangle o a b c d e f": [
-  "points-and-lines",
-  "order",
-  "length",
-  "turns",
-  "cyclic",
-  "ratio"
+  "parallel-lines",
+  "ratio",
+  "parallels-and-proportion"
  ],
  "eq-length a d d e: trisect a b x y z d e": [
-  "points-and-lines",
-  "order",
+  "between",
+  "lines",
+  "points",
   "length",
-  "direction",
-  "parallels",
-  "ratio"
+  "parallel-lines",
+  "ratio",
+  "parallels-and-proportion"
  ],
  "eq-length d e e b: trisect a b x y z d e": [
-  "points-and-lines",
-  "order",
+  "between",
+  "lines",
+  "points",
   "length",
-  "direction",
-  "parallels",
-  "ratio"
+  "parallel-lines",
+  "ratio",
+  "parallels-and-proportion"
  ],
  "eq-ratio a b b c a d d e: fourth-proportional a b c d e": [
-  "points-and-lines",
-  "order",
-  "direction",
-  "ratio"
+  "between",
+  "lines",
+  "one-line",
+  "parallel-lines",
+  "sides-of-a-line",
+  "lines-go-on-for-ever",
+  "ratio",
+  "parallels-and-proportion"
+ ],
+ "eq-ratio m a m c a b d c: parallel a b d c, between a m c, between b m d, triangle a b c": [
+  "between",
+  "lines",
+  "parallel-lines",
+  "sides-of-a-line",
+  "ratio",
+  "parallels-and-proportion",
+  "exterior-angle"
+ ],
+ "eq-area a b c c d a: parallelogram a b c d": [
+  "lines",
+  "parallel-lines",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area a b c a b d: parallelogram a b c d": [
+  "lines",
+  "parallel-lines",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area b c d b c f: parallelogram a b c d, parallelogram e b c f, collinear a d e": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "one-parallel",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area e b f k g d: complements a b c d k e f g h": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "one-parallel",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area a c e a c d: drop-corner a b c d e": [
+  "between",
+  "lines",
+  "parallel-lines",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area g a b g b c: triangle a b c, midpoint e a c, between b g e": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "midpoints",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "concyclic c d e f: concyclic a b c d, concyclic a b c e, concyclic a b c f": [
+  "points",
+  "points-on-a-circle"
+ ],
+ "off-circle a b d x: off-circle a b c d, concyclic a b c x": [
+  "points",
+  "points-on-a-circle"
+ ],
+ "circle o b c: circle o a b, circle o a c": [
+  "length",
+  "circles"
+ ],
+ "eq-length a b b c: equilateral a b c": [
+  "length"
+ ],
+ "eq-length a c b c: equilateral a b c": [
+  "length"
+ ],
+ "equilateral b c a: equilateral a b c": [
+  "length",
+  "circles"
+ ],
+ "eq-length a l b c: transfer a b c l": [
+  "between",
+  "length"
+ ],
+ "eq-length a e b c: cut a b c d e": [
+  "between",
+  "length"
+ ],
+ "right c b a: right a b c": [
+  "points",
+  "angle",
+  "right-angles"
+ ],
+ "right a b c: right d e f, eq-angle a b c d e f": [
+  "lines",
+  "points",
+  "angle",
+  "right-angles"
+ ],
+ "right a b c: between a b d, eq-angle a b c c b d": [
+  "between",
+  "lines",
+  "points",
+  "angle",
+  "right-angles"
+ ],
+ "eq-angle a b c c b d: right a b c, between a b d": [
+  "between",
+  "lines",
+  "points",
+  "angle"
+ ],
+ "right a c d: perpendicular a c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right p m e: drop-perpendicular p e f m": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right o m a: circle o a b, midpoint m a b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "eq-length p a p b: right p m a, midpoint m a b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "circle o b c: triangle a b c, midpoint d a b, right o d a, midpoint e a c, right o e a": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "circles",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "midpoint m p q: reflect a b p q, between a m b, between p m q": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "midpoints",
+  "congruent-triangles"
+ ],
+ "right a m p: reflect a b p q, between a m b, between p m q": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right o b p: tangent-from o e p b f": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "eq-length m a m b: right p m a, collinear a m b, eq-length p a p b": [
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "parallel a b c d: right a b c, right d c b, other-side a d b c": [
+  "points",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "parallel a b c d: right a b c, right d c b, same-side a d b c": [
+  "points",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "eq-length a m m b: circle o a b, collinear a m b, right o m a": [
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "eq-length p a p b: tangents o a b p": [
+  "points",
+  "length",
+  "angle",
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "eq-angle a p o b p o: tangents o a b p": [
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "eq-length o m o n: circle o a b, circle o a c, circle o a d, eq-length a b c d, midpoint m a b, midpoint n c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "midpoints",
+  "congruent-triangles",
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "eq-length i e i f: eq-angle b a i i a c, right i e a, right i f a, between a e b, between a f c, triangle a b c": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "right-angles",
+  "exterior-angle",
+  "one-perpendicular"
+ ],
+ "eq-length i e i f: incentre a b c i d e f": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "right-angles",
+  "exterior-angle",
+  "one-perpendicular"
+ ],
+ "eq-length i d i f: incentre a b c i d e f": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "right-angles",
+  "exterior-angle",
+  "one-perpendicular"
+ ],
+ "eq-angle a c i i c b: incentre a b c i d e f": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle",
+  "one-perpendicular"
+ ],
+ "eq-length a c b d: saccheri a b c d": [
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "eq-angle a d c b c d: saccheri a b c d": [
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "eq-length m d m c: saccheri-middle a b c d m n": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right m n d: saccheri-middle a b c d m n": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right n m a: saccheri-middle a b c d m n": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "false : saccheri a b c d, right a d c": [
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "congruent-triangles",
+  "right-angles",
+  "curved-planes"
+ ],
+ "eq-area a b c d e f: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c": [
+  "lines",
+  "angle",
+  "area",
+  "curved-planes"
+ ],
+ "false : right a b c, circle o a b, midpoint o a c, midpoint o b d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles",
+  "curved-planes"
+ ],
+ "false : right a b c, right b c d, right x y z, right y z w, collinear a b x, collinear a b y, collinear c d z, collinear c d w": [
+  "lines",
+  "points",
+  "angle",
+  "right-angles",
+  "curved-planes"
+ ],
+ "collinear p q r: pole p x a, pole q x b, pole r x c": [
+  "lines",
+  "poles"
+ ],
+ "pole x p q: pole p a b, pole q c d, meet x a b c d": [
+  "lines",
+  "points",
+  "poles"
+ ],
+ "polar-triangle p q r a b c: polar-triangle a b c p q r": [
+  "lines",
+  "points",
+  "poles"
+ ],
+ "eq-angle m p u n q v: right p m a, right q n b, limiting p u m a, limiting q v n b, eq-length p m q n": [
+  "points",
+  "length",
+  "angle",
+  "limiting-parallels",
+  "right-angles"
+ ],
+ "eq-length p m q n: right p m a, right q n b, limiting p u m a, limiting q v n b, eq-angle m p u n q v": [
+  "points",
+  "length",
+  "angle",
+  "limiting-parallels",
+  "right-angles"
+ ],
+ "eq-angle m p u m p v: right p m a, between a m b, limiting p u m a, limiting p v m b": [
+  "between",
+  "points",
+  "one-line",
+  "angle",
+  "limiting-parallels",
+  "right-angles"
+ ],
+ "horocycle a b e f: horocycle a b c d, horocycle c d e f, triangle a b e, triangle a e f": [
+  "lines",
+  "angle",
+  "limiting-parallels"
+ ],
+ "right n m a: horocycle a b c d, midpoint m a c, limiting m n a b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "angle",
+  "limiting-parallels",
+  "right-angles"
+ ],
+ "eq-length p a p b: right p a b, right p b a": [
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles",
+  "curved-planes"
+ ],
+ "pole p a b: right p a b, right p b a": [
+  "lines",
+  "points",
+  "poles",
+  "angle",
+  "right-angles",
+  "triangles-on-a-sphere"
+ ],
+ "equilateral a b c: right a b c, right b c a, right c a b": [
+  "points",
+  "angle",
+  "circles",
+  "right-angles",
+  "curved-planes"
+ ],
+ "right b a c: quarter-apart a b, quarter-apart b c, quarter-apart c a": [
+  "lines",
+  "poles",
+  "right-angles",
+  "triangles-on-a-sphere"
+ ],
+ "eq-area a b c d e f: right a b c, right b c a, right c a b, right d e f, right e f d, right f d e": [
+  "points",
+  "length",
+  "angle",
+  "area",
+  "right-angles",
+  "curved-planes"
+ ],
+ "eq-length a b c d: pole p a b, pole q c d, eq-angle a p b c q d": [
+  "lines",
+  "length",
+  "poles",
+  "angle",
+  "congruent-triangles",
+  "triangles-on-a-sphere"
+ ],
+ "eq-angle a p b c q d: pole p a b, pole q c d, eq-length a b c d": [
+  "lines",
+  "length",
+  "poles",
+  "angle",
+  "congruent-triangles",
+  "triangles-on-a-sphere"
+ ],
+ "collinear p a q: right p a b, right p b a, right q a b": [
+  "lines",
+  "points",
+  "angle",
+  "right-angles"
+ ],
+ "parallel a b c d: right a b c, right d c b": [
+  "points",
+  "parallel-lines",
+  "angle",
+  "turns",
+  "right-angles",
+  "right-angles-as-turns"
+ ],
+ "right a b c: circle o a b, midpoint o a c": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "one-parallel",
+  "turns",
+  "right-angles",
+  "one-perpendicular",
+  "right-angles-as-turns"
+ ],
+ "concyclic a b d e: right a d b, right a e b": [
+  "points",
+  "points-on-a-circle",
+  "angle",
+  "angles-in-a-circle",
+  "right-angles",
+  "right-angles-as-turns"
+ ],
+ "eq-turn b a b c d a d c: concyclic a b c d": [
+  "lines",
+  "points",
+  "points-on-a-circle",
+  "turns",
+  "angles-in-a-circle"
+ ],
+ "concyclic a b c d: eq-turn b a b c d a d c, triangle a b c, triangle a d c": [
+  "lines",
+  "points-on-a-circle",
+  "turns",
+  "angles-in-a-circle"
+ ],
+ "eq-turn a t a b c a c b: circle o a b, circle o a c, right o a t, triangle o a b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "points-on-a-circle",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "turns",
+  "angles-in-a-circle",
+  "right-angles",
+  "right-angles-as-turns"
+ ],
+ "eq-turn a t a b c a c b: right o a t, circle o a c, midpoint o a b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "angle",
+  "one-parallel",
+  "turns",
+  "right-angles",
+  "one-perpendicular",
+  "right-angles-as-turns"
+ ],
+ "parallel a c b d: concyclic a p q c, concyclic b p q d, collinear a p b, collinear c q d": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "points-on-a-circle",
+  "turns",
+  "angles-in-a-circle"
+ ],
+ "concyclic c d e p: triangle a b c, collinear b d c, collinear c e a, collinear a f b, concyclic a e f p, concyclic b d f p": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "points-on-a-circle",
+  "one-parallel",
+  "turns",
+  "angles-in-a-circle"
+ ],
+ "right a b c: rectangle a b c d": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "angle",
+  "parallels-and-angles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "right b c d: rectangle a b c d": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "angle",
+  "parallels-and-angles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "eq-length a c b d: rectangle a b c d": [
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
+ ],
+ "parallel a b d c: saccheri a b c d": [
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "right a d c: saccheri a b c d": [
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "eq-length b c c d: square a b c d": [
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
+ ],
+ "eq-length c d d a: square a b c d": [
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
+ ],
+ "right a m b: square a b c d, meet m a c b d": [
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "lines-go-on-for-ever",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "eq-length o a o b: right a b c, midpoint o a c": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "angle",
+  "midpoints"
+ ],
+ "eq-ratio p a p c p d p b: concyclic a b c d, between a p b, between c p d, triangle a p c": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "points-on-a-circle",
+  "one-parallel",
+  "ratio",
+  "turns",
+  "angles-in-a-circle",
+  "similar-triangles"
+ ],
+ "eq-ratio p a p c p d p b: concyclic a b c d, between p a b, between p c d, triangle p b d": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "points-on-a-circle",
+  "one-parallel",
+  "ratio",
+  "turns",
+  "angles-in-a-circle",
+  "similar-triangles"
+ ],
+ "eq-ratio a d d b d b d c: mean a b c d": [
+  "between",
+  "lines",
+  "points",
+  "parallel-lines",
+  "angle",
+  "one-parallel",
+  "ratio",
+  "turns",
+  "right-angles",
+  "similar-triangles",
+  "right-angles-as-turns"
+ ],
+ "eq-ratio a d a b a b a c: mean a b c d": [
+  "between",
+  "points",
+  "parallel-lines",
+  "angle",
+  "lines-go-on-for-ever",
+  "ratio",
+  "turns",
+  "right-angles",
+  "similar-triangles",
+  "right-angles-as-turns"
+ ],
+ "eq-ratio p a p t p t p b: circle o a b, circle o a t, right o t p, between p a b, triangle p a t, triangle o a t": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "ratio",
+  "turns",
+  "similar-triangles"
+ ],
+ "eq-ratio b d d c a b a c: triangle a b c, eq-turn a b a d a d a c, between b d c": [
+  "between",
+  "lines",
+  "length",
+  "one-line",
+  "parallel-lines",
+  "ratio",
+  "turns"
+ ],
+ "right o m b: circumcentre o a b c, midpoint m b c": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "angle",
+  "congruent-triangles",
+  "right-angles"
+ ],
+ "right c f a: orthocentre a b c d e h, meet f c h a b": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "angle",
+  "one-parallel",
+  "ratio",
+  "turns",
+  "angles-in-a-circle",
+  "right-angles",
+  "similar-triangles",
+  "right-angles-as-turns"
+ ],
+ "collinear d e f: concyclic a b c p, triangle a b c, collinear b c d, right p d b, collinear c a e, right p e c, collinear a b f, right p f a": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "points-on-a-circle",
+  "angle",
+  "one-parallel",
+  "turns",
+  "angles-in-a-circle",
+  "right-angles",
+  "right-angles-as-turns"
+ ],
+ "concyclic d e f k: triangle a b c, midpoint d b c, midpoint e c a, midpoint f a b, between b k c, right a k b": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "points-on-a-circle",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "turns",
+  "angles-in-a-circle"
+ ],
+ "eq-area a b d f b c: windmill a b c f g d e l": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "parallels-and-angles",
+  "area",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "eq-area f b c f b a: square a b f g, between g a c": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "eq-area a b f l b d: windmill a b c f g d e l": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "parallels-and-angles",
+  "area",
+  "right-angles",
+  "exterior-angle",
+  "triangles-between-parallels"
+ ],
+ "eq-length a b b c: inscribed-square o a b c d": [
+  "between",
+  "points",
+  "length",
+  "one-line",
+  "angle",
+  "congruent-triangles"
+ ],
+ "right a b c: inscribed-square o a b c d": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "sides-of-a-line",
+  "angle",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle"
+ ],
+ "equilateral o f a: hexagon o a b c d e f": [
+  "lines",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "circles"
  ],
  "eq-ratio a b a e a f a b: golden-section a b c m d e f": [
-  "points-and-lines",
-  "order",
+  "between",
+  "lines",
+  "points",
   "length",
+  "parallel-lines",
   "angle",
-  "direction",
-  "parallels",
+  "one-parallel",
+  "ratio",
   "turns",
-  "ratio"
+  "right-angles",
+  "similar-triangles",
+  "one-perpendicular",
+  "right-angles-as-turns"
  ],
  "eq-ratio a b a c a c c b: golden-section a b c m d e f": [
-  "points-and-lines",
-  "order",
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "angle",
+  "lines-go-on-for-ever",
+  "one-parallel",
+  "ratio",
+  "turns",
+  "right-angles",
+  "similar-triangles",
+  "one-perpendicular",
+  "right-angles-as-turns"
+ ],
+ "eq-area f e c a b e: triangle-to-rectangle a b c e f g": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "angle",
+  "one-parallel",
+  "area",
+  "triangles-between-parallels"
+ ],
+ "right a h e: rectangle-to-square a b c d e m h": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "turns",
+  "right-angles",
+  "one-perpendicular",
+  "right-angles-as-turns"
+ ],
+ "eq-ratio a b b h b h b e: rectangle-to-square a b c d e m h": [
+  "between",
+  "lines",
+  "points",
+  "length",
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "one-parallel",
+  "ratio"
+ ],
+ "right a b c: sum-of-squares b a b c a c": [
+  "lines",
+  "points",
+  "right-angles",
+  "sums-of-squares"
+ ],
+ "eq-length m a m b: right p m a, right p m b, eq-length p a p b": [
+  "points",
   "length",
   "angle",
-  "direction",
-  "parallels",
-  "turns",
-  "ratio"
+  "right-angles",
+  "one-perpendicular"
+ ],
+ "eq-length d a a b: right a m b, right b m c, right c m d, right d m a, eq-length a b b c, eq-length b c c d": [
+  "points",
+  "length",
+  "angle",
+  "right-angles",
+  "one-perpendicular",
+  "sums-of-squares"
+ ],
+ "parallelogram a c b d: parallelogram a b c d": [
+  "lines",
+  "parallel-lines",
+  "one-parallel",
+  "diagonals-that-never-meet"
+ ],
+ "parallelogram a b c d: ": [
+  "lines",
+  "points",
+  "lines-of-two-points",
+  "one-parallel"
+ ],
+ "parallel a d c f: triangle a b c, collinear b c d, collinear a c e, collinear a b f": [
+  "lines",
+  "points",
+  "nine-points",
+  "parallel-lines"
+ ],
+ "collinear d e f: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": [
+  "lines",
+  "points"
+ ],
+ "concyclic a b c d: touch a b c b d": [
+  "points-on-a-circle",
+  "circles-that-touch"
+ ],
+ "touch a b c f g: touch a d e b c, touch a d e f g": [
+  "circles-that-touch"
+ ],
+ "concyclic a b c d: orthogonal a b c a p q, orthogonal a b d a p q": [
+  "points-on-a-circle",
+  "circles-that-touch",
+  "circles-at-right-angles"
+ ],
+ "eq-point p q: inverse p q a b c, concyclic a b c p": [
+  "points",
+  "points-on-a-circle",
+  "inversion"
+ ],
+ "concyclic p q r s: inverse p q a b c, inverse r s a b c": [
+  "points",
+  "points-on-a-circle",
+  "inversion"
+ ],
+ "concyclic e f g h: concyclic a b c d, inverse a e x y z, inverse b f x y z, inverse c g x y z, inverse d h x y z": [
+  "points",
+  "points-on-a-circle",
+  "circles-that-touch",
+  "inversion"
+ ],
+ "concyclic a b c d: concyclic a b f e, concyclic b c g f, concyclic c d h g, concyclic d a e h, concyclic e f g h": [
+  "points",
+  "points-on-a-circle",
+  "miquel-theorem"
+ ],
+ "quadrangle b a c d p r q: quadrangle a b c d p q r": [
+  "lines",
+  "four-points"
+ ],
+ "quadrangle a c b d q p r: quadrangle a b c d p q r": [
+  "lines",
+  "four-points"
+ ],
+ "triangle p a c: quadrangle a b c d p q r": [
+  "lines"
+ ],
+ "triangle p q a: quadrangle a b c d p q r": [
+  "lines"
+ ],
+ "eq-cross-ratio d c b a a b c d: collinear a b c, collinear a b d": [
+  "lines",
+  "points",
+  "cross-ratio"
+ ],
+ "distinct c d: eq-cross-ratio a b c d e f g h": [
+  "points",
+  "cross-ratio"
+ ],
+ "collinear b c d: eq-cross-ratio a b c d e f g h": [
+  "lines",
+  "cross-ratio"
+ ],
+ "triangle p q r: four-points a b c d, meet p a b c d, meet q a c b d, meet r b c a d": [
+  "lines",
+  "four-points",
+  "diagonal-triangle"
+ ],
+ "collinear p q r: collinear a b c, collinear d e f, four-points a b d e, four-points b c e f, four-points a c d f, meet p d b e a, meet q d c f a, meet r e c f b": [
+  "lines",
+  "pappus"
+ ],
+ "projected o e f g h a b c d: projected o a b c d e f g h": [
+  "lines",
+  "seen-from-a-point"
+ ],
+ "eq-cross-ratio a b c d i j k l: projected o a b c d e f g h, projected p e f g h i j k l": [
+  "lines",
+  "points",
+  "cross-ratio",
+  "seen-from-a-point"
+ ],
+ "collinear o d h: eq-cross-ratio a b c d a f g h, triangle a b f, collinear o b f, collinear o c g, triangle o a b, triangle o a f": [
+  "lines",
+  "cross-ratio"
+ ],
+ "harmonic b a c d: harmonic a b c d": [
+  "cross-ratio",
+  "harmonic-points"
+ ],
+ "harmonic a b d c: harmonic a b c d": [
+  "cross-ratio",
+  "harmonic-points"
+ ],
+ "harmonic c d a b: harmonic a b c d": [
+  "cross-ratio",
+  "harmonic-points"
+ ],
+ "eq-point d e: harmonic a b c d, harmonic a b c e": [
+  "cross-ratio",
+  "harmonic-points"
+ ],
+ "harmonic p q x y: quadrangle a b c d p q r, meet x p q a d, meet y p q b c": [
+  "lines",
+  "cross-ratio",
+  "harmonic-points"
+ ],
+ "collinear o c f: triangle a b c, triangle d e f, meet p b c e f, meet q c a f d, meet r a b d e, collinear p q r, meet o a d b e, triangle a d b, triangle r a d, triangle a d q, triangle b e p, triangle r a q, triangle r d q": [
+  "lines",
+  "points",
+  "desargues"
+ ],
+ "parallelogram a c f d: parallelogram a b e d, parallelogram b c f e, triangle a b c, triangle a c d": [
+  "lines",
+  "parallel-lines",
+  "desargues-among-parallels",
+  "one-parallel"
+ ],
+ "meet r p q a d: quadrangle a b c d p q r": [
+  "lines",
+  "four-points",
+  "diagonal-line"
+ ],
+ "separate d b c a: separate a c b d": [
+  "separation"
+ ],
+ "separate p q x y: quadrangle a b c d p q r, meet x p q a d, meet y p q b c": [
+  "lines",
+  "cross-ratio",
+  "harmonic-points",
+  "separation"
  ]
 }

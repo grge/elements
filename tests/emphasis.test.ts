@@ -24,10 +24,10 @@ function sceneOf(text: string) {
 }
 
 describe('emphasis', () => {
-  it('brings forward the two circles of one equilateral triangle in a vesica, and not the other two', () => {
-    const scene = sceneOf('vesica a b c d')
+  it('brings forward the two circles of one equilateral triangle of two on a side, and not the other two', () => {
+    const scene = sceneOf('equilateral a b c\nequilateral b a d')
     expect(scene.circles).toHaveLength(2)   // both triangles share the circles about a and b
-    const em = emphasise(scene, extract(kb, [{ name: 'eq-triangle', args: ['a', 'b', 'c'] }]).depicted, ['a', 'b', 'c'])
+    const em = emphasise(scene, extract(kb, [{ name: 'equilateral', args: ['a', 'b', 'c'] }]).depicted, ['a', 'b', 'c'])
     expect(em.circles.size).toBe(2)
     expect([...em.points].sort()).toEqual(['a', 'b', 'c'])
   })
@@ -41,7 +41,7 @@ describe('emphasis', () => {
   })
 
   it('records which facts made each element', () => {
-    const scene = sceneOf('eq-triangle a b c')
+    const scene = sceneOf('equilateral a b c')
     expect(scene.meta.circles.flat().sort()).toEqual(['circle(a,b,c)', 'circle(b,a,c)'])
     expect(scene.meta.ticks.every(i => i >= 0 && i < scene.segments.length)).toBe(true)
   })

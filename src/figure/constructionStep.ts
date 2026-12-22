@@ -87,6 +87,9 @@ export function checkConstruction(
   const determined = placing.every(s => paramCount(s) === 0)
 
   const figures = configurations(plan1, samples)
+  // No figure of the lines above (the planner cannot draw them yet: library/drawability.json): the
+  // construction cannot be checked, which says nothing of where it puts its points.
+  if (!figures.length && !configurations(plan0, 4).length) return refuse('the lines above have no figure yet, so the construction cannot be checked')
   if (!figures.length) return refuse(coincidence(kb, step, above, newPoints, plan0) ?? `no figure has ${names(newPoints)} where this step puts ${newPoints.length === 1 ? 'it' : 'them'}`)
 
   // 3. Apart from every other point, in every figure.

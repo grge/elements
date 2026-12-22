@@ -25,7 +25,7 @@ import type { Lemma } from '../language/parser'
 import type { Plane } from '../planes/plane'
 import { WORDS, meaningOf } from '../figure/words'
 import { axiomsOf, satisfies, type AxiomVerdict } from './satisfaction'
-import { numericEvidence } from './evidence'
+import { numericEvidence, uniquenessMerged } from './evidence'
 
 export type DiscoveryVerdict = 'holds' | 'fails' | 'meaningless' | 'empty'
 
@@ -72,7 +72,7 @@ function axiomFigure(v: AxiomVerdict, head: string): boolean | null {
 function lemmaFigure(l: Lemma, kb: KnowledgeBase, plane: Plane, samples?: number): boolean | null {
   if (l.head.name === 'false') return null
   try {
-    const ev = numericEvidence({ ...l, steps: undefined }, kb, samples, plane)
+    const ev = numericEvidence(uniquenessMerged(l) ?? { ...l, steps: undefined }, kb, samples, plane)
     return ev.kind !== 'none'
   } catch { return false }
 }

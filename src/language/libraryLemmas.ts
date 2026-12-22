@@ -4,12 +4,11 @@
  * them (tools.md, option A): those above it (standing/pageCheck.ts).
  */
 import { parseLemmas, type Lemma } from './parser'
-import { libraryModules, type ModuleFile } from './library'
-
-const sources = import.meta.glob('../library/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+import type { ModuleFile } from './library'
+import { book } from './book'
 
 /** The library's modules, with their needs (a page's scope follows them: library.ts, `scopeOf`). */
-export const libraryModuleFiles: ModuleFile[] = libraryModules(sources)
+export const libraryModuleFiles: ModuleFile[] = book.modules
 
 const placed = libraryModuleFiles.flatMap(m => parseLemmas(m.source).map(lemma => ({ lemma, module: m.id })))
 export const libraryLemmas: Lemma[] = placed.map(p => p.lemma)

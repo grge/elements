@@ -110,8 +110,8 @@ describe('a page with a needs line', () => {
 
   it('is checked from its scope', () => {
     expect(marks(lemma)).toEqual(['verified'])
-    // Today's modules have no needs lines, so a page names each module it uses.
-    expect(marks(`needs circles length\n${lemma}`)).toEqual(['verified'])
-    expect(marks(`needs circles\n${lemma}`)).not.toEqual(['verified'])
+    // Circles needs length: the page names circles, and its needs bring in the rest.
+    expect(marks(`needs circles\n${lemma}`)).toEqual(['verified'])
+    expect(marks(`needs length\n${lemma}`)).not.toEqual(['verified'])
   })
 })

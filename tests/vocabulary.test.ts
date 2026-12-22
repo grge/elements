@@ -27,20 +27,20 @@ describe('the vocabulary', () => {
     // right is drawn and measured itself, but the planner reads its definition
     expect(row('right')).toMatchObject({ defined: true, draws: { source: 'itself' }, measured: { source: 'itself' } })
     expect(row('right').constructs).toMatchObject({ source: 'definition' })
-    expect(row('right').constructs.detail).toContain('eq-angle')
-    // a vesica has nothing of its own: it is drawn as circles and its sides, the planner reads equal
-    // lengths and which side each apex is on
-    expect(row('vesica')).toMatchObject({ plane: false, defined: true, draws: { source: 'definition', detail: ['circle', 'other-side'] }, constructs: { source: 'definition', detail: ['eq-length', 'other-side'] } })
+    expect(row('right').constructs.detail).toContain('supplementary')
+    // a vesica has nothing of its own: it is drawn and placed as its equal lengths and which side each
+    // apex is on
+    expect(row('vesica')).toMatchObject({ plane: false, defined: true, draws: { source: 'definition', detail: ['eq-length', 'other-side'] }, constructs: { source: 'definition', detail: ['eq-length', 'other-side'] } })
   })
 
   it('measures a claim as numeric evidence does', () => {
     expect(row('vesica').measured.source).toBe('definition')
-    // a square's right angles bring in points of their own: measurable only as a hypothesis
-    expect(row('square').measured.source).toBe('hypothesis')
+    // transfer's construction brings in points of its own: measurable only as a hypothesis
+    expect(row('transfer').measured.source).toBe('hypothesis')
     // a word with no definition and no reading cannot be measured
     const user = vocabulary(new KnowledgeBase([...libraryRules, ...parseRules('tall a b: eq-length a b a b\nnice a: tall a a')]))
     expect(user.find(r => r.name === 'tall')!.measured.source).toBe('definition')
     const open = vocabulary(new KnowledgeBase([...libraryRules, ...parseRules('shiny a b: glows a\nshiny a b: hums b')]))
     expect(open.find(r => r.name === 'glows')!.measured).toEqual({ source: 'none', detail: ['glows'] })
-  })
+  }, 20_000)
 })

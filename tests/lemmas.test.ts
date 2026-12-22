@@ -15,32 +15,15 @@ import { checkConstruction } from '../src/figure/constructionStep'
 import { numericEvidence } from '../src/standing/evidence'
 import { holds, wordOf } from '../src/figure/words'
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { inScope, scopeOf } from '../src/language/library'
-import { library, libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'
+import { allRules, bookLemmas, firstPlaneOf, libraryRules, overBudget, regressionLemmas, scopedKb } from './library'
+import { DRAWABILITY, undrawable } from '../src/standing/drawability'
+import { lemmaKey, REACH } from '../src/standing/theory'
+import { checkBookLemma } from '../src/standing/bookCheck'
+import { proofModules, type ModuleAnalysis } from '../src/logic/modules'
+import { modulesOf } from '../src/logic/saturate'
 
 const kb = new KnowledgeBase(libraryRules)
 
-/**
- * The knowledge base each book lemma is proved from: its module and what the module's needs bring in
- * (decision register, question 5); for a module with no `needs` line, the whole book, until the new
- * library replaces today's.
- */
-const kbOf = new Map<Lemma, KnowledgeBase>()
-/** Each book lemma's module, and its scope (undefined: the whole book). */
-const moduleOf = new Map<Lemma, string>(), scopeOfLemma = new Map<Lemma, Set<string> | undefined>()
-{
-  // libraryLemmas are the modules' lemmas, module by module, in order.
-  let i = 0
-  for (const m of library) {
-    const scope = scopeOf(m.needs, library, m.id)
-    const own = scope ? new KnowledgeBase(inScope(libraryRules, scope)) : kb
-    for (const _ of parseLemmas(m.source)) {
-      const l = libraryLemmas[i++]
-      kbOf.set(l, own); moduleOf.set(l, m.id); scopeOfLemma.set(l, scope)
-    }
-  }
-  if (i !== libraryLemmas.length) throw new Error('the book\'s lemmas and its modules\' disagree')
-}
 
 const expectedFalse = new Set([
   'eq-point a b: -',
@@ -49,8 +32,8 @@ const expectedFalse = new Set([
   'collinear a c d: collinear a b c, collinear a b d',
   'eq-length a b b c: circle a b c',
   'midpoint m a b: between a m b',
-  'eq-triangle a b c: circle a b c',
-  'eq-length a e b c: march a b c d e',
+  'equilateral a b c: circle a b c',
+  'eq-length a e b c: double a b c, double b c d, double c d e',
   'between a b d: vesica a b c d',
   // Known gap: true only for a != c; the language cannot say that yet.
   'collinear a b d: between a b c, collinear a c d',
@@ -67,30 +50,39 @@ const provable = (l: Lemma) => checkLemma(l, kb).result === 'verified'
  */
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
+let modules: ModuleAnalysis | undefined
+const analysis = () => modules ??= modulesOf(new KnowledgeBase(allRules))
+
 describe('the book', () => {
-  for (const lemma of libraryLemmas) {
+  for (const { lemma, module, citable } of bookLemmas) {
     const test = overBudget.has(show(lemma)) ? it.skip : it
     test(`✓ ? ${show(lemma)}`, async () => {
       await yieldToRunner()
-      const kb = kbOf.get(lemma)!
+      const kb = scopedKb(module), plane = firstPlaneOf(module)
+      // Drawn in its first plane, unless the drawability record lists it (decision register, question
+      // 38): and then not drawable still, or the record is out of date.
+      const listed = DRAWABILITY[lemmaKey(lemma)]
+      const { why, evidence } = undrawable(lemma, kb, plane)
+      expect(why ?? undefined, listed ? 'drawn now: regenerate library/drawability.json (scripts/standing.ts --write)' : 'no figure of the hypotheses').toEqual(listed)
       // Derived (as the page derives it: under the convention that different names are different
       // points, where it must), and no contradiction found by the full search (which may run out of
-      // budget).
-      // A written proof: every step shown, every construction allowed, citing the lemmas before it.
-      const written = lemma.steps ? checkWrittenProof(lemma, kb, {
-        strict: true, distinctNames: true,
-        lemmas: libraryLemmas.slice(0, libraryLemmas.indexOf(lemma)).filter(l => scopeOfLemma.get(lemma)?.has(moduleOf.get(l)!) ?? true),
-        construct: (s, above, np) => checkConstruction(kb, s, above, np),
-      }) : null
+      // budget). A written proof: every step shown, every construction allowed, citing the lemmas
+      // before it (standing/bookCheck.ts).
+      const { written, head: check } = checkBookLemma(lemma, kb, { citable, plane, drawn: !listed })
       expect(written?.steps.filter(s => s.result === 'not-shown' || s.result === 'refused').map(s => `l. ${s.line}`) ?? []).toEqual([])
-      const check = written ? written.head : checkLemma(lemma, kb, undefined, { strict: true, distinctNames: true })
       expect(['verified', 'unshown']).toContain(check.result)
-      // A witness, as the app requires instead of the search.
-      const { witness } = numericEvidence(lemma, kb)
-      expect(witness, 'no figure of the hypotheses').toBeTruthy()
+      // Its reach, as the page reads it (library/reach.json): the modules its proof rests on. A lemma
+      // stated twice has the first one's.
+      const key = lemmaKey(lemma)
+      if (bookLemmas.find(b => lemmaKey(b.lemma) === key)!.lemma === lemma) {
+        const reach = check.result === 'verified' && check.proof ? [...proofModules(check.proof, analysis())].sort((x, y) => analysis().modules.indexOf(x) - analysis().modules.indexOf(y)) : undefined
+        expect(REACH[key], 'regenerate library/reach.json (scripts/standing.ts --write)').toEqual(reach)
+      }
       // What the closure derived about the lemma's own points holds in the witness: otherwise an axiom
       // is false, or there is a bug.
-      const failing = check.facts.filter(f => wordOf(f) && f.args.every(a => !a.includes('#') && witness!.has(a)) && !holds(f, witness!))
+      const witness = evidence?.witness
+      if (!witness) return
+      const failing = check.facts.filter(f => wordOf(f) && f.args.every(a => !a.includes('#') && witness.has(a)) && !holds(f, witness, plane!.measures))
       expect(failing.map(f => `${f.name} ${f.args.join(' ')}`)).toEqual([])
     }, 120_000)   // the full search for a contradiction runs to the budget of work (about 45 s at most)
   }

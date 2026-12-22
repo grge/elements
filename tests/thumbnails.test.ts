@@ -10,8 +10,8 @@ const kb = new KnowledgeBase(libraryRules)
 describe('contents thumbnails', () => {
   it('draws every construction in chapter 1', () => {
     for (const [name, args] of [
-      ['eq-triangle', 'a b c'], ['vesica', 'a b c d'], ['midpoint', 'm a b'], ['double', 'a b c'],
-      ['march', 'a b c d e'], ['hexagon', 'o a b c d e f'], ['circle', 'a b c'], ['between', 'a b c'],
+      ['equilateral', 'a b c'], ['vesica', 'a b c d'], ['midpoint', 'm a b'], ['double', 'a b c'],
+      ['hexagon', 'o a b c d e f'], ['circle', 'a b c'], ['between', 'a b c'],
     ] as const) {
       const th = computeThumbnail(kb, name, args.split(' '))
       expect(th, name).not.toBeNull()

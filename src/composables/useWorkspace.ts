@@ -47,9 +47,9 @@ export interface Solution {
 }
 
 const DEFAULT_SCRATCH = `circle a b c
-eq-triangle a b c
+equilateral a b c
 
-? eq-length a b b c: eq-triangle a b c
+? eq-length a b b c: equilateral a b c
 ? eq-length a b b c: circle a b c`
 
 /** Clauses one per paragraph, except that a lemma without a comment of its own joins the lemmas before it. */
@@ -71,6 +71,8 @@ export function useWorkspace() {
   const mode = ref<'scratchpad' | 'predicate' | 'page'>('scratchpad')
   const selectedPred = ref('')
   const selectedNamespace = ref<Namespace | ''>('')
+  /** On a word's page, the modules its clauses are written in (useKB `ClauseItem.module`). */
+  const pageModules = ref<string[]>([])
   const scratch = ref(DEFAULT_SCRATCH)
   const clause = ref('')
 
@@ -100,7 +102,9 @@ export function useWorkspace() {
     mode.value = 'predicate'
     selectedPred.value = name
     selectedNamespace.value = ns
-    clause.value = joinClauses(clausesForPredicate(name, ns))
+    const clauses = clausesForPredicate(name, ns)
+    clause.value = joinClauses(clauses)
+    pageModules.value = [...new Set(clauses.flatMap(c => c.module ? [c.module] : []))]
   }
 
   /**
@@ -384,7 +388,7 @@ export function useWorkspace() {
 
   return {
     kb, predicates, userClauses, chapters,
-    mode, selectedPred, selectedNamespace, readOnly, text, signature,
+    mode, selectedPred, selectedNamespace, pageModules, readOnly, text, signature,
     parseError, items, runtime, plane, theory, checkingKb, euclideanKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
     readingLine, setReadingLine, drawnClause,

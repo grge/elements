@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest'
 import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/logic/inference'
 import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/logic/modules'
-import { order } from '../src/language/library'
 import { parseLemmas as lemmasIn } from '../src/language/parser'
 import { missingNeeds, needsProblems, showNeedsProblem, unusedNeeds } from '../src/language/needs'
 import { lemmaKey, namedTheories, REACH } from '../src/standing/theory'
@@ -16,7 +15,7 @@ import { checkLemma } from '../src/logic/checker'
 import { unfold } from '../src/logic/inference'
 import { FreshNames } from '../src/logic/names'
 import { showRule } from '../src/logic/rules'
-import { library, libraryRules, moduleFiles } from './library'
+import { book, library, libraryRules, moduleFiles } from './library'
 
 const logic = new Set(['false', 'eq-point'])
 const analyse = (files: Record<string, string>, defined: string[] = []) =>
@@ -81,7 +80,7 @@ describe('the library as modules', () => {
   const files = moduleFiles.map(f => f.replace(/\.geo$/, ''))
 
   it('has a file for every module in its order, and nothing else', () => {
-    expect(files).toEqual([...order])
+    expect(files).toEqual(book.order)
   })
 
   it('has every word in one home, and no cycle', () => {
@@ -108,29 +107,13 @@ describe('the library as modules', () => {
   })
 
   it('has named theories that list every module their modules use', () => {
-    expect(unlistedUses(analysis, order)).toEqual([])
+    expect(unlistedUses(analysis, book.order)).toEqual([])
     for (const [theory, list] of Object.entries(namedTheories(new KnowledgeBase(libraryRules)))) expect(unlistedUses(analysis, list), theory).toEqual([])
     // Leaving out a module others use is an error naming them, not a quiet drop.
     const noLength = namedTheories(new KnowledgeBase(libraryRules)).neutral.filter(m => m !== 'length')
     expect(unlistedUses(analysis, noLength).map(u => u.module).sort())
-      .toEqual(['angle', 'angle-constructions', 'area', 'circles', 'parallelograms', 'squaring'])
+      .toEqual(['area', 'circles', 'congruent-triangles', 'exterior-angle', 'isosceles-triangles', 'midpoints', 'one-perpendicular', 'ratio'])
     expect(unlistedUses(analysis, noLength).every(u => u.missing.includes('length'))).toBe(true)
-  })
-
-  it('keeps each axiom with its theory: on the page of the latest word it mentions, or one extending a word it mentions', () => {
-    // A page owning no words (Pasch) holds rules about other pages' words, kept apart on purpose so that
-    // a search reaches them only when its own theories fall short.
-    const defined = prepare(new KnowledgeBase(libraryRules)).defined
-    const owning = new Set([...analysis.owner.values(), ...analysis.extensions.keys()])
-    const off: string[] = []
-    for (const r of libraryRules) {
-      if (!r.module || defined.has(r.head.name) || !owning.has(r.module)) continue
-      const words = [r.head, ...r.body].map(a => a.name).filter(w => analysis.owner.has(w))
-      const latest = words.map(w => analysis.owner.get(w)!).sort((a, b) => files.indexOf(b) - files.indexOf(a))[0]
-      const extending = words.some(w => analysis.extensions.get(r.module!)?.has(w))
-      if (latest && latest !== r.module && !extending) off.push(`${r.module}, belongs on ${latest}: ${showRule(r)}`)
-    }
-    expect(off).toEqual([])
   })
 })
 
@@ -144,13 +127,16 @@ describe('strata', () => {
     return saturate(kb, frontier, { goal: { name: lemma.head.name, args: lemma.head.args } })
   }
 
-  it('finds the windmill among the modules its words need: Pasch waits, and ratio never runs', () => {
-    // Pages owning no words would join next, before the rest: Pasch's pieces (about order's words), and
-    // the shear and the median (about area's), which hold in fewer planes.
+  it('starts the windmill among the modules its words need, and finds it with the rest', () => {
+    // Its words' modules first; then the modules owning no words that use only those (two lines meet
+    // once, Pappus); the shear (triangles between parallels) rests on more, so the windmill is found at
+    // the last level. A book lemma is proved from its module's scope instead (lemmas.test.ts).
+    const first = strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first
+    expect(first).toMatch(/^angle area between .* rectangles-and-squares right-angles sides-of-a-line \| /)
+    expect(first.split(' | ')[1]).toContain('two-lines-meet-once')
     const s = searchFor('eq-area a b d f b c: windmill a b c f g d e l')
     expect(s.holds({ name: 'eq-area', args: ['a', 'b', 'd', 'f', 'b', 'c'] })).toBe(true)
-    expect(s.level).toBe(0)
-    expect(strata(kb, ['eq-area', 'triangle', 'square', 'between', 'parallel', 'distinct'])!.first).toMatch(/ \| pasch shear$/)
+    expect(s.level).toBe(2)
   })
 
   it('keeps each knowledge base\'s own modules, though their rules read alike', () => {

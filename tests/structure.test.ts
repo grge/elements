@@ -4,13 +4,13 @@ import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '
 import { analyseStructure } from '../src/logic/structure'
 import { prepare, saturate } from '../src/logic/saturate'
 import { showRule } from '../src/logic/rules'
-import { moduleSource } from './library'
+import { moduleSource, scopedKb } from './library'
 
-const core = parseRules(['points-and-lines.geo', 'order.geo', 'length.geo'].map(moduleSource).join('\n'))
+const core = parseRules(['points.geo', 'lines.geo', 'between.geo', 'length.geo'].map(f => moduleSource(f).replace(/^needs .*$/m, '')).join('\n'))
 const g = (s: string): GroundPredicate => { const [name, ...args] = s.split(' '); return { name, args } }
 
 describe('structure recognised by proof in chapter 1', () => {
-  const st = analyseStructure(core)
+  const st = analyseStructure(new KnowledgeBase(core).allRules())
 
   it('finds eq-point as the equality, substitutable into the other primitives', () => {
     expect(st.equality).toBe('eq-point')
@@ -37,8 +37,8 @@ describe('structure recognised by proof in chapter 1', () => {
   it('skips only rules the structure implies', () => {
     const redundant = new Set(prepare(new KnowledgeBase(core)).redundant.map(showRule))
     expect(redundant).toContain('eq-point a c: eq-point a b, eq-point b c')
-    expect(redundant).toContain('eq-length a b c d: eq-length b a c d')
-    expect(redundant).toContain('between x b c: between a b c, eq-point x a')
+    expect(redundant).toContain('eq-length b a c d: eq-length a b c d')
+    expect(redundant).toContain('between x a1 a2: between a0 a1 a2, eq-point x a0')
     // Real content is still fired as rules.
     expect(redundant).not.toContain('eq-point a b: eq-length a b c c')
     expect(redundant).not.toContain('collinear a b c: between a b c')
@@ -168,6 +168,6 @@ same c d e f: other a b c d, other a b e f
   })
 
   it('finds supplements as the flip of equal angles in the book', () => {
-    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(moduleSource).join('\n'))).flips.get('supplementary')).toEqual({ of: 'eq-angle' })
+    expect(analyseStructure(scopedKb('angle').allRules()).flips.get('supplementary')).toEqual({ of: 'eq-angle' })
   })
 })

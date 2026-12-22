@@ -10,20 +10,23 @@ import { checkLemma } from '../src/logic/checker'
 import { numericEvidence, isWitness } from '../src/standing/evidence'
 import { verdict } from '../src/standing/verdict'
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { libraryLemmas, libraryRules } from './library'
+import { bookLemmas, firstPlaneOf, libraryRules, scopedKb } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
 const show = (l: Lemma) =>
   `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ') || '-'}`
 const lemma = (s: string) => parseLemmas(`? ${s}`)[0]
 
-describe('the book holds numerically', () => {
-  for (const l of libraryLemmas) {
-    it(show(l), () => expect(numericEvidence(l, kb).kind).not.toBe('fails'), 10000)
+/** Each book lemma in its module's first plane, from its module's scope; none for a module no plane holds. */
+const drawn = bookLemmas.flatMap(b => { const plane = firstPlaneOf(b.module); return plane ? [{ ...b, plane }] : [] })
+
+describe('the book holds numerically, each lemma in its first plane', () => {
+  for (const { lemma: l, module, plane } of drawn) {
+    it(show(l), () => expect(numericEvidence(l, scopedKb(module), undefined, plane).kind).not.toBe('fails'), 10000)
   }
   it('samples most of it', () => {
-    const sampled = libraryLemmas.filter(l => numericEvidence(l, kb).kind === 'holds').length
-    expect(sampled / libraryLemmas.length).toBeGreaterThan(0.6)
+    const sampled = drawn.filter(({ lemma: l, module, plane }) => numericEvidence(l, scopedKb(module), undefined, plane).kind === 'holds').length
+    expect(sampled / drawn.length).toBeGreaterThan(0.6)
   })
 })
 
@@ -34,11 +37,11 @@ describe('false lemmas are refuted by a sampled figure', () => {
     'eq-point a b: eq-length a c b c',
     'eq-length a b b c: circle a b c',
     'midpoint m a b: between a m b',
-    'eq-triangle a b c: circle a b c',
-    'eq-length a e b c: march a b c d e',
+    'equilateral a b c: circle a b c',
+    'eq-length a b a c: double a b c',
     'between a b d: vesica a b c d',
     // False only at one crossing (the triangles both outward): caught because samples take either.
-    'eq-length a e c d: triangle a b c, eq-triangle a b d, eq-triangle b c e',
+    'eq-length a e c d: triangle a b c, equilateral a b d, equilateral b c e',
   ]) {
     it(s, () => {
       const l = lemma(s)
@@ -77,10 +80,7 @@ describe('verdicts', () => {
 })
 
 describe('witnesses', () => {
-  it('every book lemma has one: a figure in which all its hypotheses hold', () => {
-    const missing = libraryLemmas.filter(l => !numericEvidence(l, kb).witness).map(show)
-    expect(missing).toEqual([])
-  })
+  // Every book lemma has one in its first plane, or is listed as not drawn yet: lemmas.test.ts.
 
   it('Playfair draws: two parallels to one line through two points are one condition, not two', () => {
     expect(numericEvidence(lemma('collinear c d e: parallel a b c d, parallel a b c e'), kb).witness).toBeTruthy()

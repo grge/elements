@@ -1,24 +1,44 @@
 {
  "euclidean": {
-  "points-and-lines": {
+  "points": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "order": {
+  "lines": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallel-lines": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "32/33"
+   "figures": "8/10"
   },
-  "pasch": {
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "one-parallel": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "between": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "8/9"
+  },
+  "sides-of-a-line": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "lines-go-on-for-ever": {
    "verdict": "holds",
    "known": "sampled"
   },
   "length": {
-   "verdict": "holds",
-   "known": "sampled",
-   "figures": "14/17"
-  },
-  "circles": {
    "verdict": "holds",
    "known": "sampled"
   },
@@ -26,56 +46,15 @@
    "verdict": "holds",
    "known": "sampled"
   },
-  "angle-constructions": {
+  "midpoints": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "direction": {
+  "congruent-triangles": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "hyperbolic": {
-   "verdict": "fails",
-   "known": "sampled",
-   "failing": [
-    "false: right d a b, right a b c, right b c d, right c d a, other-side a c b d, other-side b d a c",
-    "eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f"
-   ]
-  },
-  "parallels": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "parallelograms": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "turns": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "area": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "shear": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "squaring": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "quadrance": {
-   "verdict": "holds",
-   "known": "sampled",
-   "figures": "9/10"
-  },
-  "cyclic": {
-   "verdict": "holds",
-   "known": "sampled"
-  },
-  "chords-and-tangents": {
+  "isosceles-triangles": {
    "verdict": "holds",
    "known": "sampled"
   },
@@ -83,35 +62,287 @@
    "verdict": "holds",
    "known": "sampled"
   },
-  "proportion": {
+  "area": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "11/12"
+  },
+  "exterior-angle": {
    "verdict": "holds",
    "known": "sampled"
+  },
+  "parallels-and-angles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "turns": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallelograms": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "similar-triangles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallels-and-proportion": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "triangles-between-parallels": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "points-on-a-circle": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "4/10"
+  },
+  "circles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "right-angles": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "10/16"
+  },
+  "one-perpendicular": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/14"
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "curved-planes": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c",
+    "false: triangle a b c, between d a e, eq-angle d a b a b c, eq-angle e a c a c b, other-side d c a b, other-side e b a c, distinct a d, distinct a e",
+    "false: right d a b, right a b c, right b c d, right c d a"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "limiting"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "2/4"
+  },
+  "angles-in-a-circle": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "10/14"
+  },
+  "rectangles-and-squares": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "chords-and-means": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/6"
+  },
+  "centres-of-a-triangle": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/4"
+  },
+  "pythagoras": {
+   "verdict": "empty",
+   "known": "no figure"
   },
   "regular-figures": {
    "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/5"
+  },
+  "squaring": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "sums-of-squares": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "11/13"
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a c b d: parallelogram a b c d"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d"
+   ]
+  },
+  "nine-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a d b e: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e",
+    "parallel d e a b: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
    "known": "sampled"
+  },
+  "circles-that-touch": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/10"
+  },
+  "circles-at-right-angles": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "inversion": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/15"
+  },
+  "miquel-theorem": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "2/13"
+  },
+  "diagonal-triangle": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/4"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/7"
+  },
+  "harmonic-points": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/6"
+  },
+  "circles-are-conics": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/2"
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "desargues-among-parallels": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "diagonal-line": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "collinear p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus-among-parallels": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "separation": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/11"
   }
  },
  "hyperbolic": {
-  "points-and-lines": {
+  "points": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "order": {
+  "lines": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallel-lines": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "32/33"
+   "figures": "7/10"
   },
-  "pasch": {
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "one-parallel": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a b e f: parallel a b c d, parallel c d e f"
+   ]
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "between": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "8/9"
+  },
+  "sides-of-a-line": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "lines-go-on-for-ever": {
    "verdict": "holds",
    "known": "sampled"
   },
   "length": {
-   "verdict": "holds",
-   "known": "sampled",
-   "figures": "14/17"
-  },
-  "circles": {
    "verdict": "holds",
    "known": "sampled"
   },
@@ -119,30 +350,38 @@
    "verdict": "holds",
    "known": "sampled"
   },
-  "angle-constructions": {
+  "midpoints": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "direction": {
+  "congruent-triangles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "isosceles-triangles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "ratio": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "16/17"
+   "figures": "12/15"
   },
-  "hyperbolic": {
+  "area": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "parallels": {
+  "exterior-angle": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallels-and-angles": {
    "verdict": "fails",
    "known": "sampled",
    "failing": [
-    "parallel a b e f: parallel a b c d, parallel c d e f",
-    "eq-angle a e f d f e: parallel e a f d, other-side a d e f, triangle a e f, distinct f d"
+    "eq-angle a e f d f e: parallel a e f d, other-side a d e f",
+    "supplementary a e f e f d: parallel a e f d, same-side a d e f"
    ]
-  },
-  "parallelograms": {
-   "verdict": "holds",
-   "known": "sampled"
   },
   "turns": {
    "verdict": "meaningless",
@@ -150,57 +389,248 @@
     "eq-turn"
    ]
   },
-  "area": {
+  "parallelograms": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "shear": {
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "eq-ratio a d a b a e a c: triangle a b c, between a d b, between a e c, parallel d e b c",
+    "eq-ratio d e b c a d a b: triangle a b c, between a d b, between a e c, parallel d e b c",
+    "eq-ratio a d a b a e a c: triangle a b c, between d a b, between e a c, parallel d e b c",
+    "eq-ratio d e b c a d a b: triangle a b c, between d a b, between e a c, parallel d e b c"
+   ]
+  },
+  "triangles-between-parallels": {
    "verdict": "fails",
    "known": "sampled",
    "failing": [
     "eq-area a b c a b d: parallel a b c d",
-    "eq-area c a b c b d: between a b d, eq-length a b b d"
+    "eq-area c a b c b d: midpoint b a d"
    ]
   },
-  "squaring": {
+  "points-on-a-circle": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "4/10"
+  },
+  "circles": {
    "verdict": "holds",
    "known": "sampled"
   },
-  "quadrance": {
+  "right-angles": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "10/16"
+  },
+  "one-perpendicular": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/14"
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "curved-planes": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/2"
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/18"
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "right-angles-as-turns": {
    "verdict": "meaningless",
    "unread": [
     "eq-turn"
    ]
   },
-  "cyclic": {
+  "angles-in-a-circle": {
    "verdict": "meaningless",
    "unread": [
     "eq-turn"
    ]
   },
-  "chords-and-tangents": {
+  "rectangles-and-squares": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "chords-and-means": {
    "verdict": "meaningless",
    "unread": [
     "eq-turn"
    ]
   },
-  "ratio": {
-   "verdict": "meaningless",
-   "unread": [
-    "eq-turn"
-   ]
+  "centres-of-a-triangle": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/4"
   },
-  "proportion": {
-   "verdict": "meaningless",
-   "unread": [
-    "eq-turn"
-   ]
+  "pythagoras": {
+   "verdict": "empty",
+   "known": "no figure"
   },
   "regular-figures": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/5"
+  },
+  "squaring": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "sums-of-squares": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "sum-of-squares b a b c a c: right a b c",
+    "supplementary a b c a b c: sum-of-squares b a b c a c, distinct a b, distinct b c"
+   ],
+   "figures": "10/13"
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a c b d: parallelogram a b c d"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d"
+   ]
+  },
+  "nine-points": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a d b e: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e",
+    "parallel d e a b: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "circles-that-touch": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/10"
+  },
+  "circles-at-right-angles": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "inversion": {
    "verdict": "meaningless",
    "unread": [
-    "eq-turn"
+    "inverse"
    ]
+  },
+  "miquel-theorem": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/2"
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "2/13"
+  },
+  "diagonal-triangle": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/4"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "3/7"
+  },
+  "harmonic-points": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/6"
+  },
+  "circles-are-conics": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/2"
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "desargues-among-parallels": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a c d f: parallel a b d e, parallel b c e f, parallel a d b e, parallel b e c f, triangle a b c, triangle a b d, triangle b c e, distinct d f",
+    "parallel a c d f: parallel a b d e, parallel b c e f, collinear o a d, collinear o b e, collinear o c f, triangle o a b, triangle o b c, triangle a b c, distinct o d, distinct o e, distinct o f, distinct d f"
+   ]
+  },
+  "diagonal-line": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "collinear p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus-among-parallels": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a f c d: collinear a b c, collinear d e f, four-points a b d e, four-points b c e f, four-points a c d f, parallel a e b d, parallel b f c e"
+   ]
+  },
+  "separation": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/11"
   }
  }
 }

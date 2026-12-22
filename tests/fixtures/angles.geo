@@ -63,7 +63,7 @@ eq-spread b a b c e d e f: eq-angle a b c d e f
 ? eq-angle x b c a b c: between b x a, distinct b x
 ? eq-spread b x b c b a b c: between b x a, distinct b x
 # Equilateral triangles have equal angles.
-? eq-angle a b c b c a: eq-triangle a b c
-? eq-spread b a b c c b c a: eq-triangle a b c
+? eq-angle a b c b c a: equilateral a b c
+? eq-spread b a b c c b c a: equilateral a b c
 # Not provable: a spread does not give back the angle.
 ? eq-angle a b c d e f: eq-spread b a b c e d e f

@@ -18,7 +18,7 @@ const keys = (fs: { name: string; args: readonly string[]; depth?: number }[]) =
 
 describe('extraction', () => {
   it('draws a circle as a circle, and constrains with what it means: equal radii', () => {
-    const x = extract(kb, [{ name: 'eq-triangle', args: ['a', 'b', 'c'] }])
+    const x = extract(kb, [{ name: 'equilateral', args: ['a', 'b', 'c'] }])
     expect(keys(x.depicted)).toEqual(['circle a b c @1', 'circle b a c @1'])
     expect(keys(x.constraints)).toEqual(['eq-length a b a c @2', 'eq-length b a b c @2'])
     expect(x.unread).toEqual([])

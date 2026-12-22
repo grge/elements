@@ -12,14 +12,16 @@ import { checkLemma } from '../src/logic/checker'
 import { parseLemmas } from '../src/language/parser'
 import { rulesOf } from '../src/language/library'
 import { proofTag } from '../src/language/proofTags'
-import { library, extra, libraryRules } from './library'
+import { library, extra, libraryRules, scopedKb } from './library'
 
-const book = new KnowledgeBase(libraryRules)
+// A book lemma is proved from its module's scope (decision register, question 5); the stress test's,
+// with the whole book.
 const withExtra = new KnowledgeBase([...libraryRules, ...rulesOf(extra)])
 
 describe('written proofs, tagged as hints or for the reader', () => {
-  for (const [modules, kb] of [[library, book], [extra, withExtra]] as const) {
+  for (const [modules, kbOf] of [[library, scopedKb], [extra, () => withExtra]] as const) {
     for (const m of modules) {
+      const kb = (kbOf as (id: string) => KnowledgeBase)(m.id)
       for (const l of parseLemmas(m.source).filter(l => l.steps?.length)) {
         const name = `${m.id}: ${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => h.name).join(', ')}`
         it(name, () => {

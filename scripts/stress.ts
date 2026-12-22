@@ -2,6 +2,9 @@
  * The stress test (roadmap, Next, step 2): each lemma of src/library/extra/beyond.geo checked as a page
  * checks it, with what its figure takes to draw.
  *
+ * beyond.geo was written in the old library's words, and left the app with it: it defined words the new
+ * book has (varignon, orthocentre) differently. It is in the history (b34fa66) until it is rewritten.
+ *
  *   npx vite-node scripts/stress.ts [--budget N] [--distinct]
  *
  * --distinct adds `distinct` for every two points a lemma names, as the figure assumes by convention
@@ -33,7 +36,9 @@ function withConvention(lemma: Lemma): Lemma {
   return { ...lemma, hypotheses: [...lemma.hypotheses, ...extra] }
 }
 
-const source = extra.find(m => m.id === 'beyond')!.source
+const beyond = extra.find(m => m.id === 'beyond')
+if (!beyond) { console.log('no src/library/extra/beyond.geo: see the note at the top'); process.exit(0) }
+const source = beyond.source
 parseSource(source)   // fail early on a syntax error
 const kb = new KnowledgeBase([...libraryRules, ...parseRules(source)])
 // What a written proof may cite: the book's lemmas, and this file's as they are found ✓.

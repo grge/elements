@@ -130,10 +130,10 @@ A book used to do three jobs. Each now has a better home:
 
 The rules for the library:
 
-- **One order, curated once,** in `contents.json`. (Going with the new library: the order is then
-  worked out, not written. Chapter files name their modules, and the chapters, then each chapter's
-  modules, go in an order the modules' needs allow, what most others rest on first:
-  `src/language/chapters.ts`.)
+- **One order, worked out, not written.** Chapter files (`library/chapters/*.md`) name their
+  modules, and the chapters, then each chapter's modules, go in an order the modules' needs allow,
+  what most others rest on first: `src/language/chapters.ts`. (Until December 2026 the order was
+  curated in a `contents.json`.)
   - It must respect uses: a module comes after the modules whose words it uses. A test holds it to
     that.
   - Beyond that, the curation follows Euclid: what holds in more planes comes first. He proves
@@ -158,12 +158,13 @@ The rules for the library:
     disk, but Playfair's uniqueness fails there.
   - The rules that fail go in a module of their own that extends the word. The parallel postulate's
     two rules already work this way.
-- **Today's neutral list** (`theories.neutral` in `library/contents.json`) stands in for the theory common to
-  the Euclidean and hyperbolic planes. Once the hyperbolic plane exists, that theory is worked out,
-  a test holds it equal to the list, and the list goes.
+- **The neutral theory** is worked out: the modules in both the Euclidean and the hyperbolic plane's
+  theories (`standing/theory.ts`). A plane's theory is the modules that hold there and whose needs do
+  (`library/discovery.json`).
 - **The reader's modules** are modules like any other. Write an axiom and the library says in which
   planes it holds, and shows the figure that breaks it where it does not.
-- ***Beyond the book*** (`extra/beyond.geo`) stays a regression set, outside the reading order.
+- ***Beyond the book*** (`extra/beyond.geo`), the stress test, was written in the earlier book's
+  words and left the app with it (December 2026): it defined words the new book has differently.
 
 Left open for the reorganisation and the redesign:
 - how failing and unreadable modules show in a plane's reading;
@@ -303,8 +304,9 @@ the Euclidean plane or in Wildberger's geometry over a finite field.
 
 ## Which axioms hold where
 
-Satisfaction, module by module, as expected before any of it is measured. Phase 1 measures the
-Euclidean column and phase 2 the hyperbolic one.
+Satisfaction, module by module, as expected before any of it is measured, in the earlier book's
+modules. Phase 1 measures the Euclidean column and phase 2 the hyperbolic one. The new library's
+verdicts are measured, in `library/discovery.json`.
 
 | Module | Euclidean | Hyperbolic | Sphere | Affine | Projective | Why, where it fails |
 |---|---|---|---|---|---|---|
@@ -391,7 +393,7 @@ Everything else is shared by every plane.
 
 ```
 src/
-  library/      the modules (*.geo), contents.json (their order), extra/beyond.geo
+  library/      the modules (*.geo), each with its needs; chapters/*.md; the records the page reads
   language/     lexer, parser, library.ts (loads the library), needs.ts, chapters.ts (the order)
   logic/        today's kb/: unfold, saturate, check, modules; theories worked out
   planes/       plane.ts (the interface), substrate.ts, euclidean/, then hyperbolic/, affine/;
@@ -476,13 +478,8 @@ const depiction = {
 }
 ```
 
-**The library manifest** lists the order and nothing else, since theories are worked out. Until
-phase 2 it also names the neutral theory, as a stand-in.
-
-```json
-// library/contents.json
-{ "modules": ["points-and-lines", "order", "pasch", "length", "circles", …] }
-```
+**The library has no manifest.** The order is worked out from the chapters and the needs, and
+theories from the planes.
 
 **From the files before phase 1.** Phase 1.1 made the moves of directories and names. The rest of
 the table is the later steps' work.

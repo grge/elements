@@ -48,10 +48,10 @@ export function needsProblems(modules: readonly ModuleFile[]): NeedsProblem[] {
   return problems
 }
 
-/** The modules `module` rests on that its needs do not bring in (none for a module with no `needs` line). */
+/** The modules `module` rests on that its needs do not bring in (a module with no `needs` line needs nothing). */
 export function missingNeeds(module: ModuleFile, modules: readonly ModuleFile[], required: Iterable<string>): string[] {
-  const scope = scopeOf(module.needs, modules, module.id)
-  return scope ? [...new Set(required)].filter(r => !scope.has(r)).sort() : []
+  const scope = scopeOf(module.needs ?? [], modules, module.id)!
+  return [...new Set(required)].filter(r => !scope.has(r)).sort()
 }
 
 /**

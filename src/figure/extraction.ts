@@ -32,8 +32,8 @@ export const DEPICTED_RELATIONS: ReadonlySet<string> = new Set(DEPICTION.keys())
 
 /**
  * A fact of the unfolding, with its depth: how many definitions were unfolded to reach it. A fact
- * written on the page is 0; the circles of an `eq-triangle` written there are 1; those of an
- * `eq-triangle` inside another construction are 2. The figure draws deeper facts fainter. `origin` is
+ * written on the page is 0; the circles of an `equilateral` written there are 1; those of an
+ * `equilateral` inside another construction are 2. The figure draws deeper facts fainter. `origin` is
  * the index of the written fact it was unfolded from (where it came from, for the page to say).
  */
 export type DrawableFact = GroundPredicate & { depth: number; origin?: number }

@@ -48,13 +48,13 @@ describe('turns in the book', () => {
     expect(equivalences.get('eq-turn')?.k).toBe(4)
   })
 
-  it('what is concluded from a turn: turns, circles, parallels (no turn), quadrances (a quarter turn), equal legs (I.6), ratios (similar triangles)', () => {
+  it('what is concluded from a turn or a cycle: turns, cycles, parallels (no turn), angles, equal legs (I.6), ratios (similar triangles), and the inversive and projective words', () => {
     // So a proof that asks for none of them never fires their rules. The parallel comes back through
     // the solver: lines that turn by nothing run the same way (the difference's faithful rule).
     // Definitions only say what a word is (a figure that has a turn in it): not conclusions.
     const defined = new Set([...kb.definitions()].filter(([, d]) => d.kind === 'definition').map(([n]) => n))
     const from = new Set(libraryRules.filter(r => !defined.has(r.head.name) && r.body.some(b => b.name === 'eq-turn' || b.name === 'concyclic')).map(r => r.head.name))
-    expect([...from].sort()).toEqual(['concyclic', 'eq-length', 'eq-ratio', 'eq-turn', 'parallel', 'sum-of-squares'])
+    expect([...from].sort()).toEqual(['concyclic', 'conic', 'eq-angle', 'eq-length', 'eq-ratio', 'eq-turn', 'false', 'inverse', 'off-circle', 'orthogonal', 'parallel', 'supplementary', 'touch'])
     expect(analyseStructure(kb.allRules()).differences.get('eq-turn')?.faithful?.head.name).toBe('parallel')
   })
 })
@@ -70,9 +70,8 @@ describe('a pair of one point has no turn', () => {
   })
 
   it('so the altitudes figure does not make the angle at a corner right (it once did)', () => {
-    const rules = [...libraryRules, ...parseRules(extra.find(m => m.id === 'beyond')!.source)]
-    const [corner] = parseLemmas('? eq-turn a b a c a c a b: altitudes a b c d e h f')
-    expect(checkLemma(corner, new KnowledgeBase(rules), 2_000_000, { distinctNames: true }).result).not.toBe('verified')
+    const [corner] = parseLemmas('? eq-turn a b a c a c a b: orthocentre a b c d e h')
+    expect(checkLemma(corner, kb, 2_000_000, { distinctNames: true }).result).not.toBe('verified')
   })
 }, 120_000)
 

@@ -74,7 +74,7 @@ describe('a plane', () => {
   })
 
   it('gives the solver its energies and its starts: a figure solved in it holds', () => {
-    const model = buildModel(factsOf('eq-triangle a b c'))
+    const model = buildModel(factsOf('equilateral a b c'))
     const { coords, energy } = solve(model, 4, undefined, undefined, DEFAULT_PLANE)
     expect(energy).toBeLessThan(1e-4)
     // As the page judges a solved figure (useWorkspace's SOLVED_TOL): to a thousandth of its scale.
@@ -86,7 +86,7 @@ describe('a plane', () => {
   })
 
   it('samples where its points can be: a realised figure is drawn in it', () => {
-    const cp = plan(buildModel(factsOf('eq-triangle a b c')))
+    const cp = plan(buildModel(factsOf('equilateral a b c')))
     expect(realise(cp).valid).toBe(true)
   })
 })

@@ -6,20 +6,23 @@
  *
  * 1. Discovery: every module of the library in every plane (standing/discovery.ts): its verdict, and
  *    the axioms that do not hold (with why) listed.
- * 2. Reach: every lemma of the library checked with the whole library, as its page checks it (distinct
- *    names where the plain search falls short), and the modules its proof rests on
- *    (logic/modules.ts, `proofModules`). A ✓ whose reach the named theory includes (with the
- *    definitions of the construction modules it can read) holds in that theory by its own proof.
- * 3. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
+ * 2. Drawability: each lemma's figure in its module's first plane (standing/drawability.ts), and the
+ *    lemmas with none listed.
+ * 3. Reach: every lemma of the library checked from its module's scope, as the tests check it
+ *    (standing/bookCheck.ts), and the modules its proof rests on (logic/modules.ts, `proofModules`).
+ *    A ✓ whose reach the named theory includes (with the definitions of the construction modules it
+ *    can read) holds in that theory by its own proof.
+ * 4. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
  *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
- *    lemma ✓ with the whole library but not there needs what the theory leaves out. Each of those is
- *    then weighed in the disk (standing in two planes, roadmap 2.5): failing there, it is Euclidean, and
- *    its counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
+ *    lemma ✓ from its scope but not there needs what the theory leaves out. Each of those is then
+ *    weighed in the disk (standing in two planes, roadmap 2.5): failing there, it is Euclidean, and its
+ *    counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
  *    of it is known yet; and some cannot be weighed there. The sort is printed at the end.
  *
- * With `--write` it writes each plane's discovery, module by module, to src/library/discovery.json
+ * With `--write` it writes each plane's discovery, module by module, to src/library/discovery.json,
+ * the lemmas not drawn yet to src/library/drawability.json,
  * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
- * the ✓ that hold in it by their proofs (standing/theory.ts), and a test holds both to the library. The
+ * the ✓ that hold in it by their proofs (standing/theory.ts), and the tests hold them to the library. The
  * named theory is read from the discovery already written: after a change, write, then run again.
  *
  * It replaces scripts/theories.ts (phase 1.5).
@@ -30,10 +33,13 @@ import { modulesOf, prepare } from '../src/logic/saturate'
 import { proofModules, unlistedUses } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, type Lemma } from '../src/language/parser'
-import { rulesOf } from '../src/language/library'
+import { inScope, rulesOf, scopeOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
 import { satisfaction } from '../src/standing/satisfaction'
 import { discover, type ModuleDiscovery } from '../src/standing/discovery'
+import { firstPlane, undrawable } from '../src/standing/drawability'
+import { checkBookLemma } from '../src/standing/bookCheck'
+import type { Plane } from '../src/planes/plane'
 import { numericEvidence } from '../src/standing/evidence'
 import { PLANES as planes } from '../src/planes'
 import { lemmaKey, namedTheories, theoryModules } from '../src/standing/theory'
@@ -96,7 +102,24 @@ const read = library.filter(m => listed.has(m.id) && !list.includes(m.id))
 console.log(`\ntheory ${theory}: ${list.join(', ')}`)
 console.log(`with the definitions of: ${read.map(m => m.id).join(', ') || 'none'}`)
 
-// ── 2. Reach ──
+const planeOfModule = new Map<string, Plane | undefined>()
+// ── 2. Drawability: each lemma in its module's first plane ──
+const drawable: Record<string, string> = {}
+for (const m of library) {
+  const lemmas = parseLemmas(m.source)
+  if (!lemmas.length) continue
+  const plane = firstPlane(m.id, everything)
+  planeOfModule.set(m.id, plane)
+  const scoped = new KnowledgeBase(inScope(allRules, scopeOf(m.needs ?? [], library, m.id)))
+  for (const l of lemmas) {
+    const { why } = undrawable(l, scoped, plane)
+    if (why) drawable[lemmaKey(l)] ??= why
+  }
+}
+console.log(`\ndrawability: ${Object.keys(drawable).length} lemmas not drawn yet`)
+for (const [k, why] of Object.entries(drawable)) console.log(`  ${k}  (${why})`)
+
+// ── 3. Reach ──
 const sayable = (l: Lemma) => [l.head, ...l.hypotheses].every(x => { const o = a.owner.get(x.name); return !o || listed.has(o) })
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
 const check = (l: Lemma, kb: KnowledgeBase, explain = false) => {
@@ -104,6 +127,17 @@ const check = (l: Lemma, kb: KnowledgeBase, explain = false) => {
   const first = checkLemma(plain, kb, undefined, { explain })
   return first.result === 'verified' ? first : checkLemma(plain, kb, undefined, { explain, distinctNames: true })
 }
+const citable = new Map<Lemma, Lemma[]>()
+{
+  const all = lemmasByModule.flatMap(m => m.lemmas.map(l => ({ l, m: m.id })))
+  all.forEach(({ l, m }, i) => {
+    const scope = scopeOf(library.find(f => f.id === m)!.needs ?? [], library, m)!
+    citable.set(l, all.slice(0, i).filter(x => scope.has(x.m)).map(x => x.l))
+  })
+}
+/** A book lemma checked as the tests check it (standing/bookCheck.ts). */
+const bookCheck = (l: Lemma, m: string, kb: KnowledgeBase) =>
+  checkBookLemma(l, kb, { citable: citable.get(l) ?? [], plane: planeOfModule.get(m), drawn: !drawable[lemmaKey(l)] }).head
 const theoryKb = recheck ? new KnowledgeBase(rulesOf([...own, ...read])) : null
 if (theoryKb) prepare(theoryKb)
 
@@ -111,12 +145,15 @@ let proved = 0, within = 0, beyond = 0, notProved = 0, rechecked = 0, needs = 0
 const sorted = { euclidean: [] as string[], both: [] as string[], unweighed: [] as string[] }
 console.log('\nreach: each ✓ and the modules its proof rests on')
 for (const m of library) {
-  const lemmas = parseLemmas(m.source)
+  // As parsed once, above: the lemmas `citable` knows.
+  const lemmas = lemmasByModule.find(x => x.id === m.id)!.lemmas
   if (!lemmas.length) continue
   console.log(`${m.id}`)
+  // Each lemma is proved from its module's scope (decision register, question 5), as the tests prove
+  // it; a written proof with its steps, the lemmas before it in scope citable.
+  const scoped = new KnowledgeBase(inScope(allRules, scopeOf(m.needs ?? [], library, m.id)))
   for (const l of lemmas) {
-    let r = check(l, full, true)
-    if ((r.result !== 'verified' || !r.proof) && disk) r = check(l, disk, true)
+    const r = bookCheck(l, m.id, scoped)
     if (r.result !== 'verified' || !r.proof) { notProved++; console.log(`    not proved (${r.result}): ${show(l)}`); continue }
     proved++
     const reach = [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
@@ -140,6 +177,7 @@ for (const m of library) {
     console.log(`    ✓ ${show(l)}  [${reach.join(', ')}]${note ? `  ${note}` : ''}`)
   }
 }
+
 console.log(`\n${proved} proved: ${within} by proofs within ${theory}, ${beyond} beyond it; ${notProved} not proved with the whole library`)
 if (recheck) {
   console.log(`rechecked in ${theory}: ${rechecked}, of which ${rechecked - needs} hold there and ${needs} need more`)
@@ -154,5 +192,6 @@ console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
 if (write) {
   writeFileSync(resolve(__dirname, '../src/library/discovery.json'), JSON.stringify(columns, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/reach.json'), JSON.stringify(reaches, null, 1) + '\n')
+  writeFileSync(resolve(__dirname, '../src/library/drawability.json'), JSON.stringify(drawable, null, 1) + '\n')
   console.log(`wrote discovery in ${Object.keys(columns).length} planes to src/library/discovery.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
 }

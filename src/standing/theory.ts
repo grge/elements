@@ -5,8 +5,8 @@
  * A plane's theory is the modules that hold in it and whose needs all hold in it too: a module's
  * lemmas are proved from its needs, so only then are they proved there. Which modules hold is
  * discovered (discovery.ts), once, by `scripts/standing.ts --write`, into `library/discovery.json`,
- * which a test holds to the library (tests/standing.test.ts). A module with no `needs` line (today's,
- * until the new library) is taken to need the modules whose words its rules use.
+ * which a test holds to the library (tests/standing.test.ts). A module with no `needs` line needs
+ * nothing; a module outside the library (none, today) is taken to need the modules its rules use.
  *
  * Nothing is declared: the neutral theory is the theory the Euclidean and hyperbolic planes have in
  * common.
@@ -19,7 +19,7 @@ import { KnowledgeBase } from '../logic/inference'
 import { modulesOf } from '../logic/saturate'
 import type { Lemma } from '../language/parser'
 import type { ModuleFile } from '../language/library'
-import { order } from '../language/library'
+import { order } from '../language/book'
 import type { Plane } from '../planes/plane'
 import reach from '../library/reach.json'
 import discovery from '../library/discovery.json'
@@ -48,8 +48,7 @@ export function theoryOf(planeId: string, kb: KnowledgeBase): string[] | null {
   const uses = modulesOf(kb).uses
   const needs = (m: string): Iterable<string> => {
     const file = libraryModuleFiles.find(f => f.id === m)
-    const scope = scopeOf(file?.needs, libraryModuleFiles)
-    return scope ?? uses.get(m) ?? []
+    return file ? scopeOf(file.needs ?? [], libraryModuleFiles)! : uses.get(m) ?? []
   }
   const theory = new Set(order.filter(m => column[m]?.verdict === 'holds'))
   for (let shrank = true; shrank;) {

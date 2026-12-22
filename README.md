@@ -6,19 +6,20 @@ ruler and compass, as a figure whose points you can drag.
 
 ![A page of the book in elements](docs/images/screenshot.png)
 
-elements comes with a book, in progress, that will cover the content of Euclid's plane geometry in its
-own order, one chapter per kind of equality: length, angle, direction, area, ratio (see
-[docs/book.md](docs/book.md)). The page above is from chapter 1; chapters 2 to 4 (angle, direction
-and area) are written too, as far as Pythagoras and squaring a figure. The construction
+elements comes with a book, in progress: about sixty modules, each a small theory that says what it
+needs, gathered into ten chapters, from points and lines to inversion and the projective plane (see
+[docs/book.md](docs/book.md)). The order a reader meets them in is worked out from what each needs. A
+construction such as
 
 ```txt
-vesica a b c d:
-    eq-triangle a b c
-    eq-triangle a b d
+equilateral a b c:
+    circle a b c
+    circle b a c
 ```
 
 is drawn with ruler and compass, and each `?` proposition beside it carries a ✓ because the engine
-proves it from the chapter's axioms.
+proves it from what its module needs. Each module is weighed in each plane the app draws, the
+Euclidean and the hyperbolic: where it holds, where it fails, and where its words mean nothing.
 
 ## What it is for
 
@@ -77,8 +78,8 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## A short tour
 
-- **The scratchpad** is the page you start on. Write facts (`eq-triangle a b c`), rules
-  (`midpoint m a b: between a m b, eq-lines a m m b`) and questions (`? eq-lines a b b c: eq-triangle a b c`).
+- **The scratchpad** is the page you start on. Write facts (`equilateral a b c`), rules
+  (`midpoint m a b: between a m b, eq-length a m m b`) and questions (`? eq-length a b b c: equilateral a b c`).
   The figure redraws as you type; each `?` line gets ✓ (proven), ✗ (false: a figure breaks it), ?
   (not proven, with whether it held in every sampled figure) or ⊥ (its hypotheses contradict each
   other).
@@ -117,8 +118,8 @@ by the forward closure. See [docs/architecture.md](docs/architecture.md).
 
 ```
 src/
-  library/      the library: one module per .geo file, in the order of contents.json; extra/, the
-                stress test
+  library/      the library: one module per .geo file, each with its needs; chapters/, the chapters
+                that gather them; the records the page reads (discovery, reach, drawability)
   language/     lexer, parser, and the library's loader
   logic/        inference: definitions, recognised structure, forward closure, checking, modules
   figure/       from facts to figures: the word table and depiction, extraction, the construction planner, the

@@ -11,7 +11,8 @@
  */
 
 import { inModule } from '../logic/modules'
-import { extraModules, libraryModules } from '../language/library'
+import { extraModules } from '../language/library'
+import { book } from '../language/book'
 import { ref, computed } from 'vue'
 import { parseRules, parseSource, parseGeoFile, validateConsistentArities, type Lemma, type Rule, type TopLevel, type SourceRef } from '../language/parser'
 import { KnowledgeBase } from '../logic/inference'
@@ -53,9 +54,10 @@ export interface ClauseItem {
   args?: string[]
   /** For a rule, the first paragraph of its doc comment. */
   doc?: string
+  /** For the book's, the module it is written in (its namespace is its word's home page). */
+  module?: string
 }
 
-const moduleSources = import.meta.glob('../library/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 /**
  * Modules outside the library's order (`extra/`: the stress test). Their pages are pages like any
  * other, and their lemmas are checked on them, but never taken as proven for the figure's marks, since
@@ -64,7 +66,7 @@ const moduleSources = import.meta.glob('../library/*.geo', { query: '?raw', impo
 const extraSources = import.meta.glob('../library/extra/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 const loaded = [
-  ...libraryModules(moduleSources).map(m => ({ ...m, extra: false, items: parseGeoFile(m.source, m.file) })),
+  ...book.modules.map(m => ({ ...m, extra: false, items: parseGeoFile(m.source, m.file) })),
   ...extraModules(extraSources).map(m => ({ ...m, extra: true, items: parseGeoFile(m.source, m.file) })),
 ]
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
@@ -127,7 +129,7 @@ loaded.forEach(c => c.items.forEach(item => {
 }))
 
 const builtinClauses: ClauseItem[] = loaded.flatMap(c => c.items.flatMap(item =>
-  toClauseItem(item, c.id, c.source).map(ci => ({ ...ci, namespace: homeOf.get(ci.predName) ?? ci.namespace }))))
+  toClauseItem(item, c.id, c.source).map(ci => ({ ...ci, module: c.id, namespace: homeOf.get(ci.predName) ?? ci.namespace }))))
 
 /** A clause with its doc comment above it, each paragraph of the comment on one line (the editor wraps it). */
 function withDocComment(source: string, item: TopLevel): string {

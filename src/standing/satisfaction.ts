@@ -30,7 +30,7 @@ import { extract, inPlane } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
 import { solve } from '../figure/solver'
 import { meaningOf, wordOf, MARGIN } from '../figure/words'
-import { numericEvidence } from './evidence'
+import { numericEvidence, uniquenessMerged } from './evidence'
 
 /** What sampling found of one axiom in a plane. */
 export type AxiomVerdict =
@@ -108,7 +108,12 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
     if (evidence.kind === 'fails') return { kind: 'holds', samples: evidence.samples }
     if (evidence.why !== NO_FIGURE) return { kind: 'unread', why: evidence.why }
     const solved = solvedFigure(body, kb, plane, fresh)
-    return solved ? { kind: 'fails', coords: solved.coords, failing: 'a figure of its body (the solver\'s)' } : { kind: 'holds', samples: 0 }
+    if (solved) return { kind: 'fails', coords: solved.coords, failing: 'a figure of its body (the solver\'s)' }
+    // It holds. Whether it applies: a claim that two points are one is tried with them one
+    // (decision register, question 51); a figure then shows its body can be met.
+    const one = rule.head.name === 'eq-point' ? uniquenessMerged({ head: rule.head, hypotheses: rule.body }) : null
+    const merged = one ? numericEvidence(one, kb, samples, plane) : null
+    return { kind: 'holds', samples: merged?.witness ? 1 : 0 }
   }
 
   const evidence = numericEvidence(lemma, kb, samples, plane)

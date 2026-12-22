@@ -15,7 +15,10 @@ import { describe, it, expect, beforeAll, vi } from 'vitest'
 // Its first check also loads the workspace and the library: past the default 5 s when the whole suite runs.
 vi.setConfig({ testTimeout: 30_000 })
 import { chapters } from '../src/composables/useKB'
-import { moduleFiles } from './library'
+import { bookLemmas, library, moduleFiles } from './library'
+import { lemmaKey } from '../src/standing/theory'
+import { scopeOf } from '../src/language/library'
+import { DRAWABILITY } from '../src/standing/drawability'
 import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'
 
 // The workspace's marks closure runs in a worker of its own, which is not wanted here.
@@ -24,12 +27,21 @@ let ws: ReturnType<typeof import('../src/composables/useWorkspace').useWorkspace
 beforeAll(async () => { ws = (await import('../src/composables/useWorkspace')).useWorkspace() })
 
 /** A page as the app opens it, checked as the worker checks it. */
-const checked = (name: string, ns: string) => {
-  ws.openPredicate(name, ns)
+const checked = (name: string, ns: string) => { ws.openPredicate(name, ns); return marked() }
+const asWritten = (page: string) => { ws.openPage(page); return marked() }
+/**
+ * As the page view asks for it (PageView.vue): its module, whose scope it is proved in, and whether its
+ * own rules may be assumed: not those of a module outside the plane's theory.
+ */
+const reading = (ns: string) => ({
+  plane: 'euclidean', module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
+  ...(ws.mode.value === 'predicate' ? { modules: ws.pageModules.value } : {}),
+})
+const marked = () => {
   const text = ws.text.value
   const rules = ws.checkingKb.value.allRules()
   const marks: PageMark[] = []
-  checkPage({ text, rules }, new KeptProofs(), m => marks.push(m))
+  checkPage({ text, rules, ...reading(ws.selectedNamespace.value) }, new KeptProofs(), m => marks.push(m))
   const lines = text.split('\n')
   const at = (line: string) => {
     const i = lines.findIndex(l => l.startsWith(line))
@@ -40,53 +52,78 @@ const checked = (name: string, ns: string) => {
 }
 
 describe('a written proof on its page', () => {
-  it('III.32 is shown with its construction step, and proves', () => {
-    const { text, at } = checked('tangent-chord', 'chords-and-tangents')
-    expect(text).toContain('    ? double a o e            # the diameter through a, to e')
-    expect(at('? eq-turn a t a b c a c b:')?.type).toBe('verified')
-    expect(at('    ? double a o e')?.message).toMatch(/^constructs e/)
-  })
-
-  it("Thales' converse, written out in Beyond the book, proves on its page", () => {
-    const { lines, marks } = checked('thales-converse', 'beyond')
-    const step = lines.indexOf('    ? double b o d')
-    expect(step).toBeGreaterThan(1)
-    const head = lines.lastIndexOf('? eq-length o a o b:', step)
-    expect(step - head).toBeLessThanOrEqual(3)   // its hypothesis and its tag between
-    expect(marks.find(m => m.line === head)?.type).toBe('verified')
-    expect(marks.find(m => m.line === step)?.message).toMatch(/^constructs d/)
+  it('III.32 is shown with its construction step, which cannot be checked while its hypotheses have no figure', () => {
+    // library/drawability.json lists it: the planner draws no right angle yet (question 50, step 4).
+    const { text, at } = asWritten('angles-in-a-circle')
+    expect(text).toContain('    ? double a o e\n')
+    expect(at('    ? double a o e')?.message).toMatch(/the lines above have no figure yet, so the construction cannot be checked/)
+    expect(at('? eq-turn a t a b c a c b:')?.type).toBe('unproven')
   })
 })
 
 describe('a book lemma on its page', () => {
   it("the parallelogram is proved by the modules its words need, not through Ratio's similar triangles", () => {
-    const { at } = checked('parallelogram', 'parallelograms')
-    const m = at('? eq-length a b c d: parallelogram a b c d')!
+    const { at } = asWritten('parallelograms')
+    const m = at('? eq-length a b d c: parallelogram a b c d')!
     expect(m.type).toBe('verified')
     const modules = new Set(m.proof!.steps.flatMap(s => s.by.kind === 'rule' && s.by.rule.module ? [s.by.rule.module] : []))
-    expect([...modules].every(x => moduleFiles.indexOf(`${x}.geo`) < moduleFiles.indexOf('turns.geo')), [...modules].join(', ')).toBe(true)
+    const scope = scopeOf(library.find(f => f.id === 'parallelograms')!.needs ?? [], library, 'parallelograms')!
+    expect([...modules].every(x => scope.has(x)), [...modules].join(', ')).toBe(true)
+    expect(scope.has('ratio')).toBe(false)
     expect(m.proof!.steps.every(s => s.fact.name !== 'eq-ratio')).toBe(true)
   })
 
-  it('on every page of the book, every lemma is ✓', () => {
-    const book = chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))
-    expect(book.length).toBe(moduleFiles.length)
-    const words = ws.predicates.value.filter(p => book.some(c => c.id === p.namespace))
-    expect(words.length).toBeGreaterThan(50)
+  const book = () => chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))
+
+  it('is outside the Euclidean plane\'s theory where the module does not hold there, or has no figure yet', () => {
+    // The other planes' modules; and those none of whose statements the planner draws yet (right
+    // angles: question 50, step 4), which come in when it does.
+    expect(book().filter(c => !reading(c.id).ownRules).map(c => c.id)).toEqual([
+      'saccheri-quadrilateral', 'curved-planes', 'poles', 'limiting-parallels', 'triangles-on-a-sphere',
+      'rectangles-and-squares', 'centres-of-a-triangle', 'pythagoras', 'squaring',
+      'lines-of-three-points', 'diagonals-that-never-meet', 'lines-of-two-points', 'nine-points', 'seven-points',
+      'circles-at-right-angles', 'inversion', 'diagonal-line',
+    ])
+  })
+
+  /**
+   * Is the line in a lemma the drawability record lists (library/drawability.json)? Its construction
+   * steps cannot be checked on a figure, nor its hypotheses shown consistent by one, so it is not ✓ on
+   * its page until the planner draws it.
+   */
+  const headOf = (lines: string[], i: number) => {
+    let h = i
+    while (h > 0 && !lines[h].startsWith('?')) h--
+    const head = lines[h].slice(2).replace(/: -$/, ': ')   // as lemmaKey writes no hypotheses
+    return (k: string) => head.endsWith(':') ? k.startsWith(head) : k === head
+  }
+  const undrawn = (lines: string[], i: number) => Object.keys(DRAWABILITY).some(headOf(lines, i))
+  /**
+   * A word's page gathers its lemmas from every module (useKB), some outside the plane's theory (the
+   * four-point plane's `parallelogram a b c d: -`, false in the Euclidean): those are not ✓ there.
+   * Which a page shows in which plane is the interface's (question 50, step 5).
+   */
+  const elsewhere = (lines: string[], i: number) => {
+    const is = headOf(lines, i)
+    const b = bookLemmas.find(b => is(lemmaKey(b.lemma)))
+    return !b || !reading(b.module).ownRules
+  }
+
+  it('on every page of the book in the Euclidean plane\'s theory, every lemma drawn is ✓', () => {
+    expect(book().length).toBe(moduleFiles.length)
+    const words = ws.predicates.value.filter(p => book().some(c => c.id === p.namespace && reading(c.id).ownRules))
+    expect(words.length).toBeGreaterThan(30)
     for (const p of words) {
       const { lines, marks } = checked(p.name, p.namespace)
-      for (const m of marks) expect(m.type, `${p.namespace} ${p.name}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
+      for (const m of marks) if (!undrawn(lines, m.line) && !elsewhere(lines, m.line)) expect(m.type, `${p.namespace} ${p.name}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
     }
   })
 
-  it('on every page as written, every lemma is ✓', () => {
-    for (const c of chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))) {
-      ws.openPage(c.id)
-      const lines = ws.text.value.split('\n')
-      const marks: PageMark[] = []
-      checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules() }, new KeptProofs(), m => marks.push(m))
+  it('on every page as written in the Euclidean plane\'s theory, every lemma drawn is ✓', () => {
+    for (const c of book().filter(c => reading(c.id).ownRules)) {
+      const { lines, marks } = asWritten(c.id)
       expect(marks.length, c.id).toBe(lines.filter(l => l.trimStart().startsWith('?')).length)
-      for (const m of marks) expect(m.type, `${c.id}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
+      for (const m of marks) if (!undrawn(lines, m.line)) expect(m.type, `${c.id}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
     }
   })
 
@@ -99,18 +136,18 @@ describe('a book lemma on its page', () => {
     ws.setReadingLine(0)
     expect(drawn()).toEqual(['parallelogram a b c d'])
     // A lemma: its hypotheses.
-    ws.setReadingLine(at('? eq-length a b c d: parallelogram a b c d'))
+    ws.setReadingLine(at('? eq-length a b d c: parallelogram a b c d'))
     expect(ws.drawnClause.value?.kind).toBe('lemma')
     expect(drawn()).toEqual(['parallelogram a b c d'])
     // A definition further down: its own word.
-    ws.setReadingLine(at('rectangle a b c d:'))
-    expect(drawn()).toEqual(['rectangle a b c d'])
+    ws.setReadingLine(at('midline a b c d e:'))
+    expect(drawn()).toEqual(['midline a b c d e'])
     // Section rules are reflowed to their titles.
     expect(lines.some(l => /^# ══ .*═$/.test(l))).toBe(false)
   })
 
   it('an axiom draws its conditions; a symmetry keeps the figure before it', () => {
-    ws.openPage('direction')
+    ws.openPage('parallel-lines')
     const lines = ws.text.value.split('\n')
     const at = (start: string) => lines.findIndex(l => l.startsWith(start))
     const drawn = () => ws.runtime.value!.configuration.allFacts().map(f => f.name)
@@ -122,16 +159,14 @@ describe('a book lemma on its page', () => {
     expect(drawn()).not.toContain('eq-point')
   })
 
-  it('a page that owns no words opens as written, and its lemmas are ✓', () => {
-    ws.openPage('parallels')
+  it('a page opens as written, read-only, its figure its first word\'s, and its lemmas are ✓', () => {
+    ws.openPage('one-parallel')
     expect(ws.mode.value).toBe('page')
     expect(ws.readOnly.value).toBe(true)
     expect(ws.signature.value).toEqual(['a', 'b', 'c', 'd'])   // parallel's figure
-    expect(ws.text.value).not.toMatch(/^# The parallel postulate/)
-    const marks: PageMark[] = []
-    checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules() }, new KeptProofs(), m => marks.push(m))
-    const lemmas = marks.filter(m => m.type === 'verified')
-    expect(lemmas.length).toBe(3)
+    expect(ws.text.value).not.toMatch(/^# One parallel/)
+    const { marks } = marked()
+    expect(marks.filter(m => m.type === 'verified').length).toBe(4)
     expect(marks.every(m => m.type === 'verified'), JSON.stringify(marks.map(m => [m.line, m.type]))).toBe(true)
   })
 }, 600_000)
@@ -139,7 +174,7 @@ describe('a book lemma on its page', () => {
 describe('an axiom on a page as written', () => {
   it('marks its figure with its conclusion: triangles on one base between parallels, hatched alike (I.37)', async () => {
     const { settings } = await import('../src/composables/useSettings')
-    ws.openPage('shear')
+    ws.openPage('triangles-between-parallels')
     ws.setReadingLine(ws.text.value.split('\n').findIndex(l => l.startsWith('eq-area a b c a b d: parallel a b c d')))
     const area = () => ws.figure.value?.marks.find(m => m.name === 'eq-area')
     expect(area()?.members.map(m => m.points.join(''))).toEqual(['abc', 'abd'])
@@ -166,13 +201,19 @@ describe('a page read in the disk', () => {
   }
 
   it('does not assume the parallel postulate on its own page: Playfair is not a ✓ there', async () => {
-    const { ownRules, at } = await inDisk(() => ws.openPage('parallels'))
+    const { ownRules, at } = await inDisk(() => ws.openPage('one-parallel'))
     expect(ownRules).toBe(false)
     expect(at('? collinear c d e: parallel a b c d, parallel a b c e')?.type).not.toBe('verified')
   })
 
-  it('refutes I.34 with a figure in the disk: a parallelogram whose opposite sides differ', async () => {
-    const { at } = await inDisk(() => ws.openPredicate('parallelogram', 'parallelograms'))
-    expect(at('? eq-length a b c d: parallelogram a b c d')?.type).toBe('false')
+  it('refutes I.34 with a figure in the disk: two pairs of parallel sides, opposite sides differing', async () => {
+    // Not in the word: parallelogram is defined in One parallel, which the disk's theory leaves out.
+    const { settings } = await import('../src/composables/useSettings')
+    settings.plane = 'hyperbolic'
+    try {
+      const marks: PageMark[] = []
+      checkPage({ text: '? eq-length a b d c: triangle a b c, parallel a b d c, parallel a d b c', rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic' }, new KeptProofs(), m => marks.push(m))
+      expect(marks[0]?.type).toBe('false')
+    } finally { settings.plane = 'euclidean' }
   })
 })

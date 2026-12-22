@@ -58,6 +58,20 @@ export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap
   })
 }
 
+/**
+ * A claim that two named points are one, read for a figure (decision register, question 51): with them
+ * made one. Its hypotheses can have no figure with them apart, which is what it says; a figure of them
+ * with the two one shows it applies. Its head is then its first hypothesis, which such a figure meets.
+ * Null for any other lemma.
+ */
+export function uniquenessMerged(lemma: Lemma): Lemma | null {
+  const [x, y] = lemma.head.args
+  if (lemma.head.name !== 'eq-point' || x === y || !lemma.hypotheses.length) return null
+  const rename = (p: Lemma['head']) => ({ ...p, args: p.args.map(a => a === y ? x : a) })
+  const hypotheses = lemma.hypotheses.map(rename)
+  return { head: hypotheses[0], hypotheses }
+}
+
 /** Evidence in a plane: the hypotheses' figures planned with its tools, the claim measured with its measures. */
 export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES, plane: Plane = DEFAULT_PLANE): Evidence {
   // Hypotheses and head are read like a page's facts (extraction.ts), sharing auxiliary names.

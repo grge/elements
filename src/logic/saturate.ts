@@ -824,6 +824,7 @@ export class Saturation {
       },
       blockKey: (q, block) => this.tupleKey(q, st.equivalences.get(q)!, block),
       unions: q => this.unions.get(q) ?? [],
+      partial: q => !!st.equivalences.get(q)?.partial,
       differenceCause: f => {
         const d = st.differences.get(f.name), e = st.equivalences.get(f.name)
         if (!d || !e) return null

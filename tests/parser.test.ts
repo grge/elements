@@ -51,10 +51,10 @@ describe('parser', () => {
   })
 
   it('parses a bare goal', () => {
-    const items = parseSource('eq-triangle a b c')
+    const items = parseSource('equilateral a b c')
     expect(items[0].kind).toBe('goal')
     if (items[0].kind === 'goal') {
-      expect(items[0].pred.name).toBe('eq-triangle')
+      expect(items[0].pred.name).toBe('equilateral')
       expect(items[0].pred.args).toEqual(['a', 'b', 'c'])
     }
   })
@@ -103,7 +103,7 @@ describe('parser', () => {
   })
 
   it('rejects commas in indented bodies', () => {
-    expect(() => parseSource(`eq-triangle a b c:\n    circle a b c, circle b a c`)).toThrow(/Indented bodies/)
+    expect(() => parseSource(`equilateral a b c:\n    circle a b c, circle b a c`)).toThrow(/Indented bodies/)
   })
 
   it('rejects ground facts in .geo validation', () => {
@@ -134,7 +134,7 @@ describe('parser', () => {
     expect(foundationRules.length).toBeGreaterThan(0)
     const names = new Set(foundationRules.map(r => r.head.name))
     expect(names.has('collinear')).toBe(true)
-    expect(names.has('eq-triangle')).toBe(true)
+    expect(names.has('equilateral')).toBe(true)
     expect(names.has('circle')).toBe(true)
   })
 

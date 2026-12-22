@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import { parseRules, type Lemma } from '../src/language/parser'
 import { libraryLemmas, libraryRules, regressionLemmas } from './library'
-import { KnowledgeBase, forwardClosure, groundKey, type GroundPredicate } from '../src/logic/inference'
+import { KnowledgeBase, forwardClosure, groundKey, unfold, type GroundPredicate } from '../src/logic/inference'
 import { saturate } from '../src/logic/saturate'
 
 const rules = libraryRules
@@ -67,11 +67,16 @@ const objectCount = (l: Lemma) =>
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
 describe('saturate agrees with the reference engine on small lemmas', () => {
-  for (const lemma of [...libraryLemmas, ...regressionLemmas].filter(l => objectCount(l) <= MAX_REFERENCE_OBJECTS)) {
+  // Hypotheses unfolded, as the checker gives a search its hypotheses: a defined word is what it means
+  // (its own points counted).
+  const unfolded = (l: Lemma) => l.hypotheses.flatMap(h => unfold(g(h.name, ...h.args), fastKB).frontier)
+  const small = [...libraryLemmas, ...regressionLemmas].filter(l => objectCount(l) <= MAX_REFERENCE_OBJECTS)
+    .map(l => ({ lemma: l, seeds: unfolded(l) }))
+    .filter(({ lemma: l, seeds }) => new Set([...seeds.flatMap(s => s.args), ...l.head.args]).size <= MAX_REFERENCE_OBJECTS)
+  for (const { lemma, seeds } of small) {
     const label = `${lemma.head.name} ${lemma.head.args.join(' ')} : ${lemma.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ') || '-'}`
     it(label, async () => {
       await yieldToRunner()
-      const seeds = lemma.hypotheses.map(h => g(h.name, ...h.args))
       const goal = g(lemma.head.name, ...lemma.head.args)
       const objs = new Set([...seeds.flatMap(s => s.args), ...goal.args])
       const withObjs = [...seeds, ...[...objs].map(o => g('__object__', o))]

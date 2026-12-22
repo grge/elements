@@ -7,7 +7,7 @@ the engine computes it see [architecture.md](architecture.md); for the book writ
 
 ## Names and comments
 
-A name is letters, digits, `_` and `-`: `eq-triangle`, `a`, `p1`. An atom is a predicate name followed
+A name is letters, digits, `_` and `-`: `equilateral`, `a`, `p1`. An atom is a predicate name followed
 by its arguments, separated by spaces: `circle a b c`. A predicate has one arity everywhere; using a
 name with two arities is a parse error.
 
@@ -24,8 +24,8 @@ a name you write.
 |------|---------|---------|
 | clause | `midpoint m a b: between a m b, eq-length a m m b` | for all values of its variables, the head holds when the body does |
 | axiom | `eq-point a a: -` | a clause with no body: the head always holds |
-| fact | `eq-triangle a b c` | this holds, for these particular points |
-| lemma | `? eq-length a b b c: eq-triangle a b c` | does the head follow from the body? |
+| fact | `equilateral a b c` | this holds, for these particular points |
+| lemma | `? eq-length a b b c: equilateral a b c` | does the head follow from the body? |
 | theorem | `? between a a b: -` | does the head hold outright? |
 | ground query | `? eq-length a b b c` | does it follow from the page's facts? |
 | needs | `needs length circles` | this module uses these modules directly |
@@ -33,7 +33,7 @@ a name you write.
 A body is written on one line, separated by commas, or indented, one atom per line:
 
 ```txt
-eq-triangle a b c:
+equilateral a b c:
     circle a b c
     circle b a c
 ```
@@ -67,9 +67,9 @@ lemmas are proved from the module itself (the statements above them) and what it
 directly or through their own needs; the rest of the book is out of reach. Needs are written by hand
 and checked (`src/language/needs.ts`): a need must name a module, needs must not go round, a module
 must need what its rules and its lemmas' proofs rest on (the tests fail it), and a need nothing comes
-through is a warning. So no word may be called `needs`. A page may have a needs line too; a module or
-page without one sees the whole book, as today's modules do until the new library, which declares them
-all, replaces them.
+through is a warning. So no word may be called `needs`. A page may have a needs line too. A book
+module without one needs nothing (the first, points); a reader's page without one sees the whole
+book.
 
 The book's `.geo` files hold clauses, axioms, lemmas and a needs line only. A page holds anything: its clauses extend
 the knowledge base while the page is open, its facts are drawn, and its `?` lines are checked. Your own
@@ -102,8 +102,8 @@ conjunction, so it is still Horn. Consequences:
 
 - A predicate's only clause is its definition. `tall x: giraffe x` on its own says that being tall
   *means* being a giraffe; if that is not what was meant, the mistake is in the knowledge base.
-- Adding a clause that follows from the definition (`eq-triangle a b c: eq-triangle b c a`) never
-  changes a meaning. Adding a weaker one (`eq-triangle a b c: circle a b c`) makes it the definition,
+- Adding a clause that follows from the definition (`equilateral a b c: equilateral b c a`) never
+  changes a meaning. Adding a weaker one (`equilateral a b c: circle a b c`) makes it the definition,
   because that is what the clauses now say together. Genuinely alternative clauses leave the
   predicate open.
 - Axioms about a predicate in terms of itself (common notion 3 for `eq-length`) are recursive, so they
@@ -122,7 +122,7 @@ them. In Euclid's construction for copying a segment (kept in `tests/fixtures/co
 
 ```txt
 copy-segment a l b c:
-    eq-triangle d a b
+    equilateral d a b
     circle b c g
     between d b g
     circle d g l

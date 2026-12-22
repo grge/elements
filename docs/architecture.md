@@ -6,7 +6,7 @@ see [design.md](design.md). For what it is for and where it is going, see the [R
 the target layout, which the roadmap's first phase moves to, is in [map.md](map.md).
 
 ```
- the library (src/library/*.geo, in the order of contents.json) · user clauses · the text on the page
+ the library (src/library/*.geo, each with its needs) · user clauses · the text on the page
                          │  parse (src/language)
                          ▼
                    KnowledgeBase ── definitions.ts   which clause defines each predicate (iff)
@@ -24,8 +24,8 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 
 | Path | What it is |
 |------|------------|
-| `src/library/` | The library: one module per `.geo` file, in the order of `contents.json`, which also names the neutral theory; `extra/`, modules outside the order (the stress test), whose lemmas are checked on their pages but never taken as proven for marks |
-| `src/language/` | Lexer and parser; `library.ts`, the one loader of the library (its modules in order, the modules in `extra/`, named theories); `libraryLemmas.ts`, the library's lemmas for the checking worker |
+| `src/library/` | The library: one module per `.geo` file, each saying what it needs; `chapters/`, the chapters that gather them; the records the page reads, written by `scripts/standing.ts`: `discovery.json` (each module's verdict in each plane), `reach.json` (the modules each ✓ rests on), `drawability.json` (the lemmas the planner cannot draw yet); `extra/`, modules outside the order (none now) |
+| `src/language/` | Lexer and parser; `library.ts`, the one reader of the library (the book from its modules and chapters, in the order worked out from their needs; scopes); `book.ts`, the book as the app loads it; `needs.ts` and `chapters.ts`; `libraryLemmas.ts`, the library's lemmas for the checking worker |
 | `src/logic/inference.ts` | `KnowledgeBase`, `unfoldTree` and `unfold`, and `forwardClosure` (the plain reference engine) |
 | `src/logic/definitions.ts` | Recognises which clause, if any, defines each predicate |
 | `src/logic/structure.ts` | Proves which predicates are equivalences, admit substitution, are symmetric, are differences or sums, or are an equivalence's flip |
@@ -67,11 +67,12 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 
 ## The knowledge base
 
-The knowledge base is the book (its pages, one `.geo` file each in `src/library/`, in the order
-of `library/contents.json`, read by `language/library.ts`; see [book.md](book.md)) plus the user's own
-clauses, kept in the browser. Each page is a module (`logic/modules.ts`): a page of axioms, or of
-constructions and propositions. Logically it is one set of clauses; the modules schedule searches in
-strata. On a predicate's page the app shows its clauses and the propositions about it: a lemma belongs
+The knowledge base is the book (its modules, one `.geo` file each in `src/library/`, in the order
+worked out from their needs, read by `language/library.ts`; see [book.md](book.md)) plus the user's own
+clauses, kept in the browser. Each page is a module (`logic/modules.ts`): a small theory, its axioms,
+constructions and propositions. A lemma of the book is proved from its module's scope, the module and
+what its needs bring in (`scopeOf`); a reader's page from what its own needs line names, or the whole
+book. Within a search the modules schedule it in strata. On a predicate's page the app shows its clauses and the propositions about it: a lemma belongs
 to the predicate it mentions that is defined latest in the book, and a predicate to the page that first
 defines it, so its word page gathers what later pages say about it (`useKB.ts`). Every page also
 opens as written (`openPage` in `useWorkspace.ts`), its figure following the clause at the reading
@@ -80,7 +81,7 @@ line.
 Two analyses of the rules run lazily and are cached by the rules' content:
 
 **Definitions** (`definitions.ts`). The language reads a predicate's *defining* clause as
-if-and-only-if, so a hypothesis `eq-triangle a b c` can be unfolded into `circle a b c, circle b a c`.
+if-and-only-if, so a hypothesis `equilateral a b c` can be unfolded into `circle a b c, circle b a c`.
 There is no syntax for this. A predicate is defined by a clause when that clause is not recursive and
 every other clause for the predicate can be proven from it; this is exactly the case in which the
 completion of all its clauses is still a conjunction. So adding a true rule never changes a meaning,

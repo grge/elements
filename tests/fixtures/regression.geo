@@ -124,8 +124,8 @@
 
 ? eq-length o a o p: circle o a p
 ? eq-length o p o a: circle o a p
-? eq-length a b a c: eq-triangle a b c
-? eq-length b a b c: eq-triangle a b c
+? eq-length a b a c: equilateral a b c
+? eq-length b a b c: equilateral a b c
 ? between a m b: midpoint m a b
 ? collinear a m b: midpoint m a b
 ? eq-length a m m b: midpoint m a b
@@ -133,10 +133,10 @@
 ? midpoint m a b: between a m b, eq-length a m m b
 ? eq-length a b b c: double a b c
 ? collinear a b c: double a b c
-? eq-length a b c d: march a b c d e
-? eq-length b d c e: march a b c d e
-? between a b c: march a b c d e
-? between c d e: march a b c d e
+? eq-length a b c d: double a b c, double b c d, double c d e
+? eq-length b d c e: double a b c, double b c d, double c d e
+? between a b c: double a b c, double b c d, double c d e
+? between c d e: double a b c, double b c d, double c d e
 
 # ── negative: these should NOT follow ───────────────────────────────
 
@@ -146,6 +146,6 @@
 ? collinear a c d: collinear a b c, collinear a b d
 ? eq-length a b b c: circle a b c
 ? midpoint m a b: between a m b
-? eq-triangle a b c: circle a b c
-? eq-length a e b c: march a b c d e
+? equilateral a b c: circle a b c
+? eq-length a e b c: double a b c, double b c d, double c d e
 ? between a b d: vesica a b c d

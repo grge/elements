@@ -13,11 +13,10 @@ import { KnowledgeBase, unfold, type GroundPredicate } from '../src/logic/infere
 import { FreshNames } from '../src/logic/names'
 import { Saturation, prepare, relevant, strata, type SaturateOptions } from '../src/logic/saturate'
 import { Core } from '../src/logic/core'
-import { parseLemmas, parseRules, type Lemma } from '../src/language/parser'
-import { extra, libraryLemmas, libraryRules, regressionLemmas } from './library'
+import type { Lemma } from '../src/language/parser'
+import { libraryLemmas, libraryRules, regressionLemmas } from './library'
 
-const beyond = extra.find(m => m.id === 'beyond')!.source
-const kb = new KnowledgeBase([...libraryRules, ...parseRules(beyond)])
+const kb = new KnowledgeBase(libraryRules)
 const show = (l: Lemma) => `${l.head.name} ${l.head.args.join(' ')}: ${l.hypotheses.map(h => `${h.name} ${h.args.join(' ')}`).join(', ')}`
 const yieldToRunner = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -40,7 +39,7 @@ function both(seeds: readonly GroundPredicate[], names: readonly string[], opts:
 }
 
 describe('the core agrees with Saturation, step for step', () => {
-  for (const lemma of [...libraryLemmas, ...parseLemmas(beyond)]) {
+  for (const lemma of libraryLemmas) {
     it(show(lemma), async () => {
       await yieldToRunner()
       const goal = { name: lemma.head.name, args: lemma.head.args }

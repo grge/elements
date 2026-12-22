@@ -2,7 +2,7 @@
  * Which clauses are definitions.
  *
  * The language reads a predicate's defining clause as if-and-only-if (its Clark completion): from
- * `eq-triangle a b c` we may conclude `circle a b c`. Every other clause is a one-way implication.
+ * `equilateral a b c` we may conclude `circle a b c`. Every other clause is a one-way implication.
  * There is no syntax for this; the defining clause is recognised:
  *
  *   A predicate is DEFINED by clause D when
@@ -15,8 +15,8 @@
  * This is exactly "the completion of all of the predicate's clauses is a single conjunction": if
  * every other clause follows from D, each of their bodies implies D's body, so the disjunction of
  * all the bodies is just D's body. Consequences:
- *   - adding a true rule such as `eq-triangle a b c: eq-triangle b c a` leaves the meaning unchanged;
- *   - adding a weaker clause (`eq-triangle a b c: circle a b c`) makes that clause the definition,
+ *   - adding a true rule such as `equilateral a b c: equilateral b c a` leaves the meaning unchanged;
+ *   - adding a weaker clause (`equilateral a b c: circle a b c`) makes that clause the definition,
  *     because that is what the clauses now say;
  *   - genuinely alternative clauses leave the predicate open, and the status says why.
  *

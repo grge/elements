@@ -2,7 +2,15 @@
 
 elements ships with a book: the content of Euclid's plane geometry, rebuilt in an order that suits
 writing it as Horn clauses. Not a faithful edition: we keep what Euclid achieves and choose our own
-route to it. This page is the plan, and notes on what was written: chapters 1 to 4 exist.
+route to it. This page is the plan, and notes on what was written.
+
+**The book now** (decision register, December 2026): about sixty modules in `src/library/`, each a
+small theory whose `needs` line says what it rests on, gathered into ten chapters
+(`src/library/chapters/*.md`): points and lines, finite planes, order, equal, circles, parallels,
+Euclid's plane, curved planes, straight edge, inversion. The order is worked out from the needs, never
+written (`language/chapters.ts`). Each module is weighed in each plane the app draws
+(`library/discovery.json`), and a plane's theory is the modules that hold there. The chapters and
+pages below are the earlier book's plan, kept as the record of how it was written.
 
 ## What Euclid's plane geometry achieves
 
@@ -54,13 +62,9 @@ chapter 3. So the book has a natural fork: a hyperbolic or spherical book would 
 and replace chapter 3 onwards (with its own drawing layer).
 
 **Each page is a `.geo` file** in `src/library/`, and a module (foundations.md, *Theory modules:
-a first split*). Since November 2026 the chapters below are split into eighteen pages, listed in order
-in `library/contents.json`: pages of axioms (Points and lines, Order, Length, Angle, Direction, The parallel
-postulate, Turns, Area, Quadrance, Four points on a circle, Ratio) and pages of constructions and
-propositions (Circles and the first constructions, Constructions with angles, Parallelograms,
-Pythagoras and squaring a figure, Chords and tangents, Proportion, Regular figures). The chapters
-here remain the plan's grouping and the record of how each was written. In the app, a construction's
-word page shows its definition together with the propositions about it, each with its ✓.
+a first split*). From November 2026 the earlier book's chapters were eighteen pages, listed in order in
+a contents file; the new library replaced them (above). In the app, a construction's word page shows
+its definition together with the propositions about it, each with its ✓.
 
 ### Choices that depart from Euclid
 

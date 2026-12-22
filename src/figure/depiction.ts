@@ -73,6 +73,8 @@ const TABLE: Depiction[] = [
   { name: 'same-side', draw: ([p, q, a, b], pen) => { pen.line([a, b]); pen.segment(p, q, [p, q]) } },
   { name: 'other-side', draw: ([p, q, a, b], pen) => { pen.line([a, b]); pen.segment(p, q, [p, q]) } },
   { name: 'distinct' },
+  // Like distinct: its points, nothing between them.
+  { name: 'defines-a-line' },
   { name: 'eq-angle', classMark: { as: 'arcs', sign: '=', prefix: '∠' } },
   // Drawn with its arms; marked as equal angles, d-e-f's arcs on its other side (marks.ts). Two side
   // by side along a straight line need no mark: the line says it.

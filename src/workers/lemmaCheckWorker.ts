@@ -14,6 +14,7 @@ interface VerifyRequest {
   plane?: string
   ownRules?: boolean
   module?: string
+  modules?: string[]
 }
 
 type VerifyResponse =

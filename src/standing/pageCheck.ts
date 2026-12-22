@@ -44,6 +44,11 @@ export interface PageCheckRequest {
   ownRules?: boolean
   /** The library module the page is, if it is one: in its scope, beside what its needs bring in. */
   module?: string
+  /**
+   * For a page gathered from several modules (a word's page: its clauses wherever the book has them),
+   * the modules they are written in: it is proved in all their scopes.
+   */
+  modules?: readonly string[]
 }
 
 /** A verdict for one line of the page (0-based), or for a lemma spanning lines up to `endLine`. */
@@ -87,7 +92,9 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   const plane = PLANES[request.plane ?? ''] ?? DEFAULT_PLANE
   const parsed = parseSource(text)
   const needs = parsed.find(i => i.kind === 'needs')
-  const scope = scopeOf(needs?.kind === 'needs' ? needs.modules : undefined, libraryModuleFiles, request.module)
+  // A library module's page needs what its needs line says (nothing, without one); a reader's page
+  // without a needs line sees the whole book.
+  const scope = scopeOf(needs?.kind === 'needs' ? needs.modules : request.modules ?? (request.module ? [] : undefined), libraryModuleFiles, request.module)
   const rules = inScope(request.rules, scope)
   const runtime = buildRuntimeState(new KnowledgeBase([...rules]), request.ownRules === false ? parsed.filter(i => i.kind !== 'rule') : parsed)
   const present = new Set(rules.flatMap(r => r.module ? [r.module] : []))

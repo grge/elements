@@ -7,8 +7,8 @@
  *            written on the page or in a definition it uses, down to what is drawn; or
  *   proven   the head of a ✓ lemma whose hypotheses match facts of the figure's outline (what is
  *            written, and the definitions it uses down to what is drawn), by renaming the lemma's
- *            variables. Lemmas travel with their constructions: wherever `eq-triangle a b c` occurs,
- *            at any depth, `? eq-length a b b c: eq-triangle a b c` gives a-b = b-c for its points.
+ *            variables. Lemmas travel with their constructions: wherever `equilateral a b c` occurs,
+ *            at any depth, `? eq-length a b b c: equilateral a b c` gives a-b = b-c for its points.
  *
  * Known equalities are put into classes, one union-find per relation the engine has recognised as an
  * equivalence (logic/structure.ts), so nothing here knows a relation by name: a member is a block of k

@@ -26,7 +26,7 @@ describe('inference', () => {
   })
 
   it('unfold stops at circle leaves when given a stopPred', () => {
-    const goal = { name: 'eq-triangle', args: ['a','b','c'] }
+    const goal = { name: 'equilateral', args: ['a','b','c'] }
     const result = unfold(goal, kb, new Set(), { stopPred: p => p.name === 'circle' })
     const leaves = result.frontier.map(f => `${f.name}(${f.args.join(',')})`)
     expect(leaves).toContain('circle(a,b,c)')
@@ -60,14 +60,14 @@ function reliableSolve(goalStr: string, minPasses = 4, runs = 5) {
 }
 
 describe('the figure', () => {
-  it('eq-triangle draws 2 circles', () => {
-    const { figure } = solveGoal('eq-triangle a b c')
+  it('equilateral draws 2 circles', () => {
+    const { figure } = solveGoal('equilateral a b c')
     expect(figure.circles.length).toBe(2)
     expect(figure.lines.length).toBe(0)
   })
 
-  it('line-line-intersection draws 2 lines', () => {
-    const { figure } = solveGoal('line-line-intersection a b c d i')
+  it('meet draws 2 lines', () => {
+    const { figure } = solveGoal('meet i a b c d')
     expect(figure.lines.length).toBe(2)
   })
 
@@ -103,8 +103,8 @@ describe('the figure', () => {
 })
 
 describe('geometry solver', () => {
-  it('eq-triangle solves reliably', () => {
-    expect(reliableSolve('eq-triangle a b c', 5, 5)).toBe(true)
+  it('equilateral solves reliably', () => {
+    expect(reliableSolve('equilateral a b c', 5, 5)).toBe(true)
   })
 
   // Known limitation: the numerical solver cannot find I.2 (its order facts defeat gradient descent).
@@ -114,16 +114,16 @@ describe('geometry solver', () => {
     expect(reliableSolve('copy-segment a l b c', 5, 5)).toBe(true)
   })
 
-  it('circle-circle-intersection solves reliably', () => {
-    expect(reliableSolve('circle-circle-intersection o a p b i', 5, 5)).toBe(true)
+  it('two circles through a point solve reliably', () => {
+    expect(reliableSolve('circle o a i\ncircle p b i', 5, 5)).toBe(true)
   })
 
-  it('line-line-intersection solves reliably', () => {
-    expect(reliableSolve('line-line-intersection a b c d i', 5, 5)).toBe(true)
+  it('meet solves reliably', () => {
+    expect(reliableSolve('meet i a b c d', 5, 5)).toBe(true)
   })
 
-  it('circle-line-intersection solves reliably', () => {
-    expect(reliableSolve('circle-line-intersection o a b c i', 5, 5)).toBe(true)
+  it('a circle and a line through a point solve reliably', () => {
+    expect(reliableSolve('circle o a i\ncollinear b c i', 5, 5)).toBe(true)
   })
 
   it('four right angles: solved from the construction\'s own attempt, every fact met', () => {
@@ -149,7 +149,7 @@ describe('geometry solver', () => {
   })
 
   it('witness has all expected points', () => {
-    const { witness } = solveGoal('eq-triangle a b c')
+    const { witness } = solveGoal('equilateral a b c')
     expect(witness.coords.has('a')).toBe(true)
     expect(witness.coords.has('b')).toBe(true)
     expect(witness.coords.has('c')).toBe(true)
@@ -159,7 +159,7 @@ describe('geometry solver', () => {
     // Solve 5 times, check best
     let best = Infinity
     for (let i = 0; i < 5; i++) {
-      const { figure, witness } = solveGoal('eq-triangle a b c')
+      const { figure, witness } = solveGoal('equilateral a b c')
       if (witness.energy < best) {
         best = witness.energy
         // Check circle constraint
@@ -183,8 +183,8 @@ describe('geometry solver', () => {
 
 describe('runtime to geometry extraction', () => {
   it('draws the figure of runtime ground facts', () => {
-    const kb = new KnowledgeBase(parseRules(`eq-triangle a b c: circle a b c, circle b a c`))
-    const runtime = buildRuntimeState(kb, parseSource('eq-triangle a b c'))
+    const kb = new KnowledgeBase(parseRules(`equilateral a b c: circle a b c, circle b a c`))
+    const runtime = buildRuntimeState(kb, parseSource('equilateral a b c'))
     const figure = figureOf(extract(runtime.kb, runtime.configuration.allFacts()).depicted)
     expect(figure?.circles.length).toBe(2)
   })
@@ -192,9 +192,9 @@ describe('runtime to geometry extraction', () => {
   it('draws a predicate from its head, as its page does', () => {
     const runtime = buildRuntimeState(
       new KnowledgeBase([]),
-      parseSource('eq-triangle a b c: circle a b c, circle b a c')
+      parseSource('equilateral a b c: circle a b c, circle b a c')
     )
-    runtime.configuration.addFact({ name: 'eq-triangle', args: ['a', 'b', 'c'] })
+    runtime.configuration.addFact({ name: 'equilateral', args: ['a', 'b', 'c'] })
     const figure = figureOf(extract(runtime.kb, runtime.configuration.allFacts()).depicted)
     expect(figure?.circles.length).toBe(2)
   })

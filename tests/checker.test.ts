@@ -7,10 +7,10 @@ import { Configuration } from '../src/logic/configuration'
 describe('queried-clause checker', () => {
   it('checks a lemma by unfolding hypotheses then forward-closing', () => {
     const kb = new KnowledgeBase(parseRules(`
-      eq-triangle a b c: circle a b c, circle b a c
+      equilateral a b c: circle a b c, circle b a c
       eq-length a b a c: circle a b c
     `))
-    const [lemma] = parseLemmas(`? eq-length a b a c: eq-triangle a b c`)
+    const [lemma] = parseLemmas(`? eq-length a b a c: equilateral a b c`)
     const result = checkLemma(lemma, kb)
     expect(result.result).toBe('verified')
   })
@@ -46,11 +46,11 @@ describe('queried-clause checker', () => {
 
   it('checks a ground query against the session configuration using the same pipeline', () => {
     const kb = new KnowledgeBase(parseRules(`
-      eq-triangle a b c: circle a b c, circle b a c
+      equilateral a b c: circle a b c, circle b a c
       eq-length a b a c: circle a b c
     `))
     const cfg = new Configuration()
-    cfg.addFact({ name: 'eq-triangle', args: ['a', 'b', 'c'] })
+    cfg.addFact({ name: 'equilateral', args: ['a', 'b', 'c'] })
     const [query] = parseSource(`? eq-length a b a c`).filter((x): x is Extract<ReturnType<typeof parseSource>[number], { kind: 'ground-query' }> => x.kind === 'ground-query')
     const result = checkGroundQuery(query.pred, kb, cfg)
     expect(result.result).toBe('verified')

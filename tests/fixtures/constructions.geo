@@ -4,7 +4,7 @@
 # I.2 — from point a, draw a-l equal to b-c: the equilateral triangle d a b, the circle about b
 # through c meeting d-b beyond b at g, the circle about d through g meeting d-a beyond a at l.
 copy-segment a l b c:
-    eq-triangle d a b
+    equilateral d a b
     circle b c g
     between d b g
     circle d g l

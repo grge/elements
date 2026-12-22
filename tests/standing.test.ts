@@ -1,7 +1,8 @@
 /**
  * Standing (docs/map.md, *How they meet*): satisfaction, every axiom sampled in each plane, pinned here
  * so that a module that starts or stops holding somewhere fails the suite until someone looks at it;
- * and reach, the modules a ✓ rests on.
+ * the modules a ✓ rests on; each plane's theory; and the discovery record the page reads. Each book
+ * lemma's reach is held to library/reach.json by lemmas.test.ts, as it proves the lemma.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -12,14 +13,14 @@ import { proofModules } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, parseRules } from '../src/language/parser'
 import { lemmasOf } from '../src/language/library'
-import { DISCOVERY, lemmaKey, lemmasIn, namedTheories, planeTheory, REACH } from '../src/standing/theory'
+import { DISCOVERY, lemmaKey, lemmasIn, namedTheories, planeTheory } from '../src/standing/theory'
 import { discover } from '../src/standing/discovery'
 import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
 import { allRules, library, libraryRules } from './library'
 
-// Every module, as satisfaction samples them; the Euclidean plane's theory, as Euclid's lemmas are proved in.
+// Every module, as satisfaction samples them; Euclid's book, as its lemmas are proved in.
 const kb = new KnowledgeBase(allRules)
 const euclid = new KnowledgeBase(libraryRules)
 const neutral = namedTheories(kb).neutral
@@ -32,27 +33,42 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
     expect(axioms.length).toBeGreaterThan(200)
   })
 
-  it('has every module holding but the hyperbolic plane\'s', () => {
-    expect(Object.fromEntries(modules)).toEqual({
-      'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      hyperbolic: 'fails', parallels: 'holds', turns: 'holds', area: 'holds', shear: 'holds', quadrance: 'holds', cyclic: 'holds', ratio: 'holds',
+  it('has every module holding but the other planes\', and those whose words it cannot draw yet', () => {
+    // unread: no figure of an axiom's body (the sphere's and the disk's words; the inversive and
+    // projective words, which the planes read but the planner does not place); mixed: some fail.
+    expect(Object.fromEntries([...modules].filter(([, v]) => v !== 'holds'))).toEqual({
+      'curved-planes': 'fails',
+      'poles': 'unread',
+      'limiting-parallels': 'unread',
+      'triangles-on-a-sphere': 'unread',
+      'lines-of-three-points': 'fails',
+      'diagonals-that-never-meet': 'fails',
+      'lines-of-two-points': 'mixed',
+      'nine-points': 'fails',
+      'circles-at-right-angles': 'unread',
+      'harmonic-points': 'unread',
+      'diagonal-line': 'fails',
+      'separation': 'unread',
     })
   })
 
-  it('has every axiom holding but the hyperbolic plane\'s two, and one it cannot sample: Pythagoras by turns, whose quarter turn no figure draws', () => {
-    // roadmap.md, *Later*: a quarter turn as a locus.
-    const other = axioms.filter(a => a.verdict.kind !== 'holds').map(a => `${a.verdict.kind} ${showRule(a.rule)}`)
-    expect(other).toEqual([
-      'fails false: right d a b, right a b c, right b c d, right c d a, other-side a c b d, other-side b d a c',
-      'fails eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f',
-      'unread sum-of-squares b a b c a c: eq-turn b a b c b c b a, triangle a b c',
+  it('fails the other planes\' axioms alone: the curved planes\' and the finite planes\'', () => {
+    expect(axioms.filter(a => a.verdict.kind === 'fails').map(a => `${a.module}: ${showRule(a.rule)}`)).toEqual([
+      'curved-planes: eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c',
+      'curved-planes: false: triangle a b c, between d a e, eq-angle d a b a b c, eq-angle e a c a c b, other-side d c a b, other-side e b a c, distinct a d, distinct a e',
+      'curved-planes: false: right d a b, right a b c, right b c d, right c d a',
+      'lines-of-three-points: eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e',
+      'diagonals-that-never-meet: parallel a c b d: parallelogram a b c d',
+      'lines-of-two-points: parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d',
+      'nine-points: parallel a d b e: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e',
+      'nine-points: parallel d e a b: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e',
+      'diagonal-line: collinear p q r: quadrangle a b c d p q r',
     ])
   })
 
   it('reads equality\'s laws as logic, and a rule that two points are one as saying its body cannot be drawn', () => {
     const verdict = (text: string) => axioms.find(a => showRule(a.rule) === text)!.verdict
     expect(verdict('eq-point b a: eq-point a b')).toMatchObject({ kind: 'holds', logic: true })
-    expect(verdict('eq-point a b: between a b a')).toMatchObject({ kind: 'holds', samples: 0 })
     expect(verdict('false: triangle a b c, collinear a b c')).toMatchObject({ kind: 'holds', samples: 0 })
   })
 })
@@ -85,50 +101,32 @@ describe('reach: the modules a ✓ rests on', () => {
     expect([...modules].every(m => neutral.includes(m)), [...modules].join(', ')).toBe(true)
   })
 
-  it('takes I.34 beyond it: its proof uses the parallel postulate\'s module', () => {
-    expect(reach('eq-length a b c d: parallelogram a b c d').has('parallels')).toBe(true)
+  it('takes I.34 beyond it: its proof uses the parallel postulate, as alternate angles (I.29)', () => {
+    const modules = reach('eq-length a b d c: parallelogram a b c d')
+    expect(modules.has('parallels-and-angles')).toBe(true)
+    expect(neutral.includes('parallels-and-angles')).toBe(false)
   })
 })
 
-describe('reach.json: every library lemma\'s reach, as the page reads it', () => {
-  it('is the library\'s (regenerate with scripts/standing.ts --write-reach)', () => {
-    // As the script finds them: in the Euclidean plane's theory, else in the disk's.
-    const a = modulesOf(kb)
-    const disk = new KnowledgeBase(allRules.filter(r => !r.module || planeTheory(PLANES.hyperbolic, kb)!.has(r.module)))
-    const check = (l: ReturnType<typeof lemmasOf>[number], k: KnowledgeBase) => {
-      const plain = { ...l, steps: undefined }
-      const r = checkLemma(plain, k, undefined, { explain: true })
-      return r.result === 'verified' ? r : checkLemma(plain, k, undefined, { explain: true, distinctNames: true })
-    }
-    const found: Record<string, string[]> = {}
-    for (const l of lemmasOf(library)) {
-      let r = check(l, euclid)
-      if (r.result !== 'verified' || !r.proof) r = check(l, disk)
-      if (r.result !== 'verified' || !r.proof) continue
-      found[lemmaKey(l)] ??= [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
-    }
-    expect(REACH).toEqual(found)
-  }, 120_000)
-})
-
 describe('a plane\'s theory, for now', () => {
-  it('is every module but the hyperbolic plane\'s in the Euclidean plane, and the neutral ones, its own and those of definitions only in the disk', () => {
+  it('is the modules that hold in it and whose needs do: in the disk, the neutral ones and its own', () => {
     const euclidean = planeTheory(PLANES.euclidean, kb)!
-    expect(euclidean.has('hyperbolic')).toBe(false)
-    expect(euclidean.has('parallels')).toBe(true)
+    expect(euclidean.has('one-parallel')).toBe(true)
+    expect(euclidean.has('limiting-parallels')).toBe(false)
+    expect(euclidean.size).toBe(46)
     const disk = planeTheory(PLANES.hyperbolic, kb)!
+    expect([...disk].filter(m => !neutral.includes(m))).toEqual(['limiting-parallels'])
     for (const m of neutral) expect(disk.has(m)).toBe(true)
-    expect(disk.has('parallelograms')).toBe(true)
-    expect(disk.has('parallels')).toBe(false)
+    expect(disk.has('one-parallel')).toBe(false)
+    expect(disk.has('parallelograms')).toBe(false)
     expect(disk.has('turns')).toBe(false)
-    expect(disk.has('hyperbolic')).toBe(true)
   })
 
   it('keeps the lemmas whose proofs rest within it: I.5 marks a figure in the disk, I.34 does not', () => {
     const disk = planeTheory(PLANES.hyperbolic, kb)
     const kept = lemmasIn(lemmasOf(library), disk).map(lemmaKey)
-    expect(kept).toContain('eq-length a c b c: eq-triangle a b c')
-    expect(kept).not.toContain('eq-length a b c d: parallelogram a b c d')
+    expect(kept).toContain('eq-length a c b c: equilateral a b c')
+    expect(kept).not.toContain('eq-length a b d c: parallelogram a b c d')
     expect(lemmasIn(lemmasOf(library), null)).toHaveLength(lemmasOf(library).length)
   })
 
@@ -145,10 +143,30 @@ describe('a plane\'s theory, for now', () => {
 describe('satisfaction in the disk (pinned)', () => {
   const { axioms, modules } = satisfaction(kb, PLANES.hyperbolic)
 
-  it('has the neutral modules and its own holding, the parallel postulate and the shear failing, and turns unread', () => {
-    expect(Object.fromEntries(modules)).toEqual({
-      'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      hyperbolic: 'holds', parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'holds', ratio: 'mixed',
+  it('has the neutral modules and its own holding, the parallel postulate and what rests on it failing, and turns unread', () => {
+    expect(Object.fromEntries([...modules].filter(([, v]) => v !== 'holds'))).toEqual({
+      'one-parallel': 'fails',
+      'parallels-and-angles': 'fails',
+      'turns': 'unread',
+      'similar-triangles': 'mixed',
+      'parallels-and-proportion': 'mixed',
+      'triangles-between-parallels': 'mixed',
+      'poles': 'unread',
+      'triangles-on-a-sphere': 'unread',
+      'right-angles-as-turns': 'unread',
+      'angles-in-a-circle': 'fails',
+      'sums-of-squares': 'mixed',
+      'lines-of-three-points': 'fails',
+      'diagonals-that-never-meet': 'fails',
+      'lines-of-two-points': 'mixed',
+      'nine-points': 'fails',
+      'circles-at-right-angles': 'unread',
+      'inversion': 'unread',
+      'harmonic-points': 'unread',
+      'desargues-among-parallels': 'fails',
+      'diagonal-line': 'fails',
+      'pappus-among-parallels': 'fails',
+      'separation': 'unread',
     })
   })
 
@@ -156,11 +174,6 @@ describe('satisfaction in the disk (pinned)', () => {
     const playfair = axioms.find(a => showRule(a.rule) === 'parallel a b e f: parallel a b c d, parallel c d e f')!
     expect(playfair.verdict.kind).toBe('fails')
     if (playfair.verdict.kind === 'fails') for (const p of playfair.verdict.coords.values()) expect(Math.hypot(...p)).toBeLessThan(1)
-  })
-
-  it('splits where the planes disagree: Pythagoras and the intercept theorem fail, the rest of quadrance and ratio unread or holding', () => {
-    const failing = axioms.filter(a => a.verdict.kind === 'fails').map(a => a.module)
-    expect([...new Set(failing)].sort()).toEqual(['parallels', 'quadrance', 'ratio', 'shear'])
   })
 })
 
@@ -174,23 +187,19 @@ describe('discovery: each module\'s verdict in each plane', () => {
 
   it('makes a module that uses a word the plane cannot read meaningless there, not failing: turns, in the disk', () => {
     expect(found.hyperbolic.turns).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
-    // Its axioms in points on a circle hold on cycles; those in turns cannot be read.
-    expect(found.hyperbolic.cyclic.unread).toEqual(['eq-turn'])
+    expect(found.hyperbolic['angles-in-a-circle']).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
   })
 
   it('names the axioms that fail', () => {
-    expect(found.hyperbolic.parallels.failing).toContain('parallel a b e f: parallel a b c d, parallel c d e f')
+    expect(found.hyperbolic['one-parallel'].failing).toEqual(['parallel a b e f: parallel a b c d, parallel c d e f'])
   })
 
-  it('flags a module some of whose statements have no figure: Pythagoras by turns, whose quarter turn no figure draws', () => {
-    expect(found.euclidean.quadrance).toEqual({ verdict: 'holds', known: 'sampled', figures: '9/10' })
+  it('flags a module some of whose statements have no figure: right angles, which the planner draws again in step 4', () => {
+    expect(found.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled', figures: '10/16' })
   })
 
-  it('finds a module empty when none of its statements has a figure: rectangles, in the disk', () => {
-    const rectangles = parseRules('eq-length a b c d: right a b c, right b c d, right c d a, right d a b, triangle a b c')
-    const kb2 = new KnowledgeBase([...allRules, ...rectangles.map(r => ({ ...r, module: 'rectangles' }))])
-    const d = discover(kb2, PLANES.hyperbolic, [{ id: 'rectangles', lemmas: [] }])
-    expect(d.rectangles).toEqual({ verdict: 'empty', known: 'no figure' })
-    expect(discover(kb2, PLANES.euclidean, [{ id: 'rectangles', lemmas: [] }]).rectangles.verdict).toBe('holds')
+  it('finds a module empty when none of its statements has a figure: rectangles and squares, until step 4', () => {
+    expect(found.euclidean['rectangles-and-squares']).toEqual({ verdict: 'empty', known: 'no figure' })
+    expect(found.hyperbolic['rectangles-and-squares']).toEqual({ verdict: 'empty', known: 'no figure' })
   })
 })

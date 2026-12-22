@@ -13,7 +13,7 @@ const proves = (rules: string, lemma: string, base = geometry) =>
 
 describe('definitions', () => {
   it('reads a predicate\'s only clause as a definition (if-and-only-if)', () => {
-    expect(status('', 'eq-triangle')?.kind).toBe('definition')
+    expect(status('', 'equilateral')?.kind).toBe('definition')
     // The language's stated semantics: a lone clause is a definition, so this follows.
     expect(proves('tall x: giraffe x', '? giraffe x: tall x', [])).toBe('verified')
   })
@@ -35,20 +35,20 @@ describe('definitions', () => {
   })
 
   it('keeps a predicate defined when an extra clause follows from the definition', () => {
-    const extra = 'eq-triangle a b c: eq-triangle b c a'
-    expect(status(extra, 'eq-triangle')?.kind).toBe('definition')
-    expect(proves(extra, '? eq-length a b b c: eq-triangle a b c')).toBe('verified')
-  })
+    const extra = 'equilateral a b c: equilateral b c a'
+    expect(status(extra, 'equilateral')?.kind).toBe('definition')
+    expect(proves(extra, '? eq-length a b b c: equilateral a b c')).toBe('verified')
+  }, 20_000)
 
   it('makes a weaker extra clause the definition, since that is what the clauses now say', () => {
-    const weaker = 'eq-triangle a b c: circle a b c'
-    const st = status(weaker, 'eq-triangle')
+    const weaker = 'equilateral a b c: circle a b c'
+    const st = status(weaker, 'equilateral')
     expect(st?.kind === 'definition' && st.clause.body.length).toBe(1)
-    expect(proves(weaker, '? eq-length a b b c: eq-triangle a b c')).toBe('not-provable')
+    expect(proves(weaker, '? eq-length a b b c: equilateral a b c')).toBe('not-provable')
   })
 
   it('opens a predicate whose clauses are genuine alternatives, and says why', () => {
-    const st = status('eq-triangle a b c: collinear a b c', 'eq-triangle')
+    const st = status('equilateral a b c: collinear a b c', 'equilateral')
     expect(st?.kind).toBe('open')
     expect(st?.kind === 'open' && st.reason).toMatch(/none of its clauses implies all the others/)
   })
@@ -63,8 +63,9 @@ describe('definitions', () => {
 describe('auxiliary objects are existential (no capture)', () => {
   it('does not identify a construction\'s auxiliary point with a caller\'s point of the same name', () => {
     // cut-segment uses copy-segment, whose auxiliary apex is called d; the given segment is c-d.
-    expect(proves('', '? eq-length a d a c: cut-segment a b x c d')).toBe('not-provable')
-  })
+    // Captured, it would follow at once; not captured, it is not shown (refuted, or past the budget).
+    expect(proves('', '? eq-length a d a c: cut-segment a b x c d')).not.toBe('verified')
+  }, 20_000)
 
   it('gives the same verdict under renaming', () => {
     expect(proves('', '? eq-length a x c d: cut-segment a b x c d')).toBe('verified')

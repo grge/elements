@@ -52,6 +52,8 @@ export interface ExplainStore {
   sumCause(f: GroundPredicate): SolverCause | null
   /** The record of a stored fact (under its canonical reading), if any. */
   reasonOf(f: GroundPredicate): Recorded | undefined
+  /** Is the equivalence on a domain (structure.ts): a block is equal to itself only once it is in it? */
+  partial(q: string): boolean
   /** The rule as written, for a prepared rule whose body had a definition unfolded. */
   original(rule: Rule): Rule
 }
@@ -109,7 +111,15 @@ function explainFact(store: ExplainStore, f: GroundPredicate, T: number, depth: 
   if (eq) {
     const { q, k, flip } = eq
     const k1 = store.blockKey(q, f.args.slice(0, k)), k2 = store.blockKey(q, f.args.slice(k))
-    if (k1 === k2 && !flip) return true
+    if (k1 === k2 && !flip) {
+      // One block only through points found equal since: the fact as recorded, if it was.
+      const [x, y] = [f.args.slice(0, k).join(SEP), f.args.slice(k).join(SEP)]
+      if (x !== y) {
+        const literal = store.unions(q).find(u => u.t < T && [key(f), key({ name: f.name, args: [...f.args.slice(k), ...f.args.slice(0, k)] })].includes(key(u.atom)))
+        if (literal) return causeStep(store, literal.atom, literal.cause, literal.t, next, show, add)
+      }
+      return store.partial(q) ? inDomain(store, f, q, k, k1, T, next, show, add) : true
+    }
     const edges = store.unions(q).filter(u => u.t < T).map(u => ({
       r: u, a: store.blockKey(q, u.atom.args.slice(0, k)), b: store.blockKey(q, u.atom.args.slice(k)), sign: u.sign,
     }))
@@ -139,8 +149,30 @@ function causeStep(store: ExplainStore, fact: GroundPredicate, cause: Cause, t: 
     return solved ? solverStep(p, solved, t, depth, show, add) : show(p, t, depth)
   })
   if (!ok) return false
-  add(fact, { kind: 'rule', rule: store.original(cause.rule) }, premises)
+  // A rule whose body had a definition unfolded is cited as written: its premises are the written
+  // body's instances, each defined one shown from its definition (a step of its own).
+  const written = store.original(cause.rule)
+  const folded = written === cause.rule ? premises : refold(cause.rule, written, premises)
+  if (!folded || !folded.every(p => show(p, t, depth))) return false
+  add(fact, { kind: 'rule', rule: written }, folded)
   return true
+}
+
+/**
+ * The written rule's body, instantiated as the prepared rule's body was by `premises`: the prepared body
+ * is the written one with its defined atoms unfolded, so every written variable is bound by it (or by
+ * nothing, and then null).
+ */
+function refold(prepared: Rule, written: Rule, premises: readonly GroundPredicate[]): GroundPredicate[] | null {
+  const sigma = new Map<string, string>()
+  prepared.body.forEach((b, i) => b.args.forEach((v, j) => sigma.set(v, premises[i].args[j])))
+  const out: GroundPredicate[] = []
+  for (const b of written.body) {
+    const args = b.args.map(v => sigma.get(v))
+    if (args.some(x => x === undefined)) return null
+    out.push({ name: b.name, args: args as string[] })
+  }
+  return out
 }
 
 function solverStep(fact: GroundPredicate, cause: SolverCause, T: number, depth: number, show: Show, add: Add): boolean {
@@ -172,6 +204,17 @@ function chainStep(store: ExplainStore, fact: GroundPredicate, path: Recorded[],
   // One link is the fact itself, perhaps read another way: structure gives it, no step.
   if (path.length === 1) return true
   add(fact, { kind: 'chain' }, path.map(r => r.atom))
+  return true
+}
+
+/**
+ * A block equal to itself, of an equivalence on a domain: the recorded fact that brought it in (the
+ * earliest), and the fact itself from that one.
+ */
+function inDomain(store: ExplainStore, f: GroundPredicate, q: string, k: number, block: string, T: number, depth: number, show: Show, add: Add): boolean {
+  const u = store.unions(q).find(u => u.t < T && (store.blockKey(q, u.atom.args.slice(0, k)) === block || store.blockKey(q, u.atom.args.slice(k)) === block))
+  if (!u || !causeStep(store, u.atom, u.cause, u.t, depth, show, add)) return false
+  if (key(u.atom) !== key(f)) add(f, { kind: 'chain' }, [u.atom])
   return true
 }
 

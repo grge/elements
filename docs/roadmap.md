@@ -31,7 +31,7 @@ the test of each step.
      `verdict.ts` and `pageCheck.ts` are in `standing/`. `evidence.ts` followed in step 5, since the
      planner used its margin.
    - `library/contents.json` lists the modules in order, and names the neutral theory until phase 2
-     works it out.
+     works it out. (Gone with the new library: the order is worked out from the modules' needs.)
    - `language/library.ts` is the one loader: the app, the worker, the tests, the bench and the
      scripts all go through it, `extra/` included.
    - There is no book type. `scripts/books.ts` became `scripts/theories.ts` (and in step 5
@@ -238,6 +238,12 @@ order, if wanted then.
 
 ### 4. The reorganisation
 
+Under way (December 2026). The decision register settled it, and its order of work is followed:
+the engine changes, then `needs`, chapters, plane files and discovery (both on main), then the new
+library (branch `new-library`): about sixty modules with their needs, ten chapters, each lemma proved
+from its module's scope. What the planner cannot draw yet is listed (`library/drawability.json`),
+right angles first; drawing them is the next step.
+
 The ledger ([consolidation.md](consolidation.md)) is worked through with the matrix and every
 lemma's standing in hand:
 - modules split where planes disagree, until no cell of the matrix is half true;
@@ -253,7 +259,7 @@ lemma's standing in hand:
 - what a reader sees of a proof.
 
 Two things make it safe:
-- The tests: every lemma must stay ✓, and *Beyond the book* is a regression set.
+- The tests: every lemma must stay ✓ (the stress test, *Beyond the book*, left with the earlier book's words).
 - The index and graph views, which show the vocabulary and what rests on what.
 
 ### 5. The interface redesign

@@ -1261,6 +1261,7 @@ export class Core {
         const e = st.equivalences.get(q)
         return e ? this.rel(q, 2 * e.k).unions : []
       },
+      partial: q => !!st.equivalences.get(q)?.partial,
       differenceCause: f => {
         const r = this.rel(f.name, f.args.length)
         if (r.kind !== 'equiv' || !r.difference) return null
