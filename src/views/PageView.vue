@@ -61,7 +61,7 @@
       <div class="figures" :class="`of-${readings.length}`">
         <PlaneFigure
           v-for="(p, i) in ws.planes.value" :key="i === 0 ? 'first' : p.id" :ws="ws" :plane="p" :hovers="hovers" :pane="several"
-          :tether="i === 0 ? tether : undefined" :mark="chosenMarks[p.id]" :veil="several ? 0 : veil" @lit="at => (lit = at)"
+          :tether="i === 0 ? tether : undefined" :mark="chosenMarks[p.id]" :veil="several ? 0 : veil" @lit="at => (lit = at)" @lacking="ts => (lackingIn = { ...lackingIn, [p.id]: ts })"
         />
       </div>
 
@@ -107,7 +107,12 @@
       </section>
     </main>
 
-    <PlaneBar :open="barOpen" @toggle="barPinned = !barOpen" />
+    <PlaneBar :open="barOpen" @toggle="barPinned = !barOpen">
+      <template v-if="ws.mode.value === 'scratchpad'" #default>
+        <ToolRow :planes="ws.planes.value" :lacking="lacking" />
+        <ModuleRow :needs="ws.needs.value" :scope="ws.scope.value" :contents="ws.contents.value" @update:needs="ws.setNeeds" />
+      </template>
+    </PlaneBar>
   </div>
 </template>
 
@@ -130,6 +135,9 @@ import { statementKey, type Statement } from '../standing/standing'
 import { theoryKb } from '../standing/theory'
 import { vocabulary } from '../figure/vocabulary'
 import PlaneBar from '../components/PlaneBar.vue'
+import ToolRow from '../components/ToolRow.vue'
+import ModuleRow from '../components/ModuleRow.vue'
+import type { ToolId } from '../figure/tools'
 import PlaneFigure from '../components/PlaneFigure.vue'
 import PointKey from '../components/PointKey.vue'
 import CodeEditor, { type EditorHover, type LineMark, type LineNote, type MarkColumn } from '../components/CodeEditor.vue'
@@ -263,6 +271,8 @@ const columns = computed<MarkColumn[]>(() => bands.value.map(b => ({
 const notes = computed<LineNote[]>(() => {
   const seen = new Map<number, string>()
   for (const v of Object.values(verdicts.value).flat()) if (v.wrong && ownText.value !== null) seen.set(v.line, v.message)
+  const unknown = ws.needs.value.filter(m => !order.includes(m))
+  if (unknown.length) seen.set(ws.text.value.split('\n').findIndex(l => l.startsWith('needs')), say('syntax.needs-unknown', { word: unknown.join(', ') }))
   return [...seen].map(([line, message]) => ({ line, message }))
 })
 // A line that checks, in a plane, lends its marks to the figure there.
@@ -360,6 +370,9 @@ const hovers: Hovers = { source: ref<EditorHover>(null), step: ref(null), fact: 
 const tether = useTether(ws, ws.primary, hovers)
 /** What the pointer is over in a figure, as the text has it. */
 const lit = shallowRef<{ names: string[]; lines: number[] }>({ names: [], lines: [] })
+/** The tools put away that each plane's figure lacks. */
+const lackingIn = shallowRef<Readonly<Record<string, ReadonlySet<ToolId>>>>({})
+const lacking = computed(() => new Set(ws.planes.value.flatMap(p => [...lackingIn.value[p.id] ?? []])))
 const sourceLines = computed(() => {
   if (hovers.fact.value !== null) {
     const line = tether.unconstructedFacts.value[hovers.fact.value]?.line

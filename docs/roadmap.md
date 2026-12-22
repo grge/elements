@@ -29,7 +29,7 @@ How these concepts sit together on the screen is decided here (map.md, *What the
 offer*). Its steps, begun on 22 December 2026 on the `interface` branch:
 1. **The interface's text in one file,** `src/text.md`. Done.
 2. **The contents by chapter,** then module, then word, read in the Euclidean plane. Done.
-3. **The bar at the foot,** folded away at first: planes, tools, modules. The planes are done.
+3. **The bar at the foot,** folded away at first: planes, and on the scratchpad tools and modules. Done.
 4. **Marks in each chosen plane,** beside every statement, with the figure where one fails. A word's
    page lists its rules in groups. Done.
 

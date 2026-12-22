@@ -62,12 +62,13 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
 | `src/standing/discovery.ts`, `src/library/discovery.json` | Discovery: each module's verdict in each plane, from its axioms and lemmas on figures there |
 | `src/standing/drawability.ts`, `checklist.ts` | What the planner cannot draw yet: each lemma in its module's first plane; each word in each plane, and the modules it leaves not wholly drawn |
+| `src/figure/tools.ts` | The tools a reader picks up or puts away: the loci each gives, a plane without some of them, and those a construction uses |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker on what the reader writes, and by the tests on the library |
 | `src/text.md`, `src/text.ts` | The interface's own text, every entry named, with where it goes; the code shows one by its name (`say`), and a test holds the file to the code (`tests/text.test.ts`) |
-| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `clauseFigure` (what a clause draws read on its own), `usePlaneFigure` (a page's figure in one plane, from facts to drawing), `useTether` (what the text and a figure light up in each other), `useStandings` (the library's marks), `useVerification` (the marks of the reader's own lines), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
-| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `CodeEditor` (CodeMirror, with a column of marks per plane), `StatementList` (a word's page), `PlaneFigure` (a page's figure in one plane), `GeometryDiagram` (the drawing itself), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
+| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `useTools` (the tools put away, and how each looks), `clauseFigure` (what a clause draws read on its own), `usePlaneFigure` (a page's figure in one plane, from facts to drawing), `useTether` (what the text and a figure light up in each other), `useStandings` (the library's marks), `useVerification` (the marks of the reader's own lines), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
+| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `ToolRow` and `ModuleRow` (beside them on the scratchpad), `CodeEditor` (CodeMirror, with a column of marks per plane), `StatementList` (a word's page), `PlaneFigure` (a page's figure in one plane), `GeometryDiagram` (the drawing itself), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
 | `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's text and a figure per plane |
 | `src/workers/` | Off the main thread: `lemmaCheckWorker` checks the reader's `?` lines, `standingWorker` tries a library statement on figures, `closureWorker` works out closures |
 | `src/workers/closureWorker.ts` | Saturates a figure's facts off the main thread, for merging its marks |
@@ -617,6 +618,13 @@ as a tab in the corner and opens for another plane or the scratchpad: one plane,
 side. One plane decides the contents (its theory, in its order), the figures and miniatures, and the
 page's colours (`usePlanes.ts`). With several, the contents are what any of them holds, a page has a
 band of marks and a figure for each, in its colours, and the page itself is neutral.
+
+**On the scratchpad the bar also has tools and modules.** The figure is planned with the plane less the
+tools put away (`without`, `figure/tools.ts`); what the rest do not construct goes to the solver, and the
+tools it would have taken are marked. The modules are the page's `needs` line and nothing else
+(`needsIn`, `withNeeds`, `language/needs.ts`): choosing one writes the line, typing the line changes the
+choice. They and what they need are what the page's questions are proved from and what its figure's marks
+rest on. Without the line, that is the whole book.
 
 **A statement can be chosen,** by its mark or its line. Each plane's figure then draws it alone (its
 conditions, or a definition's word) with its mark spelled out, and where it fails the figure is the one

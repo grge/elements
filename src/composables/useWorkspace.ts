@@ -10,6 +10,10 @@ import { useKB, modulePage, wordStatements, type Namespace, type WordStatements 
 import { usePlaneFigure, type FigurePage } from './usePlaneFigure'
 import { axiomClaim, chosenFacts, clauseFacts } from './clauseFigure'
 import { book } from '../language/book'
+import { scopeOf } from '../language/library'
+import { needsIn, withNeeds } from '../language/needs'
+import { putAway } from './useTools'
+import type { ToolId } from '../figure/tools'
 import { bookOrder } from '../language/chapters'
 import { planeTheory, theoryKb } from '../standing/theory'
 import { statementKey, type Statement } from '../standing/standing'
@@ -254,6 +258,16 @@ export function useWorkspace() {
   /** The facts the page states, for a question about its own figure. */
   const stated = (): Predicate[] => items.value.flatMap(i => i.kind === 'goal' ? [{ name: i.pred.name, args: [...i.pred.args] }] : [])
 
+  // ── what the scratchpad is proved from, and drawn with: chosen in the bar ──
+
+  /** The modules its `needs` line names (none: the whole book). */
+  const needs = computed(() => mode.value === 'scratchpad' ? needsIn(scratch.value) ?? [] : [])
+  function setNeeds(modules: readonly string[]) { scratch.value = withNeeds(scratch.value, modules) }
+  /** Those, and what they need in turn; null for the whole book. */
+  const scope = computed<ReadonlySet<string> | null>(() => needs.value.length ? scopeOf(needs.value, book.modules)! : null)
+  /** The tools put away; the book's own figures are drawn with all of them. */
+  const away = computed<ReadonlySet<ToolId>>(() => mode.value === 'scratchpad' ? putAway.value : new Set())
+
   // ── what is drawn, whatever the plane (usePlaneFigure.ts) ──
 
   /** The page's own `?` lines, checked or not: what it says, so which relations are in play. */
@@ -269,7 +283,7 @@ export function useWorkspace() {
     const lemma = item && module ? axiomClaim(item, kb.value) : null
     return lemma ? { lemma, module: module! } : null
   })
-  const page: FigurePage = { kb, runtime, key: () => pageKey(), statement, claim, shown: counterexamples, written: computed(() => readOnly.value) }
+  const page: FigurePage = { kb, runtime, key: () => pageKey(), statement, claim, shown: counterexamples, written: computed(() => readOnly.value), scope, away }
 
   /** Lines (0-based) of the page's `?` lines that check (✓) in each plane, set by the page as verdicts arrive. */
   const verifiedLines = shallowRef<Readonly<Record<string, ReadonlySet<number>>>>({})
@@ -294,6 +308,7 @@ export function useWorkspace() {
     mode, selectedPred, selectedNamespace, pageModules, readOnly, text, signature,
     parseError, items, runtime, plane, planes, theory, theories, checkingKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openContents, openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
+    needs, setNeeds, scope,
     readingLine, setReadingLine, drawnClause, stated, asked, ask, setCounterexamples, wordPage, primary, figureIn,
   }
 }

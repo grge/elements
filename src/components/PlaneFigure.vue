@@ -43,6 +43,7 @@ import { lookOf, PLANE_COLOURS } from '../composables/usePlanes'
 import { settings } from '../composables/useSettings'
 import { useTether, type Hovers, type Tether } from '../composables/useTether'
 import type { useWorkspace } from '../composables/useWorkspace'
+import type { ToolId } from '../figure/tools'
 import type { Plane } from '../planes/plane'
 import type { Mark } from '../standing/marks'
 import { say } from '../text'
@@ -63,6 +64,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** What the pointer is over in the figure, in the text: names, and lines (0-based). */
   lit: [at: { names: string[]; lines: number[] }]
+  /** The tools put away that the figure would be constructed with. */
+  lacking: [tools: ReadonlySet<ToolId>]
 }>()
 
 const t = props.tether ?? useTether(props.ws, props.ws.figureIn(computed(() => props.plane)), props.hovers)
@@ -70,6 +73,7 @@ const t = props.tether ?? useTether(props.ws, props.ws.figureIn(computed(() => p
 const elementText = computed(() => t.elementInfo.value?.text)
 const status = computed(() => elementText.value ?? t.unreadNote.value)
 const notice = computed(() => t.notice.value)
+watch(t.state.lacking, tools => emit('lacking', tools), { immediate: true })
 watch([t.litNames, t.elementInfo], ([names, info]) => emit('lit', { names, lines: info?.lines ?? [] }))
 
 // What is said at the figure's foot: the figure keeps its points above it.

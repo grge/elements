@@ -3,7 +3,8 @@
   <button v-if="!open" class="tab" :title="say('bar.open')" :aria-label="say('bar.open')" aria-expanded="false" @click="emit('toggle')">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15L12 8L19 15" /></svg>
   </button>
-  <footer v-else class="bar">
+  <footer v-else class="bar" :class="{ tall: $slots.default }">
+    <div class="plane-row">
     <h2>{{ say('bar.plane') }}</h2>
     <!-- One plane, or, with the columns pressed, any number of them side by side. -->
     <div class="planes" :role="several ? 'group' : 'radiogroup'" :aria-label="say('bar.plane')" @keydown="onKey">
@@ -29,6 +30,9 @@
         :title="m.label" :aria-label="m.label" :aria-checked="settings.model === m.id" @click="settings.model = m.id"
       ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="MODEL_ICONS[m.id]" /></svg></button>
     </div>
+    </div>
+    <!-- On the scratchpad, what the page is drawn with and proved from. -->
+    <div v-if="$slots.default" class="rows"><slot /></div>
     <button class="close" :title="say('bar.close')" :aria-label="say('bar.close')" aria-expanded="true" @click="emit('toggle')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9L12 16L19 9" /></svg>
     </button>
@@ -91,9 +95,14 @@ path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
 .tab:hover { color: var(--accent); }
 
 .bar {
-  flex: none; display: flex; align-items: center; gap: 1.2rem; height: 84px; box-sizing: border-box; padding: 0 1.2rem 0 2.5rem;
+  position: relative; flex: none; display: flex; align-items: center; gap: 1.2rem; height: 84px; box-sizing: border-box; padding: 0 1.2rem 0 2.5rem;
   border-top: 8px solid var(--ink); background: var(--paper); color: var(--ink);
 }
+/* With rows of its own beside the planes, or, where there is no room, under them. */
+.bar.tall { height: auto; min-height: 84px; flex-wrap: wrap; row-gap: 0; padding-block: 0.3rem; }
+.plane-row { flex: none; display: flex; align-items: center; gap: 1.2rem; }
+.rows { flex: 1 1 44rem; min-width: 0; padding-right: 3.2rem; }
+.tall .close { position: absolute; right: 1.2rem; top: 0.3rem; }
 h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; }
 .planes { display: flex; gap: 2px; }
 .plane { position: relative; width: 46px; height: 52px; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
@@ -121,6 +130,10 @@ h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; l
 @media (max-width: 720px) {
   .bar { gap: 0.7rem; padding: 0 0.4rem 0 1rem; height: 72px; }
   h2 { display: none; }
+  .bar.tall { padding-block: 0.2rem; min-height: 72px; }
+  .plane-row { gap: 0.7rem; min-height: 56px; }
+  .rows { flex-basis: 100%; padding-right: 0.4rem; }
+  .tall .close { right: 0.4rem; }
   .plane { width: 42px; height: 46px; }
   .name { font-size: 0.8rem; }
   .models { gap: 0; }

@@ -51,7 +51,17 @@ missing here, and on an entry nothing uses.
 - `bar.several`: Several
   Turns the picker to several planes at once, side by side.
 - `bar.all`: all
-  Chooses every plane.
+  Chooses every plane; or picks every tool up; or, for the modules, says none has been singled out.
+- `bar.tools`: Tools
+  The heading of the tools, on the scratchpad.
+- `bar.euclid`: Euclid's tools
+  Puts away all but the straightedge and the compass.
+- `bar.modules`: Modules
+  The heading of the modules the scratchpad is proved from.
+- `bar.choose`: Choose
+  Opens the list of modules.
+- `bar.remove`: Remove
+  Over a chosen module: takes it away.
 - `bar.model`: Model
   Names the hyperbolic plane's two pictures, for a screen reader.
 - `bar.disk`: Disk
@@ -161,6 +171,43 @@ missing here, and on an entry nothing uses.
   The lane of words nothing uses.
 - `graph.no-clauses`: No clauses
   The lane of words the book says nothing about.
+
+## Tools
+
+- `tool.straightedge`: straightedge
+  The line through two points.
+- `tool.compass`: compass
+  The circle about a point with a length for its radius.
+- `tool.bisector`: bisector
+  The perpendicular bisector of two points.
+- `tool.midpoint`: midpoint
+  Halfway between two points (the affine plane).
+- `tool.perpendicular`: perpendicular
+  At a point of a line, or dropped to it.
+- `tool.angle`: equal angle
+  An angle copied onto a line.
+- `tool.angle-bisector`: angle bisector
+  The line halving an angle.
+- `tool.parallel`: parallel
+  The parallel through a point.
+- `tool.slide`: slide
+  A segment moved without turning (the affine plane).
+- `tool.thales`: Thales circle
+  The circle on a diameter.
+- `tool.circumcircle`: circumcircle
+  The circle through three points.
+- `tool.area`: equal area
+  The parallel at the height that gives an area.
+- `tool.proportional`: scaled circle
+  The circle whose radius is a fourth proportional.
+- `tool.apollonius`: Apollonius circle
+  The points at distances in a ratio.
+- `tool.quadrance`: square sum
+  The points whose squares add up.
+- `tool.turn`: directed angle
+  A turn copied onto a line.
+- `tool.inscribed`: inscribed angle
+  The circle on which a segment is seen at an angle.
 
 ## A word's page
 
@@ -475,6 +522,8 @@ missing here, and on an entry nothing uses.
   Under the line that cannot be read.
 - `syntax.needs-names`: `needs` names the modules this one uses
   Under the line that cannot be read.
+- `syntax.needs-unknown`: no module {word}
+  Under the scratchpad's `needs` line.
 - `syntax.step-in-clause`: a ? line in a body belongs to a lemma's proof, not to a clause
   Under the line that cannot be read.
 - `syntax.step-per-line`: a proof has one step per line

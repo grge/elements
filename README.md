@@ -103,6 +103,9 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
   contents to what holds there, draws every figure in it, and gives the page its colour. Several can be
   chosen at once, each with its own figure and its own column of marks. The address says what is open
   and in which planes, so any page can be linked to.
+- **Tools and modules**: on the scratchpad the bar also has the tools its figure is drawn with, each to
+  pick up or put away (one that is missed is marked), and the modules its questions are proved from,
+  kept as the page's `needs` line. A module brings in what it needs.
 - **Marks**: every statement of the book is marked in each plane chosen. Click a mark, or its line, to
   draw that statement alone; a ✗ shows a figure where it fails.
 

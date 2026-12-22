@@ -14,6 +14,7 @@ import { extract, factKey, inPlane, type DrawableFact } from '../figure/extracti
 import { drawFigure, type Figure } from '../figure/figure'
 import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/planner'
 import { solve, type WitnessModel } from '../figure/solver'
+import { toolsOf, without, type ToolId } from '../figure/tools'
 import { meaningOf, wordOf } from '../figure/words'
 import type { Plane } from '../planes/plane'
 import { unreadIn } from '../standing/discovery'
@@ -68,6 +69,10 @@ export interface FigurePage {
   claim: Readonly<Ref<{ lemma: Lemma; module: string } | null>>
   /** The page is the book's: a plane that does not read all its words draws none of it, where a page being written draws what it can. */
   written: Readonly<Ref<boolean>>
+  /** The modules the page is proved from, when it names some: the figure's marks rest on no others. */
+  scope: Readonly<Ref<ReadonlySet<string> | null>>
+  /** The tools put away: the figure is planned with the plane's others. */
+  away: Readonly<Ref<ReadonlySet<ToolId>>>
   /** Figures to show as they are, by plane: where the statement being asked about fails. */
   shown: Readonly<Ref<Readonly<Record<string, Map<string, Point>>>>>
 }
@@ -78,8 +83,13 @@ const SAME = 1e-3
 /** `own`: the page's own lemmas that check in the plane. */
 export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, own: Readonly<Ref<readonly Lemma[]>>) {
   const { runtime } = page
-  /** The plane's theory: the modules that hold in it (null: every one), standing/theory.ts. */
-  const theory = computed(() => planeTheory(plane.value, page.kb.value))
+  /** The plane's theory: the modules that hold in it (null: every one), standing/theory.ts; of those, the ones the page is proved from. */
+  const theory = computed(() => {
+    const theory = planeTheory(plane.value, page.kb.value), scope = page.scope.value
+    return scope && theory ? new Set([...scope].filter(m => theory.has(m))) : scope ?? theory
+  })
+  /** The plane with the tools in hand: what the figure is planned with. */
+  const inHand = computed(() => without(plane.value, page.away.value))
   /**
    * The page's knowledge base as the plane has it: its own rules (the user's) and those of the modules
    * that hold there. The figure's marks are merged by it, so the disk never draws an equality only the
@@ -148,20 +158,23 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
   let coordsPage = '', coordsPlane = ''
   const construction = shallowRef<ConstructionState | null>(null)
   const shown = computed(() => page.shown.value[plane.value.id])
-  watch([facts, shown], ([fs, asked]) => {
+  watch([facts, shown, inHand], ([fs, asked]) => {
     // Points are kept only on the same page in the same plane: a Euclidean figure's points are no start for the disk's.
     if (page.key() !== coordsPage || plane.value.id !== coordsPlane) { lastCoords = undefined; coordsPage = page.key(); coordsPlane = plane.value.id }
     if (fs.length === 0) { construction.value = null; return }
     try {
       const model = buildModel(fs, runtime.value?.configuration.allFacts().flatMap(f => f.args) ?? [])
-      const cp = planConstruction(model, { plane: plane.value })
+      const cp = planConstruction(model, { plane: inHand.value })
       const r = realise(cp, { previous: asked ?? lastCoords })
       // A figure asked for that the construction does not carry out (the solver's) is shown as found.
       const there = !asked || [...asked].every(([p, at]) => { const q = r.drawing.coords.get(p); return !q || Math.hypot(q[0] - at[0], q[1] - at[1]) < SAME })
       if (!there) { construction.value = { model, plan: cp, params: r.params, valid: false, found: asked }; return }
-      const coords = r.valid ? r.drawing.coords : undefined
+      // With tools put away, points left where the others had put them still meet every fact, by no
+      // construction: what the tools in hand do not give, they do not draw.
+      const valid = r.valid && (inHand.value === plane.value || !unconstructed(cp).length)
+      const coords = valid ? r.drawing.coords : undefined
       if (coords) lastCoords = coords
-      construction.value = { model, plan: cp, params: r.params, valid: r.valid, coords }
+      construction.value = { model, plan: cp, params: r.params, valid, coords }
     } catch (e) {
       console.warn('Construction planning error:', e)
       construction.value = null
@@ -192,8 +205,10 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
       // From the construction's own attempt: it places every point it can, on the right side of
       // every order, and misses only what it does not construct; random starts can settle where an
       // angle condition holds vacuously (an extension point on the vertex, or beyond the wrong one).
-      const tried = execute(c.plan, c.params).coords
-      const witness = solve(c.model, undefined, tried.size === c.model.points.length ? tried : undefined, undefined, c.plan.plane)
+      // Where the attempt already meets every fact (a tool was put away), the points stay.
+      const attempt = execute(c.plan, c.params), tried = attempt.coords, whole = tried.size === c.model.points.length
+      const witness = whole && !attempt.failure && !attempt.violations.length ? { coords: tried, energy: 0 }
+        : solve(c.model, undefined, whole ? tried : undefined, undefined, c.plan.plane)
       const scale = Math.max(1, ...[...witness.coords.values()].map(p => Math.hypot(...p)))
       const written = new Map(extraction.value.constraints.map(f => [factKey(f), f]))
       const facts = unconstructed(c.plan).map(u => {
@@ -208,10 +223,20 @@ export function usePlaneFigure(plane: Readonly<Ref<Plane>>, page: FigurePage, ow
     } catch (e) { console.warn('Solver error:', e); return null }
   })
 
+  /** When the figure cannot be constructed with the tools in hand but could be with all of them: those it lacks. */
+  const lacking = computed<ReadonlySet<ToolId>>(() => {
+    const c = construction.value
+    if (!c || c.valid || inHand.value === plane.value) return new Set()
+    try {
+      const whole = planConstruction(c.model, { plane: plane.value })
+      return realise(whole).valid ? new Set([...toolsOf(whole)].filter(t => page.away.value.has(t))) : new Set()
+    } catch { return new Set() }
+  })
+
   function setConstruction(c: ConstructionState) {
     construction.value = c
   }
 
-  return { plane, theory, meaningless, extraction, facts, figure, construction, drawing, solution, shown, setConstruction }
+  return { plane, theory, meaningless, extraction, facts, figure, construction, drawing, solution, shown, lacking, setConstruction }
 }
 export type PlaneFigureState = ReturnType<typeof usePlaneFigure>

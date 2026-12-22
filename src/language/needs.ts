@@ -65,6 +65,19 @@ export function unusedNeeds(module: ModuleFile, modules: readonly ModuleFile[], 
   return (module.needs ?? []).filter(n => ![...scopeOf([n], modules)!].some(m => want.has(m)))
 }
 
+/** A text's `needs` line: the keyword, the names, and a comment after them. */
+const LINE = /^needs(?=[ \t]|$)([^#\n]*)(#.*)?$/m
+
+/** The modules a page's text says it needs, read from the line alone, so also while the rest does not parse; undefined without one. */
+export const needsIn = (text: string): string[] | undefined => LINE.exec(text)?.[1].split(/\s+/).filter(Boolean)
+
+/** A page's text with its `needs` line naming these modules; without the line, for none. */
+export function withNeeds(text: string, modules: readonly string[]): string {
+  const line = `needs ${modules.join(' ')}`
+  if (LINE.test(text)) return modules.length ? text.replace(LINE, (_, __, comment) => comment ? `${line} ${comment}` : line) : text.replace(/^needs(?=[ \t]|$).*\n?\n?/m, '')
+  return modules.length ? `${line}\n\n${text}` : text
+}
+
 /** A problem, as a line for a report or a test. */
 export const showNeedsProblem = (p: NeedsProblem) =>
   p.kind === 'unknown' ? `${p.module} needs ${p.modules.join(', ')}, which no module is` : `needs go round: ${p.modules.join(' → ')} → ${p.module}`
