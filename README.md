@@ -19,7 +19,8 @@ equilateral a b c:
 
 is drawn with ruler and compass, and each `?` proposition beside it carries a ✓ because the engine
 proves it from what its module needs. Each module is weighed in each plane the app draws, the
-Euclidean and the hyperbolic: where it holds, where it fails, and where its words mean nothing.
+Euclidean, the hyperbolic, the affine and the projective: where it holds, where it fails, and where
+its words mean nothing.
 
 ## What it is for
 

@@ -5,8 +5,10 @@
 
 import { euclidean } from './euclidean'
 import { hyperbolic } from './hyperbolic'
+import { affine } from './affine'
+import { projective } from './projective'
 import type { Plane } from './plane'
 
-export const PLANES: Record<string, Plane> = { euclidean, hyperbolic }
+export const PLANES: Record<string, Plane> = { euclidean, hyperbolic, affine, projective }
 
 export const DEFAULT_PLANE: Plane = euclidean

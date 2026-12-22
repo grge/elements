@@ -1,0 +1,85 @@
+/**
+ * The affine and projective planes (decision register, question 35): Euclidean figures read with fewer
+ * words. Their readings (planes/affine, planes/projective; figure/words.ts), and the theories discovery
+ * finds for them, pinned: they are the proposal's lists, but for isosceles triangles, which is empty in
+ * the affine plane (question 34).
+ */
+
+import { describe, it, expect } from 'vitest'
+import { KnowledgeBase } from '../src/logic/inference'
+import { holds } from '../src/figure/words'
+import { PLANES } from '../src/planes'
+import type { Point } from '../src/planes/plane'
+import { planeTheory } from '../src/standing/theory'
+import { DISCOVERY } from '../src/standing/theory'
+import { numericEvidence } from '../src/standing/evidence'
+import { parseLemmas } from '../src/language/parser'
+import { allRules } from './library'
+
+const { affine, projective, euclidean } = PLANES
+const at = (o: Record<string, Point>) => new Map(Object.entries(o))
+const fact = (s: string) => { const [name, ...args] = s.split(' '); return { name, args } }
+
+describe('the affine plane reads equal as a slide, or a slide and a half turn', () => {
+  // A parallelogram a-b-c-d, its sides 1 and 2 long, and a segment e-f as long as a-b in another direction.
+  const fig = at({ a: [0, 0], b: [1, 0], c: [1.5, 2], d: [0.5, 2], e: [3, 3], f: [3, 4] })
+
+  it('makes opposite sides of a parallelogram equal, and a segment as long in another direction not', () => {
+    expect(holds(fact('eq-length a b d c'), fig, affine.measures)).toBe(true)
+    expect(holds(fact('eq-length a b c d'), fig, affine.measures)).toBe(true)   // a half turn
+    expect(holds(fact('eq-length a b e f'), fig, euclidean.measures)).toBe(true)
+    expect(holds(fact('eq-length a b e f'), fig, affine.measures)).toBe(false)
+  })
+
+  it('makes angles equal whose arms run the same ways, or both the opposite ways', () => {
+    expect(holds(fact('eq-angle d a b b c d'), fig, affine.measures)).toBe(true)    // opposite angles: a half turn
+    expect(holds(fact('eq-angle d a b a b c'), fig, affine.measures)).toBe(false)
+    expect(holds(fact('supplementary d a b a b c'), fig, affine.measures)).toBe(true)
+  })
+
+  it('has no lengths or angles of its own, nor circles', () => {
+    expect(affine.measures.length).toBeUndefined()
+    expect(affine.measures.angle).toBeUndefined()
+    expect(affine.tools.gives.has('circle')).toBe(false)
+  })
+})
+
+describe('the projective plane has no order, parallels, lengths or areas', () => {
+  it('reads lines, cross-ratios, separation and conics only', () => {
+    for (const k of ['along', 'length', 'angle', 'area', 'crossing', 'slide'] as const) expect(projective.measures[k], k).toBeUndefined()
+    expect(projective.measures.projective).toBeDefined()
+  })
+
+  it('draws Desargues\' theorem, and measures it', () => {
+    const [l] = parseLemmas('? collinear p q r: triangle a b c, triangle d e f, meet o a d b e, collinear o c f, meet p b c e f, meet q c a f d, meet r a b d e, triangle a d b, triangle b e c, triangle c f a')
+    const ev = numericEvidence(l, new KnowledgeBase(allRules), 6, projective, { solve: true })
+    expect(ev.kind).toBe('holds')
+  })
+})
+
+describe('their theories, discovered', () => {
+  const kb = new KnowledgeBase(allRules)
+
+  it('in the affine plane: parallels before length, and no circles, right angles or isosceles triangles', () => {
+    expect([...planeTheory(affine, kb)!]).toEqual([
+      'points', 'lines', 'parallel-lines', 'two-lines-meet-once', 'one-parallel', 'one-line', 'between', 'sides-of-a-line',
+      'lines-go-on-for-ever', 'length', 'angle', 'midpoints', 'congruent-triangles', 'ratio', 'area', 'exterior-angle',
+      'parallels-and-angles', 'turns', 'parallelograms', 'similar-triangles', 'parallels-and-proportion',
+      'triangles-between-parallels', 'four-points', 'cross-ratio', 'diagonal-triangle', 'pappus', 'seen-from-a-point',
+      'conics', 'harmonic-points', 'desargues', 'desargues-among-parallels', 'pappus-among-parallels', 'separation',
+    ])
+    expect(DISCOVERY.affine['isosceles-triangles']).toEqual({ verdict: 'empty', known: 'no figure' })
+    expect(DISCOVERY.affine['right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
+    expect(DISCOVERY.affine.circles).toMatchObject({ verdict: 'meaningless' })
+    expect(DISCOVERY.affine['curved-planes'].verdict).toBe('fails')
+  })
+
+  it('in the projective plane: incidence, the cross-ratio and conics, and the diagonal points never on a line', () => {
+    expect([...planeTheory(projective, kb)!]).toEqual([
+      'points', 'lines', 'two-lines-meet-once', 'one-line', 'four-points', 'cross-ratio', 'diagonal-triangle', 'pappus',
+      'seen-from-a-point', 'conics', 'harmonic-points', 'desargues', 'separation',
+    ])
+    expect(DISCOVERY.projective['diagonal-line']).toMatchObject({ verdict: 'fails', failing: ['collinear p q r: quadrangle a b c d p q r'] })
+    expect(DISCOVERY.projective.between).toMatchObject({ verdict: 'meaningless' })
+  })
+})

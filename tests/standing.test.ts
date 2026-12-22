@@ -195,7 +195,7 @@ describe('discovery: each module\'s verdict in each plane', () => {
   })
 
   it('flags a module some of whose statements have no figure: points on a circle, off-circle having no locus', () => {
-    expect(found.euclidean['points-on-a-circle']).toEqual({ verdict: 'holds', known: 'sampled', figures: '4/10' })
+    expect(found.euclidean['points-on-a-circle']).toEqual({ verdict: 'holds', known: 'sampled', figures: '5/10' })
     expect(found.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
   })
 

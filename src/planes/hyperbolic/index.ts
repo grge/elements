@@ -6,7 +6,7 @@
 
 import type { Coords, Domain, Energies, Plane, Point } from '../plane'
 import { apply, cayley, compose, identity, rotation, toOrigin } from '../mobius'
-import { measures } from './measure'
+import { along, measures } from './measure'
 import { tools } from './tools'
 import { pens } from './pens'
 
@@ -110,7 +110,7 @@ const energies: Energies = {
     let e = 0
     for (const [a, b, c] of triples) {
       e += term(x, g, [a, b, c], ([pa, pb, pc]) => measures.offLine(pb, pa, pc), w)
-      e += term(x, g, [a, b, c], ([pa, pb, pc]) => { const t = measures.along(pb, pa, pc); return t < 0 ? t : t > 1 ? t - 1 : 0 }, w)
+      e += term(x, g, [a, b, c], ([pa, pb, pc]) => { const t = along(pb, pa, pc); return t < 0 ? t : t > 1 ? t - 1 : 0 }, w)
     }
     return e
   },

@@ -20,6 +20,7 @@ import { lemmaKey } from '../src/standing/theory'
 import { scopeOf } from '../src/language/library'
 import { DRAWABILITY } from '../src/standing/drawability'
 import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'
+import { settings } from '../src/composables/useSettings'
 
 // The workspace's marks closure runs in a worker of its own, which is not wanted here.
 ;(globalThis as any).Worker ??= class { postMessage() {} terminate() {} addEventListener() {} }
@@ -34,7 +35,7 @@ const asWritten = (page: string) => { ws.openPage(page); return marked() }
  * own rules may be assumed: not those of a module outside the plane's theory.
  */
 const reading = (ns: string) => ({
-  plane: 'euclidean', module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
+  plane: settings.plane, module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
   ...(ws.mode.value === 'predicate' ? { modules: ws.pageModules.value } : {}),
 })
 const marked = () => {
@@ -212,6 +213,19 @@ describe('a page read in the disk', () => {
       const marks: PageMark[] = []
       checkPage({ text: '? eq-length a b d c: triangle a b c, parallel a b d c, parallel a d b c', rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic' }, new KeptProofs(), m => marks.push(m))
       expect(marks[0]?.type).toBe('false')
+    } finally { settings.plane = 'euclidean' }
+  })
+})
+
+describe('a page in the affine plane (decision register, question 35)', () => {
+  it('proves I.34 in it, and reads isosceles triangles as outside its theory, being empty there', () => {
+    settings.plane = 'affine'
+    try {
+      const { at } = asWritten('parallelograms')
+      expect(reading('parallelograms').ownRules).toBe(true)
+      expect(at('? eq-length a b d c: parallelogram a b c d')?.type).toBe('verified')
+      asWritten('isosceles-triangles')
+      expect(reading('isosceles-triangles').ownRules).toBe(false)
     } finally { settings.plane = 'euclidean' }
   })
 })

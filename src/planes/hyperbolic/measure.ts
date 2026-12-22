@@ -135,4 +135,4 @@ export function end(a: Point, b: Point): Point {
   return apply(inverse(f), [1, 0])
 }
 
-export const measures: Measures = { distance, offLine, along, angle, area, meet, projective, cycle, offCircle, end }
+export const measures: Measures = { distance, length: distance, offLine, along, angle, area, meet, projective, cycle, offCircle, end }

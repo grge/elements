@@ -68,11 +68,15 @@ function axiomFigure(v: AxiomVerdict, head: string): boolean | null {
   return false
 }
 
-/** Has a lemma a figure in the plane: its hypotheses drawn, the head holding or not? Null: not counted. */
+/**
+ * Has a lemma a figure in the plane: its hypotheses drawn, the head holding or not? Null: not counted.
+ * Drawn by the planner, or else by the numeric solver, as a plane is first read (question 36): the
+ * affine plane's ruler has no locus for its equal lengths yet.
+ */
 function lemmaFigure(l: Lemma, kb: KnowledgeBase, plane: Plane, samples?: number): boolean | null {
   if (l.head.name === 'false') return null
   try {
-    const ev = numericEvidence(uniquenessMerged(l) ?? { ...l, steps: undefined }, kb, samples, plane)
+    const ev = numericEvidence(uniquenessMerged(l) ?? { ...l, steps: undefined }, kb, samples, plane, { solve: true })
     return ev.kind !== 'none'
   } catch { return false }
 }

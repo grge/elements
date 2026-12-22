@@ -27,21 +27,35 @@ import type { Mobius } from './mobius'
 export type Point = [number, number]
 
 /**
- * What can be measured in a plane. The first five every plane elements knows has; the rest only some
- * (lines have a direction, and so turns and spreads, only in the Euclidean plane). A word has meaning in
- * a plane when the plane has every measure its meaning uses (figure/words.ts).
+ * What can be measured in a plane. The first two every plane elements knows has: points told apart, and
+ * lines. The rest only some: lengths and angles only where there are distances (not the affine or the
+ * projective plane), order only where a line has two sides (not the projective plane), and lines have a
+ * direction, so turns and spreads, only in the Euclidean plane. A word has meaning in a plane when the
+ * plane has every measure its meaning uses (figure/words.ts).
  */
 export interface Measures {
-  /** The distance from a to b. */
+  /**
+   * How far apart a and b are: the plane's own distance where it has one, else the picture's. Every
+   * plane uses it to tell points apart and to scale its tolerances; only `length` says two segments
+   * are equal.
+   */
   distance(a: Point, b: Point): number
-  /** How far p is from the line through a and b, signed by its side (NaN when a and b are one point). */
+  /** How far p is from the line through a and b, signed by its side where lines have sides (NaN when a and b are one point). */
   offLine(p: Point, a: Point, b: Point): number
-  /** Where the foot of p falls on a-b, as a share of a-b: 0 at a, 1 at b. */
-  along(p: Point, a: Point, b: Point): number
+  /** The length of a-b, where the plane has lengths: its distance. */
+  length?(a: Point, b: Point): number
+  /** Where the foot of p falls on a-b, as a share of a-b: 0 at a, 1 at b. Only where lines have order. */
+  along?(p: Point, a: Point, b: Point): number
   /** The angle a-b-c at b, unsigned, 0 to π. */
-  angle(a: Point, b: Point, c: Point): number
+  angle?(a: Point, b: Point, c: Point): number
   /** The signed area of triangle a-b-c (positive anticlockwise). */
-  area(a: Point, b: Point, c: Point): number
+  area?(a: Point, b: Point, c: Point): number
+  /**
+   * The slide from a to b, as a step on the canvas: the affine plane's motions are slides and half
+   * turns, so two segments are equal there when one slide, or a slide and a half turn, carries one
+   * onto the other.
+   */
+  slide?(a: Point, b: Point): Point
   /** How far the points are from lying on one circle (null with fewer than three different points; infinite when the different points are on one line). */
   offCircle?(ps: readonly Point[]): number | null
   /** The sine of the angle between lines a-b and c-d: 0 when they have one direction. */
@@ -71,7 +85,7 @@ export interface Measures {
 }
 
 /** The measures only some planes have. */
-export type OptionalMeasure = 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
+export type OptionalMeasure = 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already

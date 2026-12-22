@@ -28,9 +28,8 @@ import type { Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { extract, inPlane } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
-import { solve } from '../figure/solver'
 import { meaningOf, wordOf, MARGIN } from '../figure/words'
-import { numericEvidence, uniquenessMerged } from './evidence'
+import { numericEvidence, solvedFigure, uniquenessMerged, SOLVED_TOL } from './evidence'
 
 /** What sampling found of one axiom in a plane. */
 export type AxiomVerdict =
@@ -57,9 +56,6 @@ export function axiomsOf(kb: KnowledgeBase): (Rule & { module: string })[] {
 }
 
 const NO_FIGURE = 'no figure satisfies the hypotheses'
-/** As the page judges a solved figure (useWorkspace's SOLVED_TOL). */
-const SOLVED_TOL = 1e-3
-
 /** The rule with the names its body says are one point made one, and those hypotheses dropped. */
 function merged(rule: Rule): Rule {
   const parent = new Map<string, string>()
@@ -69,23 +65,12 @@ function merged(rule: Rule): Rule {
   return { ...rule, head: rename(rule.head), body: rule.body.filter(b => b.name !== 'eq-point').map(rename) }
 }
 
-/** A figure of the body by the numeric solver: every body fact held to the page's tolerance, every two points apart. */
-function solvedFigure(body: readonly GroundPredicate[], kb: KnowledgeBase, plane: Plane, fresh: FreshNames): { coords: Map<string, Point>; facts: GroundPredicate[] } | null {
+/** A figure of the body by the numeric solver (evidence.ts, `solvedFigure`), with the facts it was drawn from. */
+function solvedBody(body: readonly GroundPredicate[], kb: KnowledgeBase, plane: Plane, fresh: FreshNames): { coords: Map<string, Point>; facts: GroundPredicate[] } | null {
   const given = inPlane(extract(kb, body, { fresh }), plane)
   if (given.unread.length) return null
-  const model = buildModel(given.constraints)
-  if (!model.points.length) return null
-  const { coords, energy } = solve(model, 12, undefined, undefined, plane)
-  if (!(energy < 1e-4)) return null
-  const ps = [...coords.values()]
-  const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
-  if (ps.some((p, i) => ps.some((q, j) => j > i && plane.measures.distance(p, q) < MARGIN * size))) return null
-  const ok = given.constraints.every(f => {
-    const w = wordOf(f), at = f.args.map(q => coords.get(q)!)
-    const meaning = w && meaningOf(w, plane.measures)
-    return !meaning || (meaning.residual ? !(meaning.residual(plane.measures, at) > SOLVED_TOL) : meaning.holds(plane.measures, at, SOLVED_TOL * size))
-  })
-  return ok ? { coords, facts: given.constraints } : null
+  const coords = solvedFigure(buildModel(given.constraints), given.constraints, plane)
+  return coords ? { coords, facts: given.constraints } : null
 }
 
 /** One axiom in a plane. */
@@ -107,7 +92,7 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
     if (evidence.kind === 'holds') return { kind: 'fails', coords: evidence.witness ?? new Map(), failing: rule.head.name === 'false' ? 'false' : `${displayName(x)} and ${displayName(y)} apart` }
     if (evidence.kind === 'fails') return { kind: 'holds', samples: evidence.samples }
     if (evidence.why !== NO_FIGURE) return { kind: 'unread', why: evidence.why }
-    const solved = solvedFigure(body, kb, plane, fresh)
+    const solved = solvedBody(body, kb, plane, fresh)
     if (solved) return { kind: 'fails', coords: solved.coords, failing: 'a figure of its body (the solver\'s)' }
     // It holds. Whether it applies: a claim that two points are one is tried with them one
     // (decision register, question 51); a figure then shows its body can be met.
@@ -121,7 +106,7 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
   if (evidence.kind === 'fails') return { kind: 'fails', coords: evidence.coords, failing: evidence.failing }
   if (evidence.why !== NO_FIGURE) return { kind: 'unread', why: evidence.why }
   // The planner drew no figure of the body: the solver may.
-  const solved = solvedFigure(body, kb, plane, fresh)
+  const solved = solvedBody(body, kb, plane, fresh)
   if (!solved) return { kind: 'unread', why: 'no figure of its body, by construction or by the solver' }
   const claim = extract(kb, [{ name: rule.head.name, args: rule.head.args }], { fresh })
   const goal = [...claim.constraints, ...claim.unread]

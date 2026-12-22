@@ -10,7 +10,7 @@ import { energies } from './energy'
 import { pens } from './pens'
 import { identity } from '../mobius'
 
-const domain: Domain = {
+export const domain: Domain = {
   // A free point: uniformly in the unit disk about the origin (the figure's scale is set by its first points).
   sample(random) {
     const r = Math.sqrt(random()), a = 2 * Math.PI * random()

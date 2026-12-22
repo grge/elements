@@ -40,7 +40,9 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/planes/plane.ts` | What a plane supplies: measures, tools (the loci its ruler and compass give, and the `Locus` kinds), domain, the solver's energies, pens (the line, finite line and circles the figure draws through points), models |
 | `src/planes/substrate.ts` | The canvas's curves (generalised circles) and arcs of them: where they meet, how far a point is from one, where it sits along one, which way an arc sets out |
 | `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `pens.ts` (straight lines, the canvas's circles), `index.ts` (its domain, and the plane) |
-| `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk (phase 2.1, in progress): `measure.ts` |
+| `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk and the half-plane: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
+| `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
+| `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and later the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |

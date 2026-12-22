@@ -228,7 +228,12 @@ The second plane, and the test of the map.
 
 ### 3. The affine plane
 
-Medium. The Euclidean plane without distance or angle:
+Done with the reorganisation's step 4 (December 2026), and the projective plane with it: both are the
+Euclidean picture read with fewer words (`planes/affine`, `planes/projective`). Lengths, angles, order
+and area are measures only some planes have; the affine plane reads equal lengths and angles as slides
+and half turns. Its ruler has no locus for equal segments yet, so discovery draws with the solver
+where the planner cannot (question 36). The theories discovered are the proposal's lists, but for
+isosceles triangles, empty in the affine plane. The plan as it was:
 - words with no meaning there, said so on the module;
 - the parallel ruler as a tool;
 - ordered affine modules, written so that parallelograms and midpoints no longer lean on length.
@@ -245,7 +250,8 @@ from its module's scope. What the planner cannot draw yet is listed (`library/dr
 Then the planner (question 37): a right angle is placed from its definition, an angle equal to its own
 supplement (the perpendicular at the vertex, or the circle on its arms), which takes the undrawn lemmas
 from 98 to 45, none of them right angles; the square's equal sides moved to its right-angled corner,
-so that its own facts place it. Next, the affine and projective planes (question 35).
+so that its own facts place it. Then the affine and projective planes (phase 3, above). Next, the
+interface (questions 41, 42 and 55).
 
 The ledger ([consolidation.md](consolidation.md)) is worked through with the matrix and every
 lemma's standing in hand:

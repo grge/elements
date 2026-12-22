@@ -109,4 +109,4 @@ function invert(p: Point, a: Point, b: Point, c: Point): Point | null {
 }
 
 /** The Euclidean plane's measures. */
-export const measures: Measures = { distance, offLine, along, offCircle, angle, area, crossing, turn, turnGap, spread, projective, cycle, invert }
+export const measures: Measures = { distance, length: distance, offLine, along, offCircle, angle, area, crossing, turn, turnGap, spread, projective, cycle, invert }

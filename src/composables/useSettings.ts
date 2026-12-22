@@ -13,10 +13,11 @@ export interface Settings {
    */
   marksAside: 'off' | 'faint'
   /**
-   * The plane a page is read in (docs/map.md): the Euclidean, or the hyperbolic plane drawn in the
-   * Poincaré disk. A plain switch until the redesign decides how planes are chosen (roadmap, 2.2).
+   * The plane a page is read in (docs/map.md): the Euclidean, the hyperbolic plane drawn in the
+   * Poincaré disk, the affine or the projective plane. A plain switch until the redesign decides how
+   * planes are chosen (roadmap, 2.2).
    */
-  plane: 'euclidean' | 'hyperbolic'
+  plane: 'euclidean' | 'hyperbolic' | 'affine' | 'projective'
   /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane (roadmap, 2.6). */
   model: 'disk' | 'half-plane'
 }
@@ -38,8 +39,8 @@ export const SETTING_CHOICES: Choice<keyof Settings>[] = [
   {
     key: 'plane',
     label: 'Plane',
-    help: "Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey.",
-    options: [{ value: 'euclidean', label: 'Euclidean' }, { value: 'hyperbolic', label: 'hyperbolic' }],
+    help: "Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey. The affine plane has no lengths or angles; the projective plane has no order or parallels either.",
+    options: [{ value: 'euclidean', label: 'Euclidean' }, { value: 'hyperbolic', label: 'hyperbolic' }, { value: 'affine', label: 'affine' }, { value: 'projective', label: 'projective' }],
   },
   {
     key: 'model',

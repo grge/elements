@@ -14,7 +14,8 @@
 import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import { FreshNames, displayName } from '../logic/names'
 import type { Lemma } from '../language/parser'
-import { buildModel, configurations, plan, type Point } from '../figure/planner'
+import { buildModel, configurations, plan, type ConstructionModel, type Point } from '../figure/planner'
+import { solve } from '../figure/solver'
 import { extract, inPlane } from '../figure/extraction'
 import { holds, meaningOf, wordOf, MARGIN } from '../figure/words'
 import type { Plane } from '../planes/plane'
@@ -30,8 +31,8 @@ export { holds, MARGIN }
  */
 export type Evidence =
   | { kind: 'none'; why: string; witness?: Map<string, Point> }
-  | { kind: 'holds'; samples: number; witness?: Map<string, Point> }
-  | { kind: 'fails'; samples: number; coords: Map<string, Point>; failing: string; witness?: Map<string, Point> }
+  | { kind: 'holds'; samples: number; witness?: Map<string, Point>; solved?: boolean }
+  | { kind: 'fails'; samples: number; coords: Map<string, Point>; failing: string; witness?: Map<string, Point>; solved?: boolean }
 
 const SAMPLES = 24
 
@@ -72,8 +73,34 @@ export function uniquenessMerged(lemma: Lemma): Lemma | null {
   return { head: hypotheses[0], hypotheses }
 }
 
-/** Evidence in a plane: the hypotheses' figures planned with its tools, the claim measured with its measures. */
-export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES, plane: Plane = DEFAULT_PLANE): Evidence {
+/** As the page judges a solved figure (useWorkspace's SOLVED_TOL). */
+export const SOLVED_TOL = 1e-3
+
+/**
+ * A figure of a model by the numeric solver: every fact held to the page's tolerance, every two points
+ * apart. Null when the solver finds none.
+ */
+export function solvedFigure(model: ConstructionModel, facts: readonly GroundPredicate[], plane: Plane): Map<string, Point> | null {
+  if (!model.points.length) return null
+  const { coords, energy } = solve(model, 12, undefined, undefined, plane)
+  if (!(energy < 1e-4)) return null
+  const ps = [...coords.values()]
+  const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
+  if (ps.some((p, i) => ps.some((q, j) => j > i && plane.measures.distance(p, q) < MARGIN * size))) return null
+  const ok = facts.every(f => {
+    const w = wordOf(f), at = f.args.map(q => coords.get(q)!)
+    const meaning = w && meaningOf(w, plane.measures)
+    return !meaning || (meaning.residual ? !(meaning.residual(plane.measures, at) > SOLVED_TOL) : meaning.holds(plane.measures, at, SOLVED_TOL * size))
+  })
+  return ok ? coords : null
+}
+
+/**
+ * Evidence in a plane: the hypotheses' figures planned with its tools, the claim measured with its
+ * measures. With `solve`, where the planner draws no figure the numeric solver may draw one, as a new
+ * plane is first read (decision register, question 36): discovery asks for it, the page does not.
+ */
+export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPLES, plane: Plane = DEFAULT_PLANE, options: { solve?: boolean } = {}): Evidence {
   // Hypotheses and head are read like a page's facts (extraction.ts), sharing auxiliary names.
   const fresh = new FreshNames()
   // A hypothesis with no meaning in the plane (a turn, in the disk) cannot be drawn there.
@@ -84,9 +111,15 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   // Points only the head mentions are arbitrary: free points of the figure.
   const model = buildModel(hypotheses)
   for (const p of lemma.head.args) if (!model.points.includes(p)) model.points.push(p)
-  const figures = configurations(plan(model, { plane }), samples)
+  let figures = configurations(plan(model, { plane }), samples)
+  let solved = false
+  if (figures.length === 0 && options.solve) {
+    const coords = solvedFigure(model, hypotheses, plane)
+    if (coords) { figures = [coords]; solved = true }
+  }
   const witness = figures.find(coords => isWitness(hypotheses, coords, plane))
   if (figures.length === 0) return { kind: 'none', why: 'no figure satisfies the hypotheses' }
+  const how = solved ? { solved } : {}
 
   const known = new Set(hypotheses.flatMap(f => f.args))
   const claim = extract(kb, [{ name: lemma.head.name, args: lemma.head.args }], { fresh })
@@ -106,8 +139,8 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   for (const coords of figures) {
     const failing = goal.find(f => !holds(f, coords, plane.measures))
     if (failing) {
-      return { kind: 'fails', samples: figures.length, coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}`, witness }
+      return { kind: 'fails', samples: figures.length, coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}`, witness, ...how }
     }
   }
-  return { kind: 'holds', samples: figures.length, witness }
+  return { kind: 'holds', samples: figures.length, witness, ...how }
 }
