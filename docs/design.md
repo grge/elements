@@ -125,6 +125,7 @@ text at least 4.5:1 on the paper). The page takes the palette of the plane it is
 | hyperbolic | `#b01c12` | `#fff4e2` | `#ffe066` |
 | sphere | `#4b1f6f` | `#f8effc` | `#ffb84a` |
 | elliptic | `#593a10` | `#fbf1de` | `#ffc24d` |
+| inversive | `#9a1259` | `#fff1f7` | `#ffd24d` |
 | affine | `#0a4f46` | `#f3ecdc` | `#ffc845` |
 | projective | `#121419` | `#ece7dc` | `#f2b705` |
 | several | `#f3ecdc` | `#1d1b17` | `#b8221a` |
@@ -236,6 +237,10 @@ the planner moves onto it (roadmap, phase 1.3).
 | `supplementary a b c d e f` | its arms; its marks are equal angles' arcs, d-e-f's on its other side (*Marks*). Side by side along a straight line, no mark: the line says it |
 | `eq-ratio a b c d e f g h` | nothing yet: equal ratios have no mark decided |
 | `concyclic a b c d` | the circle through the four points, with no centre point (its centre is no point of the figure) |
+| `off-circle a b c d` | the circle through a, b and c, unmarked |
+| `touch a b c d e` | the circles a-b-c and a-d-e, which touch at a, unmarked |
+| `orthogonal a b c d e f` | the circles a-b-c and d-e-f, unmarked |
+| `inverse p q a b c` | the circle a-b-c, unmarked, and the two points |
 | `eq-turn a b c d e f g h` | nothing of its own; its marks are turning arrows where each pair of lines meets (*Marks*) |
 | `right a b c` | Byrne's small square at the vertex, and beneath it, fainter, its definition: a-b continued past b to its extension point, the right angle beside it squared too |
 | `parallel a b c d` | the segments a–b and c–d, their lines continuing faint, with arrows where the figure knows them parallel |
