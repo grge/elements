@@ -169,7 +169,9 @@ The second plane, and the test of the map.
      - `complements` moved to Parallelograms. The bench's work rose from 10.80M to 11.58M (75 proved,
        as before), the shear's rules now waiting in the middle search level.
    - **The matrix** is in `library/satisfaction.json` (`scripts/standing.ts --write`), pinned in
-     `tests/standing.test.ts` and held to the library there.
+     `tests/standing.test.ts` and held to the library there. (Since 2026-12-22 it is the discovery
+     record, `library/discovery.json`: a verdict for every module, meaningless and empty told apart,
+     and a theory of the modules that hold whose needs do too.)
    - **A plane's theory is read from it** (`standing/theory.ts`): the modules that hold, and those of
      definitions only whose words the plane can read.
    - **The neutral theory is worked out** as the theory the two planes have in common, which now

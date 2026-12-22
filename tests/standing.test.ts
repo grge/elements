@@ -12,7 +12,8 @@ import { proofModules } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, parseRules } from '../src/language/parser'
 import { lemmasOf } from '../src/language/library'
-import { lemmaKey, lemmasIn, namedTheories, planeTheory, REACH, SATISFACTION } from '../src/standing/theory'
+import { DISCOVERY, lemmaKey, lemmasIn, namedTheories, planeTheory, REACH } from '../src/standing/theory'
+import { discover } from '../src/standing/discovery'
 import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
@@ -163,8 +164,32 @@ describe('satisfaction in the disk (pinned)', () => {
   })
 })
 
-describe('satisfaction.json: each plane\'s satisfaction, as the page reads it', () => {
-  it('is the library\'s (regenerate with scripts/standing.ts --write)', () => {
-    for (const plane of Object.values(PLANES)) expect(SATISFACTION[plane.id], plane.id).toEqual(Object.fromEntries(satisfaction(kb, plane).modules))
-  }, 120_000)
+describe('discovery: each module\'s verdict in each plane', () => {
+  const lemmas = library.map(m => ({ id: m.id, lemmas: parseLemmas(m.source) }))
+  const found = Object.fromEntries(Object.values(PLANES).map(p => [p.id, discover(kb, p, lemmas)]))
+
+  it('is the record the page reads, library/discovery.json (regenerate with scripts/standing.ts --write)', () => {
+    for (const plane of Object.values(PLANES)) expect(DISCOVERY[plane.id], plane.id).toEqual(found[plane.id])
+  })
+
+  it('makes a module that uses a word the plane cannot read meaningless there, not failing: turns, in the disk', () => {
+    expect(found.hyperbolic.turns).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
+    expect(found.hyperbolic.cyclic.unread).toEqual(['cyclic', 'eq-turn'])
+  })
+
+  it('names the axioms that fail', () => {
+    expect(found.hyperbolic.parallels.failing).toContain('parallel a b e f: parallel a b c d, parallel c d e f')
+  })
+
+  it('flags a module some of whose statements have no figure: Pythagoras by turns, whose quarter turn no figure draws', () => {
+    expect(found.euclidean.quadrance).toEqual({ verdict: 'holds', known: 'sampled', figures: '9/10' })
+  })
+
+  it('finds a module empty when none of its statements has a figure: rectangles, in the disk', () => {
+    const rectangles = parseRules('eq-lines a b c d: right a b c, right b c d, right c d a, right d a b, triangle a b c')
+    const kb2 = new KnowledgeBase([...allRules, ...rectangles.map(r => ({ ...r, module: 'rectangles' }))])
+    const d = discover(kb2, PLANES.hyperbolic, [{ id: 'rectangles', lemmas: [] }])
+    expect(d.rectangles).toEqual({ verdict: 'empty', known: 'no figure' })
+    expect(discover(kb2, PLANES.euclidean, [{ id: 'rectangles', lemmas: [] }]).rectangles.verdict).toBe('holds')
+  })
 })

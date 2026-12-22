@@ -1,0 +1,208 @@
+{
+ "euclidean": {
+  "points-and-lines": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "order": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "32/33"
+  },
+  "pasch": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "length": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "14/17"
+  },
+  "circles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "angle": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "angle-constructions": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "direction": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "hyperbolic": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "false: right d a b, right a b c, right b c d, right c d a, opposite a c b d, opposite b d a c",
+    "eq-lines a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f"
+   ]
+  },
+  "parallels": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallelograms": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "turns": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "area": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "shear": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "squaring": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "quadrance": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "9/10"
+  },
+  "cyclic": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "chords-and-tangents": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "ratio": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "proportion": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "regular-figures": {
+   "verdict": "holds",
+   "known": "sampled"
+  }
+ },
+ "hyperbolic": {
+  "points-and-lines": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "order": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "32/33"
+  },
+  "pasch": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "length": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "14/17"
+  },
+  "circles": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "angle": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "angle-constructions": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "direction": {
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "16/17"
+  },
+  "hyperbolic": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "parallels": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "parallel a b e f: parallel a b c d, parallel c d e f",
+    "eq-angle a e f d f e: parallel e a f d, opposite a d e f, triangle a e f, distinct f d"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  },
+  "area": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "shear": {
+   "verdict": "fails",
+   "known": "sampled",
+   "failing": [
+    "eq-area a b c a b d: parallel a b c d",
+    "eq-area c a b c b d: between a b d, eq-lines a b b d"
+   ]
+  },
+  "squaring": {
+   "verdict": "holds",
+   "known": "sampled"
+  },
+  "quadrance": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  },
+  "cyclic": {
+   "verdict": "meaningless",
+   "unread": [
+    "cyclic",
+    "eq-turn"
+   ]
+  },
+  "chords-and-tangents": {
+   "verdict": "meaningless",
+   "unread": [
+    "cyclic",
+    "eq-turn"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  },
+  "proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn"
+   ]
+  }
+ }
+}

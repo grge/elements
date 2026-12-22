@@ -4,8 +4,8 @@
  *
  *   npx vite-node scripts/standing.ts [--recheck] [--write] [theory]          default theory: neutral
  *
- * 1. Satisfaction: every axiom of the library sampled in every plane (standing/satisfaction.ts), each
- *    module's state there, and the axioms that do not hold (with why) listed.
+ * 1. Discovery: every module of the library in every plane (standing/discovery.ts): its verdict, and
+ *    the axioms that do not hold (with why) listed.
  * 2. Reach: every lemma of the library checked with the whole library, as its page checks it (distinct
  *    names where the plain search falls short), and the modules its proof rests on
  *    (logic/modules.ts, `proofModules`). A ✓ whose reach the named theory includes (with the
@@ -17,10 +17,10 @@
  *    its counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
  *    of it is known yet; and some cannot be weighed there. The sort is printed at the end.
  *
- * With `--write` it writes each plane's satisfaction, module by module, to src/library/satisfaction.json
+ * With `--write` it writes each plane's discovery, module by module, to src/library/discovery.json
  * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
  * the ✓ that hold in it by their proofs (standing/theory.ts), and a test holds both to the library. The
- * named theory is read from the satisfaction already written: after a change, write, then run again.
+ * named theory is read from the discovery already written: after a change, write, then run again.
  *
  * It replaces scripts/theories.ts (phase 1.5).
  */
@@ -33,6 +33,7 @@ import { parseLemmas, type Lemma } from '../src/language/parser'
 import { rulesOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
 import { satisfaction } from '../src/standing/satisfaction'
+import { discover, type ModuleDiscovery } from '../src/standing/discovery'
 import { numericEvidence } from '../src/standing/evidence'
 import { PLANES as planes } from '../src/planes'
 import { lemmaKey, namedTheories, theoryModules } from '../src/standing/theory'
@@ -44,7 +45,7 @@ import { theoryOf } from '../src/standing/theory'
 const args = process.argv.slice(2)
 const recheck = args.includes('--recheck')
 const write = args.includes('--write')
-const columns: Record<string, Record<string, string>> = {}
+const columns: Record<string, Record<string, ModuleDiscovery>> = {}
 const reaches: Record<string, string[]> = {}
 const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
 // Every module, for sampling every axiom and for the modules' uses; the Euclidean plane's theory, for
@@ -56,12 +57,14 @@ const diskTheory = theoryOf('hyperbolic', everything)
 const disk = diskTheory ? new KnowledgeBase(allRules.filter(r => !r.module || diskTheory.includes(r.module))) : null
 const t0 = performance.now()
 
-// ── 1. Satisfaction ──
+// ── 1. Discovery ──
+const lemmasByModule = library.map(m => ({ id: m.id, lemmas: parseLemmas(m.source) }))
 for (const plane of Object.values(PLANES)) {
-  const { axioms, modules } = satisfaction(everything, plane)
-  columns[plane.id] = Object.fromEntries(modules)
-  console.log(`satisfaction in the ${plane.id} plane: ${axioms.length} axioms`)
-  for (const [m, s] of modules) console.log(`  ${m.padEnd(20)} ${s}`)
+  columns[plane.id] = discover(everything, plane, lemmasByModule)
+  const { axioms } = satisfaction(everything, plane)
+  console.log(`discovery in the ${plane.id} plane: ${axioms.length} axioms`)
+  for (const [m, d] of Object.entries(columns[plane.id]))
+    console.log(`  ${m.padEnd(20)} ${d.verdict}${d.figures ? `  (figures for ${d.figures} statements)` : ''}${d.unread ? `  (unread: ${d.unread.join(', ')})` : ''}`)
   for (const x of axioms) {
     const v = x.verdict
     if (v.kind === 'fails') console.log(`  ✗ ${x.module}: ${showRule(x.rule)}  (${v.failing})`)
@@ -149,7 +152,7 @@ if (recheck) {
 }
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
 if (write) {
-  writeFileSync(resolve(__dirname, '../src/library/satisfaction.json'), JSON.stringify(columns, null, 1) + '\n')
+  writeFileSync(resolve(__dirname, '../src/library/discovery.json'), JSON.stringify(columns, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/reach.json'), JSON.stringify(reaches, null, 1) + '\n')
-  console.log(`wrote satisfaction in ${Object.keys(columns).length} planes to src/library/satisfaction.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
+  console.log(`wrote discovery in ${Object.keys(columns).length} planes to src/library/discovery.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
 }

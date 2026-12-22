@@ -189,7 +189,7 @@
 
 <script setup lang="ts">
 import { choose, settings, SETTING_CHOICES } from '../composables/useSettings'
-import { SATISFACTION, within } from '../standing/theory'
+import { DISCOVERY, within } from '../standing/theory'
 import { order } from '../language/library'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
@@ -629,10 +629,10 @@ const notice = computed<{ level: 'solved' | 'error' | 'plane'; tag: string; text
 const planeNotice = computed<{ level: 'plane'; tag: string; text: string } | null>(() => {
   const m = moduleOutside.value
   if (!m) return null
-  const state = SATISFACTION[ws.plane.value.id]?.[m]
-  const why = state === 'fails' ? 'its axioms fail there'
-    : state === 'mixed' ? 'some of its axioms fail there'
-    : state === 'unread' ? 'its words have no meaning there'
+  const state = DISCOVERY[ws.plane.value.id]?.[m]?.verdict
+  const why = state === 'fails' ? 'some of its axioms fail there'
+    : state === 'meaningless' ? 'its words have no meaning there'
+    : state === 'empty' ? 'nothing it says applies there'
     : 'it rests on modules that do not'
   return { level: 'plane', tag: 'Not here', text: `This page does not hold in the ${ws.plane.value.id} plane: ${why}. Its lemmas are checked without it.` }
 })

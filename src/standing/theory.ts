@@ -2,10 +2,11 @@
  * A plane's theory, the theories worked out from the planes, and the lemmas that hold in a plane by
  * their proofs (docs/map.md, *How they meet*, *A lemma's standing*).
  *
- * A plane's theory is the modules that hold in it: those all of whose axioms hold there, by sampling
- * (satisfaction.ts), and those of definitions only, which assert nothing, wherever their words can be
- * read (every module they use in the theory). The sampling is done once, by `scripts/standing.ts
- * --write`, into `library/satisfaction.json`, which a test holds to the library (tests/standing.test.ts).
+ * A plane's theory is the modules that hold in it and whose needs all hold in it too: a module's
+ * lemmas are proved from its needs, so only then are they proved there. Which modules hold is
+ * discovered (discovery.ts), once, by `scripts/standing.ts --write`, into `library/discovery.json`,
+ * which a test holds to the library (tests/standing.test.ts). A module with no `needs` line (today's,
+ * until the new library) is taken to need the modules whose words its rules use.
  *
  * Nothing is declared: the neutral theory is the theory the Euclidean and hyperbolic planes have in
  * common.
@@ -21,8 +22,10 @@ import type { ModuleFile } from '../language/library'
 import { order } from '../language/library'
 import type { Plane } from '../planes/plane'
 import reach from '../library/reach.json'
-import satisfaction from '../library/satisfaction.json'
-import { axiomsOf, type ModuleSatisfaction } from './satisfaction'
+import discovery from '../library/discovery.json'
+import { scopeOf } from '../language/library'
+import { libraryModuleFiles } from '../language/libraryLemmas'
+import type { ModuleDiscovery } from './discovery'
 
 /** A lemma by its text: `head args: hypothesis args, …`. */
 export const lemmaKey = (l: Lemma) =>
@@ -31,27 +34,27 @@ export const lemmaKey = (l: Lemma) =>
 /** The modules each library lemma's proof rests on, by its text; absent for one not proved. */
 export const REACH: Readonly<Record<string, readonly string[]>> = reach
 
-/** Each plane's satisfaction, module by module, for the modules with axioms (library/satisfaction.json). */
-export const SATISFACTION: Readonly<Record<string, Readonly<Record<string, ModuleSatisfaction>>>> =
-  satisfaction as Record<string, Record<string, ModuleSatisfaction>>
+/** Each plane's discovery, module by module (library/discovery.json): every module of the library. */
+export const DISCOVERY: Readonly<Record<string, Readonly<Record<string, ModuleDiscovery>>>> =
+  discovery as Record<string, Record<string, ModuleDiscovery>>
 
 /**
- * A plane's theory, in the library's order: the modules that hold in it, and the modules of definitions
- * only whose uses are all in it. A module with axioms not yet sampled in the plane is not in it. Null for
- * a plane whose satisfaction was never sampled.
+ * A plane's theory, in the library's order: the modules that hold in it whose needs (for a module with
+ * no `needs` line, the modules its rules use) are all in it. Null for a plane never discovered.
  */
 export function theoryOf(planeId: string, kb: KnowledgeBase): string[] | null {
-  const column = SATISFACTION[planeId]
+  const column = DISCOVERY[planeId]
   if (!column) return null
   const uses = modulesOf(kb).uses
-  const withAxioms = new Set(axiomsOf(kb).map(r => r.module))
-  const theory = new Set(Object.keys(column).filter(m => column[m] === 'holds'))
-  for (let grew = true; grew;) {
-    grew = false
-    for (const m of order) {
-      if (theory.has(m) || m in column || withAxioms.has(m)) continue
-      if ([...uses.get(m) ?? []].every(u => theory.has(u))) { theory.add(m); grew = true }
-    }
+  const needs = (m: string): Iterable<string> => {
+    const file = libraryModuleFiles.find(f => f.id === m)
+    const scope = scopeOf(file?.needs, libraryModuleFiles)
+    return scope ?? uses.get(m) ?? []
+  }
+  const theory = new Set(order.filter(m => column[m]?.verdict === 'holds'))
+  for (let shrank = true; shrank;) {
+    shrank = false
+    for (const m of [...theory]) if ([...needs(m)].some(n => !theory.has(n))) { theory.delete(m); shrank = true }
   }
   return order.filter(m => theory.has(m))
 }
