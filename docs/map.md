@@ -452,16 +452,15 @@ is decided.
   - it is empty there (right angles, in the affine plane);
   - its words have no meaning there (Turns). This state might be made impossible to reach
     rather than shown.
-- **What a page shows today in such a case is provisional.** A "Not here" notice gives the module's
-  verdict from `discovery.json` (any such page, not one in particular). The page's own axioms are not
-  assumed, and its lemmas are checked without it.
-- **Axioms have a standing per plane too** (✓ sampled, ✗ with a counterexample, unread). How to show
-  it is open. Reusing the lemmas' verdict marks for axioms could confuse, since a lemma's ✓ is a
-  proof and an axiom's is a sample. Today `discovery.json` keeps each module's verdict (holds,
+- **What a page shows today in such a case:** its marks. An axiom that fails there is ✗, its lemmas
+  stand as they do without it, and what has no meaning there has no mark and no figure.
+- **Axioms have a standing per plane too** (✓ sampled, ✗ with a counterexample, unread). Reusing the
+  lemmas' ✓ for axioms could confuse, since a lemma's ✓ is a proof and an axiom's is a sample, so an
+  axiom is marked only where it fails. Today `discovery.json` keeps each module's verdict (holds,
   fails, meaningless, or empty when none of its statements has a figure), how it is known, its failing
   axioms, and how many of its statements have a figure when not all do (`standing/discovery.ts`).
-- **A ✗ has a counterexample,** for lemmas (I.34 in the disk) and for axioms (Playfair). Nothing
-  shows the figure yet.
+- **A ✗ has a counterexample,** for lemmas (I.34 in the disk) and for axioms (Playfair). Choosing
+  the ✗ shows it.
 - **Some figures the disk can only solve,** not construct: similar triangles (the third angle holds
   only at the axiom's own conclusion) and sum-of-squares (no locus is a generalised circle). The page says
   "Solved", which reads as a fault, though nothing is wrong.

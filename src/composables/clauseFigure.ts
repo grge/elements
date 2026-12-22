@@ -27,6 +27,16 @@ export function clauseFacts(item: TopLevel, kb: KnowledgeBase): GroundPredicate[
   return r.body.map(b => ({ name: b.name, args: [...b.args] }))
 }
 
+/**
+ * The facts a statement draws when it is chosen, worth drawing on its page or not: its word, for a
+ * definition; its conditions, or, for an axiom with none, what it says.
+ */
+export function chosenFacts(item: TopLevel & { kind: 'rule' | 'lemma' }, kb: KnowledgeBase): GroundPredicate[] {
+  const { head, body } = item.kind === 'lemma' ? { head: null, body: item.lemma.hypotheses } : { head: item.rule.head, body: item.rule.body }
+  const facts = head && (!body.length || isDefinition(item as TopLevel & { kind: 'rule' }, kb)) ? [head] : body
+  return facts.map(f => ({ name: f.name, args: [...f.args] }))
+}
+
 /** An axiom as a lemma, its conclusion from its conditions, which marks the figure as a ✓ lemma would; null for any other clause. */
 export function axiomClaim(item: TopLevel, kb: KnowledgeBase): Lemma | null {
   if (item.kind !== 'rule' || item.rule.head.name === 'false' || isDefinition(item, kb)) return null

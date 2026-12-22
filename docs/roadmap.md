@@ -30,11 +30,10 @@ offer*). Its steps, begun on 22 December 2026 on the `interface` branch:
 1. **The interface's text in one file,** `src/text.md`. Done.
 2. **The contents by chapter,** then module, then word, read in the Euclidean plane. Done.
 3. **The bar at the foot,** folded away at first: planes, tools, modules. The planes are done.
-4. **Marks in each chosen plane,** beside every statement. A word's page lists its rules in groups.
+4. **Marks in each chosen plane,** beside every statement, with the figure where one fails. A word's
+   page lists its rules in groups. Done.
 
 It also takes up:
-- **which lemmas a word's page shows in a plane:** today it gathers them from every module, some of
-  which do not hold there;
 - **the points-apart convention, said once,** rather than on each ✓ that needs it;
 - **recentring the disk** by its motions, as a gesture. The motions are built (`planes/mobius.ts`);
 - **what a reader sees of a proof.** A ✓ shows none now. A proof the engine finds is its search's
@@ -385,8 +384,8 @@ layers, the boffin panel and an entry page.
 
 The layering (map.md, *The code*) holds up. Worth doing when the code next changes nearby:
 
-- **`PageView.vue` holds the whole page** (themes, layout, contents, the steps in words). Split it when
-  the page is reshaped, not before.
+- **`PageView.vue` holds the whole page** (layout, the marks, the chosen statement, the steps in words). The figures,
+  the word's list and the bar are components of their own now; what is left is mostly the choosing.
 - **A word's home is worked out twice**: `useKB.ts` gives a word's page to the first module with a rule
   concluding it, and `modules.ts` gives the word to the module holding its own rules. Pages should take
   it from the module analysis.

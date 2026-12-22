@@ -15,6 +15,8 @@ import { book } from '../language/book'
 import { ref, computed } from 'vue'
 import { parseRules, parseSource, parseGeoFile, validateConsistentArities, type Lemma, type Rule, type TopLevel, type SourceRef } from '../language/parser'
 import { KnowledgeBase } from '../logic/inference'
+import { showRule } from '../logic/rules'
+import type { Statement } from '../standing/standing'
 
 /** A page's id (its file name without `.geo`), or 'user'. */
 export type Namespace = string
@@ -48,8 +50,9 @@ export interface ClauseItem {
   args?: string[]
   /** For a rule, the first paragraph of its doc comment. */
   doc?: string
-  /** For the book's, the module it is written in (its namespace is its word's home page). */
+  /** For the book's, the module it is written in (its namespace is its word's home page), and the clause. */
   module?: string
+  item?: Statement['item']
 }
 
 const loaded = book.modules.map(m => ({ ...m, items: parseGeoFile(m.source, m.file) }))
@@ -60,6 +63,49 @@ export const moduleTitle = (id: Namespace): string => loaded.find(m => m.id === 
 
 /** A module's items, as parsed. */
 export const moduleItems = (id: Namespace): readonly TopLevel[] => loaded.find(m => m.id === id)?.items ?? []
+
+/** Is a rule its word's definition? (`false` has none, whatever the reading of definitions makes of it.) */
+function isDefinition(rule: Rule): boolean {
+  const d = libraryKb().definitions().get(rule.head.name)
+  return d?.kind === 'definition' && rule.head.name !== 'false' && showRule(d.clause) === showRule(rule)
+}
+/** The library's own rules, without the reader's. */
+let alone: KnowledgeBase | undefined
+const libraryKb = () => alone ??= new KnowledgeBase([...libraryRules])
+
+const statementOf = (item: Statement['item'], module: string): Statement =>
+  ({ item, module, kind: item.kind === 'lemma' ? 'lemma' : isDefinition(item.rule) ? 'definition' : 'axiom' })
+
+/** A module's statements: its rules and lemmas, in order. */
+export const moduleStatements = (id: Namespace): Statement[] =>
+  moduleItems(id).flatMap(item => item.kind === 'rule' || item.kind === 'lemma' ? [statementOf(item, id)] : [])
+
+/** What the library says of a word, in the book's order. */
+export interface WordStatements {
+  /** Its definition, if it has one. */
+  definition: Statement[]
+  /** The axioms that conclude it. */
+  axioms: Statement[]
+  /** The lemmas that conclude it. */
+  concludes: Statement[]
+  /** The axioms and lemmas with it among their conditions. */
+  assumes: Statement[]
+}
+export function wordStatements(word: string): WordStatements {
+  const out: WordStatements = { definition: [], axioms: [], concludes: [], assumes: [] }
+  for (const m of loaded) for (const item of m.items) {
+    if (item.kind !== 'rule' && item.kind !== 'lemma') continue
+    const head = item.kind === 'rule' ? item.rule.head : item.lemma.head
+    const body = item.kind === 'rule' ? item.rule.body : item.lemma.hypotheses
+    const concludes = head.name === word
+    if (!concludes && !body.some(b => b.name === word)) continue
+    const s = statementOf(item, m.id)
+    if (concludes) (s.kind === 'definition' ? out.definition : s.kind === 'axiom' ? out.axioms : out.concludes).push(s)
+    // A definition that uses the word defines another: it is on that word's page.
+    else if (s.kind !== 'definition') out.assumes.push(s)
+  }
+  return out
+}
 
 /**
  * A module as written: its text (its title line, which the masthead shows, left out), and the word it is

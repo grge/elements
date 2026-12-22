@@ -22,6 +22,7 @@ import type { ModuleFile } from '../language/library'
 import { order } from '../language/book'
 import type { Plane } from '../planes/plane'
 import reach from '../library/reach.json'
+import proved from '../library/proved.json'
 import discovery from '../library/discovery.json'
 import { scopeOf } from '../language/library'
 import { libraryModuleFiles } from '../language/libraryLemmas'
@@ -33,6 +34,9 @@ export const lemmaKey = (l: Lemma) =>
 
 /** The modules each library lemma's proof rests on, by its text; absent for one not proved. */
 export const REACH: Readonly<Record<string, readonly string[]>> = reach
+
+/** In each plane, the lemmas its theory proves that their reaches do not show it does (standing/proved.ts), by their text. */
+export const PROVED: Readonly<Record<string, readonly string[]>> = proved
 
 /** Each plane's discovery, module by module (library/discovery.json): every module of the library. */
 export const DISCOVERY: Readonly<Record<string, Readonly<Record<string, ModuleDiscovery>>>> =

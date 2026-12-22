@@ -1,7 +1,7 @@
 /**
- * Checking a page: a verdict for each of its `?` lines, as the page shows them. The checking worker
- * runs this off the main thread; the tests run the same function, so what they check is what a reader
- * sees (tests/pageChecks.test.ts).
+ * Checking a page: a verdict for each of its `?` lines. The checking worker runs this off the main thread
+ * on what the reader writes; how the library's own statements stand is on record (standing.ts), and the
+ * tests run its pages through here as well, a check on the record (tests/pageChecks.test.ts).
  *
  * - A lemma's verdict combines the search with numeric evidence (evidence.ts, verdict.ts): a lemma not
  *   derived but failing in a sampled figure is false; holding in every sample, probably true; derived
@@ -16,8 +16,8 @@
  *   lemma, the book's lemmas before it; any other, the book's and the page's own found ✓ above it.
  * - A lemma once found ✓ keeps its proof (`KeptProofs`); a later check replays it before it searches.
  *
- * The verdicts carry the proofs found, for the cache and for tests. The page shows verdicts only:
- * what a reader should see of a proof is a question for the redesign (docs/roadmap.md, *Next*).
+ * The verdicts carry the proofs found, for the cache and for tests. The page shows a mark for each
+ * (marks.ts): what a reader should see of a proof is a question for the redesign (docs/roadmap.md, *Next*).
  */
 
 import { parseSource, type Lemma, type Predicate, type Rule } from '../language/parser'
@@ -43,7 +43,7 @@ export interface PageCheckRequest {
   plane?: string
   /** Whether the page's own rules are assumed (not those of a module its plane's theory leaves out). */
   ownRules?: boolean
-  /** The library module the page is, if it is one: in its scope, beside what its needs bring in. */
+  /** The library module the page is, for the tests' check of the library: in its scope, beside what its needs bring in. */
   module?: string
   /**
    * For a page gathered from several modules (a word's page: its clauses wherever the book has them),
@@ -52,12 +52,9 @@ export interface PageCheckRequest {
   modules?: readonly string[]
 }
 
-/** A verdict for one line of the page (0-based), or for a lemma spanning lines up to `endLine`. */
+/** A verdict for one `?` line of the page (0-based). */
 export interface PageMark extends Verdict {
   line: number
-  endLine?: number
-  /** Show the message under the line even with a ✓ (a written proof's construction step). */
-  note?: boolean
   /** The proof found, for a ✓ that has one. */
   proof?: Proof
   /** For a ✓ with a proof, the modules it rests on (logic/modules.ts, `proofModules`): which planes it holds in by that proof. */
@@ -114,11 +111,12 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   for (const item of parsed) {
     if (item.kind !== 'lemma' && item.kind !== 'ground-query') continue
     const line = (item.sourceRef?.startLine ?? 1) - 1
-    // A written proof's steps have marks of their own: the lemma's reason goes under its first line.
-    const endLine = item.kind === 'lemma' && item.lemma.steps ? line : (item.sourceRef?.endLine ?? line + 1) - 1
     try {
       if (item.kind === 'ground-query') {
-        emit({ line, endLine, ...verdict(checkGroundQuery(item.pred, runtime.kb, runtime.configuration), null) })
+        // Asked of the page's own figure: its evidence is on figures of all the page says.
+        let ev: Evidence | null = null
+        try { ev = numericEvidence({ head: item.pred, hypotheses: runtime.configuration.allFacts().map(f => ({ name: f.name, args: [...f.args] })) }, runtime.kb, undefined, plane) } catch { ev = null }
+        emit({ line, ...verdict(checkGroundQuery(item.pred, runtime.kb, runtime.configuration), ev) })
         continue
       }
       const lemma = item.lemma
@@ -163,9 +161,9 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
         proof = check.proof
       }
       if (v.type === 'verified' && !bookPlace.has(lemmaKey(lemma))) pageCitable.push(lemma)
-      emit({ line, endLine, ...v, ...(v.type === 'verified' && proof ? { proof, reach: reachOf(proof) } : {}) })
+      emit({ line, ...v, ...(v.type === 'verified' && proof ? { proof, reach: reachOf(proof) } : {}) })
     } catch (error) {
-      emit({ line, endLine, type: 'unproven', message: say('mark.uncheckable', { error: `${error}` }) })
+      emit({ line, type: 'unproven', message: say('mark.uncheckable', { error: `${error}` }) })
     }
   }
 }

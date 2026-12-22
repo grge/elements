@@ -9,9 +9,10 @@
  * - Comments are prose: a text face, the `#` hidden except on the line the cursor is on.
  * - Names never break across lines; wrapped lines hang (comments under their first word, clause
  *   lines one indent deeper than they start).
- * - Each `?` line gets ✓, ✗ or ⊥ in the gutter, and a ✗ or ⊥ its reason underneath (and a written
- *   proof's construction its note). A syntax error is underlined, with its message underneath; a
- *   predicate name nothing defines or uses is marked.
+ * - Each `?` line has its mark (✓, ?, ✗) in the gutter, in a column for each plane; choosing one is
+ *   choosing the statement. What is wrong with a line as it is written is said underneath: a syntax
+ *   error, which is underlined, or a question about points the page does not have. A predicate name
+ *   nothing defines or uses is marked.
  * - Completion offers predicates with their arguments as fields to fill in; Enter continues a clause
  *   body or a comment, and steps out of either on an empty line.
  */
@@ -24,25 +25,24 @@ import {
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { autocompletion, snippetCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete'
 import { Compartment } from '@codemirror/state'
-import type { VerdictType } from '../standing/verdict'
+import type { Mark } from '../standing/marks'
 import { NEEDS } from '../language/parser'
 import { say } from '../text'
 
-export interface EditorMark {
-  /** 0-based line of the `?`. */
-  line: number
-  /** 0-based last line of the lemma, if it spans several. */
-  endLine?: number
-  /** What the check found (standing/verdict.ts). */
-  type: VerdictType
-  message: string
-  /** Show the message under the line even with a ✓ (a written proof's construction step). */
-  note?: boolean
-  /** For a ✓: the modules its proof rests on (standing/pageCheck.ts). */
-  reach?: string[]
-  /** A ✓ in the Euclidean plane whose proof rests on more than the plane the page is read in has: shown grey. */
-  beyond?: boolean
+/** The marks down one side of the text: one plane's, in its colours when there are several. */
+export interface MarkColumn {
+  plane: string
+  /** The plane's colours, as custom properties, for a band; none for the page's own. */
+  colours?: Record<string, string>
+  marks: readonly LineMark[]
 }
+export interface LineMark {
+  /** 0-based. */
+  line: number
+  mark: Mark
+}
+/** What is wrong at a line (0-based), said under it. */
+export interface LineNote { line: number; message: string }
 
 export interface EditorPredicate {
   name: string
@@ -54,7 +54,10 @@ const props = defineProps<{
   modelValue: string
   readonly?: boolean
   placeholder?: string
-  marks?: EditorMark[]
+  /** The marks beside the lines, a column for each plane. */
+  columns?: readonly MarkColumn[]
+  /** What is wrong at a line, said under it. */
+  notes?: readonly LineNote[]
   /** Predicates offered by completion. */
   predicates?: EditorPredicate[]
   /** Every predicate name the knowledge base mentions: other names are marked as unknown. */
@@ -79,6 +82,8 @@ export type EditorHover =
 const emit = defineEmits<{
   'update:modelValue': [value: string]
   hover: [target: EditorHover]
+  /** The mark beside a line (0-based) was chosen. */
+  choose: [line: number]
   /** A predicate name was Cmd- or Ctrl-clicked. */
   open: [name: string]
   /**
@@ -96,11 +101,19 @@ const INDENT = '    '
 
 // ── state the page pushes in ──
 
-const setMarks = StateEffect.define<EditorMark[]>()
-const marksField = StateField.define<EditorMark[]>({
+const setColumns = StateEffect.define<readonly MarkColumn[]>()
+const columnsField = StateField.define<readonly MarkColumn[]>({
   create: () => [],
   update(value, tr) {
-    for (const e of tr.effects) if (e.is(setMarks)) return e.value
+    for (const e of tr.effects) if (e.is(setColumns)) return e.value
+    return value
+  },
+})
+const setNotes = StateEffect.define<readonly LineNote[]>()
+const notesField = StateField.define<readonly LineNote[]>({
+  create: () => [],
+  update(value, tr) {
+    for (const e of tr.effects) if (e.is(setNotes)) return e.value
     return value
   },
 })
@@ -137,39 +150,63 @@ const errorField = StateField.define<{ line: number; message: string } | null>({
   },
 })
 
-// ── the verdict gutter ──
+// ── the marks: a gutter for each plane ──
 
 class MarkMarker extends GutterMarker {
-  constructor(readonly mark: EditorMark) { super() }
-  eq(other: MarkMarker) { return other.mark.type === this.mark.type && other.mark.message === this.mark.message }
+  constructor(readonly mark: Mark) { super() }
+  eq(other: MarkMarker) { return other.mark.sign === this.mark.sign && other.mark.why === this.mark.why }
   toDOM() {
-    const el = document.createElement('span')
-    el.className = `mark ${this.mark.type}${this.mark.beyond ? ' beyond' : ''}`
-    el.title = this.mark.message
-    el.textContent = { verified: '✓', vacuous: '⊥', false: '✗', unproven: '?', alarm: '!', unknown: '…' }[this.mark.type]
+    const el = document.createElement('button')
+    el.className = `mark ${this.mark.sign === '…' ? 'checking' : this.mark.sign === '✗' ? 'fails' : this.mark.sign === '?' ? 'open' : 'proved'}`
+    el.type = 'button'
+    el.title = this.mark.why
+    el.textContent = this.mark.sign
     return el
   }
 }
 
-const markGutter = gutter({
+/** The gutter of the `i`th plane: a mark chosen is its line's statement chosen. */
+const markGutter = (i: number) => gutter({
   class: 'cm-marks',
   lineMarker(v, line) {
     const idx = v.state.doc.lineAt(line.from).number - 1
-    const mark = v.state.field(marksField).find(m => m.line === idx)
-    return mark ? new MarkMarker(mark) : null
+    const m = v.state.field(columnsField)[i]?.marks.find(m => m.line === idx)
+    return m ? new MarkMarker(m.mark) : null
   },
-  lineMarkerChange: update => update.startState.field(marksField) !== update.state.field(marksField),
-  initialSpacer: () => new MarkMarker({ line: -1, type: 'verified', message: '' }),
+  lineMarkerChange: update => update.startState.field(columnsField) !== update.state.field(columnsField),
+  initialSpacer: () => new MarkMarker({ sign: '✓', why: '' }),
+  domEventHandlers: {
+    click(v, line, event) {
+      if (!(event.target as HTMLElement).closest?.('.mark')) return false
+      emit('choose', v.state.doc.lineAt(line.from).number - 1)
+      return true
+    },
+  },
 })
+/** A gutter for each column, their number set by the page. */
+const gutters = new Compartment()
+const guttersFor = (n: number) => Array.from({ length: n }, (_, i) => markGutter(i))
+/** The columns' colours, on the gutters CodeMirror made: with several, each is a band of its plane's. */
+function paintGutters() {
+  const bands = view?.dom.querySelectorAll<HTMLElement>('.cm-marks') ?? []
+  const columns = props.columns ?? []
+  bands.forEach((el, i) => {
+    el.classList.toggle('band', !!columns[i]?.colours)
+    for (const p of ['--paper', '--ink', '--accent', '--soft']) {
+      const c = columns[i]?.colours?.[p]
+      if (c) el.style.setProperty(p, c); else el.style.removeProperty(p)
+    }
+  })
+}
 
-// ── reasons under a line: why a ? line fails, or where the text does not parse ──
+// ── under a line: what is wrong with it as it is written ──
 
 class ReasonWidget extends WidgetType {
-  constructor(readonly text: string, readonly kind: string, readonly indent: number) { super() }
-  eq(o: ReasonWidget) { return o.text === this.text && o.kind === this.kind && o.indent === this.indent }
+  constructor(readonly text: string, readonly indent: number) { super() }
+  eq(o: ReasonWidget) { return o.text === this.text && o.indent === this.indent }
   toDOM() {
     const el = document.createElement('div')
-    el.className = `cm-reason ${this.kind}`
+    el.className = 'cm-reason'
     el.style.paddingLeft = `calc(${this.indent}ch + 0.25rem)`
     el.textContent = this.text
     return el
@@ -182,17 +219,16 @@ function reasons(state: EditorState): DecorationSet {
   const doc = state.doc
   const lineOf = (i: number) => doc.line(Math.min(doc.lines, Math.max(1, i)))
   const indentOf = (text: string) => /^\s*/.exec(text)![0].length
-  for (const m of state.field(marksField)) {
-    if ((m.type === 'verified' && !m.note) || m.type === 'unknown') continue
+  for (const m of state.field(notesField)) {
     if (m.line + 1 > doc.lines) continue
-    const start = lineOf(m.line + 1), end = lineOf((m.endLine ?? m.line) + 1)
-    out.push(Decoration.widget({ widget: new ReasonWidget(m.message, m.type, indentOf(start.text) + 2), block: true, side: 1 }).range(end.to))
+    const line = lineOf(m.line + 1)
+    out.push(Decoration.widget({ widget: new ReasonWidget(m.message, indentOf(line.text) + 2), block: true, side: 1 }).range(line.to))
   }
   const err = state.field(errorField)
   if (err && err.line <= doc.lines) {
     const line = lineOf(err.line)
     if (line.text.trim()) out.push(Decoration.mark({ class: 'tok-error' }).range(line.from + indentOf(line.text), line.to))
-    out.push(Decoration.widget({ widget: new ReasonWidget(err.message, 'error', indentOf(line.text)), block: true, side: 1 }).range(line.to))
+    out.push(Decoration.widget({ widget: new ReasonWidget(err.message, indentOf(line.text)), block: true, side: 1 }).range(line.to))
   }
   return Decoration.set(out, true)
 }
@@ -200,7 +236,7 @@ function reasons(state: EditorState): DecorationSet {
 const reasonsField = StateField.define<DecorationSet>({
   create: reasons,
   update(value, tr: Transaction) {
-    const changed = tr.docChanged || tr.effects.some(e => e.is(setMarks) || e.is(setError))
+    const changed = tr.docChanged || tr.effects.some(e => e.is(setNotes) || e.is(setError))
     return changed ? reasons(tr.state) : value
   },
   provide: f => EditorView.decorations.from(f),
@@ -373,6 +409,13 @@ function hoverAt(view: EditorView, x: number, y: number) {
 const pointer = EditorView.domEventHandlers({
   mousemove: (e, view) => { hoverAt(view, e.clientX, e.clientY); return false },
   mouseleave: () => { if (lastHover !== 'null') { lastHover = 'null'; emit('hover', null) } return false },
+  // On a page to read, a click on a statement chooses it; a drag still selects text.
+  click: (e, view) => {
+    if (!props.readonly || e.metaKey || e.ctrlKey || !view.state.selection.main.empty) return false
+    const pos = view.posAtCoords({ x: e.clientX, y: e.clientY })
+    if (pos !== null) emit('choose', view.state.doc.lineAt(pos).number - 1)
+    return false
+  },
   mousedown: (e, view) => {
     if (!(e.metaKey || e.ctrlKey)) return false
     const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }, false)
@@ -509,13 +552,16 @@ const theme = EditorView.theme({
   '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: 'inherit' },
   '.cm-marks': { minWidth: 'var(--ed-gutter, 2rem)' },
   '.cm-marks .cm-gutterElement': { textAlign: 'center' },
-  '.mark': { textShadow: 'var(--ed-halo, none)', fontWeight: '700', fontSize: 'var(--ed-mark-size, 0.9em)', cursor: 'default' },
-  '.mark.verified': { color: 'var(--ed-ok, #8ec88e)' },
-  '.mark.verified.beyond': { color: 'var(--ed-pending, #888)', fontWeight: '400' },
-  '.mark.vacuous': { color: 'var(--ed-pending, #888)' },
-  '.mark.false, .mark.alarm': { color: 'var(--ed-bad, #e88e8e)', fontWeight: '700' },
-  '.mark.unproven': { color: 'var(--ed-pending, #888)' },
-  '.mark.unknown': { color: 'var(--ed-pending, #888)', animation: 'cm-pulse 1s infinite ease-in-out' },
+  // Several planes: a band each, in the plane's colours, a sliver of the page between them.
+  '.cm-marks.band': { width: 'var(--band)', minWidth: 'var(--band)', marginRight: '3px', backgroundColor: 'var(--paper)' },
+  '.mark': {
+    font: 'inherit', fontWeight: '700', fontSize: 'var(--ed-mark-size, 0.9em)', textShadow: 'var(--ed-halo, none)', lineHeight: 'inherit',
+    background: 'none', border: '0', padding: '0', width: '100%', color: 'var(--ink)', cursor: 'pointer',
+  },
+  '.band .mark': { textShadow: 'none' },
+  '.mark.fails': { color: 'var(--accent)' },
+  '.mark.open': { color: 'var(--soft)' },
+  '.mark.checking': { color: 'var(--soft)', animation: 'cm-pulse 1s infinite ease-in-out' },
   '.tok-nowrap': { whiteSpace: 'nowrap' },
   '.cm-prose-line': { lineHeight: 'var(--ed-prose-leading, 1.45)' },
   '.tok-pred': { color: 'var(--ed-pred, var(--ed-ink, #c8c8e8))', fontWeight: '600' },
@@ -539,9 +585,8 @@ const theme = EditorView.theme({
   },
   '.cm-reason': {
     fontSize: '0.72em', lineHeight: '1.5', padding: '0 0 0.35rem', textShadow: 'var(--ed-halo, none)',
-    color: 'var(--ed-pending, #888)',
+    color: 'var(--ed-bad, #e88e8e)',
   },
-  '.cm-reason.false, .cm-reason.alarm, .cm-reason.error': { color: 'var(--ed-bad, #e88e8e)' },
   '.cm-placeholder': { color: 'var(--ed-punct, #888)' },
   '.cm-tooltip': {
     backgroundColor: 'var(--ed-ink, #fff)', color: 'var(--ed-paper, #000)', border: 'none',
@@ -604,8 +649,8 @@ onMounted(() => {
         plainSpaces,
         keys,
         keymap.of([...defaultKeymap, ...historyKeymap]),
-        marksField, knownField, errorField, highlightField, highlightLinesField, reasonsField, pointer, signatureTooltip,
-        markGutter, typesetter, theme,
+        columnsField, notesField, knownField, errorField, highlightField, highlightLinesField, reasonsField, pointer, signatureTooltip,
+        gutters.of(guttersFor(props.columns?.length ?? 0)), typesetter, theme,
         EditorView.lineWrapping,
         autocompletion({ override: [complete], icons: false }),
         editable.of([EditorView.editable.of(!props.readonly), EditorState.readOnly.of(!!props.readonly)]),
@@ -616,7 +661,8 @@ onMounted(() => {
       ],
     }),
   })
-  view.dispatch({ effects: [setMarks.of(props.marks ?? []), setKnown.of(props.known ?? null), setError.of(props.error ?? null)] })
+  view.dispatch({ effects: [setColumns.of(props.columns ?? []), setNotes.of(props.notes ?? []), setKnown.of(props.known ?? null), setError.of(props.error ?? null)] })
+  paintGutters()
 })
 
 // The reading position, reported when scrolling settles (any scroll: the editor's, or the page's on a phone).
@@ -654,7 +700,11 @@ watch(() => props.modelValue, v => {
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: v } })
   }
 })
-watch(() => props.marks, m => view?.dispatch({ effects: setMarks.of(m ?? []) }), { deep: true })
+watch(() => props.columns, (columns = [], before = []) => {
+  view?.dispatch({ effects: [setColumns.of(columns), ...(columns.length !== before.length ? [gutters.reconfigure(guttersFor(columns.length))] : [])] })
+  if (columns.length !== before.length || columns.some((c, i) => c.colours !== before[i]?.colours)) paintGutters()
+})
+watch(() => props.notes, n => view?.dispatch({ effects: setNotes.of(n ?? []) }))
 watch(() => props.known, k => view?.dispatch({ effects: setKnown.of(k ?? null) }))
 watch(() => props.error, e => view?.dispatch({ effects: setError.of(e ?? null) }))
 watch(() => props.highlight, h => view?.dispatch({ effects: setHighlight.of(new Set(h ?? [])) }))

@@ -22,7 +22,13 @@
         <p v-for="(p, i) in c.prose" :key="i" class="prose">{{ p }}</p>
         <div class="modules">
         <div v-for="m in c.modules" :key="m.id" class="module" :style="{ '--tiles': Math.max(1, m.words.length) }">
-          <h3><a :href="href({ kind: 'module', name: m.id })">{{ m.title }}</a></h3>
+          <h3>
+            <a :href="href({ kind: 'module', name: m.id })">{{ m.title }}</a>
+            <!-- With several planes, those it holds in. -->
+            <span v-if="readings.length > 1" class="holds">
+              <i v-for="r in readings.filter(r => !r.theory || r.theory.has(m.id))" :key="r.plane.id" role="img" :style="PLANE_COLOURS[r.plane.id]" :title="lookOf(r.plane.id).name" :aria-label="lookOf(r.plane.id).name" />
+            </span>
+          </h3>
           <div class="tiles">
             <a v-for="w in m.words" :key="w.name" class="tile" :href="href({ kind: 'word', name: w.name })">
               <FigureThumb :thumbnail="thumbnails.get(w.name)" :fallback="w.args.join(' ')" />
@@ -61,20 +67,17 @@ import { computed, onMounted, ref, watch } from 'vue'
 import FigureThumb from './FigureThumb.vue'
 import { say } from '../text'
 import { useRoute } from '../composables/useRoute'
-import { moduleKey, ofModule, useThumbnails, type ThumbnailOf } from '../composables/useThumbnails'
+import { moduleKey, ofModule, useThumbnails, type Reading, type ThumbnailOf } from '../composables/useThumbnails'
 import { moduleTitle, type PredicateEntry } from '../composables/useKB'
 import type { OrderedChapter } from '../language/chapters'
-import type { KnowledgeBase } from '../logic/inference'
-import type { Plane } from '../planes/plane'
+import { lookOf, PLANE_COLOURS } from '../composables/usePlanes'
 
 const props = defineProps<{
   /** The chapters, in the plane's order, each with the modules it has there. */
   book: readonly OrderedChapter[]
   words: readonly PredicateEntry[]
-  /** What the thumbnails are drawn with. */
-  kb: KnowledgeBase
-  /** The plane the book is read in, and its figures drawn in. */
-  plane: Plane
+  /** The planes the book is read in, and its figures drawn in. */
+  readings: readonly Reading[]
   /** The chapter to open at, if one was asked for; otherwise where the contents were left. */
   at?: string
 }>()
@@ -120,11 +123,11 @@ watch(() => props.at, at => { if (at) scrollTo(at) }, { flush: 'post' })
 // ── thumbnails: every figure of the contents, those of the chapter being read first ──
 
 const { thumbnails, request } = useThumbnails()
-watch([here, chapters, () => props.kb, () => props.plane], () => {
+watch([here, chapters, () => props.readings], () => {
   const of = (c: typeof chapters.value[number]): ThumbnailOf[] =>
-    c.id === YOURS ? yours.value : c.modules.flatMap((m): ThumbnailOf[] => m.words.length ? m.words : [ofModule(m.id)])
+    c.id === YOURS ? yours.value : c.modules.flatMap((m): ThumbnailOf[] => m.words.length ? m.words.map(w => ({ name: w.name, args: w.args, home: m.id })) : [ofModule(m.id)])
   const at = Math.max(0, chapters.value.findIndex(c => c.id === here.value))
-  request(props.kb, props.plane, [...chapters.value.slice(at), ...chapters.value.slice(0, at)].flatMap(of))
+  request(props.readings, [...chapters.value.slice(at), ...chapters.value.slice(0, at)].flatMap(of))
 }, { immediate: true })
 </script>
 
@@ -135,6 +138,8 @@ watch([here, chapters, () => props.kb, () => props.plane], () => {
   height: 100%; overflow: auto; display: grid; grid-template-columns: 19rem minmax(0, 1fr); align-items: start;
   scrollbar-width: thin; scrollbar-color: var(--soft) transparent;
 }
+.holds { display: inline-flex; gap: 3px; margin-left: 0.6rem; vertical-align: middle; }
+.holds i { width: 11px; height: 11px; background: var(--paper); }
 ol { list-style: none; margin: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
 

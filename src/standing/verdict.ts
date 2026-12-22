@@ -5,12 +5,13 @@
  * Derived, with hypotheses neither witnessed by a figure nor searched to the end, is not a ✓.
  *
  * It weighs a proof against figures, so it sits above both the logic (logic/) and the figures (figure/); the
- * editor shows it.
+ * page shows it as a mark (marks.ts).
  */
 
 import type { CheckResponse, StepResult, WrittenCheck } from '../logic/checker'
 import { displayName } from '../logic/names'
 import { say } from '../text'
+import type { Point } from '../planes/plane'
 import type { Evidence } from './evidence'
 
 /**
@@ -20,33 +21,44 @@ import type { Evidence } from './evidence'
  */
 export type VerdictType = 'verified' | 'vacuous' | 'false' | 'unproven' | 'alarm' | 'unknown'
 
-export interface Verdict { type: VerdictType; message: string }
+export interface Verdict {
+  type: VerdictType
+  message: string
+  /** For a `?`, the figures it held on; none if it has no figure. */
+  samples?: number
+  /** For a ✗ a figure shows: what fails, and the figure it fails on. */
+  failing?: string
+  coords?: Map<string, Point>
+  /** The line is not one to judge as it is written (it names a point nothing introduces): its message says what is wrong. */
+  wrong?: boolean
+}
 
 /** The verdict on a lemma, from its proof search and (if there is any) its numeric evidence. */
 export function verdict(check: CheckResponse, evidence: Evidence | null): Verdict {
   const ev = evidence
+  const against = ev?.kind === 'fails' ? { failing: ev.failing, coords: ev.coords } : {}
   const unproven = check.result === 'out-of-budget' ? say('mark.out-of-budget') : say('mark.not-derived')
   switch (check.result) {
     case 'vacuous':
       return { type: 'vacuous', message: check.message ? say('mark.vacuous-why', { why: check.message }) : say('mark.vacuous') }
     case 'invalid-query':
-      return { type: 'false', message: check.message ?? say('mark.not-a-question') }
+      return { type: 'false', wrong: true, message: check.message ?? say('mark.not-a-question') }
     case 'unshown':
       return { type: 'unproven', message: say('mark.unshown') }
     case 'verified':
       return ev?.kind === 'fails'
-        ? { type: 'alarm', message: say('mark.alarm', { fact: ev.failing }) }
+        ? { type: 'alarm', message: say('mark.alarm', { fact: ev.failing }), ...against }
         : { type: 'verified', message: check.apart ? say('mark.follows-apart') : say('mark.follows') }
     default:
-      if (ev?.kind === 'fails') return { type: 'false', message: say('mark.false', { fact: ev.failing }) }
-      if (ev?.kind === 'holds') return { type: 'unproven', message: say('mark.but-holds', { unproven, samples: ev.samples }) }
+      if (ev?.kind === 'fails') return { type: 'false', message: say('mark.false', { fact: ev.failing }), ...against }
+      if (ev?.kind === 'holds') return { type: 'unproven', message: say('mark.but-holds', { unproven, samples: ev.samples }), samples: ev.samples }
       return { type: 'unproven', message: ev?.kind === 'none' ? say('mark.no-figures', { unproven, why: ev.why }) : unproven }
   }
 }
 
 
-/** A step of a written proof, as its line's mark shows it. `note`: the message shows under a ✓ too. */
-export interface StepVerdict extends Verdict { line: number; note?: boolean }
+/** A step of a written proof, as its line's mark shows it. */
+export interface StepVerdict extends Verdict { line: number }
 
 function stepVerdict(s: StepResult): StepVerdict {
   const points = (s.newPoints ?? []).map(displayName).join(', ')
@@ -56,13 +68,13 @@ function stepVerdict(s: StepResult): StepVerdict {
     case 'not-shown':
       return { line: s.line, type: 'unproven', message: say('proof.not-shown') }
     case 'refused':
-      return { line: s.line, type: 'false', message: s.construction?.why ? say('proof.cannot-construct', { points, why: s.construction.why }) : say('proof.cannot-construct-figure', { points }) }
+      return { line: s.line, type: 'false', wrong: true, message: s.construction?.why ? say('proof.cannot-construct', { points, why: s.construction.why }) : say('proof.cannot-construct-figure', { points }) }
     case 'constructed': {
       const c = s.construction!
-      if (c.is) return { line: s.line, type: 'verified', note: true, message: say('proof.is', { points, point: displayName(c.is.named) }) }
+      if (c.is) return { line: s.line, type: 'verified', message: say('proof.is', { points, point: displayName(c.is.named) }) }
       const how = c.determined ? say('proof.determined') : say('proof.chosen')
       const exists = c.existence === 'unconditional' ? say('proof.always-exists') : say('proof.sampled-exists')
-      return { line: s.line, type: 'verified', note: true, message: c.apart
+      return { line: s.line, type: 'verified', message: c.apart
         ? say('proof.constructs', { points, how, exists })
         : say('proof.constructs-not-apart', { points, how, exists, why: c.why ?? say('proof.some-figure') }) }
     }

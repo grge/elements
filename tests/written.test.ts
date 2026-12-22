@@ -58,7 +58,7 @@ describe('checking a written proof', () => {
     expect(r.head.result).toBe('verified')
     const v = writtenVerdicts(r, null)
     expect(v.head.type).toBe('verified')
-    expect(v.steps[0]).toMatchObject({ type: 'verified', note: true, message: 'constructs d: determined, always exists' })
+    expect(v.steps[0]).toMatchObject({ type: 'verified', message: 'constructs d: determined, always exists' })
   }, 60_000)
 
   it('proves the midline without ratios, by doubling d-e', () => {
@@ -89,7 +89,7 @@ describe('checking a written proof', () => {
     ? meet h c f a d
 `)
     expect(r.steps[0]).toMatchObject({ result: 'constructed', construction: { ok: true, apart: false, is: { point: 'h', named: 'g' } } })
-    expect(writtenVerdicts(r, null).steps[0]).toMatchObject({ type: 'verified', note: true, message: 'constructs h: it is g in every figure' })
+    expect(writtenVerdicts(r, null).steps[0]).toMatchObject({ type: 'verified', message: 'constructs h: it is g in every figure' })
   }, 60_000)
 
   it('draws what comes after such a point with it in the named point\'s place, and refuses a step no point satisfies', () => {

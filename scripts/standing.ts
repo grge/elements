@@ -20,9 +20,11 @@
  *    there, it is Euclidean, and its counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
  *    of it is known yet; and some cannot be weighed there. The sort is printed at the end.
  *
+ * 5. What each plane's theory proves by a proof the reaches do not show (standing/proved.ts).
+ *
  * With `--write` it writes each plane's discovery, module by module, to src/library/discovery.json,
  * the lemmas not drawn yet to src/library/drawability.json, the checklist to src/library/drawing.json,
- * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
+ * every lemma's reach to src/library/reach.json, and what the reaches leave out to src/library/proved.json: the page reads them to know each plane's theory and
  * the ✓ that hold in it by their proofs (standing/theory.ts), and the tests hold them to the library. The
  * named theory is read from the discovery already written: after a change, write, then run again.
  */
@@ -39,6 +41,7 @@ import { discover, type ModuleDiscovery } from '../src/standing/discovery'
 import { firstPlane, undrawable } from '../src/standing/drawability'
 import { checklist, type PlaneChecklist } from '../src/standing/checklist'
 import { checkBookLemma } from '../src/standing/bookCheck'
+import { provedBeyondReach } from '../src/standing/proved'
 import type { Plane } from '../src/planes/plane'
 import { numericEvidence } from '../src/standing/evidence'
 import { PLANES as planes } from '../src/planes'
@@ -199,11 +202,21 @@ if (recheck) {
   console.log(`not weighed in the disk: ${sorted.unweighed.length}`)
   for (const x of sorted.unweighed) console.log(`  ${x}`)
 }
+
+// ── 5. What each plane's theory proves that the reaches do not show ──
+const proved: Record<string, string[]> = {}
+console.log('\nproved in a plane beyond the reaches on record')
+for (const plane of Object.values(PLANES)) {
+  proved[plane.id] = provedBeyondReach(plane, everything, library)
+  for (const k of proved[plane.id]) console.log(`  ${plane.id}: ${k}`)
+}
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
 if (write) {
   writeFileSync(resolve(__dirname, '../src/library/discovery.json'), JSON.stringify(columns, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/reach.json'), JSON.stringify(reaches, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/drawability.json'), JSON.stringify(drawable, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/drawing.json'), JSON.stringify(drawing, null, 1) + '\n')
+  // From the record just written, as the page will read it: run again after a change.
+  writeFileSync(resolve(__dirname, '../src/library/proved.json'), JSON.stringify(proved, null, 1) + '\n')
   console.log(`wrote discovery in ${Object.keys(columns).length} planes to src/library/discovery.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
 }

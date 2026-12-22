@@ -80,11 +80,10 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## A short tour
 
-- **The scratchpad** is the page you start on. Write facts (`equilateral a b c`), rules
+- **The scratchpad** is a page to write on, at the head of the contents. Write facts (`equilateral a b c`), rules
   (`midpoint m a b: between a m b, eq-length a m m b`) and questions (`? eq-length a b b c: equilateral a b c`).
-  The figure redraws as you type; each `?` line gets ✓ (proven), ✗ (false: a figure breaks it), ?
-  (not proven, with whether it held in every sampled figure) or ⊥ (its hypotheses contradict each
-  other).
+  The figure redraws as you type; each `?` line gets ✓ (proven), ✗ (false: a figure breaks it) or ?
+  (not proven: it holds in every figure tried, or there is none to try).
 - **Drag points.** Solid points are free, ringed ones slide along a line or circle, open ones are
   determined by the construction (dragging one reverses the construction around it).
 - **The figure shows what is written.** Each relation has its own drawing (`between` a finite straight
@@ -98,11 +97,14 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
   circles that no longer meet), the failing step is marked and the reason shown. A figure the planner
   cannot construct is drawn by a numerical solver instead, and the page says which points it placed.
 - **Contents**: the app opens on the book's contents: its chapters, their modules, and the words each
-  module defines, with a miniature of each figure; `ELEMENTS` goes back there. A word's page shows its
-  definition with the propositions about it. Add words of your own at the end (stored in your browser).
+  module defines, with a miniature of each figure; `ELEMENTS` goes back there. A word's page lists its
+  definition or axioms, the propositions that conclude it, and those that assume it. Add words of your own at the end (stored in your browser).
 - **Planes**: the tab in the bottom corner opens a bar with the planes. Choosing one narrows the
-  contents to what holds there, draws every figure in it, and gives the page its colour. The address
-  says what is open and in which plane, so any page can be linked to.
+  contents to what holds there, draws every figure in it, and gives the page its colour. Several can be
+  chosen at once, each with its own figure and its own column of marks. The address says what is open
+  and in which planes, so any page can be linked to.
+- **Marks**: every statement of the book is marked in each plane chosen. Click a mark, or its line, to
+  draw that statement alone; a ✗ shows a figure where it fails.
 
 ## How it works, in brief
 

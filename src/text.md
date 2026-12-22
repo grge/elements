@@ -48,6 +48,10 @@ missing here, and on an entry nothing uses.
   Closes the bar.
 - `bar.plane`: Plane
   The heading of the planes.
+- `bar.several`: Several
+  Turns the picker to several planes at once, side by side.
+- `bar.all`: all
+  Chooses every plane.
 - `bar.model`: Model
   Names the hyperbolic plane's two pictures, for a screen reader.
 - `bar.disk`: Disk
@@ -158,6 +162,17 @@ missing here, and on an entry nothing uses.
 - `graph.no-clauses`: No clauses
   The lane of words the book says nothing about.
 
+## A word's page
+
+- `word.definition`: Definition
+  The heading of the word's definition.
+- `word.axioms`: Axioms
+  The heading of the axioms that conclude the word.
+- `word.concludes`: Concludes
+  The heading of the lemmas that conclude the word.
+- `word.assumes`: Assumes
+  The heading of the axioms and lemmas with the word among their conditions.
+
 ## Editor
 
 - `editor.placeholder`: circle a b c
@@ -169,7 +184,9 @@ missing here, and on an entry nothing uses.
 
 ## Figure
 
-- `figure.empty`: nothing to draw yet
+- `figure.unread`: no meaning
+  In place of a figure, where the plane does not read the statement's words.
+- `figure.empty`: no figure
   In place of the figure.
 - `figure.point`: {point}: {how}
   Over a point of the figure.
@@ -183,10 +200,8 @@ missing here, and on an entry nothing uses.
   How a point is placed.
 - `figure.solved`: found by solving: the construction does not place it
   How a point is placed.
-- `figure.not-drawn`: Not drawn: {word} (the figure has no reading for it).
+- `figure.not-drawn`: not drawn: {word}
   Under the figure: a word it cannot show.
-- `figure.not-drawn-many`: Not drawn: {words} (the figure has no reading for them).
-  Under the figure: words it cannot show.
 
 ## Notices
 
@@ -207,16 +222,6 @@ missing here, and on an entry nothing uses.
 - `notice.stuck`: Stuck
   The tag of a notice: the construction cannot be carried out.
 - `notice.stuck-at`: {point}: {why}
-  Beside it.
-- `notice.not-here`: Not here
-  The tag of a notice: the page's module does not hold in this plane.
-- `notice.not-here-fails`: This page does not hold in the {plane} plane: some of its axioms fail there. Its lemmas are checked without it.
-  Beside it.
-- `notice.not-here-meaningless`: This page does not hold in the {plane} plane: its words have no meaning there. Its lemmas are checked without it.
-  Beside it.
-- `notice.not-here-empty`: This page does not hold in the {plane} plane: nothing it says applies there. Its lemmas are checked without it.
-  Beside it.
-- `notice.not-here-needs`: This page does not hold in the {plane} plane: it rests on modules that do not. Its lemmas are checked without it.
   Beside it.
 
 ## Construction
@@ -331,10 +336,23 @@ missing here, and on an entry nothing uses.
 - `origin.because`: {member} ({why})
   A marked thing, and why it equals the one before.
 
-## Marks beside a line
+## Marks beside a statement
 
-- `mark.checking`: checking…
-  A line not yet checked.
+- `mark.checking`: checking
+  …: a line not yet checked.
+- `mark.proved`: proved
+  ✓: beside the figure, when the statement is chosen.
+- `mark.fails`: fails
+  ✗: the figure shows it failing.
+- `mark.figures`: {samples} figures
+  ?: true on every figure tried.
+- `mark.figure`: one figure
+  ?: true on the only figure there is.
+- `mark.none`: no figure
+  ?: there is no figure to try it on.
+
+## The checker's reasons
+
 - `mark.uncheckable`: could not be checked: {error}
   An error while checking.
 - `mark.follows`: follows
@@ -343,10 +361,6 @@ missing here, and on an entry nothing uses.
   ✓: proved with different names taken as different points.
 - `mark.follows-given`: {follows}, given its construction (line {line})
   ✓: proved, if a construction in its proof exists.
-- `mark.other-modules`: ✓ in the Euclidean plane. Its proof rests on {modules}, which the {plane} plane is not known to have.
-  A grey ✓, in another plane.
-- `mark.other-proof`: ✓ in the Euclidean plane. Its proof is not one the {plane} plane can be read into.
-  A grey ✓, in another plane.
 - `mark.vacuous`: holds only vacuously: the hypotheses contradict each other
   ⊥: nothing can satisfy the hypotheses.
 - `mark.vacuous-why`: holds only vacuously: {why}

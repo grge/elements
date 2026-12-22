@@ -1,60 +1,35 @@
-import { ref, computed, shallowRef, watch } from 'vue'
-import { settings } from './useSettings'
+import { ref, computed, shallowRef, watch, type Ref } from 'vue'
 import { useRoute } from './useRoute'
 import { say } from '../text'
-import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
+import { ParseError, parseSource, type Lemma, type Predicate, type TopLevel } from '../language/parser'
 import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
-import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
-import { extract, inPlane } from '../figure/extraction'
+import { KnowledgeBase } from '../logic/inference'
 import { DEFAULT_PLANE, PLANES } from '../planes'
-import { drawFigure, type Figure } from '../figure/figure'
-import { marksNow, mergedMarks } from './useClosure'
-import { buildModel, execute, plan as planConstruction, realise, unconstructed, type ConstructionModel, type ConstructionPlan, type Point } from '../figure/planner'
-import { solve, type WitnessModel } from '../figure/solver'
-import { meaningOf, wordOf } from '../figure/words'
-import { factKey, type DrawableFact } from '../figure/extraction'
-import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
-import { axiomClaim, clauseFacts } from './clauseFigure'
+import type { Plane, Point } from '../planes/plane'
+import { useKB, modulePage, wordStatements, type Namespace, type WordStatements } from './useKB'
+import { usePlaneFigure, type FigurePage } from './usePlaneFigure'
+import { axiomClaim, chosenFacts, clauseFacts } from './clauseFigure'
 import { book } from '../language/book'
 import { bookOrder } from '../language/chapters'
-import { lemmasIn, planeTheory, theoryKb } from '../standing/theory'
+import { planeTheory, theoryKb } from '../standing/theory'
+import { statementKey, type Statement } from '../standing/standing'
 
-/** The current construction of the figure: the planned program and its parameters. */
-export interface ConstructionState {
-  model: ConstructionModel
-  plan: ConstructionPlan
-  params: number[]
-  /** False when no configuration satisfying every fact was found: not constructible this way. */
-  valid: boolean
-  /**
-   * Where it was last drawn. Each intersection keeps the branch it took there; without this a redraw
-   * would take branches from wherever the points last were, on another page or before an edit, and a
-   * point could land on the other intersection, where the construction cannot go on (STUCK).
-   */
-  coords?: Map<string, Point>
-}
-
-/**
- * How far from holding a fact may be in a solved figure and still count as met: a thousandth (of a
- * radian, about 0.06°, or of the figure's scale), far below what a figure shows, and above where the
- * solver stops (an energy of 1e-4 leaves residuals near 3e-4). One it fails to meet is off by far more.
- */
-const SOLVED_TOL = 1e-3
-
-/** A figure drawn by the solver: its positions, and the facts the construction leaves to it. */
-export interface Solution {
-  witness: WitnessModel
-  /** Each fact the plan does not construct, the point said to be solved for it, and whether it holds. */
-  facts: { fact: DrawableFact; point: string; holds: boolean }[]
-  /** The solved points. */
-  points: ReadonlySet<string>
-}
+export type { ConstructionState, Solution } from './usePlaneFigure'
 
 const DEFAULT_SCRATCH = `circle a b c
 equilateral a b c
 
 ? eq-length a b b c: equilateral a b c
 ? eq-length a b b c: circle a b c`
+
+/** A statement singled out on a page, and where to draw it. */
+export interface Asked {
+  item: Statement['item']
+  /** The module it is written in; none for one of the reader's own. */
+  module?: string
+  /** Its line (0-based), on a page that is text. */
+  line?: number
+}
 
 /** Clauses one per paragraph, except that a lemma without a comment of its own joins the lemmas before it. */
 function joinClauses(items: { source: string }[]): string {
@@ -194,7 +169,19 @@ export function useWorkspace() {
   /** The clause a page as written is drawing, if any. */
   const drawnClause = computed(() => drawnIndex.value >= 0 ? items.value[drawnIndex.value] : null)
 
-  const pageKey = () => `${mode.value}:${selectedNamespace.value}:${selectedPred.value}:${drawnIndex.value}`
+  /**
+   * A statement singled out: one of a word's, chosen in its list, or a line chosen on a page of text. It
+   * is drawn in place of the page's figure, and, in a plane where it fails, on a figure where it does.
+   */
+  const asked = shallowRef<Asked | null>(null)
+  function ask(a: Asked | null) { asked.value = a }
+  /** The figures it fails on, by plane, as its marks have them (set by the page). */
+  const counterexamples = shallowRef<Readonly<Record<string, Map<string, Point>>>>({})
+  function setCounterexamples(by: Readonly<Record<string, Map<string, Point>>>) { counterexamples.value = by }
+  // Reading on, or opening something else, puts it away.
+  watch([mode, selectedPred, selectedNamespace, drawnIndex, text], () => { asked.value = null }, { flush: 'sync' })
+
+  const pageKey = () => `${mode.value}:${selectedNamespace.value}:${selectedPred.value}:${drawnIndex.value}:${asked.value ? statementKey(asked.value.item) : ''}`
 
   // While the text does not parse (a line half typed), the page keeps its last figure.
   let lastGood: { page: string; runtime: RuntimeState | null } | null = null
@@ -210,6 +197,12 @@ export function useWorkspace() {
 
   function buildRuntime(parsed: TopLevel[]): RuntimeState | null {
     try {
+      if (asked.value) {
+        // One of the reader's own, about a word of theirs, is read with the page's rules.
+        const rt = buildRuntimeState(kb.value, asked.value.module ? [] : parsed.filter(i => i.kind === 'rule'))
+        rt.configuration.addFacts(chosenFacts(asked.value.item, rt.kb))
+        return rt
+      }
       if (mode.value === 'scratchpad') return buildRuntimeState(kb.value, parsed)
       if (!clause.value.trim()) return null
       if (mode.value === 'page') {
@@ -237,156 +230,70 @@ export function useWorkspace() {
   const plane = computed(() => PLANES[useRoute().planes.value[0]] ?? DEFAULT_PLANE)
   /** Its theory: the modules that hold in it (null: every one), standing/theory.ts. */
   const theory = computed(() => planeTheory(plane.value, kb.value))
-  /**
-   * The page's knowledge base as the plane has it: its own rules (the user's) and those of the modules
-   * that hold there. The figure's marks are merged by it, so the disk never draws an equality only the
-   * parallel postulate proves.
-   */
-  const planeKb = computed(() => runtime.value ? theoryKb(runtime.value.kb, theory.value) : null)
   /** The library and the user's rules as the plane has them: what the page's `?` lines are checked with. */
   const checkingKb = computed(() => theoryKb(kb.value, theory.value))
 
-  /** The book's contents as the plane has them: the chapters it has modules in, with those modules, in its order. */
-  const contents = computed(() => bookOrder(book.chapters.map(c => c.chapter), book.modules, theory.value ?? undefined))
+  /** The planes the page is read in, the first of them `plane`, and the theory of each. */
+  const planes = computed(() => useRoute().planes.value.map(id => PLANES[id]))
+  const theories = computed(() => planes.value.map(p => planeTheory(p, kb.value)))
+  /** Is a module in the theory of any of the planes? */
+  const inReach = (module: string) => theories.value.some(th => th === null || th.has(module))
+  /** The book's contents as the planes have them: the chapters they have modules in, with those modules, in order. */
+  const contents = computed(() => bookOrder(book.chapters.map(c => c.chapter), book.modules, new Set(book.modules.map(m => m.id).filter(inReach))))
 
-  /** The page's facts unfolded: what the planner builds from, what is drawn, what cannot be read (in the plane). */
-  const extraction = computed(() => {
-    if (!runtime.value) return { constraints: [], depicted: [], unread: [], outline: [] }
-    try { return inPlane(extract(runtime.value.kb, runtime.value.configuration.allFacts()), plane.value) }
-    catch (e) { console.warn('Geometry extraction error:', e); return { constraints: [], depicted: [], unread: [], outline: [] } }
-  })
-  /** The constraints the planner builds the figure from. */
-  const facts = computed(() => extraction.value.constraints)
-
-  /** Lines (0-based) of the page's `?` lines that check (✓), set by the page as verdicts arrive. */
-  const verifiedLines = shallowRef<ReadonlySet<number>>(new Set())
-  function setVerified(lines: Iterable<number>) {
-    const next = new Set(lines)
-    const same = next.size === verifiedLines.value.size && [...next].every(l => verifiedLines.value.has(l))
-    if (!same) verifiedLines.value = next
-  }
-  /** Lemmas whose marks the figure takes: the book's, and the page's own that check. */
   /**
-   * On a page as written, the axiom being read, as a lemma: its conclusion from its conditions. It marks
-   * the figure of its conditions as a ✓ lemma would (triangles between parallels hatched alike), in a
-   * plane whose theory has its module: in one that does not, it says nothing true there.
+   * On a word's page, what the library says of the word, in the modules the planes have; its definition
+   * always. Null on any other page.
    */
-  const axiomRead = computed<Lemma | null>(() => {
-    const item = drawnClause.value
-    if (mode.value !== 'page' || !item) return null
-    const th = theory.value
-    if (th !== null && !th.has(selectedNamespace.value)) return null
-    return axiomClaim(item, kb.value)
+  const wordPage = computed<WordStatements | null>(() => {
+    if (mode.value !== 'predicate' || selectedNamespace.value === 'user') return null
+    const all = wordStatements(selectedPred.value), here = (ss: Statement[]) => ss.filter(s => inReach(s.module))
+    return { definition: all.definition, axioms: here(all.axioms), concludes: here(all.concludes), assumes: here(all.assumes) }
   })
-  const provenLemmas = computed<Lemma[]>(() => {
-    const own = 'items' in parsed.value
-      ? parsed.value.items.flatMap(i => i.kind === 'lemma' && verifiedLines.value.has((i.sourceRef?.startLine ?? 1) - 1) ? [i.lemma] : [])
-      : []
-    // In a plane other than the Euclidean, only the library's lemmas whose proofs rest within its theory.
-    return [...lemmasIn(libraryLemmas, theory.value), ...own, ...(axiomRead.value ? [axiomRead.value] : [])]
-  })
+
+  /** The facts the page states, for a question about its own figure. */
+  const stated = (): Predicate[] => items.value.flatMap(i => i.kind === 'goal' ? [{ name: i.pred.name, args: [...i.pred.args] }] : [])
+
+  // ── what is drawn, whatever the plane (usePlaneFigure.ts) ──
 
   /** The page's own `?` lines, checked or not: what it says, so which relations are in play. */
-  const statement = computed<Lemma[]>(() => [
-    ...('items' in parsed.value ? parsed.value.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []) : []),
-    ...(axiomRead.value ? [axiomRead.value] : []),
-  ])
-
-  // What the figure draws. Never throw from here: the page renders from this, and a render error
-  // tears down the whole page in production, editor included, which loses focus mid-typing.
-  const drawn = computed(() => {
-    if (!runtime.value) return null
-    try { return drawFigure(planeKb.value ?? runtime.value.kb, extraction.value, provenLemmas.value, statement.value, settings.marksAside) }
-    catch (e) { console.warn('Figure error:', e); return null }
+  const statement = computed<Lemma[]>(() => {
+    const only = asked.value?.item
+    if (only) return only.kind === 'lemma' ? [only.lemma] : []
+    return items.value.flatMap(i => i.kind === 'lemma' ? [i.lemma] : [])
   })
-  // Its marks merged by the forward closure (useClosure.ts): at once if the answer is remembered,
-  // otherwise when the worker answers; until then only the marks that cannot change are drawn.
-  const merged = shallowRef<{ from: Figure; figure: Figure } | null>(null)
-  watch(drawn, f => {
-    const k = planeKb.value
-    if (!f || !k || marksNow(k, extraction.value, f).settled) return
-    mergedMarks(k, extraction.value, f)
-      .then(m => { if (drawn.value === f) merged.value = { from: f, figure: m } })
-      .catch(e => console.warn('Closure error:', e))
-  }, { immediate: true })
-  const figure = computed(() => {
-    const f = drawn.value, k = planeKb.value
-    if (!f || !k) return f
-    if (merged.value?.from === f) return merged.value.figure
-    return marksNow(k, extraction.value, f).figure
+  /** The axiom being read, as a lemma: its conclusion from its conditions. */
+  const claim = computed(() => {
+    const item = asked.value ? asked.value.item : mode.value === 'page' ? drawnClause.value : null
+    const module = asked.value ? asked.value.module : selectedNamespace.value
+    const lemma = item && module ? axiomClaim(item, kb.value) : null
+    return lemma ? { lemma, module: module! } : null
   })
+  const page: FigurePage = { kb, runtime, key: () => pageKey(), statement, claim, shown: counterexamples, written: computed(() => readOnly.value) }
 
-  // Positions from the last drawing: re-planning after an edit keeps points where they were. Only on
-  // the same page: another page's points are another figure's, and a page opens on its own figure
-  // (the one its thumbnail shows), not one shaped by the page read before it.
-  let lastCoords: Map<string, Point> | undefined
-  let coordsPage = '', coordsPlane = ''
-  const construction = shallowRef<ConstructionState | null>(null)
-  watch(facts, fs => {
-    // Points are kept only on the same page in the same plane: a Euclidean figure's points are no start for the disk's.
-    if (pageKey() !== coordsPage || plane.value.id !== coordsPlane) { lastCoords = undefined; coordsPage = pageKey(); coordsPlane = plane.value.id }
-    if (fs.length === 0) { construction.value = null; return }
-    try {
-      const model = buildModel(fs, runtime.value?.configuration.allFacts().flatMap(f => f.args) ?? [])
-      const cp = planConstruction(model, { plane: plane.value })
-      const r = realise(cp, { previous: lastCoords })
-      const coords = r.valid ? r.drawing.coords : undefined
-      if (coords) lastCoords = coords
-      construction.value = { model, plan: cp, params: r.params, valid: r.valid, coords }
-    } catch (e) {
-      console.warn('Construction planning error:', e)
-      construction.value = null
-    }
-  }, { immediate: true })
-
-  /** The construction carried out with its current parameters (failure and violations included). */
-  const drawing = computed(() => {
-    const c = construction.value
-    if (!c) return null
-    try {
-      const d = execute(c.plan, c.params, { previous: c.coords ?? lastCoords })
-      if (!d.failure) lastCoords = d.coords
-      return d
-    } catch (e) { console.warn('Construction execution error:', e); return null }
-  })
-
-  /**
-   * A figure the construction cannot carry out is solved numerically, and says so: which facts the
-   * plan does not construct, the point each is said to place, and whether the solved figure meets
-   * it. Solved once per construction model, here, so the page and the figure agree.
-   */
-  const solution = computed<Solution | null>(() => {
-    const c = construction.value
-    if (!c || c.valid) return null
-    try {
-      // From the construction's own attempt: it places every point it can, on the right side of
-      // every order, and misses only what it does not construct; random starts can settle where an
-      // angle condition holds vacuously (an extension point on the vertex, or beyond the wrong one).
-      const tried = execute(c.plan, c.params).coords
-      const witness = solve(c.model, undefined, tried.size === c.model.points.length ? tried : undefined, undefined, c.plan.plane)
-      const scale = Math.max(1, ...[...witness.coords.values()].map(p => Math.hypot(...p)))
-      const written = new Map(extraction.value.constraints.map(f => [factKey(f), f]))
-      const facts = unconstructed(c.plan).map(u => {
-        const at = u.fact.args.map(p => witness.coords.get(p))
-        // Met as closely as a solver can meet it, not exactly (SOLVED_TOL).
-        const r = meaningOf(wordOf(u.fact)!, c.plan.plane.measures)
-        const ps = at as Point[]
-        const holds = at.every(Boolean) && !!r && (r.residual ? !(r.residual(c.plan.plane.measures, ps) > SOLVED_TOL) : r.holds(c.plan.plane.measures, ps, SOLVED_TOL * scale))
-        return { fact: written.get(factKey(u.fact)) ?? { ...u.fact, depth: 0 }, point: u.point, holds }
-      })
-      return { witness, facts, points: new Set(facts.map(f => f.point)) }
-    } catch (e) { console.warn('Solver error:', e); return null }
-  })
-
-  function setConstruction(c: ConstructionState) {
-    construction.value = c
+  /** Lines (0-based) of the page's `?` lines that check (✓) in each plane, set by the page as verdicts arrive. */
+  const verifiedLines = shallowRef<Readonly<Record<string, ReadonlySet<number>>>>({})
+  function setVerified(planeId: string, lines: Iterable<number>) {
+    const next = new Set(lines), now = verifiedLines.value[planeId]
+    const same = now ? next.size === now.size && [...next].every(l => now.has(l)) : next.size === 0
+    if (!same) verifiedLines.value = { ...verifiedLines.value, [planeId]: next }
   }
+  /** The page's figure in a plane, with the marks of the page's own lemmas that check there. */
+  function figureIn(at: Readonly<Ref<Plane>>) {
+    return usePlaneFigure(at, page, computed(() => {
+      const lines = verifiedLines.value[at.value.id]
+      return lines?.size ? items.value.flatMap(i => i.kind === 'lemma' && lines.has((i.sourceRef?.startLine ?? 1) - 1) ? [i.lemma] : []) : []
+    }))
+  }
+  /** The figure in the first plane. */
+  const primary = figureIn(plane)
+  const { extraction, facts, figure, construction, drawing, solution, setConstruction } = primary
 
   return {
     kb, predicates, userClauses, contents,
     mode, selectedPred, selectedNamespace, pageModules, readOnly, text, signature,
-    parseError, items, runtime, plane, theory, checkingKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
+    parseError, items, runtime, plane, planes, theory, theories, checkingKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openContents, openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
-    readingLine, setReadingLine, drawnClause,
+    readingLine, setReadingLine, drawnClause, stated, asked, ask, setCounterexamples, wordPage, primary, figureIn,
   }
 }

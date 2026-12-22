@@ -1,5 +1,5 @@
 <template>
-  <div class="page" :class="{ short, book: ws.mode.value === 'contents' }" :style="[coloursOf(lookOf(ws.plane.value.id)), heightStyle]" @keydown.esc="settingsOpen = false">
+  <div class="page" :class="{ short, book: ws.mode.value === 'contents' }" :style="[pageColours, heightStyle]">
     <header class="masthead">
       <a class="wordmark" :href="href({ kind: 'contents' })">{{ say('masthead.name') }}</a>
       <nav v-if="ws.mode.value === 'contents'" class="views" :aria-label="say('contents.browse')">
@@ -43,7 +43,7 @@
     </template>
 
     <BookContents
-      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :kb="ws.checkingKb.value" :plane="ws.plane.value"
+      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :readings="readings"
       :at="route.kind === 'chapter' ? route.name : undefined" @new="addUser"
     />
     <main v-else-if="ws.mode.value === 'contents'" class="contents words">
@@ -57,65 +57,54 @@
       />
     </main>
 
-    <main v-else class="stage" :style="{ '--veil': `${veil}px` }">
-      <GeometryDiagram
-        class="figure"
-        :figure="ws.figure.value"
-        :construction="ws.construction.value"
-        :model="settings.model"
-        :use-planner="usingConstruction"
-        :solution="ws.solution.value"
-        :veil="veil"
-        :floor="noticeFloor"
-        :padding="48"
-        :focus="figureFocus"
-        :touch="stepHover"
-        :animate="ws.readOnly.value"
-        @update:construction="ws.setConstruction"
-        @hover-point="p => (pointHover = p)"
-        @hover-element="e => (elementHover = e)"
-      >
-        <template #empty><span class="empty">{{ say('figure.empty') }}</span></template>
-      </GeometryDiagram>
+    <main v-else class="stage" :class="{ several }">
+      <div class="figures" :class="`of-${readings.length}`">
+        <PlaneFigure
+          v-for="(p, i) in ws.planes.value" :key="i === 0 ? 'first' : p.id" :ws="ws" :plane="p" :hovers="hovers" :pane="several"
+          :tether="i === 0 ? tether : undefined" :mark="chosenMarks[p.id]" :veil="several ? 0 : veil" @lit="at => (lit = at)"
+        />
+      </div>
 
       <section ref="textRef" class="text">
-        <div class="editor">
+        <div v-if="several" class="heads" aria-hidden="true">
+          <span v-for="p in readings" :key="p.plane.id" :style="PLANE_COLOURS[p.plane.id]"><svg viewBox="0 0 24 24"><path :d="lookOf(p.plane.id).icon" /></svg></span>
+        </div>
+        <StatementList
+          v-if="ws.wordPage.value" class="list" :word="ws.selectedPred.value" :home="ws.selectedNamespace.value" :statements="ws.wordPage.value"
+          :columns="bands" :mark-in="markIn" :current="current" :lit="lit.names"
+          @choose="chooseStatement" @open="openByName" @hover="h => (hovers.source.value = h)"
+        />
+        <div v-else class="editor">
           <CodeEditor
             v-model="ws.text.value"
             :readonly="ws.readOnly.value"
-            :marks="marks"
+            :columns="columns"
+            :notes="notes"
             :predicates="completions"
             :known="knownNames"
             :error="ws.parseError.value"
-            :highlight="codeHighlight"
+            :highlight="lit.names"
             :highlight-lines="sourceLines"
             :placeholder="say('editor.placeholder')"
-            @hover="h => (editorHover = h)"
+            @hover="h => (hovers.source.value = h)"
+            @choose="chooseLine"
             @open="openByName"
             @reading="line => ws.setReadingLine(line)"
           />
         </div>
-        <ol v-if="planSteps.length" class="steps">
+        <div v-if="prose.length" class="prose" :style="{ '--bands': bands.length }"><p v-for="(p, i) in prose" :key="i">{{ p }}</p></div>
+        <ol v-if="!several && !ws.wordPage.value && !tether.noFigure.value && tether.planSteps.value.length" class="steps">
           <li
-            v-for="(s, i) in planSteps" :key="i"
-            :class="{ failed: failure?.step === i, touched: stepHover === s.name, solved: s.solved }"
-            @pointerenter="stepHover = s.name" @pointerleave="stepHover = null"
+            v-for="(s, i) in tether.planSteps.value" :key="i"
+            :class="{ failed: tether.failure.value?.step === i, touched: hovers.step.value === s.name, solved: s.solved }"
+            @pointerenter="hovers.step.value = s.name" @pointerleave="hovers.step.value = null"
           ><PointKey :name="s.name" :kind="s.kind" /><b>{{ s.point }}</b><span>{{ s.how }}</span></li>
           <li
-            v-for="(u, i) in unconstructedFacts" :key="`u${i}`" class="unconstructed" :class="{ touched: factHover === i, unmet: !u.holds }"
-            @pointerenter="factHover = i" @pointerleave="factHover = null"
+            v-for="(u, i) in tether.unconstructedFacts.value" :key="`u${i}`" class="unconstructed" :class="{ touched: hovers.fact.value === i, unmet: !u.holds }"
+            @pointerenter="hovers.fact.value = i" @pointerleave="hovers.fact.value = null"
           >{{ u.text }}</li>
         </ol>
       </section>
-
-      <footer class="foot">
-        <!-- How the figure was drawn, when that needs saying: a plate, set like the masthead. -->
-        <div v-if="notice && !elementInfo?.text" ref="noticeEl" class="notice" :class="notice.level" role="status">
-          <span class="notice-tag"><span v-if="notice.level === 'solved'" class="notice-star" aria-hidden="true">✱</span>{{ notice.tag }}</span>
-          <span class="notice-body">{{ notice.text }}</span>
-        </div>
-        <p v-if="status || !notice || elementInfo?.text" class="status">{{ status }}</p>
-      </footer>
     </main>
 
     <PlaneBar :open="barOpen" @toggle="barPinned = !barOpen" />
@@ -123,36 +112,43 @@
 </template>
 
 <script setup lang="ts">
+import { ref, computed, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
 import { OPTIONS, settings } from '../composables/useSettings'
-import { coloursOf, lookOf, planeName } from '../composables/usePlanes'
-import PlaneBar from '../components/PlaneBar.vue'
-import { listed, say } from '../text'
-import { DISCOVERY, within } from '../standing/theory'
+import { coloursOf, lookOf, NEUTRAL, PLANE_COLOURS } from '../composables/usePlanes'
+import { say } from '../text'
 import { book, order } from '../language/book'
 import { DEFAULT_PLANE } from '../planes'
-import type { Lemma } from '../language/parser'
-import { DEPICTION } from '../figure/depiction'
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useWorkspace } from '../composables/useWorkspace'
 import { useVerification } from '../composables/useVerification'
-import CodeEditor, { type EditorHover } from '../components/CodeEditor.vue'
+import { useStandings } from '../composables/useStandings'
+import { useTether, type Hovers } from '../composables/useTether'
+import { useThumbnails } from '../composables/useThumbnails'
+import { moduleItems, moduleStatements, moduleTitle, type Namespace } from '../composables/useKB'
+import { useRoute, type Route } from '../composables/useRoute'
+import { markOfVerdict, type Mark } from '../standing/marks'
+import { statementKey, type Statement } from '../standing/standing'
+import { theoryKb } from '../standing/theory'
+import { vocabulary } from '../figure/vocabulary'
+import PlaneBar from '../components/PlaneBar.vue'
+import PlaneFigure from '../components/PlaneFigure.vue'
 import PointKey from '../components/PointKey.vue'
-import { extract } from '../figure/extraction'
-import { provenance, type ElementRef } from '../figure/provenance'
-import type { GroundPredicate } from '../logic/inference'
-import GeometryDiagram from '../components/GeometryDiagram.vue'
+import CodeEditor, { type EditorHover, type LineMark, type LineNote, type MarkColumn } from '../components/CodeEditor.vue'
+import StatementList from '../components/StatementList.vue'
 import BookContents, { YOURS } from '../components/BookContents.vue'
 import WordIndex, { type IndexRow } from '../components/WordIndex.vue'
 import WordGraph from '../components/WordGraph.vue'
-import { vocabulary } from '../figure/vocabulary'
-import { useThumbnails } from '../composables/useThumbnails'
-import { describeFact, describeLocus, type Step } from '../figure/planner'
-import { displayName } from '../logic/names'
-import { moduleTitle, type Namespace } from '../composables/useKB'
-import { useRoute, type Route } from '../composables/useRoute'
 
 const ws = useWorkspace()
 const settingsOpen = ref(false)
+
+// ── the planes the page is read in: one, whose colours are the page's, or several side by side ──
+
+const readings = computed(() => ws.planes.value.map((plane, i) => ({ plane, theory: ws.theories.value[i], kb: theoryKb(ws.kb.value, ws.theories.value[i]) })))
+const several = computed(() => readings.value.length > 1)
+const pageColours = computed(() => several.value ? { ...coloursOf(NEUTRAL), '--accent-on-ink': '#ffc21f' }
+  : { ...PLANE_COLOURS[ws.plane.value.id], '--accent-on-ink': ON_INK[ws.plane.value.id] })
+/** The accent on a block of ink, where the page's own is too light to read. */
+const ON_INK: Readonly<Record<string, string>> = { projective: '#8a5a00', affine: '#8a5200', euclidean: '#0a3fd0', hyperbolic: '#b01c12' }
 
 // ── what is open, by the address (useRoute.ts) ──
 
@@ -199,9 +195,6 @@ const home = computed<{ title: string; route: Route } | null>(() => {
 const narrow = window.matchMedia('(max-width: 720px)')
 const textRef = ref<HTMLElement | null>(null)
 const veil = ref(0)
-// The notice plate over the figure's foot: the figure keeps its points above it.
-const noticeEl = ref<HTMLElement | null>(null)
-const noticeFloor = ref(0)
 const measure = () => { veil.value = narrow.matches ? 0 : textRef.value?.offsetWidth ?? 0 }
 let observer: ResizeObserver | null = null
 // ── the page's height: what is actually visible, so it shrinks when a phone's keyboard opens ──
@@ -232,36 +225,91 @@ onBeforeUnmount(() => {
   narrow.removeEventListener('change', measure)
 })
 
-// ── source, verification, contents ──
+// ── the marks: how each statement stands in each plane (standing/marks.ts) ──
 
-/**
- * The library module the page shows, when the plane's theory leaves it out (the parallel postulate's,
- * read in the disk): its own rules are not assumed there, and the page says so.
- */
-const moduleOutside = computed(() => {
-  const ns = ws.selectedNamespace.value, th = ws.theory.value
-  return ws.mode.value !== 'scratchpad' && ns && ns !== 'user' && th !== null && order.includes(ns) && !th.has(ns) ? ns : null
-})
-const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value,
-  () => {
-    const ns = ws.selectedNamespace.value
-    // A word's page gathers its clauses from the modules that have them, and is proved in all their scopes.
-    const modules = ws.mode.value === 'predicate' && ns !== 'user' ? { modules: ws.pageModules.value } : {}
-    return { plane: ws.plane.value.id, ownRules: !moduleOutside.value, ...(ns && order.includes(ns) ? { module: ns, ...modules } : {}) }
+const { markIn: standingIn, want } = useStandings()
+/** The library's statements on the page: a module's with their lines (0-based) and their proofs', or a word's. */
+const lineStatements = computed(() => {
+  if (ws.mode.value !== 'page') return []
+  const known = new Map(moduleStatements(ws.selectedNamespace.value).map(s => [statementKey(s.item), s]))
+  return ws.items.value.flatMap(item => {
+    const s = item.kind === 'rule' || item.kind === 'lemma' ? known.get(statementKey(item)) : undefined
+    return s ? [{ s, line: (item.sourceRef?.startLine ?? 1) - 1, steps: item.kind === 'lemma' ? (item.lemma.steps ?? []).map(p => p.line - 1) : [] }] : []
   })
+})
+const wordStatements = computed(() => { const w = ws.wordPage.value; return w ? [...w.definition, ...w.axioms, ...w.concludes, ...w.assumes] : [] })
+watch([readings, lineStatements, wordStatements], ([rs, lines, word]) => want(rs, [...lines.map(l => l.s), ...word]), { immediate: true })
+const markIn = (plane: string, s: Statement): Mark | null => {
+  const r = readings.value.find(r => r.plane.id === plane)
+  return r ? standingIn(r, s) : null
+}
 
-// Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
-// is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if
-// some other proof shows it.
-const marks = computed(() => verificationMarks.value.map(m => {
-  if (m.type !== 'verified' || within(m.reach, ws.theory.value)) return m
-  const outside = m.reach?.filter(x => !ws.theory.value?.has(x)) ?? []
-  return { ...m, beyond: true, note: true, message: outside.length
-    ? say('mark.other-modules', { modules: listed(outside), plane: planeName(ws.plane.value.id) })
-    : say('mark.other-proof', { plane: planeName(ws.plane.value.id) }) }
-}))
-// A lemma that checks, in the plane, lends its marks to the figure.
-watch(marks, ms => ws.setVerified(ms.filter(m => m.type === 'verified' && !m.beyond).map(m => m.line)), { immediate: true })
+/** The reader's own text, checked in each plane. */
+const ownText = computed(() => ws.mode.value !== 'contents' && !ws.readOnly.value ? ws.text.value : null)
+const { verdicts } = useVerification(() => ownText.value, () => readings.value.map(r => ({ plane: r.plane.id, kb: r.kb })))
+
+/** Each plane's marks, for the editor's gutters: in the plane's colours, when there are several. */
+const bands = computed(() => readings.value.map(r => ({ plane: r.plane.id, colours: several.value ? PLANE_COLOURS[r.plane.id] : undefined })))
+const columns = computed<MarkColumn[]>(() => bands.value.map(b => ({
+  ...b,
+  marks: ownText.value !== null ? (verdicts.value[b.plane] ?? []).map(v => ({ line: v.line, mark: markOfVerdict(v) }))
+    : lineStatements.value.flatMap(({ s, line, steps }): LineMark[] => {
+      const mark = markIn(b.plane, s)
+      // The steps of a proof hold where the lemma it proves does; elsewhere they are not tried.
+      return mark ? [{ line, mark }, ...(mark.sign === '✓' ? steps.map(l => ({ line: l, mark })) : [])] : []
+    }),
+})))
+/** What is wrong with a line of the reader's own as it is written: the same in every plane. */
+const notes = computed<LineNote[]>(() => {
+  const seen = new Map<number, string>()
+  for (const v of Object.values(verdicts.value).flat()) if (v.wrong && ownText.value !== null) seen.set(v.line, v.message)
+  return [...seen].map(([line, message]) => ({ line, message }))
+})
+// A line that checks, in a plane, lends its marks to the figure there.
+watch(columns, cs => { for (const c of cs) ws.setVerified(c.plane, c.marks.filter(m => m.mark.sign === '✓').map(m => m.line)) }, { immediate: true })
+
+// ── the statement chosen: drawn by itself in every plane, with why it has the mark it has there ──
+
+function chooseStatement(s: Statement) { ws.ask({ item: s.item, module: s.module }) }
+/** Choose the statement a line of the page is in; again, to go back to the page's figure. */
+function chooseLine(line: number) {
+  const at = ws.items.value.find(i => i.sourceRef && line >= i.sourceRef.startLine - 1 && line <= i.sourceRef.endLine - 1)
+  if (!at) return
+  const start = at.sourceRef!.startLine - 1, module = ws.mode.value === 'page' ? ws.selectedNamespace.value : undefined
+  if (ws.asked.value?.line === start) return ws.ask(null)
+  if (at.kind === 'rule' || at.kind === 'lemma') ws.ask({ item: at, module, line: start })
+  // A question about the page's own figure: what the page says is what it is asked of.
+  else if (at.kind === 'ground-query') ws.ask({ item: { kind: 'lemma', lemma: { head: at.pred, hypotheses: ws.stated() } }, line: start })
+}
+const chosenMarks = computed<Readonly<Record<string, Mark | null>>>(() => {
+  const a = ws.asked.value
+  if (!a) return {}
+  const s = a.line === undefined ? wordStatements.value.find(s => s.item === a.item) : undefined
+  return Object.fromEntries(columns.value.map(c => [c.plane, s ? markIn(c.plane, s) : c.marks.find(m => m.line === a.line)?.mark ?? null]))
+})
+watch(chosenMarks, ms => ws.setCounterexamples(Object.fromEntries(Object.entries(ms).flatMap(([p, m]) => m?.coords ? [[p, m.coords]] : []))), { immediate: true })
+/** On a word's page, the statement the figure draws: the one chosen, or the word's definition. */
+const current = computed(() => {
+  const item = ws.asked.value?.item ?? ws.wordPage.value?.definition[0]?.item
+  return item ? statementKey(item) : null
+})
+/** What the book says of it, under the list. */
+const prose = computed<string[]>(() => {
+  const s = wordStatements.value.find(s => statementKey(s.item) === current.value)
+  const doc = s && moduleItems(s.module).find(i => i === s.item)?.docComment
+  return doc ? doc.split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(p => p && !/^[═─=\s]*$/.test(p)) : []
+})
+/** Esc closes the settings, or puts the chosen statement away; the editor takes it first, for its completions. */
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented) return
+  if (settingsOpen.value) settingsOpen.value = false
+  else ws.ask(null)
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+// ── the text: completion, and what the masthead says ──
+
 // Completion offers each predicate once, with its arguments and the start of its doc comment.
 const completions = computed(() => {
   const seen = new Map<string, { name: string; args: string[]; doc?: string }>()
@@ -293,8 +341,8 @@ const indexRows = computed<IndexRow[]>(() => {
     }
   }).filter(r => !r.page || title.has(r.page)).sort((a, b) => a.rank - b.rank)
 })
-watch([view, () => ws.checkingKb.value, ws.plane], () => {
-  if (view.value === 'index' || view.value === 'graph') request(ws.checkingKb.value, ws.plane.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
+watch([view, readings], () => {
+  if (view.value === 'index' || view.value === 'graph') request(readings.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args, home: r.page })))
 }, { immediate: true })
 
 function deleteWord() {
@@ -306,161 +354,23 @@ function addUser() {
   if (name && ws.newUserPredicate(name)) open({ kind: 'yours', name })
 }
 
-// ── the tether between source and figure ──
+// ── the tether between text and figures (useTether.ts) ──
 
-const editorHover = ref<EditorHover>(null)
-const pointHover = ref<string | null>(null)
-/** The point of the construction step hovered in the list: the figure shows its route. */
-const stepHover = ref<string | null>(null)
-/** The element of the figure under the pointer: the page says where it came from. */
-const elementHover = ref<ElementRef | null>(null)
-
-/** Where a written fact is on the page (1-based): its own line, or for the page's subject, its definition. */
-function lineOf(f: GroundPredicate): number | null {
-  const same = (p: { name: string; args: readonly string[] }) => p.name === f.name && p.args.join(' ') === f.args.join(' ')
-  for (const item of ws.items.value) {
-    if (item.kind === 'goal' && same(item.pred)) return item.sourceRef?.startLine ?? null
-  }
-  if (ws.mode.value !== 'scratchpad' && f.name === ws.selectedPred.value) {
-    const def = ws.items.value.find(i => i.kind === 'rule' && i.rule.head.name === f.name)
-    return def?.sourceRef?.startLine ?? null
-  }
-  return null
-}
-
-const elementInfo = computed(() => {
-  const el = elementHover.value, figure = ws.figure.value, rt = ws.runtime.value
-  if (!el || !figure || !rt) return null
-  const written = rt.configuration.allFacts()
-  const p = provenance(figure, el, written, lineOf)
-  const lines = p.origins.flatMap(o => { const l = written[o] ? lineOf(written[o]) : null; return l ? [l - 1] : [] })
-  return { text: p.text, lines }
-})
+const hovers: Hovers = { source: ref<EditorHover>(null), step: ref(null), fact: ref(null) }
+const tether = useTether(ws, ws.primary, hovers)
+/** What the pointer is over in a figure, as the text has it. */
+const lit = shallowRef<{ names: string[]; lines: number[] }>({ names: [], lines: [] })
 const sourceLines = computed(() => {
-  if (factHover.value !== null) {
-    const line = unconstructedFacts.value[factHover.value]?.line
+  if (hovers.fact.value !== null) {
+    const line = tether.unconstructedFacts.value[hovers.fact.value]?.line
     return line ? [line - 1] : []
   }
-  if (elementInfo.value?.lines?.length) return elementInfo.value.lines
-  // A page as written: the clause the figure is drawing.
-  const drawn = ws.mode.value === 'page' ? ws.drawnClause.value?.sourceRef : undefined
+  if (lit.value.lines.length) return lit.value.lines
+  // The statement drawn: the one chosen, or, on a page as written, the clause being read.
+  const chosen = ws.asked.value?.line
+  const drawn = chosen !== undefined ? ws.items.value.find(i => i.sourceRef?.startLine === chosen + 1)?.sourceRef
+    : ws.mode.value === 'page' ? ws.drawnClause.value?.sourceRef : undefined
   return drawn ? Array.from({ length: drawn.endLine - drawn.startLine + 1 }, (_, i) => drawn.startLine - 1 + i) : []
-})
-
-/**
- * A name in the source as a point of the figure: the point itself, or, for a variable of the page's
- * construction that only its body mentions (`d` in `transfer`), the auxiliary point it became (`d₁`).
- */
-function pointOf(name: string): string | null {
-  const coords = ws.drawing.value?.coords
-  if (!coords) return null
-  return coords.has(name) ? name : coords.has(`${name}#1`) ? `${name}#1` : null
-}
-
-/** The lemma whose `?` line (or a line it continues on) is this source line, 0-based. */
-function lemmaAtLine(line: number): Lemma | null {
-  const parsed = ws.items.value
-  for (const i of parsed) {
-    if (i.kind !== 'lemma' || !i.sourceRef) continue
-    if (line >= i.sourceRef.startLine - 1 && line <= (i.sourceRef.endLine ?? i.sourceRef.startLine) - 1) return i.lemma
-  }
-  return null
-}
-
-const lemmaKey = (l: Lemma) => JSON.stringify([l.head, l.hypotheses])
-
-/**
- * What a lemma's line brings forward: the marks its proof put on the figure (each member it joined
- * to another, by class and member), their points, and what its claim draws (a line for `collinear`).
- */
-function lemmaFocus(lemma: Lemma): { facts: GroundPredicate[]; points: string[]; marks: string[] } | null {
-  const figure = ws.figure.value, rt = ws.runtime.value
-  if (!figure) return null
-  const key = lemmaKey(lemma)
-  const marks: string[] = []
-  const points = new Set<string>()
-  figure.marks.forEach((cls, ci) => {
-    for (const e of cls.edges) {
-      if (e.source.kind !== 'proven' || lemmaKey(e.source.lemma) !== key) continue
-      for (const mi of [e.from, e.to]) {
-        marks.push(`${ci}:${mi}`)
-        cls.members[mi].points.forEach(p => points.add(p))
-      }
-    }
-  })
-  // Its claim, read with the page's names, where its points are the figure's (a lemma about the
-  // page's own construction): the marks of the blocks it says are equal, whoever proved them (a
-  // lemma whose hypotheses name points the figure lacks marks nothing itself), and what it draws.
-  let facts: GroundPredicate[] = []
-  const args = lemma.head.args.map(a => pointOf(a))
-  if (args.every(a => a !== null)) {
-    figure.marks.forEach((cls, ci) => {
-      if (cls.name !== lemma.head.name || args.length !== 2 * cls.k) return
-      const blocks = [args.slice(0, cls.k), args.slice(cls.k)] as string[][]
-      // A member is a block up to its symmetries: an angle by its vertex and its arms either way, any
-      // other block by its points.
-      const angle = DEPICTION.get(cls.name)?.classMark?.as === 'arcs'
-      const same = (m: string[], b: string[]) => angle
-        ? m[1] === b[1] && new Set([m[0], m[2], b[0], b[2]]).size === 2
-        : m.length === b.length && b.every(p => m.includes(p))
-      cls.members.forEach((m, mi) => {
-        if (blocks.some(b => same(m.points, b))) { marks.push(`${ci}:${mi}`); m.points.forEach(p => points.add(p)) }
-      })
-    })
-  }
-  if (rt && args.every(a => a !== null)) {
-    try { facts = extract(rt.kb, [{ name: lemma.head.name, args: args as string[] }]).outline } catch { facts = [] }
-    args.forEach(a => points.add(a!))
-  }
-  return marks.length || facts.length ? { facts, points: [...points], marks } : null
-}
-
-/** What the figure brings forward: the hovered name's point, or everything the hovered atom draws. */
-const figureFocus = computed(() => {
-  if (stepHover.value) return { facts: [], points: [stepHover.value] }
-  const u = factHover.value !== null ? unconstructedFacts.value[factHover.value] : null
-  if (u) return { facts: [u.fact], points: [...u.fact.args] }
-  const el = elementHover.value, figure = ws.figure.value
-  if (el && figure) {
-    // A mark brings forward its whole class: what made each equality in its chain.
-    const cls = el.mark ? figure.marks[el.mark.mark] : null
-    const facts: GroundPredicate[] = cls
-      ? cls.edges.flatMap(e => e.source.kind === 'stated' ? [e.source.fact] : e.source.kind === 'proven' ? e.source.facts : [])
-      : el.facts.flatMap(k => { const f = figure.sources.get(k); return f ? [f] : [] })
-    return facts.length ? { facts, points: [] } : null
-  }
-  const h = editorHover.value
-  if (!h) return null
-  if (h.kind === 'name') {
-    const p = pointOf(h.name)
-    return p ? { facts: [], points: [p] } : null
-  }
-  // A `?` line, anywhere but on a point's name: what its lemma marks on the figure.
-  const lemma = lemmaAtLine(h.line)
-  if (lemma) return lemmaFocus(lemma)
-  if (h.kind === 'line') return null
-  // The page's own predicate with its signature is the whole figure: nothing to single out.
-  if (ws.mode.value !== 'scratchpad' && h.name === ws.selectedPred.value) return null
-  const rt = ws.runtime.value
-  if (!rt) return null
-  try {
-    const args = h.args.map(a => pointOf(a) ?? a)
-    // Its outline: what it draws, and the constructions in it whose lemmas mark the figure.
-    const facts = extract(rt.kb, [{ name: h.name, args }]).outline
-    return facts.length ? { facts, points: args.filter(a => pointOf(a) !== null) } : null
-  } catch { return null }
-})
-
-/**
- * The point hovered in the figure, as the name the source uses for it: the inverse of `pointOf`, so an
- * auxiliary point lights its name only where that name is it (`d₁` is `d` in `transfer`, but not in
- * `square`, whose `d` is a corner and whose `d₁` is inside its right angle).
- */
-const codeHighlight = computed(() => {
-  const p = pointHover.value
-  if (!p) return []
-  const name = p.split('#')[0]
-  return pointOf(name) === p ? [name] : []
 })
 
 function openByName(name: string) {
@@ -468,91 +378,6 @@ function openByName(name: string) {
     ?? ws.predicates.value.find(p => p.name === name)
   if (entry) open(wordRoute(entry.name, entry.namespace))
 }
-
-// ── the construction, in words ──
-
-function describe(s: Step): string {
-  switch (s.kind) {
-    case 'free': return say('steps.anywhere')
-    case 'on': return say('steps.on', { locus: describeLocus(s.locus) })
-    case 'meet': return say('steps.meet', { first: describeLocus(s.loci[0]), second: describeLocus(s.loci[1]) })
-  }
-}
-const planSteps = computed(() =>
-  (ws.construction.value?.plan.steps ?? []).map(s => ({
-    name: s.point, point: displayName(s.point), solved: !!ws.solution.value?.points.has(s.point),
-    how: ws.solution.value?.points.has(s.point) ? say('steps.then-solved', { how: describe(s) }) : describe(s),
-    kind: ws.solution.value?.points.has(s.point) ? 'solved' as const
-      : s.kind === 'free' ? 'free' as const : s.kind === 'on' ? 'slide' as const : 'fixed' as const,
-  })))
-
-/**
- * A solved figure: the facts its construction does not give, each with the point the solver places
- * for it and whether the solved figure meets it. A fact unfolded from a written one says which.
- */
-const factHover = ref<number | null>(null)
-const unconstructedFacts = computed(() => {
-  const sol = ws.solution.value, rt = ws.runtime.value
-  if (!sol || !rt) return []
-  const written = rt.configuration.allFacts()
-  return sol.facts.map(u => {
-    const from = u.fact.depth > 0 && u.fact.origin !== undefined ? written[u.fact.origin] : undefined
-    const fact = from ? say('steps.from', { fact: describeFact(u.fact), written: describeFact(from) }) : describeFact(u.fact)
-    const text = u.holds
-      ? say('steps.not-constructed', { fact, point: displayName(u.point) })
-      : say('steps.not-met', { fact })
-    return { ...u, text, line: from ? lineOf(from) : lineOf(u.fact) }
-  })
-})
-
-// Ruler and compass when a valid construction exists; otherwise the numerical solver.
-const usingConstruction = computed(() => !!ws.construction.value?.valid)
-const failure = computed(() => usingConstruction.value ? ws.drawing.value?.failure : undefined)
-// Facts the figure has no reading for (eq-point, triangle, a user's open predicate) are said, not dropped.
-// While the source has an error the figure is the last good one, and so is its list: not worth saying.
-const unreadNote = computed(() => {
-  if (ws.parseError.value) return ''
-  const names = [...new Set(ws.extraction.value.unread.map(f => f.name))]
-  return names.length > 1 ? say('figure.not-drawn-many', { words: listed(names) }) : names.length ? say('figure.not-drawn', { word: names[0] }) : ''
-})
-/**
- * How the figure was drawn, when that needs saying: solved numerically (mild), or a figure that does
- * not meet its facts (an error: the solver failed, the construction cannot be carried out from
- * here, or a fact does not hold in this drawing).
- */
-const notice = computed<{ level: 'solved' | 'error' | 'plane'; tag: string; text: string } | null>(() => {
-  const sol = ws.solution.value
-  if (sol) {
-    const points = [...sol.points].map(displayName)
-    if (sol.facts.some(u => !u.holds) || (!sol.facts.length && sol.witness.energy > 1e-4)) {
-      return { level: 'error', tag: say('notice.not-met'), text: say('notice.not-met-solver') }
-    }
-    if (!sol.facts.length) return { level: 'solved', tag: say('notice.solved'), text: say('notice.solved-whole') }
-    return { level: 'solved', tag: say('notice.solved'), text: points.length > 1 ? say('notice.solved-points', { points: listed(points) }) : say('notice.solved-point', { point: points[0] }) }
-  }
-  const d = ws.drawing.value
-  if (!usingConstruction.value || !d) return null
-  if (d.failure) return { level: 'error', tag: say('notice.stuck'), text: say('notice.stuck-at', { point: displayName(d.failure.point), why: d.failure.reason }) }
-  if (d.violations.length) return { level: 'error', tag: say('notice.not-met'), text: say('notice.not-met-here', { facts: d.violations.map(v => v.what).join('; ') }) }
-  return planeNotice.value
-})
-/** A page whose module does not hold in the plane it is read in, said: its axioms are not assumed, and its lemmas are read without them. */
-const planeNotice = computed<{ level: 'plane'; tag: string; text: string } | null>(() => {
-  const m = moduleOutside.value
-  if (!m) return null
-  const state = DISCOVERY[ws.plane.value.id]?.[m]?.verdict
-  const plane = planeName(ws.plane.value.id)
-  const text = state === 'fails' ? say('notice.not-here-fails', { plane })
-    : state === 'meaningless' ? say('notice.not-here-meaningless', { plane })
-    : state === 'empty' ? say('notice.not-here-empty', { plane })
-    : say('notice.not-here-needs', { plane })
-  return { level: 'plane', tag: say('notice.not-here'), text }
-})
-watch(notice, async n => {
-  await nextTick()
-  noticeFloor.value = n && noticeEl.value ? noticeEl.value.getBoundingClientRect().height + 16 : 0
-}, { immediate: true })
-const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 </script>
 
 <style>
@@ -597,6 +422,8 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   --ed-gutter: 2.4rem;
   --ed-halo: var(--halo);
   --ed-height: auto;
+  /* A plane's band of marks, when several are side by side. */
+  --band: 38px;
 
   --dg-ink: var(--ink);
   --dg-paper: var(--paper);
@@ -663,7 +490,19 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 
 /* ── stage: the figure fills it, the text floats over its left side ── */
 .stage { position: relative; flex: 1; min-height: 0; }
-.figure { position: absolute; inset: 0; }
+
+/* ── several planes: the text beside its bands of marks, and a figure for each ── */
+.stage.several { display: grid; grid-template-columns: minmax(380px, 46%) minmax(0, 1fr); }
+.several .figures { order: 1; display: grid; gap: 3px; background: var(--ink); border-left: 8px solid var(--ink); min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.several .figures.of-3, .several .figures.of-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.several .figures.of-3 > :last-child { grid-column: 1 / -1; }
+.stage.several .text { position: relative; width: auto; min-width: 0; min-height: 0; padding: 0 0 0 1.5rem; pointer-events: auto; }
+.several .editor { flex: 1; }
+.page:has(.stage.several) { --halo: none; --ed-height: 100%; }
+.heads { flex: none; display: flex; }
+.heads span { width: var(--band); height: 44px; margin-right: 3px; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
+.heads svg { width: 22px; height: 22px; }
+.heads path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .text {
   position: absolute; z-index: 1; top: 0; bottom: 0; left: 0;
@@ -681,6 +520,17 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   font: 0.9rem/1.7 var(--font-mono); color: var(--soft);
   text-shadow: var(--halo);
 }
+.text:has(.list) { width: clamp(320px, 44vw, 720px); }
+.list { flex: 0 1 auto; min-height: 0; pointer-events: auto; }
+.several .list { flex: 1; }
+/* What the book says of the statement drawn. */
+.prose {
+  flex: none; max-height: 32%; overflow: auto; margin: auto 0 0; padding: 0.9rem 0.6rem 0 calc(var(--bands) * var(--ed-gutter) + 0.6rem); pointer-events: auto;
+  border-top: 2px solid var(--soft); scrollbar-width: thin; scrollbar-color: var(--soft) transparent;
+  font: calc(var(--ed-size) * 0.88) / 1.55 var(--font-mono); color: var(--soft); text-shadow: var(--halo);
+}
+.prose p { margin: 0 0 0.8rem; }
+.several .prose { margin: 0; padding: 0.9rem 1rem 0.2rem calc(var(--bands) * (var(--band) + 3px) + 0.6rem); }
 /* A key: each point's marker as the figure draws it, its name, how the construction places it. */
 .steps li:not(.unconstructed) { display: flex; align-items: baseline; gap: 0.55rem; }
 /* Beside the first line of its step, centred on it, however many lines the step wraps to. */
@@ -692,45 +542,6 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .steps li.unconstructed { color: var(--ink); margin-top: 0.4rem; }
 .steps li.unconstructed.touched { color: var(--accent); }
 .steps li.unmet { text-decoration: underline wavy var(--accent); }
-
-.foot {
-  position: absolute; z-index: 1; left: calc(var(--veil) + 1.5rem); right: 1.5rem; bottom: 0.8rem;
-  display: flex; align-items: flex-end; gap: 1.5rem;
-  pointer-events: none;
-}
-.foot > * { pointer-events: auto; }
-.status {
-  flex: 1; margin: 0; min-height: 1em;
-  font: 0.85rem/1.4 var(--font-mono); color: var(--ink);
-  text-shadow: var(--halo);
-}
-.empty { color: var(--soft); font-family: var(--font-mono); padding-left: var(--veil); }
-
-/* The notice: a plate in the masthead's manner, a tag in the display face and the words in mono.
-   Solved: the tag a block of ink, the words on paper inside a rule of ink. An error: the whole plate
-   in the accent, knocked out in the paper colour, with a hard offset shadow of ink, like a sticker
-   slapped on the poster. */
-.notice {
-  flex: none; display: flex; align-items: stretch; max-width: min(100%, 44rem);
-  font: 0.85rem/1.4 var(--font-mono);
-  animation: notice-in 0.22s ease-out;
-}
-.notice-tag {
-  flex: none; display: flex; align-items: center; gap: 0.4rem;
-  padding: 0.35rem 0.8rem;
-  font: 900 0.95rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
-}
-.notice-body { padding: 0.45rem 0.8rem; }
-.notice-star { font-family: var(--font-mono); font-weight: 400; font-size: 1.15em; line-height: 1; }
-
-.notice.solved .notice-tag, .notice.plane .notice-tag { background: var(--ink); color: var(--paper); }
-.notice.solved .notice-body, .notice.plane .notice-body { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
-
-.notice.error { background: var(--accent); color: var(--paper); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-0.6deg); }
-.notice.error .notice-tag { font-size: 1.15rem; border-right: 3px solid var(--paper); }
-.notice.error .notice-body { font-weight: 600; }
-
-@keyframes notice-in { from { opacity: 0; translate: 0 6px; } }
 
 .quiet {
   background: none; border: 0; color: var(--soft); cursor: pointer; white-space: nowrap;
@@ -752,7 +563,8 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 @media (max-width: 720px) {
   .masthead { gap: 0.8rem; }
   .wordmark { padding: 0 1rem; font-size: 1.2rem; }
-  .title { font-size: 1.3rem; }
+  .title { font-size: 1.05rem; }
+  .title .arg { display: none; }
   .within { display: none; }
   .views { gap: 0.9rem; }
   .views a { font-size: 0.8rem; }
@@ -764,11 +576,16 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   .stage { display: flex; flex-direction: column; }
   .text { order: -1; position: relative; width: 100%; max-height: 45%; flex: none; padding: 1rem; }
   /* Phones show the source and the figure only, without the construction steps. */
-  .page { --ed-size: 15px; --ed-leading: 1.6; --ed-gutter: 1.8rem; }
+  .page { --ed-size: 15px; --ed-leading: 1.6; --ed-gutter: 1.8rem; --band: 26px; }
   .editor { min-height: 6rem; }
   .steps { display: none; }
   .short .text { max-height: 60%; padding-block: 0.6rem; }
-  .figure { position: relative; inset: auto; flex: 1; min-height: 0; }
-  .foot { left: 1rem; right: 1rem; }
+  .figures { position: relative; flex: 1; min-height: 0; }
+  .prose { display: none; }
+  /* Several figures come before the text, two across. */
+  .stage.several { display: flex; }
+  .several .figures { order: -1; flex: 0 0 52%; border-left: 0; border-bottom: 6px solid var(--ink); }
+  .several .figures.of-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage.several .text { order: 0; flex: 1; max-height: none; padding: 0 0 0 0.6rem; }
 }
 </style>

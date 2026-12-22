@@ -73,7 +73,15 @@ watch(() => settings.marksAside, () => { cache = new WeakMap() })
 const SLICE_MS = 12
 
 /** What a thumbnail is of: a word, or a module (whose `name` is `moduleKey`). */
-export interface ThumbnailOf { name: string; args?: readonly string[]; module?: string }
+export interface ThumbnailOf {
+  name: string
+  args?: readonly string[]
+  module?: string
+  /** The module a word is at home in. */
+  home?: string
+}
+/** A plane, its theory, and the rules it is read with. */
+export interface Reading { plane: Plane; theory: ReadonlySet<string> | null; kb: KnowledgeBase }
 /** A module's thumbnail's name, which no word can have. */
 export const moduleKey = (id: string) => `module:${id}`
 export const ofModule = (id: string): ThumbnailOf => ({ name: moduleKey(id), module: id })
@@ -126,12 +134,17 @@ export function useThumbnails() {
     idle(pump)
   }
 
-  /** Show these thumbnails: cached ones at once, the rest as they are computed, in this order. */
-  function request(kb: KnowledgeBase, plane: Plane, entries: readonly ThumbnailOf[]) {
-    const known = knownIn(kb, plane)
+  /**
+   * Show these thumbnails: cached ones at once, the rest as they are computed, in this order. Each is
+   * drawn in the first of the planes whose theory has its module.
+   */
+  function request(readings: readonly Reading[], entries: readonly ThumbnailOf[]) {
     const next = new Map<string, Thumbnail | null>()
     queue = []
     for (const e of entries) {
+      const module = e.module ?? e.home
+      const { kb, plane } = readings.find(r => !module || !r.theory || r.theory.has(module)) ?? readings[0]
+      const known = knownIn(kb, plane)
       if (known.has(e.name)) next.set(e.name, known.get(e.name)!)
       else queue.push({ kb, plane, of: e })
     }

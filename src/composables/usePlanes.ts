@@ -34,5 +34,10 @@ export const lookOf = (id: string): PlaneLook => PLANE_LOOKS.find(p => p.id === 
 /** A plane's name, as it is said in a sentence (`the Hyperbolic plane`). */
 export const planeName = (id: string): string => PLANE_LOOKS.find(p => p.id === id)?.name ?? id
 
+/** The page's colours when several planes are side by side: none of theirs, which are the bands' and the figures'. */
+export const NEUTRAL: Colours = { paper: '#f3ecdc', ink: '#1d1b17', accent: '#b8221a', soft: '#55514a' }
+
 /** A page's colours, as the custom properties its styles read. */
 export const coloursOf = (c: Colours) => ({ '--paper': c.paper, '--ink': c.ink, '--accent': c.accent, '--soft': c.soft })
+/** Each plane's colours, for its band and its figure. */
+export const PLANE_COLOURS: Readonly<Record<string, Record<string, string>>> = Object.fromEntries(PLANE_LOOKS.map(p => [p.id, coloursOf(p)]))

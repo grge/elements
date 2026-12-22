@@ -159,6 +159,8 @@ const props = defineProps<{
   veil?: number
   /** Pixels at the foot kept clear of points (a notice over the figure's foot). */
   floor?: number
+  /** Pixels at the head kept clear of the figure (its plane's name). */
+  ceiling?: number
   padding?: number
   /** Bring forward what these facts draw and these points (what is hovered in the source). */
   /** What to bring forward: elements made by `facts`, `points`, and mark members (`class:member`). */
@@ -232,7 +234,9 @@ function currentPadding() {
 }
 
 function fit(witness: WitnessModel) {
-  return computeRenderTransform(witness, viewportWidth.value, viewportHeight.value, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane, shownModel.value)
+  const top = props.ceiling ?? 0
+  const t = computeRenderTransform(witness, viewportWidth.value, viewportHeight.value - top, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane, shownModel.value)
+  return t && { ...t, offsetY: t.offsetY + top }
 }
 
 /** The model the plane is shown in: the one asked for, if the plan's plane has it, else its planning model. */
@@ -552,7 +556,7 @@ watch([() => props.figure?.points.join(' '), () => props.usePlanner], () => {
   animatedTransform.value = null
 }, { immediate: true })
 
-watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor], () => {
+watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, () => props.ceiling], () => {
   if (frozenTransform.value || !baseWitness.value) return
   animatedTransform.value = fit(baseWitness.value)
 }, { immediate: true })

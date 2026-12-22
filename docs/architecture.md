@@ -24,7 +24,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 
 | Path | What it is |
 |------|------------|
-| `src/library/` | The library: one module per `.geo` file, each saying what it needs; `chapters/`, the chapters that gather them; the records the page reads, written by `scripts/standing.ts`: `discovery.json` (each module's verdict in each plane), `reach.json` (the modules each ✓ rests on), `drawability.json` (the lemmas the planner cannot draw yet), `drawing.json` (the drawing checklist) |
+| `src/library/` | The library: one module per `.geo` file, each saying what it needs; `chapters/`, the chapters that gather them; the records the page reads, written by `scripts/standing.ts`: `discovery.json` (each module's verdict in each plane), `reach.json` (the modules each ✓ rests on), `proved.json` (the lemmas a plane's theory proves another way than on record there), `drawability.json` (the lemmas the planner cannot draw yet), `drawing.json` (the drawing checklist) |
 | `src/language/` | Lexer and parser; `library.ts`, the one reader of the library (the book from its modules and chapters, in the order worked out from their needs; scopes); `book.ts`, the book as the app loads it; `needs.ts` and `chapters.ts`; `libraryLemmas.ts`, the library's lemmas for the checking worker |
 | `src/logic/inference.ts` | `KnowledgeBase`, `unfoldTree` and `unfold`, and `forwardClosure` (the plain reference engine) |
 | `src/logic/definitions.ts` | Recognises which clause, if any, defines each predicate |
@@ -57,17 +57,19 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
 | `src/standing/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses, in a plane |
 | `src/standing/theory.ts`, `src/library/reach.json` | A plane's theory (the modules that hold there and whose needs do, from the discovery record), the theory planes have in common, and the library lemmas' reaches, which say which ✓ hold in a plane by their proofs |
+| `src/standing/standing.ts`, `marks.ts` | How a library statement stands in a plane, from the record or from figures tried there; the mark and the word or two a page shows of it |
+| `src/standing/proved.ts`, `src/library/proved.json` | The lemmas a plane's theory proves though their recorded reach leaves it |
 | `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
 | `src/standing/discovery.ts`, `src/library/discovery.json` | Discovery: each module's verdict in each plane, from its axioms and lemmas on figures there |
 | `src/standing/drawability.ts`, `checklist.ts` | What the planner cannot draw yet: each lemma in its module's first plane; each word in each plane, and the modules it leaves not wholly drawn |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
-| `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
+| `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker on what the reader writes, and by the tests on the library |
 | `src/text.md`, `src/text.ts` | The interface's own text, every entry named, with where it goes; the code shows one by its name (`say`), and a test holds the file to the code (`tests/text.test.ts`) |
-| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `clauseFigure` (what a clause draws read on its own), `useVerification` (talks to the checking worker), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
-| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `CodeEditor` (CodeMirror), `GeometryDiagram` (the figure), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
-| `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's source and figure |
-| `src/workers/lemmaCheckWorker.ts` | Checks `?` lines off the main thread |
+| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `clauseFigure` (what a clause draws read on its own), `usePlaneFigure` (a page's figure in one plane, from facts to drawing), `useTether` (what the text and a figure light up in each other), `useStandings` (the library's marks), `useVerification` (the marks of the reader's own lines), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
+| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `CodeEditor` (CodeMirror, with a column of marks per plane), `StatementList` (a word's page), `PlaneFigure` (a page's figure in one plane), `GeometryDiagram` (the drawing itself), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
+| `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's text and a figure per plane |
+| `src/workers/` | Off the main thread: `lemmaCheckWorker` checks the reader's `?` lines, `standingWorker` tries a library statement on figures, `closureWorker` works out closures |
 | `src/workers/closureWorker.ts` | Saturates a figure's facts off the main thread, for merging its marks |
 
 ## The knowledge base
@@ -414,8 +416,16 @@ yet refuted by a sample, an alarm for a false axiom or a bug. The drawing takes 
 distinct points, so a lemma false only when two points coincide holds in every sample: probably true,
 as it should be. The whole book samples, at about 6 ms a lemma.
 
-The page checks its `?` lines in a web worker (`useVerification` → `lemmaCheckWorker`), so typing never
-blocks. The checking itself is `standing/pageCheck.ts` (`checkPage`), which the worker runs and the
+**The library's own statements are not checked as a page opens.** How each stands in a plane is on
+record: a lemma is ✓ where its reach lies within the plane's theory (`reach.json`), or where the theory
+proves it another way (`proved.json`, which `tests/proved.test.ts` proves again); an axiom is ✗ where
+`discovery.json` has it failing. What the record leaves open is tried on figures in the plane as its
+page is read (`standing.ts`, in `standingWorker`), and so is the figure behind each ✗. `marks.ts` turns a
+standing into ✓, ? or ✗ and a word or two. A statement whose words the plane does not read has no mark,
+nor has a definition, or an axiom where it holds.
+
+The reader's own `?` lines are checked in a web worker (`useVerification` → `lemmaCheckWorker`), once
+for each chosen plane, so typing never blocks. The checking itself is `standing/pageCheck.ts` (`checkPage`), which the worker runs and the
 tests call: evidence, then replay or search, written proofs, citations. Every lemma is checked with
 the whole knowledge base, as the book's tests check it, in strata (*Searches run in strata*), so a
 lemma's own modules come first. A page's clauses join the knowledge base only where they are new
@@ -580,7 +590,7 @@ lost. During a drag each intersection stays on the branch nearest to where it wa
 If no configuration satisfies every fact, the figure is drawn by the **numerical solver**
 (`solver.ts`, Adam gradient descent on an energy) instead, and the page says so: the facts the
 plan does not construct (`unconstructed`, those that fail in every sampled drawing), the point each
-is said to place, and whether the solved figure meets it (`solution` in `useWorkspace.ts`; how it
+is said to place, and whether the solved figure meets it (`solution` in `usePlaneFigure.ts`; how it
 looks: design.md, *Constructed or solved*). The solver starts from the construction's own attempt,
 which places every point it can on the right side of every order, and then from random starts.
 
@@ -601,19 +611,30 @@ theory). A module with no words of its own shows its first figure. The index and
 words another way. What is open is in the address (`useRoute.ts`: `#/module/circles`, `#/word/midpoint`),
 so the browser's back button and links work; `PageView` opens it in the workspace.
 
-The address also says the plane the book is read in, when it is not the Euclidean
-(`#/module/circles?in=hyperbolic`). It is chosen in the bar at the foot (`PlaneBar.vue`), which starts
-as a tab in the corner and opens for another plane or the scratchpad. The plane decides the contents
-(its theory, in its order), the rules a page is checked with, the figures and miniatures, and the
-page's colours (`usePlanes.ts`).
+The address also says the planes the book is read in, when that is not just the Euclidean
+(`#/module/circles?in=euclidean,hyperbolic`). They are chosen in the bar at the foot (`PlaneBar.vue`), which starts
+as a tab in the corner and opens for another plane or the scratchpad: one plane, or several side by
+side. One plane decides the contents (its theory, in its order), the figures and miniatures, and the
+page's colours (`usePlanes.ts`). With several, the contents are what any of them holds, a page has a
+band of marks and a figure for each, in its colours, and the page itself is neutral.
+
+**A statement can be chosen,** by its mark or its line. Each plane's figure then draws it alone (its
+conditions, or a definition's word) with its mark spelled out, and where it fails the figure is the one
+that refutes it. Esc, or reading on, puts it away.
+
+**A word's page** (`StatementList.vue`) lists what the chosen planes' modules say of it in groups: its
+definition, or the axioms that conclude it, then the lemmas that conclude it, and what assumes it. A
+long group folds by module.
 
 `PageView.vue` composes the page; `useWorkspace` holds its state: the text being shown (the scratchpad, a
-module, or a word's clauses), the runtime built from it, the drawable facts, the construction and
-its current drawing. The contents' miniatures run the same pipeline for each word and module
+module, or a word's statements), the runtime built from it, the statement chosen, and, for each plane,
+the drawable facts, the construction and its current drawing (`usePlaneFigure`). A page of the book is
+left undrawn in a plane that does not read its words, or has no such figure; a page being written is
+drawn as far as it goes. The contents' miniatures run the same pipeline for each word and module
 (about 1 ms each for simple ones), in idle time, the chapter being read first, cached per knowledge base and plane. The figure is fitted so that
 its points lie beside the text and its circles within the page. `GeometryDiagram` renders the figure, ghosting it under the text column, and
 reports parameter changes back after a drag. `CodeEditor` is CodeMirror with highlighting, completion
-and the verification gutter. See [design.md](design.md).
+and the columns of marks. See [design.md](design.md).
 
 ## Choices and alternatives
 

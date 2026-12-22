@@ -1,84 +1,59 @@
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
-import { parseSource, type Rule } from '../language/parser'
-import type { KnowledgeBase } from '../logic/inference'
-import type { EditorMark } from '../components/CodeEditor.vue'
-import { say } from '../text'
-
-type WorkerMessage =
-  | { requestId: number; kind: 'mark'; mark: EditorMark }
-  | { requestId: number; kind: 'done' }
-  | { requestId: number; kind: 'error'; message: string }
-
-/** Checks the `?` lines of the text in a worker, as marks for the editor's gutter (standing/pageCheck.ts). */
 /**
- * `reading`: the plane the page is read in (its evidence is sampled there), and whether the page's own
- * rules may be assumed: not those of a module the plane's theory leaves out (the parallel postulate's
- * page, read in the disk); and the library module the page is, if it is one (its scope, by its needs).
+ * The marks of the reader's own `?` lines, in each plane the page is read in: checked in a worker, by the
+ * same check the tests run (standing/pageCheck.ts). The library's statements are not checked here: how
+ * they stand is on record (useStandings.ts).
  */
-export function useVerification(text: () => string, kb: () => KnowledgeBase | null, reading: () => { plane: string; ownRules: boolean; module?: string; modules?: string[] } = () => ({ plane: 'euclidean', ownRules: true })) {
+import { onBeforeUnmount, shallowRef, watch } from 'vue'
+import { parseSource } from '../language/parser'
+import type { KnowledgeBase } from '../logic/inference'
+import type { LineVerdict, VerifyRequest, VerifyResponse } from '../workers/lemmaCheckWorker'
+
+/** The page's `?` lines, by plane; `rules` are those the plane's theory has, with the reader's. */
+export function useVerification(text: () => string | null, planes: () => readonly { plane: string; kb: KnowledgeBase }[]) {
   const worker = new Worker(new URL('../workers/lemmaCheckWorker.ts', import.meta.url), { type: 'module' })
-  const lastRequestId = ref(0)
-  const verificationMarksState = ref<EditorMark[]>([])
+  const verdicts = shallowRef<Readonly<Record<string, readonly LineVerdict[]>>>({})
+  const put = (plane: string, change: (vs: readonly LineVerdict[]) => readonly LineVerdict[]) => {
+    verdicts.value = { ...verdicts.value, [plane]: change(verdicts.value[plane] ?? []) }
+  }
 
-  worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+  // One plane at a time, the next sent when the last is done: an edit meanwhile replaces those waiting.
+  let requestId = 0, busy = false
+  let waiting: Omit<VerifyRequest, 'requestId'>[] = []
+  let current = { id: 0, plane: '' }
+  function next() {
+    const r = waiting.shift()
+    busy = !!r
+    if (!r) return
+    current = { id: ++requestId, plane: r.plane }
+    worker.postMessage({ requestId, ...r } satisfies VerifyRequest)
+  }
+  /** Of the text now shown: an answer about an earlier one is not used. */
+  let fresh = 0
+
+  worker.onmessage = (event: MessageEvent<VerifyResponse>) => {
     const data = event.data
-    if (data.requestId !== lastRequestId.value) return
-
+    if (data.requestId !== current.id) return
     if (data.kind === 'mark') {
-      verificationMarksState.value = verificationMarksState.value.map(mark =>
-        mark.line === data.mark.line ? data.mark : mark
-      )
+      if (current.id >= fresh) put(current.plane, vs => vs.map(v => v.line === data.mark.line ? data.mark : v))
       return
     }
-
-    if (data.kind === 'error') {
-      verificationMarksState.value = verificationMarksState.value.length > 0
-        ? verificationMarksState.value.map((mark, i) => i === 0 ? { ...mark, type: 'unproven', message: data.message } : mark)
-        : [{ line: 0, type: 'unproven', message: data.message }]
-    }
+    if (data.kind === 'error' && current.id >= fresh) put(current.plane, vs => vs.map(v => v.type === 'unknown' ? { ...v, type: 'unproven', message: data.message } : v))
+    next()
   }
 
-  function pendingMarksFor(textContent: string): EditorMark[] {
-    const lines = textContent.split('\n')
-    return lines
-      .map((l, i) => ({ i, isQuery: l.trimStart().startsWith('?') }))
-      .filter(x => x.isQuery)
-      // A line keeps its last verdict while it is re-checked, so the page does not jump as you type.
-      .map(x => verificationMarksState.value.find(m => m.line === x.i) ?? { line: x.i, type: 'unknown' as const, message: say('mark.checking') })
-  }
-
-  watch([text, kb, () => JSON.stringify(reading())], ([textContent, currentKb]) => {
-    if (!textContent.trim() || !currentKb) {
-      verificationMarksState.value = []
-      return
-    }
-
-    try {
-      const parsed = parseSource(textContent)
-      const hasQuery = parsed.some(item => item.kind === 'lemma' || item.kind === 'ground-query')
-      if (!hasQuery) {
-        verificationMarksState.value = []
-        return
-      }
-
-      verificationMarksState.value = pendingMarksFor(textContent)
-      const requestId = ++lastRequestId.value
-      worker.postMessage({
-        requestId,
-        text: textContent,
-        rules: currentKb.allRules() as Rule[],
-        ...reading(),
-      })
-    } catch {
-      // The text does not parse (a line half typed): keep the marks until it does.
-    }
+  watch([text, planes], ([source, list]) => {
+    if (!source?.trim()) { verdicts.value = {}; waiting = []; fresh = requestId + 1; return }
+    let lines: number[]
+    try { lines = parseSource(source).flatMap(i => i.kind === 'lemma' || i.kind === 'ground-query' ? [i, ...(i.kind === 'lemma' ? i.lemma.steps ?? [] : [])] : []).map(i => ('sourceRef' in i ? i.sourceRef?.startLine ?? 1 : (i as { line: number }).line) - 1) }
+    catch { return }   // The text does not parse (a line half typed): keep the marks until it does.
+    fresh = requestId + 1
+    // A line keeps its last verdict while it is checked again, so the page does not jump as you type.
+    verdicts.value = Object.fromEntries(list.map(({ plane }) =>
+      [plane, lines.map(line => verdicts.value[plane]?.find(v => v.line === line) ?? { line, type: 'unknown' as const, message: '' })]))
+    waiting = lines.length ? list.map(({ plane, kb }) => ({ text: source, plane, rules: kb.allRules() })) : []
+    if (!busy) next()
   }, { immediate: true })
 
-  onBeforeUnmount(() => {
-    worker.terminate()
-  })
-
-  return {
-    verificationMarks: computed(() => verificationMarksState.value)
-  }
+  onBeforeUnmount(() => worker.terminate())
+  return { verdicts }
 }
