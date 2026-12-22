@@ -3,7 +3,7 @@
 The interface takes its cue from Oliver Byrne's 1847 edition of Euclid, in which the proposition and its
 figure share the page and colour carries the structure. It is an influence, not a pastiche.
 
-![A page of the book: the rhombus of two equilateral triangles](images/screenshot.png)
+![A page of the book: the equilateral triangle, Euclid's first proposition](images/screenshot.png)
 
 ## Principles
 
@@ -15,10 +15,15 @@ figure share the page and colour carries the structure. It is an influence, not 
 4. **Machinery stays backstage.** Proof search, planning and solving are there when wanted, never the
    default composition. But the page must stay legible in every state, errors included, and anything
    important (a failing construction, a lemma that does not check) shows on the page itself.
-5. **Colour is structural**: a small, bold, material palette; names in the code and points in the
-   figure share a colour.
-6. **Typography is structure too**: an assertive uppercase display face for names, a quiet monospace
-   for clauses, a book serif for the running text.
+5. **Colour is structural**: a small, bold, material palette. Names in the code and points in the
+   figure share a colour, and the page's colours say which plane it is read in.
+6. **Typography is structure too**: an assertive uppercase display face for names, and one quiet
+   monospace for everything else, the book's running text in a softer tone. No serif.
+7. **Few words.** The interface's own text is a word or two: a name, a heading, a state. Each kind of
+   information has its own fixed place, so it needs no sentence to introduce it. All of it is in one
+   file, `src/text.md`.
+8. **One geometry until another is asked for.** The book opens in Euclid's plane and says nothing of the
+   others. They come in with the bar at the foot, which starts folded away.
 
 The mockups that set the direction (2026), from which the bold palette, thick strokes, uppercase
 voice, top strip and catalogue-of-figures idea were kept, and the heavy pseudo-De Stijl panelling and
@@ -28,10 +33,63 @@ annotation pages were dropped:
 
 ## As built
 
-**Page.** A masthead strip (`ELEMENTS`, the name being viewed and its arguments, theme swatches), the
-source on the left, and the figure filling the whole page behind it. The figure's points are fitted in
-the space beside the text, while its lines and circles may run on behind it (the composition the
+**Masthead.** A strip with the wordmark (`ELEMENTS`, which opens the contents), the name of what is
+open, a word's arguments in the accent colour, a link to where it belongs (a word's module, a module's
+chapter), and the settings. On the contents it has the three ways to browse them instead.
+
+**Contents.** The home page: the book's chapters, each with a short introduction, its modules, and a
+card for each word a module is the first to define, with a miniature of its figure (computed in idle
+time and cached), its name and its arguments. A module with no words of its own shows its first figure.
+Down the side, the chapters, the one being read opened to its modules. The order is the plane's own:
+what it can say first, worked out from what each module needs.
+
+**A module's page** is its source, set as a page, on the left, with the figure of the clause being read
+filling the page behind it. Scrolling moves from one figure to the next. The figure's points are fitted
+in the space beside the text, while its lines and circles may run on behind it (the composition the
 original brief describes: points in a chosen region, geometry across the whole page).
+
+**A word's page** is lists, in one order: its definition, or the axioms that conclude it; the lemmas
+that conclude it; what assumes it. Each statement has its mark on the left and its module on the right.
+Headings fold, and a long group is folded by module at first. The book's words about the statement
+drawn stand at the foot of the column. A table and a running text were drawn up too, and not chosen.
+
+**Marks.** Every statement is marked in the plane it is read in:
+
+| Mark | Says | Choosing it |
+|------|------|-------------|
+| `✓` | proved | *proved* |
+| `?` | true on every figure tried, or there is no figure to try | how many figures, or *no figure* |
+| `✗` | false | *fails*, and the figure where it does |
+
+A statement the plane's words cannot say has no mark, and its figure says *no meaning*. An axiom is
+marked only where it fails: its `✓` would mean only that no figure was found against it, where a
+lemma's is a proof. A step of a written proof has a `✓` only where its lemma has one.
+
+**A statement can be chosen,** by its mark or its line: the figure draws it alone, with its mark spelled
+out in a corner. Its line is set in reverse in a word's list and tinted in a module's text. Esc, or
+scrolling on, puts it away.
+
+**The bar at the foot** starts as a tab in the corner. Opened, it has the planes: a tile each, in the
+plane's own colours, with its icon. Picking one narrows the contents to what that plane can say, in its
+order, and re-draws everything in it. The hyperbolic plane can be drawn in a disk or above a line.
+Beside the tiles, a button of columns turns the choice of one into a choice of several.
+
+**Several planes side by side.** The text keeps a neutral paper, with a band of marks for each plane, in
+its colours, under its icon, and a figure for each, in its colours too: the same statement, true in one
+and failing in the next.
+
+![Playfair's axiom in two planes: one parallel in Euclid's, more in the hyperbolic](images/planes.png)
+
+**The scratchpad** is a page the reader writes, checked and drawn as it is written. Opening it opens the
+bar, which there has two more rows:
+
+- **Tools**: what the figure is drawn with, each a small drawing of what it makes. Each can be put away
+  and picked up again, or all but Euclid's two at once. The figure is drawn with those in hand; where it
+  misses one, that tool is ringed with dashes, and the solver places the points it would have (see
+  *Constructed or solved*).
+- **Modules**: what the page is proved from. The chosen ones are chips; the list, by chapter, opens above
+  the bar, with those a chosen one brings in ruled at the left. The choice is the page's own `needs`
+  line, so the bar and the text cannot disagree.
 
 **Figure behind text.** Under the text column the figure turns into a dotted ghost of itself, cross-fading
 back to solid strokes across a soft edge. The text and the construction steps carry a halo in the paper
@@ -44,47 +102,39 @@ open points are determined by the construction (dragging one re-plans the constr
 becomes free), and small quiet points cannot be moved. Auxiliary points (`d₁`) are smaller.
 
 **Source.** Set as a page rather than as code. Clauses are monospace, predicate names in ink and
-variables in the accent colour; comments are prose, in Libre Caslon (Byrne's edition was set in Caslon), its x-height matched to
-the monospace, with the `#` shown only on the line
-being edited. Names never break across lines, and wrapped lines hang: a comment under its first word,
-a clause line one indent deeper than it starts. `?` lines get `✓`, `✗` (false), `?` (not
-proven), `⊥` (contradictory hypotheses) or `!` (an alarm) in a gutter beside them, and anything but a
-`✓` its reason in small type underneath. A line
-that does not parse is underlined, with the reason underneath, and the figure stays as it was until
-the text parses again; a predicate name nothing defines or uses gets a dotted underline. Completion
-offers each predicate with its arguments as fields to fill in (Tab moves between them) and the start
-of its doc comment; Enter after a `:` indents the body, Enter in a comment continues it, and Enter on
-an empty indented or comment line steps out.
+variables in the accent colour; comments are the book's prose, in the same face, smaller and softer,
+with the `#` shown only on the line being edited. Names never break across lines, and wrapped lines
+hang: a comment under its first word, a clause line one indent deeper than it starts. The marks stand in
+a gutter beside the statements. On a page being written, a question that is itself mistaken (about a point
+the page does not have, say) has the reason in small type underneath. A line that does not parse is
+underlined, with the reason underneath, and the figure stays as it was until the text parses again; a predicate name nothing defines or uses gets a
+dotted underline. Completion offers each predicate with its arguments as fields to fill in (Tab moves
+between them) and the start of its doc comment; Enter after a `:` indents the body, Enter in a comment
+continues it, and Enter on an empty indented or comment line steps out.
 
 **The construction in words** sits under the source ("g₁ where line bd₁ meets circle about b with
 radius bc"). If the figure cannot be constructed in its current position, the failing step is marked and
 the reason appears at the bottom of the page.
 
-**Themes.** Six palettes, each checked for contrast (text, accent and secondary text at least 4.5:1 on
-the paper):
+**Colours.** Each plane has a palette (`usePlanes.ts`), checked for contrast (text, accent and secondary
+text at least 4.5:1 on the paper). The page takes the palette of the plane it is read in:
 
-| Theme | Paper | Ink | Accent |
-|-------|-------|-----|--------|
-| Byrne blue | `#0a3fd0` | `#ffffff` | `#ffc21a` |
-| Vermilion | `#b01c12` | `#fff4e2` | `#ffe066` |
-| Ochre | `#f0b400` | `#141210` | `#8a1208` |
-| Vellum | `#f3ecdc` | `#1d1b17` | `#b8221a` |
-| Night | `#121419` | `#ece7dc` | `#f2b705` |
-| Verdigris | `#0a4f46` | `#f3ecdc` | `#ffc845` |
+| Read in | Paper | Ink | Accent |
+|---------|-------|-----|--------|
+| Euclidean | `#0a3fd0` | `#ffffff` | `#ffc21a` |
+| hyperbolic | `#b01c12` | `#fff4e2` | `#ffe066` |
+| affine | `#0a4f46` | `#f3ecdc` | `#ffc845` |
+| projective | `#121419` | `#ece7dc` | `#f2b705` |
+| several | `#f3ecdc` | `#1d1b17` | `#b8221a` |
 
-Theme colours are registered CSS properties, so a change cross-fades everything, figure included.
-With *shuffle* on, opening something from the contents picks a new theme.
+The colours are registered CSS properties, so a change of plane cross-fades everything, figure included.
+They began as themes the reader picked, or shuffled.
 
-**Contents.** Clicking the title or `ELEMENTS` replaces the page with the book's contents, one chapter
-at a time: a card for each predicate, in the order the chapter defines them, with a miniature of its
-figure (computed in idle time and cached), its name and its arguments. Opening a construction shows its
-definition with the propositions about it, each checked.
-
-**Index.** The contents can instead be browsed as an index (*chapters | index*, remembered): a table of
-every word the knowledge base mentions, the book's, the extra chapters', the user's, and the plane's
-words the book never uses, with what each can do and where that comes from. A solid accent dot: the plane
+**Index.** The contents can instead be browsed as an index: a table of every word the knowledge base
+mentions, the book's, the user's, and the plane's words the book never uses, with what each can do and
+where that comes from. A solid accent dot: the plane
 knows it itself (the word table, or depiction for drawing). A ring: through its definition, listing the words it unfolds to.
-A solid ink square: proved from its rules (structure.ts). The columns: chapter; defined or open;
+A solid ink square: proved from its rules (structure.ts). The columns: module; defined or open;
 constructs (the planner reads it), draws, marks; measured (itself, via its definition, only as a
 hypothesis when unfolding brings in points a claim lacks, or not at all); convention (`distinct`'s
 names apart); discovered (the equality, equivalences, symmetries). Searchable (a word's exact name also
@@ -95,8 +145,10 @@ powers and which earn theirs from the rules (vocabulary.ts).
 **Graph.** The third way to browse: what each word rests on. Each defined word points to the words its
 definition uses (head to body); an open word rests on nothing and sits in the first column as a solid
 block of ink, and a defined word one column right of the deepest word it uses, so every arrow points
-left. Chapters are lanes, top to bottom; a word sits in its chapter's lane, near the words it uses
-there. Each word shows its figure, as the contents cards do. An accent dot marks a word of the plane. Arrows within a chapter are always drawn; arrows between chapters only along a trace, so the long cables down to chapter 1 appear for the word in hand. Hovering a word traces everything it rests on (accent)
+left. Modules are lanes, top to bottom; a word sits in its module's lane, near the words it uses there.
+Each word shows its figure, as the contents' cards do. An accent dot marks a word of the plane. Arrows
+within a module are always drawn; arrows between modules only along a trace, so the long cables down to
+the first modules appear for the word in hand. Hovering a word traces everything it rests on (accent)
 and everything that rests on it (ink), and fades the rest; a word with a page opens it. Only
 definitions draw arrows: an open word's rules (side-angle-side concluding `eq-length`) are theorems
 about it, not what it means. The layout is our own (wordGraphLayout.ts), deterministic, with no
@@ -114,12 +166,14 @@ nested the definition it comes from: a construction's own elements in front, the
 uses behind, theirs further behind (`cut` shows three layers). The construction actually used is drawn
 too, one layer below the point it places: the circle that carries a length, the line of a bisector.
 
-**Narrow screens.** With no room beside the text, the source sits above a solid figure. Phones show
-the source and the figure only (no construction steps), with one theme dot that steps through the themes.
+**Narrow screens.** With no room beside the text, the source sits above a solid figure. Phones show the
+source and the figure only: no construction steps, and none of the book's words under a list. Several
+figures stand two across, above the text.
 
 **The tether between source and figure.** Hovering a name in the source rings its point (a
 construction's own variable, such as `d` in `transfer`, rings the auxiliary point it became, `d₁`);
-hovering a predicate brings forward what that atom draws and lets the rest of the figure recede;
+hovering a predicate brings forward what that atom draws and lets the rest of the figure recede, in each
+plane's figure at once;
 hovering a point sets its names in the source in reverse, in the accent colour. Hovering a predicate
 name a moment shows its arguments and the start of its doc comment; Cmd- or Ctrl-click opens its
 page. The matching is geometric: the hovered atom is unfolded and the figure's elements drawn through
@@ -184,8 +238,10 @@ the planner moves onto it (roadmap, phase 1.3).
 | `right a b c` | Byrne's small square at the vertex, and beneath it, fainter, its definition: a-b continued past b to its extension point, the right angle beside it squared too |
 | `parallel a b c d` | the segments a–b and c–d, their lines continuing faint, with arrows where the figure knows them parallel |
 | `triangle a b c` | its three sides, as segments; that the corners are not on one line is checked |
+| `same-side p q a b`, `other-side p q a b` | the line a-b and the segment p–q, which crosses it or does not |
+| `sum-of-squares a b c d e f` | its three segments, unmarked |
 | `eq-area a b c d e f` | the two triangles with their sides, hatched alike (Byrne colours them) |
-| `distinct` | nothing: it rules configurations out |
+| `distinct`, `defines-a-line` | nothing: they rule configurations out |
 
 The word chosen is the drawing you get: `circle a b c` and `eq-length a b a c` mean the same, and draw
 a circle and two ticked segments respectively. That is deliberate.
@@ -238,13 +294,13 @@ each is marked only if it is
 
 - **stated**: an `eq-length`, `eq-angle`, `parallel` or `eq-area` fact on the page or in a definition it uses; or
 - **proven**: a ✓ lemma on the page, or a ✓ lemma *about a construction the figure uses*. Lemmas
-  travel with their predicates: wherever `eq-triangle a b c` occurs in a figure, at any depth, the
-  proven `? eq-length a b b c: eq-triangle a b c` contributes ab = bc for those points. Matching is a
+  travel with their predicates: wherever `equilateral a b c` occurs in a figure, at any depth, the
+  proven `? eq-length a b b c: equilateral a b c` contributes ab = bc for those points. Matching is a
   renaming of the lemma's variables (a little matching for lemmas with several hypotheses), no search.
 
 A page marks only what it talks about (November 2026): a proven mark is drawn if its relation is in
 play there, mentioned by the figure's unfolding or concluded by one of the page's own `?` lines
-(`lemmasInPlay` in figure.ts). The parallelogram's page says nothing of area, so chapter 4's lemma that
+(`lemmasInPlay` in figure.ts). The parallelogram's page says nothing of area, so the area modules' lemma that
 a diagonal halves it does not hatch it; drop-corner's own lemma concludes equal areas, so its hatching
 stays. Marks of the constructions a page is built from are kept, at their depth, so they recede. The
 thumbnails follow the same rule, with the book's `?` lines for their predicate. Whether marks from
@@ -256,8 +312,8 @@ forward and lets the rest recede: the marks its proof put on the figure, and the
 its claim names, whoever proved them (a lemma whose hypotheses name points the figure lacks, such as
 the rectangle's, marks nothing itself), with their points and what the claim draws.
 
-The drawing infers no equality of its own. On `eq-triangle`'s page the three sides are ticked because
-its two lemmas are ✓, and wherever `eq-triangle` is used, on the scratchpad or inside I.2, the book's
+The drawing infers no equality of its own. On `equilateral`'s page the three sides are ticked because
+its two lemmas are ✓, and wherever `equilateral` is used, on the scratchpad or inside I.2, the book's
 lemmas travel with it and tick its sides there too. A user's own construction draws only its circles
 until a lemma about it is written on its page and checks. Proof becomes a mark, as in Byrne.
 
@@ -272,7 +328,7 @@ middle towards where they point so that a side both equal and parallel to anothe
 of each other. Hovering reads a chain with the relation's sign: `pq = ab`, `cd ∥ ab`. Byrne marks
 parallels by colour; the arrows are the schoolbook convention, which works in one ink.
 
-Triangles of one area are hatched alike, as Byrne colours them (November 2026, chapter 4): the first
+Triangles of one area are hatched alike, as Byrne colours them (November 2026): the first
 class one way, the second the other, then across and along, so that where two classes overlap the
 hatchings cross. The hatching is in the ink, light enough for lines to read over it, and the hatched
 triangles' sides are drawn. Hovering a hatched triangle reads its chain: `△def = △abc`. A class whose
@@ -353,7 +409,7 @@ triangle's angles make two right angles), which needs parallels.
 ### Where each element came from
 
 Hovering an element of the figure says what made it and highlights its source:
-*circle about a through b, from `eq-triangle a b c` (line 2), one level down*; a tick explains its
+*circle about a through b, from `equilateral a b c` (line 2), one level down*; a tick explains its
 chain as above. This completes the tether (source → figure, built) in the other direction
 (figure → source). It needs each drawable fact to remember the written fact it was unfolded from,
 as it already remembers its depth.
@@ -375,7 +431,7 @@ it placed and which facts it was left to meet.
   construction does not give, only checks. Each is said to place the point of its own the plan
   places last, a named point before an auxiliary one: in an equiangular triangle `c`, and in four
   right angles `c` again, not the auxiliary point of the angle copied there. The workspace solves
-  once (`solution` in `useWorkspace.ts`) and checks each such fact on the solved figure to within
+  once (`solution` in `usePlaneFigure.ts`) and checks each such fact on the solved figure to within
   1e-4: the solver stops within about 1e-6 of every fact, which no figure can show, and one it fails
   to meet is off by far more.
 - **A solved point is a pencilled asterisk**, three uneven strokes not quite meeting, in one of four
@@ -389,12 +445,12 @@ it placed and which facts it was left to meet.
   holds.", with ", from right b c d" for a fact unfolded from a written one). Hovering it lights it
   in the figure and its line in the source; one the solver did not meet is underlined.
 - **A plate at the foot of the figure**, in the masthead's manner, a tag in the display face beside
-  the words in mono, in the theme's own colours. Solved: the tag a block of ink (✱ SOLVED), the words
+  the words in mono, in the page's own colours. Solved: the tag a block of ink (✱ SOLVED), the words
   on paper inside a rule of ink, "Points c, f and i placed by the numerical solver." An error, the
   whole plate in the accent with a hard offset shadow of ink and a slight tilt: the solver met no
   figure (NOT MET), the construction cannot be carried out from here (STUCK), or a fact does not
   hold in this drawing (NOT MET). Hovering an element still shows where it came from instead.
-  Tried and dropped: themes that change with the state (a pencil grey, a violet; Vermilion for
+  Tried and dropped: themes that change with the state (a pencil grey, a violet; red for
   errors), which read as a change of theme rather than news about the figure.
 
 Still open from the discussion:
@@ -415,10 +471,10 @@ From the original brief, in rough order of importance:
 - **Text that makes room for the figure**: try a set of vertical positions for the text block, score
   their overlap with lines and circles, move (animated, with hysteresis) only on load and after a drag,
   and fall back to the margin when nothing fits.
-- **A fuller index**: the cards exist; still to come are search, setting the primitives apart from the
-  constructions, and grouping chapters into books.
-- **Predicate views across the knowledge base**, with lemmas as optional layers (lemmas implying it,
-  implied by it, mentioning it).
+- **Search in the contents**, which only the index has.
+- **From a statement to the scratchpad**: opening a statement of the book there, to take apart.
+- **Tools held in the hand**: choosing which points are given, and drawing by hand with a tool, the text
+  following.
 - **The boffin panel**: a strip that the page gives up at the bottom, hidden by default, for proof
   traces, planner and solver detail and settings; a successful proof mark links to its trace there.
 - **An entry page**: a construction filling the screen with the title, the chrome arriving on first
@@ -426,10 +482,11 @@ From the original brief, in rough order of importance:
 
 ## Open questions
 
-How the index should really work; how lemma layers are shown without crowding the clauses; how much of
-the technical underside to expose and where; whether colours should be permuted by context (scratchpad,
-viewer, user predicates) rather than by choice; and how the composition should adapt to very long or
-very large content.
+How the index and the graph should sit beside the contents; how a point the solver places should be
+explained in a word or two (the plate and the steps still use sentences); how much of the technical
+underside to expose and where; how a reader reaches the modules that hold in none of the four planes
+(the sphere's, and the finite planes'); and how the composition should adapt to very long or very large
+content.
 
 The full original brief and style notes are in the repository history:
 `git show a16fe3c:notes/ui-design/UI_OVERHAUL_DESIGN.md` and

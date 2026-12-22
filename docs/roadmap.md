@@ -26,7 +26,7 @@ Built on the map:
 - givens the reader chooses.
 
 How these concepts sit together on the screen is decided here (map.md, *What the interface must
-offer*). Its steps, begun on 22 December 2026 on the `interface` branch:
+offer*). Its first steps, built on 22 December 2026 (how it looks: [design.md](design.md)):
 1. **The interface's text in one file,** `src/text.md`. Done.
 2. **The contents by chapter,** then module, then word, read in the Euclidean plane. Done.
 3. **The bar at the foot,** folded away at first: planes, and on the scratchpad tools and modules. Done.
@@ -347,8 +347,8 @@ plane. **Rational trigonometry** would sit beside the algebraic lens.
 ## Interface
 
 See [design.md](design.md#designed-not-yet-built) for what is designed but not built: reading and
-editing modes, text that makes room for the figure, a better index, predicate views with lemma
-layers, the boffin panel and an entry page.
+editing modes, text that makes room for the figure, search in the contents, opening a statement in the
+scratchpad, tools held in the hand, the boffin panel and an entry page.
 
 - **Givens the reader chooses.** Which points are inputs is today a side effect of dragging, and an
   incomplete one. Pressing a point the construction determines re-plans with that one point free,
