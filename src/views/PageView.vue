@@ -509,6 +509,10 @@ function openByName(name: string) {
 .several .figures { order: 1; display: grid; gap: 3px; background: var(--ink); border-left: 8px solid var(--ink); min-height: 0; grid-auto-rows: minmax(0, 1fr); }
 .several .figures.of-3, .several .figures.of-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .several .figures.of-3 > :last-child { grid-column: 1 / -1; }
+/* Five or more: rows of three, the last filled out, their names smaller. */
+.several .figures:not(.of-1, .of-2, .of-3, .of-4) { --dg-label-size: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.several .figures:not(.of-1, .of-2, .of-3, .of-4) > :last-child:nth-child(3n + 1) { grid-column: span 3; }
+.several .figures:not(.of-1, .of-2, .of-3, .of-4) > :last-child:nth-child(3n + 2) { grid-column: span 2; }
 .stage.several .text { position: relative; width: auto; min-width: 0; min-height: 0; padding: 0 0 0 1.5rem; pointer-events: auto; }
 .several .editor { flex: 1; }
 .page:has(.stage.several) { --halo: none; --ed-height: 100%; }
@@ -599,6 +603,7 @@ function openByName(name: string) {
   .stage.several { display: flex; }
   .several .figures { order: -1; flex: 0 0 52%; border-left: 0; border-bottom: 6px solid var(--ink); }
   .several .figures.of-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .several .figures:not(.of-1, .of-2, .of-3, .of-4) { --dg-label-size: 14px; }
   .stage.several .text { order: 0; flex: 1; max-height: none; padding: 0 0 0 0.6rem; }
 }
 </style>
