@@ -9,9 +9,9 @@ This was proposed on 5 December 2026 and agreed by George the same day, with two
 - there are no books: the reader reads one library in a chosen plane.
 
 It was the target of December 2026's work, and most of it is now built: modules and theories, the word
-table, four planes (the Euclidean, the hyperbolic, the affine and the projective), and each module's
-verdict in each of them. Still ahead are the interface, the other planes, and models beyond the disk
-and the half-plane; where the text below speaks of those, it is a plan.
+table, the interface, seven planes (the Euclidean, the hyperbolic, the affine, the projective, the
+sphere, the elliptic and the inversive), and each module's verdict in each of them. Still ahead are the
+finite planes and some further models; where the text below speaks of those, it is a plan.
 
 ## In short
 
