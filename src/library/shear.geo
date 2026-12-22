@@ -11,7 +11,7 @@ eq-area a b c a b d: parallel a b c d
 
 # A median halves a triangle (I.38, for bases side by side): with b the midpoint of a-d, the halves
 # c-a-b and c-b-d of the triangle c-a-d have equal bases under one apex.
-eq-area c a b c b d: between a b d, eq-lines a b b d
+eq-area c a b c b d: between a b d, eq-length a b b d
 
 # Euclid proves these two from parallelograms (I.35, I.36), by cutting and pasting pieces that depend on
 # where the apexes fall: a split into cases the engine cannot make. So they are axioms here. Equal bases

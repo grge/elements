@@ -61,13 +61,13 @@ triangle a b d: triangle a b c, between a y d, distinct b y, collinear b y c
 # docs/foundations.md, *Sides: taking stock*.)
 same-side q p a b: same-side p q a b
 same-side p q b a: same-side p q a b
-opposite q p a b: opposite p q a b
-opposite p q b a: opposite p q a b
+other-side q p a b: other-side p q a b
+other-side p q b a: other-side p q a b
 
 same-side x q a b: same-side p q a b, eq-point x p
 same-side p q x b: same-side p q a b, eq-point x a
-opposite x q a b: opposite p q a b, eq-point x p
-opposite p q x b: opposite p q a b, eq-point x a
+other-side x q a b: other-side p q a b, eq-point x p
+other-side p q x b: other-side p q a b, eq-point x a
 
 triangle a b p: same-side p q a b
 
@@ -75,11 +75,11 @@ triangle a b p: same-side p q a b
 same-side p r a b: same-side p q a b, same-side q r a b
 
 # Across the line from a point on one side is across it from every point on that side.
-opposite p r a b: same-side p q a b, opposite q r a b
+other-side p r a b: same-side p q a b, other-side q r a b
 
 # A segment crossing the line, from a point off it, joins opposite sides (half of Pasch, in System E's
 # pieces). It crosses short of q: a segment that only reaches the line ends on it.
-opposite p q a b: between p x q, collinear a b x, triangle a b p, distinct x q
+other-side p q a b: between p x q, collinear a b x, triangle a b p, distinct x q
 
 # x is inside the angle a-b-c: on a's side of b-c and on c's side of b-a.
 inside x a b c:

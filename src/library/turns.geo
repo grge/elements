@@ -74,10 +74,10 @@ eq-turn b a b c e d e f: eq-turn b a b c b c b a, triangle a b c, eq-turn e d e 
 
 # The base of an isosceles triangle: its legs turn to it as it turns back to them, the turns at b
 # and c mirror images. (I.5, directed.)
-eq-turn b a b c c b c a: eq-lines a b a c, distinct a b, distinct b c
+eq-turn b a b c c b c a: eq-length a b a c, distinct a b, distinct b c
 
 # And back (I.6, directed): a triangle whose base turns are mirror images has its legs equal.
-eq-lines a b a c: eq-turn b a b c c b c a, triangle a b c
+eq-length a b a c: eq-turn b a b c c b c a, triangle a b c
 
 # ── propositions
 

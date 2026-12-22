@@ -36,11 +36,11 @@ govern it, then builds the constructions and proves the results it makes possibl
 
 | | Chapter | New sameness | Achieves |
 |---|---------|--------------|----------|
-| 1 | Length | equal segments (`eq-lines`), with points, order and circles | the compass; equilateral triangle; rhombus; doubling and marching; midpoints |
+| 1 | Length | equal segments (`eq-length`), with points, order and circles | the compass; equilateral triangle; rhombus; doubling and marching; midpoints |
 | 2 | Angle | equal angles (`eq-angle`) | congruence; the isosceles triangle; bisecting angles and segments; perpendiculars; copying angles |
 | 3 | Direction | parallel lines | the parallel through a point; alternate angles; the angle sum; parallelograms |
 | 4 | Area | equal area (of triangles) | Pythagoras; squaring a polygon, a triangle, a rectangle |
-| 5 | Circle | four points on one circle (`cyclic`), and turns in it | chords, tangents (`tangent-from`); angles in a circle as turns; the incircle's step |
+| 5 | Circle | four points on one circle (`concyclic`), and turns in it | chords, tangents (`tangent-from`); angles in a circle as turns; the incircle's step |
 | 6 | Ratio | equal ratios (`eq-ratio`), solved as turns are | the intercept theorem; similar triangles by turns; the midline, the medians, crossing chords, the angle bisector, the mean proportional |
 | 7 | Regular figures | (uses all) | the square and the hexagon's triangle in a circle; dividing a segment, the fourth proportional, the golden section; the pentagon to come |
 
@@ -102,7 +102,7 @@ inequalities. Angles are the main thread; spreads close the chapter.
 1. **Axioms.** `eq-angle a b c d e f` (angle *abc* equals angle *def*): an equivalence on angle
    triples, the same angle read backwards, equal points substituted, unchanged when a point moves along
    an arm away from the vertex. Side-angle-side (I.4) as an axiom, as in Hilbert, since Euclid proves it
-   by superposition. **Supplements without addition**: `supp a b c d e f` (the two angles together make a
+   by superposition. **Supplements without addition**: `supplementary a b c d e f` (the two angles together make a
    straight line), with one axiom, that b between a and d makes a-b-c and c-b-d supplements; angles with
    a common supplement are equal. A **right angle** is one equal to its own supplement, and all right
    angles are equal (Euclid's fourth postulate). Side-side-side (I.8) and angle-side-angle (I.26) are
@@ -139,12 +139,12 @@ crosses b-c at y, short of b, so d is off a-b). Together they cost the book's ch
 *Needs:* angle and spread facts as checks in the drawing layer, Byrne's arcs, and the copied angle and
 the angle bisector as loci, so that figures stated with equal angles construct (all done); a right
 angle's square mark;
-symmetry recognition for six-place relations such as `supp` (it stops at five today).
+symmetry recognition for six-place relations such as `supplementary` (it stops at five today).
 
 ### 3. Direction  *(exists: pages Direction, The parallel postulate, Parallelograms, Turns)*
 
 `parallel a b c d`: the lines a-b and c-d have the same direction, parallel or one line. Taking the
-same line as parallel to itself makes `parallel` an equivalence, like `eq-lines` and `eq-angle`, so
+same line as parallel to itself makes `parallel` an equivalence, like `eq-length` and `eq-angle`, so
 the engine recognises it; parallel in Euclid's sense, never meeting, is `parallel` with a `triangle`.
 
 1. **Axioms.** The equivalence: the same line read backwards, equal points substituted, any two
@@ -169,7 +169,7 @@ opposite sides of the line crossing the parallels (on the same side, equal unsig
 lines meet). The engine cannot say which side of a line a point is on, but it can say that a segment
 crosses a line: a and d are on opposite sides of e-f when some m has `between a m d` and
 `collinear e m f`. That crossing is a hypothesis wherever sides matter. (Since November 2026, I.27
-and I.29 say `opposite a d e f`, and a crossing is one way to it: foundations.md, *Sides: the narrow
+and I.29 say `other-side a d e f`, and a crossing is one way to it: foundations.md, *Sides: the narrow
 experiment*.)
 
 **As written (November 2026).** The postulate is two axioms: lines parallel to a third are parallel

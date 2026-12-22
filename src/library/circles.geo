@@ -7,10 +7,10 @@
 # ══ Circles ══════════════════════════════════════════════════════════════════════════════════════
 
 # The circle about a through b passes through c.
-circle a b c: eq-lines a b a c
+circle a b c: eq-length a b a c
 
 # Points on one circle are equally far from its centre.
-? eq-lines o p o q: circle o a p, circle o a q
+? eq-length o p o q: circle o a p, circle o a q
 
 # Where two circles meet, where two lines meet, where a circle meets a line.
 circle-circle-intersection o a p b i:
@@ -34,27 +34,27 @@ eq-triangle a b c:
     circle b a c
 
 # All three sides are equal, and that is all it takes.
-? eq-lines a b b c: eq-triangle a b c
-? eq-lines a c b c: eq-triangle a b c
-? eq-triangle a b c: eq-lines a b a c, eq-lines a b b c
+? eq-length a b b c: eq-triangle a b c
+? eq-length a c b c: eq-triangle a b c
+? eq-triangle a b c: eq-length a b a c, eq-length a b b c
 ? eq-triangle b c a: eq-triangle a b c
 
 # Two equilateral triangles on a-b, on opposite sides of it: they make a rhombus a-c-b-d.
 vesica a b c d:
     eq-triangle a b c
     eq-triangle a b d
-    opposite c d a b
+    other-side c d a b
 
 # Its four sides are equal.
-? eq-lines a c b d: vesica a b c d
-? eq-lines a c a d: vesica a b c d
-? eq-lines c a c b: vesica a b c d
+? eq-length a c b d: vesica a b c d
+? eq-length a c a d: vesica a b c d
+? eq-length c a c b: vesica a b c d
 
 # The midpoint of a-b. It is where a-b meets the rhombus's other diagonal c-d; proving that needs
 # angles (Angle).
 midpoint m a b:
     between a m b
-    eq-lines a m m b
+    eq-length a m m b
 
 # Doubling a-b: extend it beyond b by its own length.
 double a b c:
@@ -75,9 +75,9 @@ march a b c d e:
     double c d e
 
 # The steps are equal, and two steps make a double step (common notion 2).
-? eq-lines a b d e: march a b c d e
-? eq-lines a c c e: march a b c d e
-? eq-lines a c b d: march a b c d e
+? eq-length a b d e: march a b c d e
+? eq-length a c c e: march a b c d e
+? eq-length a c b d: march a b c d e
 
 # If the first step goes somewhere, the points are in order along the line.
 ? between a c e: march a b c d e, distinct a b
@@ -104,7 +104,7 @@ hexagon o a b c d e f:
 
 # Every vertex is on the circle, and every side is a radius.
 ? circle o a f: hexagon o a b c d e f
-? eq-lines e f o a: hexagon o a b c d e f
+? eq-length e f o a: hexagon o a b c d e f
 #
 # That the sixth side, f-a, is a radius too is true, as the figure shows, but the proof needs angles.
 
@@ -121,8 +121,8 @@ reflect a b p q:
     distinct p q
 
 # a and b are each as far from q as from p.
-? eq-lines a p a q: reflect a b p q
-? eq-lines b p b q: reflect a b p q
+? eq-length a p a q: reflect a b p q
+? eq-length b p b q: reflect a b p q
 
 # Placing at a a segment equal to b-c, with a compass that collapses when lifted (Euclid I.2). Build
 # the equilateral triangle a-b-d, extend d-b to g on the circle about b through c, then extend d-a
@@ -137,7 +137,7 @@ transfer a b c l:
 
 # d-l and d-g are equal and so are d-a and d-b, so what is left, a-l and b-g, are equal
 # (common notion 3); and b-g is b-c.
-? eq-lines a l b c: transfer a b c l
+? eq-length a l b c: transfer a b c l
 
 # Cutting off from a-d a segment a-e equal to b-c (Euclid I.3): transfer b-c to a, then swing it
 # onto a-d. Three layers deep: this, the transfer, and the equilateral triangle inside that.
@@ -146,7 +146,7 @@ cut a b c d e:
     circle a l e
     between a e d
 
-? eq-lines a e b c: cut a b c d e
+? eq-length a e b c: cut a b c d e
 
 # The midpoint of a-b with a compass alone (Mohr and Mascheroni). Step the radius three times around
 # the circle about b to c, opposite a. The circle about c through a meets the circle about a through

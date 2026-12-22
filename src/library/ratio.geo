@@ -36,11 +36,11 @@ eq-ratio a b c d e f g x: eq-ratio a b c d e f g h, eq-point x h
 eq-ratio a b e f c d g h: eq-ratio a b c d e f g h
 
 # A segment as long as another may stand for it.
-eq-ratio i j c d e f g h: eq-ratio a b c d e f g h, eq-lines a b i j
+eq-ratio i j c d e f g h: eq-ratio a b c d e f g h, eq-length a b i j
 
 # Equal segments are in the ratio of any segment to itself; and segments in that ratio are equal.
-eq-ratio a b c d a b a b: eq-lines a b c d, distinct a b, distinct c d
-eq-lines a b c d: eq-ratio a b c d a b a b, distinct a b, distinct c d
+eq-ratio a b c d a b a b: eq-length a b c d, distinct a b, distinct c d
+eq-length a b c d: eq-ratio a b c d a b a b, distinct a b, distinct c d
 
 # ── ratios of sums, along lines
 

@@ -3,12 +3,12 @@
  * from statements and proofs" and "Equality chains").
  *
  * An equality is known if it is
- *   stated   a fact the figure draws (`depicted`) whose relation is an equivalence: `eq-lines a b c d`
+ *   stated   a fact the figure draws (`depicted`) whose relation is an equivalence: `eq-length a b c d`
  *            written on the page or in a definition it uses, down to what is drawn; or
  *   proven   the head of a ✓ lemma whose hypotheses match facts of the figure's outline (what is
  *            written, and the definitions it uses down to what is drawn), by renaming the lemma's
  *            variables. Lemmas travel with their constructions: wherever `eq-triangle a b c` occurs,
- *            at any depth, `? eq-lines a b b c: eq-triangle a b c` gives a-b = b-c for its points.
+ *            at any depth, `? eq-length a b b c: eq-triangle a b c` gives a-b = b-c for its points.
  *
  * Known equalities are put into classes, one union-find per relation the engine has recognised as an
  * equivalence (logic/structure.ts), so nothing here knows a relation by name: a member is a block of k
@@ -21,7 +21,7 @@
  * `mergeByClosure`): two classes are one when the engine derives one member of each equal. The
  * members stay those stated or proven; the closure only joins them.
  *
- * A relation can be an equivalence's flip (proven by the engine, logic/structure.ts): `supp a b c d e f` says a-b-c
+ * A relation can be an equivalence's flip (proven by the engine, logic/structure.ts): `supplementary a b c d e f` says a-b-c
  * equals the angle beside d-e-f. Its facts join the same classes, the second block flipped, so a class
  * is a union-find with parity: each member is in it as itself or flipped, and a flipped member is
  * marked on its other side (scene.ts). Whichever way most members are is drawn as themselves. A class
@@ -36,7 +36,7 @@ import { WORDS } from './words'
 
 /**
  * What marks need of the engine's structure (logic/structure.ts), proven from the rules: which
- * relations are equivalences, which are an equivalence's flip (`supp`, of `eq-angle`), and which are
+ * relations are equivalences, which are an equivalence's flip (`supplementary`, of `eq-angle`), and which are
  * differences (`eq-turn`), whose blocks are pairs of points and whose block reversed, its pairs
  * swapped, has the opposite value (the turn back).
  */
@@ -56,7 +56,7 @@ export interface Equality {
   args: string[]
   depth: number
   source: MarkSource
-  /** The second block is flipped (a fact of the equivalence's flip, such as `supp`). */
+  /** The second block is flipped (a fact of the equivalence's flip, such as `supplementary`). */
   flip?: boolean
 }
 
@@ -261,7 +261,7 @@ const representative = (c: MarkClass) => Math.max(0, c.members.findIndex(m => !m
 
 /**
  * What to ask the closure: for each two classes of the same relation, is a member of one equal to a
- * member of the other, or (for a relation with a flip, `flips`: `supp` of `eq-angle`) the other's flip?
+ * member of the other, or (for a relation with a flip, `flips`: `supplementary` of `eq-angle`) the other's flip?
  * And for each class, does its member have one of `properties` (a mark relation on one block, such as
  * `right` on an angle)? A property of one member is a property of its whole class only because
  * properties asked are invariant under the class's equality: an angle equal to a right angle is right

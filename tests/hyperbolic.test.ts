@@ -98,8 +98,8 @@ describe('words in the disk', () => {
   it('have no meaning where they need a direction of lines', () => {
     expect(meaningOf(WORDS.get('eq-turn')!, m)).toBeUndefined()
     expect(meaningOf(WORDS.get('eq-spread')!, m)).toBeUndefined()
-    expect(meaningOf(WORDS.get('cyclic')!, m)).toBeUndefined()
-    expect(meaningOf(WORDS.get('eq-lines')!, m)).toBeDefined()
+    expect(meaningOf(WORDS.get('concyclic')!, m)).toBeUndefined()
+    expect(meaningOf(WORDS.get('eq-length')!, m)).toBeDefined()
   })
 
   it('read parallel as not meeting: a condition there, an equation in the Euclidean plane', () => {

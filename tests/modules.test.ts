@@ -25,18 +25,18 @@ const analyse = (files: Record<string, string>, defined: string[] = []) =>
 describe('module analysis', () => {
   const files = {
     length: `
-      eq-lines c d a b: eq-lines a b c d
-      eq-lines a b c d: between a b c, eq-lines a c c d
+      eq-length c d a b: eq-length a b c d
+      eq-length a b c d: between a b c, eq-length a c c d
       between c b a: between a b c`,
     ratio: `
       eq-ratio e f g h a b c d: eq-ratio a b c d e f g h
-      eq-ratio a b c d a b a b: eq-lines a b c d
-      eq-lines a b c d: eq-ratio a b c d a b a b`,
+      eq-ratio a b c d a b a b: eq-length a b c d
+      eq-length a b c d: eq-ratio a b c d a b a b`,
   }
 
   it('gives each word the module holding its own rules', () => {
     const a = analyse(files)
-    expect(Object.fromEntries(a.owner)).toEqual({ 'eq-lines': 'length', between: 'length', 'eq-ratio': 'ratio' })
+    expect(Object.fromEntries(a.owner)).toEqual({ 'eq-length': 'length', between: 'length', 'eq-ratio': 'ratio' })
     expect(a.problems).toEqual([])
   })
 
@@ -45,7 +45,7 @@ describe('module analysis', () => {
     expect([...a.uses.get('ratio')!]).toEqual(['length'])
     expect([...a.uses.get('length')!]).toEqual([])
     expect(a.modules).toEqual(['length', 'ratio'])
-    expect(a.crossings.map(c => `${c.module} → ${c.word} (${c.owner})`)).toEqual(['ratio → eq-lines (length)'])
+    expect(a.crossings.map(c => `${c.module} → ${c.word} (${c.owner})`)).toEqual(['ratio → eq-length (length)'])
   })
 
   it('reports a word with two homes, or none, and a cycle', () => {
@@ -70,7 +70,7 @@ describe('module analysis', () => {
   })
 
   it('gives a defined word to the module holding its definition', () => {
-    const a = analyse({ length: files.length, shapes: 'midpoint m a b: between a m b, eq-lines a m m b' }, ['midpoint'])
+    const a = analyse({ length: files.length, shapes: 'midpoint m a b: between a m b, eq-length a m m b' }, ['midpoint'])
     expect(a.owner.get('midpoint')).toBe('shapes')
     expect([...needs(a, ['midpoint'])].sort()).toEqual(['length', 'shapes'])
   })

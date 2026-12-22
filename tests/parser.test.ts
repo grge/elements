@@ -43,7 +43,7 @@ describe('parser', () => {
   })
 
   it('parses an axiom (no body) as a rule with empty body', () => {
-    const items = parseSource('eq-lines a b b a: -')
+    const items = parseSource('eq-length a b b a: -')
     expect(items[0].kind).toBe('rule')
     if (items[0].kind === 'rule') {
       expect(items[0].rule.body).toHaveLength(0)
@@ -60,10 +60,10 @@ describe('parser', () => {
   })
 
   it('parses a ground query distinctly from a queried clause', () => {
-    const items = parseSource('? eq-lines a b a c')
+    const items = parseSource('? eq-length a b a c')
     expect(items[0].kind).toBe('ground-query')
     if (items[0].kind === 'ground-query') {
-      expect(items[0].pred.name).toBe('eq-lines')
+      expect(items[0].pred.name).toBe('eq-length')
       expect(items[0].pred.args).toEqual(['a', 'b', 'a', 'c'])
     }
   })

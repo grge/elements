@@ -33,12 +33,12 @@ describe('provenance', () => {
   })
 
   it('explains a mark as its chain: stated and proven equalities', () => {
-    const { figure, say } = page('eq-triangle a b c\neq-lines a b p q')
+    const { figure, say } = page('eq-triangle a b c\neq-length a b p q')
     const ci = figure.marks.findIndex(m => m.k === 2)
     const cls = figure.marks[ci]
     const pq = cls.members.findIndex(m => m.points.join('') === 'pq')
     const { text, origins } = say({ facts: [], mark: { mark: ci, member: pq } })
-    expect(text).toMatch(/^pq = ab \(stated: eq-lines a b p q \(line 2\)\) = /)
+    expect(text).toMatch(/^pq = ab \(stated: eq-length a b p q \(line 2\)\) = /)
     expect(text).toContain('(proven, of eq-triangle a b c (line 1))')
     expect(origins.sort()).toEqual([0, 1])
   })

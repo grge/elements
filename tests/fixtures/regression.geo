@@ -9,10 +9,10 @@
 ? eq-point b a: eq-point a b
 ? eq-point a c: eq-point a b, eq-point b c
 
-# ── Substitution into eq-lines ────────────────────────────────────────
+# ── Substitution into eq-length ────────────────────────────────────────
 
-? eq-lines a b c d: eq-point a x, eq-lines x b c d
-? eq-lines a b c d: eq-point b x, eq-lines a x c d
+? eq-length a b c d: eq-point a x, eq-length x b c d
+? eq-length a b c d: eq-point b x, eq-length a x c d
 
 # ── Substitution into between ─────────────────────────────────────────
 
@@ -30,30 +30,30 @@
 ? collinear a b a: -
 ? collinear b a a: -
 
-# ── eq-lines: reflexivity and symmetry ───────────────────────────────
+# ── eq-length: reflexivity and symmetry ───────────────────────────────
 
-? eq-lines a b a b: -
-? eq-lines b a a b: -
-? eq-lines b a c d: eq-lines a b c d
-? eq-lines a b d c: eq-lines a b c d
-? eq-lines c d a b: eq-lines a b c d
-? eq-lines b a d c: eq-lines a b c d
+? eq-length a b a b: -
+? eq-length b a a b: -
+? eq-length b a c d: eq-length a b c d
+? eq-length a b d c: eq-length a b c d
+? eq-length c d a b: eq-length a b c d
+? eq-length b a d c: eq-length a b c d
 
-# ── eq-lines: transitivity ────────────────────────────────────────────
+# ── eq-length: transitivity ────────────────────────────────────────────
 
-? eq-lines a b e f: eq-lines a b c d, eq-lines c d e f
-? eq-lines a b c d: eq-lines a b e f, eq-lines e f c d
+? eq-length a b e f: eq-length a b c d, eq-length c d e f
+? eq-length a b c d: eq-length a b e f, eq-length e f c d
 
-# ── eq-lines and eq-point interaction ────────────────────────────────
+# ── eq-length and eq-point interaction ────────────────────────────────
 
-? eq-lines a c b c: eq-point a b
-? eq-lines a b c c: eq-point a b
+? eq-length a c b c: eq-point a b
+? eq-length a b c c: eq-point a b
 
-# ── eq-lines: common reorderings ─────────────────────────────────────
+# ── eq-length: common reorderings ─────────────────────────────────────
 
-? eq-lines a b c d: eq-lines b a d c
-? eq-lines a b c d: eq-lines d c b a
-? eq-lines a b b c: eq-lines c b b a
+? eq-length a b c d: eq-length b a d c
+? eq-length a b c d: eq-length d c b a
+? eq-length a b b c: eq-length c b b a
 
 # ── betweenness: symmetry ────────────────────────────────────────────
 
@@ -106,10 +106,10 @@
 ? collinear a b d: between a b c, collinear a c d
 ? collinear a m b: between a m b
 
-# ── eq-lines: collapsing a segment ───────────────────────────────────
+# ── eq-length: collapsing a segment ───────────────────────────────────
 
-? eq-lines a b a a: eq-point a b
-? eq-lines a a b a: eq-point a b
+? eq-length a b a a: eq-point a b
+? eq-length a a b a: eq-point a b
 
 # ── collinear: under equality collapse ───────────────────────────────
 
@@ -117,24 +117,24 @@
 
 # ── betweenness + congruence ─────────────────────────────────────────
 
-? eq-point b c: between a b c, eq-lines a b a c
-? eq-point a b: between a b c, eq-lines a c b c
+? eq-point b c: between a b c, eq-length a b a c
+? eq-point a b: between a b c, eq-length a c b c
 
 # ── circles, triangles, midpoints ───────────────────────────────────
 
-? eq-lines o a o p: circle o a p
-? eq-lines o p o a: circle o a p
-? eq-lines a b a c: eq-triangle a b c
-? eq-lines b a b c: eq-triangle a b c
+? eq-length o a o p: circle o a p
+? eq-length o p o a: circle o a p
+? eq-length a b a c: eq-triangle a b c
+? eq-length b a b c: eq-triangle a b c
 ? between a m b: midpoint m a b
 ? collinear a m b: midpoint m a b
-? eq-lines a m m b: midpoint m a b
-? eq-lines m a b m: midpoint m a b
-? midpoint m a b: between a m b, eq-lines a m m b
-? eq-lines a b b c: double a b c
+? eq-length a m m b: midpoint m a b
+? eq-length m a b m: midpoint m a b
+? midpoint m a b: between a m b, eq-length a m m b
+? eq-length a b b c: double a b c
 ? collinear a b c: double a b c
-? eq-lines a b c d: march a b c d e
-? eq-lines b d c e: march a b c d e
+? eq-length a b c d: march a b c d e
+? eq-length b d c e: march a b c d e
 ? between a b c: march a b c d e
 ? between c d e: march a b c d e
 
@@ -142,10 +142,10 @@
 
 ? eq-point a b: -
 ? between a b c: collinear a b c
-? eq-point a b: eq-lines a c b c
+? eq-point a b: eq-length a c b c
 ? collinear a c d: collinear a b c, collinear a b d
-? eq-lines a b b c: circle a b c
+? eq-length a b b c: circle a b c
 ? midpoint m a b: between a m b
 ? eq-triangle a b c: circle a b c
-? eq-lines a e b c: march a b c d e
+? eq-length a e b c: march a b c d e
 ? between a b d: vesica a b c d

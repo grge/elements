@@ -36,6 +36,6 @@ describe('equals for equals', () => {
     expect(stated.filter(r => r.head.name === 'r')).toHaveLength(1)
     // The book states it by hand for its measures: none of those places is added again.
     const added = equalityRules(libraryRules)
-    expect(added.filter(r => r.head.name === 'eq-angle' || r.head.name === 'eq-lines')).toEqual([])
+    expect(added.filter(r => r.head.name === 'eq-angle' || r.head.name === 'eq-length')).toEqual([])
   })
 })

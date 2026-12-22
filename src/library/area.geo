@@ -38,8 +38,8 @@ triangle d e f: triangle a b c, eq-area a b c d e f
 # angle between them equal, which side-side-side and angle-side-angle (Angle) also give.
 eq-area a b c d e f:
     eq-angle a b c d e f
-    eq-lines b a e d
-    eq-lines b c e f
+    eq-length b a e d
+    eq-length b c e f
 
 # ── cutting a triangle from a corner
 

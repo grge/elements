@@ -62,33 +62,33 @@ eq-angle x b c y e f:
 
 # Side-angle-side (Euclid I.4, an axiom here as in Hilbert): two sides and the angle between them
 # equal, then the third sides are equal, and so are the angles at a and d.
-eq-lines a c d f: eq-lines b a e d, eq-lines b c e f, eq-angle a b c d e f
-eq-angle b a c e d f: eq-lines b a e d, eq-lines b c e f, eq-angle a b c d e f
+eq-length a c d f: eq-length b a e d, eq-length b c e f, eq-angle a b c d e f
+eq-angle b a c e d f: eq-length b a e d, eq-length b c e f, eq-angle a b c d e f
 
 # Side-side-side (Euclid I.8) and angle-side-angle (I.26). Axioms for now: their proofs argue about
 # which side of a line a point lies on, which the engine cannot do yet. Angle-side-angle needs a true
 # triangle: three points on a line have angles of nothing or a straight line, which fix no lengths.
-eq-angle a b c d e f: eq-lines b a e d, eq-lines b c e f, eq-lines a c d f
-eq-lines b a e d: eq-angle a b c d e f, eq-angle b c a e f d, eq-lines b c e f, triangle a b c
+eq-angle a b c d e f: eq-length b a e d, eq-length b c e f, eq-length a c d f
+eq-length b a e d: eq-angle a b c d e f, eq-angle b c a e f d, eq-length b c e f, triangle a b c
 
 # Angle-angle-side, the second half of I.26: two angles and a side that is not between them, equal,
 # then the triangles are equal. An axiom here as angle-side-angle is (Euclid argues it by comparing
 # sizes). Said with the side opposite the first angle; opposite the second is the same with the angles
 # named the other way round, and saying both only doubles the search.
-eq-lines a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-lines b c e f, triangle a b c
+eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-length b c e f, triangle a b c
 
 # ── supplements: two angles that together make a straight line, related without adding them
 
 # Angles a-b-c and d-e-f are supplements.
-supp d e f a b c: supp a b c d e f
-supp c b a d e f: supp a b c d e f
-supp a b c g h i: supp a b c d e f, eq-angle d e f g h i
+supplementary d e f a b c: supplementary a b c d e f
+supplementary c b a d e f: supplementary a b c d e f
+supplementary a b c g h i: supplementary a b c d e f, eq-angle d e f g h i
 
 # On a line: with b between a and d, angles a-b-c and c-b-d make the line.
-supp a b c c b d: between a b d, distinct a b, distinct b d
+supplementary a b c c b d: between a b d, distinct a b, distinct b d
 
 # Angles with a common supplement are equal.
-eq-angle d e f g h i: supp a b c d e f, supp a b c g h i
+eq-angle d e f g h i: supplementary a b c d e f, supplementary a b c g h i
 
 # ── right angles
 
@@ -122,7 +122,7 @@ triangle a b c: between a b d, eq-angle a b c c b d, distinct a b, distinct b d,
 # d-e, have their other legs equal. True in both planes, and an axiom here as angle-angle-side is: its
 # proof sets the two triangles back to back, which needs the construction. Said through right's
 # definition, so that right stays a definition.
-eq-lines b c e f:
+eq-length b c e f:
     between a b g
     distinct a b
     distinct b g
@@ -131,39 +131,39 @@ eq-lines b c e f:
     distinct d e
     distinct e h
     eq-angle d e f f e h
-    eq-lines a b d e
-    eq-lines a c d f
+    eq-length a b d e
+    eq-length a c d f
 
 # The same about one perpendicular: from o to the line at m, with a and b on that line as far from o.
 # Separate, since the right angle at m is said of a alone, and nothing puts m between a and b. a and m
 # must differ: an arm of no length is no right angle, and with it the rule would make every b equal a.
-eq-lines m a m b:
+eq-length m a m b:
     between o m g
     distinct o m
     distinct m g
     distinct a m
     eq-angle o m a a m g
     collinear a m b
-    eq-lines o a o b
+    eq-length o a o b
 
 # Two right triangles, at b and at e, with the hypotenuses equal and a leg equal.
 right-triangles a b c d e f:
     right a b c
     right d e f
-    eq-lines a c d f
-    eq-lines a b d e
+    eq-length a c d f
+    eq-length a b d e
 
 # Hypotenuse-leg: their other legs are equal too. Euclid does not state it.
-? eq-lines b c e f: right-triangles a b c d e f
+? eq-length b c e f: right-triangles a b c d e f
 
 # ══ Triangles ════════════════════════════════════════════════════════════════════════════════════
 
 # The isosceles triangle (Euclid I.5): the angles at the base are equal. Pappus's proof: compare a-b-c
 # with itself read as a-c-b; two sides and the angle between them agree, so the angles do.
-? eq-angle a b c a c b: eq-lines a b a c
+? eq-angle a b c a c b: eq-length a b a c
 
 # And the converse (I.6), by angle-side-angle on the same pair.
-? eq-lines a b a c: eq-angle a b c a c b, triangle a b c
+? eq-length a b a c: eq-angle a b c a c b, triangle a b c
 
 # An equilateral triangle's three angles are equal.
 ? eq-angle a b c b c a: eq-triangle a b c

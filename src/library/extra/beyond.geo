@@ -140,20 +140,20 @@ thales-converse a b c o:
     right a b c
     midpoint o a c
 
-? eq-lines o a o b: thales-converse a b c o
+? eq-length o a o b: thales-converse a b c o
 
 # Written out (engine.md, *Writing a proof*), it proves: continue b-o past o by its own length, to d,
 # and a-b-c-d is a rectangle. Two pairs of triangles are congruent by side-angle-side, about the
 # vertical angles at o; then the rectangle's diagonals are equal, and o halves both.
-? eq-lines o a o b:
+? eq-length o a o b:
     thales-converse a b c o
     # proof: hint
     ? double b o d
     ? eq-angle a o d c o b
-    ? eq-lines a d c b
+    ? eq-length a d c b
     ? eq-angle a o b c o d
-    ? eq-lines a b c d
-    ? eq-lines b d a c
+    ? eq-length a b c d
+    ? eq-length b d a c
 
 # The nine-point circle (above), written out, citing Thales' converse twice: f and e are as far from
 # k as from a, so k is a reflected in e-f, and the angle at k is the angle at a, which is the angle
@@ -164,9 +164,9 @@ thales-converse a b c o:
 ? eq-turn k d k e f d f e:
     nine-point a b c d e f n k
     # proof: hint
-    ? eq-lines f a f k           # Thales' converse, in a-k-b
+    ? eq-length f a f k           # Thales' converse, in a-k-b
     ? right a k c                # not shown: order
-    ? eq-lines e a e k           # Thales' converse, in a-k-c
+    ? eq-length e a e k           # Thales' converse, in a-k-c
     ? eq-angle e k f e a f       # side-side-side
     ? parallel d e a b           # midlines
     ? parallel d f a c
@@ -184,7 +184,7 @@ chord-bisector o a b m:
     right o m a
     distinct o m
 
-? eq-lines a m m b: chord-bisector o a b m
+? eq-length a m m b: chord-bisector o a b m
 
 # Tangents from a point to a circle are equal: now in the book (chapter 5, tangents), by quadrance.
 
@@ -234,11 +234,11 @@ varignon a b c d p q r s:
 # parallelogram cannot be said: a case.
 isosceles-trapezoid a b c d:
     parallel a b c d
-    eq-lines a d b c
+    eq-length a d b c
     triangle a b c
     triangle a b d
 
-? eq-lines a c b d: isosceles-trapezoid a b c d
+? eq-length a c b d: isosceles-trapezoid a b c d
 
 # ── what cannot be said
 #
@@ -260,11 +260,11 @@ equal-chord-halves o a b c d m n:
     circle o a b
     circle o a c
     circle o a d
-    eq-lines a m c n
+    eq-length a m c n
     midpoint m a b
     midpoint n c d
 
-? eq-lines o m o n: equal-chord-halves o a b c d m n
+? eq-length o m o n: equal-chord-halves o a b c d m n
 
 # ── chapter 7's debts
 
@@ -275,7 +275,7 @@ equal-chord-halves o a b c d m n:
 golden-triangle a b c d m p e f:
     golden-section a b c m p e f
     circle a b d
-    eq-lines b d a c
+    eq-length b d a c
 
-? eq-lines c d c a: golden-triangle a b c d m p e f
+? eq-length c d c a: golden-triangle a b c d m p e f
 

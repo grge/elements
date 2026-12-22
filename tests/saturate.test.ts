@@ -21,29 +21,29 @@ describe('saturate: structure recognised in chapter 1', () => {
     expect(sat.holds(g('collinear', 'c', 'x', 'b'))).toBe(true)
   })
 
-  it('treats eq-lines as an equivalence on unordered segments', () => {
-    const sat = saturate(fastKB, [g('eq-lines', 'a', 'b', 'c', 'd')])
-    expect(sat.holds(g('eq-lines', 'd', 'c', 'b', 'a'))).toBe(true)
-    expect(sat.holds(g('eq-lines', 'c', 'd', 'a', 'b'))).toBe(true)
-    expect(sat.holds(g('eq-lines', 'a', 'b', 'a', 'c'))).toBe(false)
+  it('treats eq-length as an equivalence on unordered segments', () => {
+    const sat = saturate(fastKB, [g('eq-length', 'a', 'b', 'c', 'd')])
+    expect(sat.holds(g('eq-length', 'd', 'c', 'b', 'a'))).toBe(true)
+    expect(sat.holds(g('eq-length', 'c', 'd', 'a', 'b'))).toBe(true)
+    expect(sat.holds(g('eq-length', 'a', 'b', 'a', 'c'))).toBe(false)
   })
 
   it('propagates point merges into segment classes', () => {
-    const sat = saturate(fastKB, [g('eq-lines', 'a', 'b', 'c', 'd'), g('eq-point', 'a', 'x')])
-    expect(sat.holds(g('eq-lines', 'x', 'b', 'c', 'd'))).toBe(true)
+    const sat = saturate(fastKB, [g('eq-length', 'a', 'b', 'c', 'd'), g('eq-point', 'a', 'x')])
+    expect(sat.holds(g('eq-length', 'x', 'b', 'c', 'd'))).toBe(true)
   })
 
   it('collapses endpoints of a segment equal to a zero-length one', () => {
-    const sat = saturate(fastKB, [g('eq-lines', 'a', 'b', 'c', 'c')])
+    const sat = saturate(fastKB, [g('eq-length', 'a', 'b', 'c', 'c')])
     expect(sat.holds(g('eq-point', 'a', 'b'))).toBe(true)
   })
 
   it('applies common notion 3 (segment subtraction)', () => {
     const sat = saturate(fastKB, [
       g('between', 'd', 'a', 'l'), g('between', 'd', 'b', 'g'),
-      g('eq-lines', 'd', 'a', 'd', 'b'), g('eq-lines', 'd', 'l', 'd', 'g'),
+      g('eq-length', 'd', 'a', 'd', 'b'), g('eq-length', 'd', 'l', 'd', 'g'),
     ])
-    expect(sat.holds(g('eq-lines', 'a', 'l', 'b', 'g'))).toBe(true)
+    expect(sat.holds(g('eq-length', 'a', 'l', 'b', 'g'))).toBe(true)
   })
 
   it('stops at the derivation budget instead of looping', () => {
@@ -90,10 +90,10 @@ describe('a search shared by lemmas with the same hypotheses (November 2026)', (
   const seeds = ['parallel a b d c', 'parallel a d b c', 'between a m c', 'between b m d', 'triangle a b c', 'triangle c d a'].map(goal)
   it('gives fresh verdicts, and is the same search', () => {
     const kb = new KnowledgeBase(libraryRules)
-    const first = saturate(kb, seeds, { goal: goal('eq-lines a b c d') })
-    const second = saturate(kb, seeds, { goal: goal('eq-lines a d b c') })
+    const first = saturate(kb, seeds, { goal: goal('eq-length a b c d') })
+    const second = saturate(kb, seeds, { goal: goal('eq-length a d b c') })
     expect(second).toBe(first)
-    for (const g of ['eq-lines a b c d', 'eq-lines a d b c', 'eq-lines a c b d']) {
+    for (const g of ['eq-length a b c d', 'eq-length a d b c', 'eq-length a c b d']) {
       // a budget of its own is a search of its own: not the shared one
       const fresh = saturate(new KnowledgeBase([...libraryRules]), seeds, { goal: goal(g), maxWork: 3_000_001 })
       expect(saturate(kb, seeds, { goal: goal(g) }).holds(goal(g)), g).toBe(fresh.holds(goal(g)))

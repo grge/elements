@@ -11,13 +11,13 @@
 parallelogram a b c d:
     parallel a b d c
     parallel a d b c
-    opposite b d a c
-    opposite a c b d
+    other-side b d a c
+    other-side a c b d
 
 # Opposite sides are equal (I.34): the diagonal a-c makes two triangles with equal alternate angles at
 # both ends of a common side.
-? eq-lines a b c d: parallelogram a b c d
-? eq-lines a d b c: parallelogram a b c d
+? eq-length a b c d: parallelogram a b c d
+? eq-length a d b c: parallelogram a b c d
 
 # And opposite angles.
 ? eq-angle a b c c d a: parallelogram a b c d
@@ -26,8 +26,8 @@ parallelogram a b c d:
 # with two sides and the angle between them equal, so the other alternate angles are equal too.
 ? parallel a d b c:
     parallel a b d c
-    eq-lines a b d c
-    opposite b d a c
+    eq-length a b d c
+    other-side b d a c
 
 # The diagonals bisect each other: they cross, since each joins two corners on opposite sides of the
 # other (Pasch), and the triangles on a-b and c-d have equal alternate angles at both ends of equal
@@ -48,7 +48,7 @@ rectangle a b c d:
 ? eq-angle d a b a b c: rectangle a b c d
 
 # Its diagonals are equal: the triangles d-a-b and c-b-a have two sides and the angle between them equal.
-? eq-lines a c b d: rectangle a b c d
+? eq-length a c b d: rectangle a b c d
 
 # A square: a parallelogram with a right angle and two sides from a corner equal. Its sides are all
 # equal (opposite sides of a parallelogram are). It is a rectangle, so its angles are right and its
@@ -56,10 +56,10 @@ rectangle a b c d:
 square a b c d:
     parallelogram a b c d
     right a b c
-    eq-lines a b b c
+    eq-length a b b c
 
-? eq-lines b c c d: square a b c d
-? eq-lines c d d a: square a b c d
+? eq-length b c c d: square a b c d
+? eq-length c d d a: square a b c d
 
 # ══ The midline ══════════════════════════════════════════════════════════════════════════════════
 
@@ -79,10 +79,10 @@ midline a b c d e:
     # proof: for the reader
     ? double d e f            # continue d-e past e by its own length, to f
     ? eq-angle a e d c e f    # vertical angles
-    ? eq-lines a d c f        # side-angle-side
+    ? eq-length a d c f        # side-angle-side
     ? eq-angle d a e f c e
     ? parallel a b c f        # alternate angles
-    ? eq-lines d b c f
+    ? eq-length d b c f
     ? parallel d f b c        # I.33
 
 # The complements (I.43): through a point k on the diagonal a-c of a parallelogram a-b-c-d, the

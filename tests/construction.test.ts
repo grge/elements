@@ -22,7 +22,7 @@ function worstFact(facts: GroundPredicate[], c: Map<string, Point>): { residual:
     const [a, b, x, y] = f.args.map(n => c.get(n)!)
     let r = 0
     if (f.name === 'circle') r = Math.abs(d(a, b) - d(a, x))
-    if (f.name === 'eq-lines') r = Math.abs(d(a, b) - d(x, y))
+    if (f.name === 'eq-length') r = Math.abs(d(a, b) - d(x, y))
     if (f.name === 'distinct') r = d(a, b) < 1e-9 ? 1 : 0
     if (f.name === 'collinear' || f.name === 'between') {
       const ab = [b[0] - a[0], b[1] - a[1]], ax = [x[0] - a[0], x[1] - a[1]]
@@ -33,7 +33,7 @@ function worstFact(facts: GroundPredicate[], c: Map<string, Point>): { residual:
         r += Math.max(0, -t, t - 1) * Math.sqrt(L)
       }
     }
-    if (f.name === 'eq-angle' || f.name === 'supp' || f.name === 'eq-spread') {
+    if (f.name === 'eq-angle' || f.name === 'supplementary' || f.name === 'eq-spread') {
       const m = WORDS.get(f.name)!.residual!(euclidean, f.args.map(n => c.get(n)!))
       r = Number.isNaN(m) ? 0 : m * scale    // radians, on the figure's scale like the rest
     }
@@ -56,7 +56,7 @@ const figures: Array<{ text: string; dof: number; mayFail?: boolean }> = [
   { text: 'eq-triangle a b c', dof: 4 },
   { text: 'circle o a b\ncircle o a c', dof: 6 },               // a circle through three points
   { text: 'midpoint m a b', dof: 4 },                           // needs the perpendicular bisector
-  { text: 'eq-lines a b c d\ncircle a b x', dof: 8 },           // needs a compass that carries a length
+  { text: 'eq-length a b c d\ncircle a b x', dof: 8 },           // needs a compass that carries a length
   { text: 'double a b c', dof: 4 },
   { text: 'vesica a b c d', dof: 4 },
   { text: 'march a b c d e', dof: 4 },
@@ -68,7 +68,7 @@ const figures: Array<{ text: string; dof: number; mayFail?: boolean }> = [
   { text: 'line-line-intersection a b c d i', dof: 8 },
   // Chapter 2: angles placed by rays and bisectors, not by the numerical solver.
   { text: 'eq-angle a b c d e f', dof: 11 },
-  { text: 'supp a b c d e f', dof: 11 },
+  { text: 'supplementary a b c d e f', dof: 11 },
   { text: 'right a b c', dof: 6 },
   { text: 'copy-angle a b c e g d', dof: 9 },
   { text: 'bisect-angle a b c d', dof: 6, mayFail: true },     // only possible when ba < bc
@@ -80,7 +80,7 @@ const figures: Array<{ text: string; dof: number; mayFail?: boolean }> = [
   { text: 'eq-angle a b c d e f\neq-angle a b c g h i', dof: 16 },
   { text: 'eq-angle a b c c b d\neq-angle c b d d b e', dof: 8 },
   { text: 'eq-angle a b c d b e\neq-angle d b e g b h', dof: 12 },
-  { text: 'supp a b c d e f\nsupp d e f g h i', dof: 16 },
+  { text: 'supplementary a b c d e f\nsupplementary d e f g h i', dof: 16 },
   { text: 'eq-angle a b c d e f\neq-angle b c a e f d', dof: 10 },     // similar triangles
   { text: 'eq-angle a b c a c b', dof: 5 },                            // equal base angles: a perpendicular bisector
 ]

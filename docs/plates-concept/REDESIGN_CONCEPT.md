@@ -81,7 +81,7 @@ answer is that the connection should be **ambient first, interactive second**:
      to the underside)
 
 3. **Navigation by reading.** Predicate words in body clauses (e.g. `eq-triangle` inside
-   `eq-lines`) are navigable: the text is an active surface, per §15.5 of the vision notes.
+   `eq-length`) are navigable: the text is an active surface, per §15.5 of the vision notes.
 
 Rule worth stating explicitly: **colour in the text is reserved for the binding.**
 No syntax highlighting in reading mode. Keywords, punctuation, and predicate names take
@@ -152,7 +152,7 @@ strokes, point bindings, label ink). Each predicate gets a colourway; neighbouri
 predicates in browse order should differ. Examples implemented in the prototype:
 
 - `eq-triangle`: paper ground, ultramarine/vermilion figure, full-colour bindings
-- `eq-lines`: vermilion ground, white figure, **black/white bindings only** —
+- `eq-length`: vermilion ground, white figure, **black/white bindings only** —
   on a hot ground the bindings drop to two values; legibility beats system purity
 
 Mode colourways: the scratchpad prints on `ink` ground with `gamboge` accent — a genuine

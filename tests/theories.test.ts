@@ -41,8 +41,8 @@ describe('the neutral theory, worked out', () => {
   it('tells a ✓ that needs the postulate from one that does not', () => {
     // I.34 needs it: in the hyperbolic plane a quadrilateral with opposite sides parallel need not have
     // them equal. Equal radii make an isosceles triangle's base angles equal without it.
-    expect(proves('eq-lines a b c d: parallelogram a b c d', kb)).toBe(false)
+    expect(proves('eq-length a b c d: parallelogram a b c d', kb)).toBe(false)
     expect(proves('eq-angle o a b o b a: circle o a b, triangle o a b', kb)).toBe(true)
-    expect(proves('eq-lines a b c d: parallelogram a b c d', all)).toBe(true)
+    expect(proves('eq-length a b c d: parallelogram a b c d', all)).toBe(true)
   })
 })

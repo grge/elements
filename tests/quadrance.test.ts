@@ -29,14 +29,14 @@ const placedBy = (cp: ReturnType<typeof plan>, p: string) => {
   return s.kind === 'on' ? [s.locus] : s.kind === 'meet' ? s.loci : []
 }
 const sums = (drawing: ReturnType<typeof realise>['drawing'], args: string[]) =>
-  holds({ name: 'quad-sum', args }, drawing.coords)
+  holds({ name: 'sum-of-squares', args }, drawing.coords)
 
 describe('the planner places points by quadrance', () => {
   const cases: [string, string, string[]][] = [
-    ['p in a part: a leg, about its other end', 'quad-sum p a c d e f', ['a', 'c', 'd', 'e', 'f']],
-    ['p in the whole: a hypotenuse', 'quad-sum a b c d p f', ['a', 'b', 'c', 'd', 'f']],
-    ['p in both parts: about the midpoint', 'quad-sum p a p b e f', ['a', 'b', 'e', 'f']],
-    ['p in a part and the whole: a line', 'quad-sum p a c d p b', ['a', 'b', 'c', 'd']],
+    ['p in a part: a leg, about its other end', 'sum-of-squares p a c d e f', ['a', 'c', 'd', 'e', 'f']],
+    ['p in the whole: a hypotenuse', 'sum-of-squares a b c d p f', ['a', 'b', 'c', 'd', 'f']],
+    ['p in both parts: about the midpoint', 'sum-of-squares p a p b e f', ['a', 'b', 'e', 'f']],
+    ['p in a part and the whole: a line', 'sum-of-squares p a c d p b', ['a', 'b', 'c', 'd']],
   ]
   for (const [title, text, free] of cases) {
     it(title, () => {
@@ -48,22 +48,22 @@ describe('the planner places points by quadrance', () => {
   }
 
   it('with nothing chosen, still a figure where the quadrances add', () => {
-    const { drawing } = drawn('quad-sum a b c d e f')
+    const { drawing } = drawn('sum-of-squares a b c d e f')
     expect(drawing.violations).toEqual([])
     expect(sums(drawing, ['a', 'b', 'c', 'd', 'e', 'f'])).toBe(true)
   })
 
   it('a leg longer than the hypotenuse has no circle: not a figure, not a crash', () => {
-    const rt = buildRuntimeState(kb, parseSource('quad-sum p a c d e f'))
+    const rt = buildRuntimeState(kb, parseSource('sum-of-squares p a c d e f'))
     const x = extract(rt.kb, rt.configuration.allFacts())
     expect(() => realise(plan(buildModel(x.constraints), { free: ['a', 'c', 'd', 'e', 'f'] }))).not.toThrow()
   })
 })
 
-describe('numeric evidence for the rules that take quad-sum as a hypothesis', () => {
-  // Before quad-sum was placed, these had no figure: evidence could say nothing of them.
+describe('numeric evidence for the rules that take sum-of-squares as a hypothesis', () => {
+  // Before sum-of-squares was placed, these had no figure: evidence could say nothing of them.
   // The book's rules (equals for equals, which the knowledge base supplies, is no module's).
-  const rules = kb.allRules().filter(r => r.module && r.body.some(a => a.name === 'quad-sum'))
+  const rules = kb.allRules().filter(r => r.module && r.body.some(a => a.name === 'sum-of-squares'))
 
   it('the book has such rules, and each holds in the figures', () => {
     expect(rules.length).toBeGreaterThanOrEqual(8)
@@ -71,12 +71,12 @@ describe('numeric evidence for the rules that take quad-sum as a hypothesis', ()
   })
 
   it('a false one is refuted: the parts exchanged with the whole', () => {
-    const [l] = parseLemmas('? quad-sum a b e f c d: quad-sum a b c d e f')
+    const [l] = parseLemmas('? sum-of-squares a b e f c d: sum-of-squares a b c d e f')
     expect(numericEvidence(l, kb).kind).toBe('fails')
   })
 
   it('two circles about one centre are one condition between their radii, not two on a point', () => {
-    const { drawing } = drawn('quad-sum a b c d e f\nquad-sum a b c d g h')
+    const { drawing } = drawn('sum-of-squares a b c d e f\nsum-of-squares a b c d g h')
     expect(drawing.failure).toBeUndefined()
     expect(drawing.violations).toEqual([])
   })

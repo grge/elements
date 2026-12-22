@@ -26,14 +26,14 @@ chord-foot o a b m:
 
 # The perpendicular from the centre bisects the chord (III.3's converse): hypotenuse-leg on the two
 # sides of its foot.
-? eq-lines a m m b: chord-foot o a b m
+? eq-length a m m b: chord-foot o a b m
 
 # Two equal chords, a-b and c-d, of the circle about o.
 equal-chords o a b c d:
     circle o a b
     circle o a c
     circle o a d
-    eq-lines a b c d
+    eq-length a b c d
 
 # Equal chords stand on equal angles at the centre (III.26 to III.29): side-side-side.
 ? eq-angle a o b c o d: equal-chords o a b c d
@@ -59,7 +59,7 @@ tangents o a b p:
     right o b p
 
 # Two tangents from one point are equal (hypotenuse-leg).
-? eq-lines p a p b: tangents o a b p
+? eq-length p a p b: tangents o a b p
 
 # And the line from that point to the centre halves the angle between them.
 ? eq-angle a p o b p o: tangents o a b p
@@ -76,18 +76,18 @@ bisector-feet a b c i e f:
 
 # It is as far from both sides (the incircle's centre is such a point for all three angles, IV.4): the
 # feet make triangles with two angles and a side equal (angle-angle-side).
-? eq-lines i e i f: bisector-feet a b c i e f
+? eq-length i e i f: bisector-feet a b c i e f
 
 # ══ Turns in a circle ════════════════════════════════════════════════════════════════════════════
 
 # Two right angles standing on one side put their vertices on one circle with its ends (the circle on
 # that side as diameter, III.31's converse): the right angles are alike quarter turns, so the side is
 # seen at one turn from both. The circles a proof of the altitudes finds are these.
-? cyclic a b d e: right a d b, right a e b, triangle a b d, triangle a b e
+? concyclic a b d e: right a d b, right a e b, triangle a b d, triangle a b e
 
 # A quadrilateral whose opposite angles make two right angles is in a circle (III.22's converse): as
 # turns, the diagonal a-c is seen alike from b and from d.
-? cyclic a b c d: eq-turn b a b c d a d c, triangle a b c, triangle a d c
+? concyclic a b c d: eq-turn b a b c d a d c, triangle a b c, triangle a d c
 
 # Four points a, b, c and d on the circle about o.
 inscribed o a b c d:

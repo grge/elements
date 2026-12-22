@@ -16,7 +16,7 @@ describe('useKB source references', () => {
     const { predicates } = useKB()
     const args = (name: string) => predicates.value.find(p => p.name === name)?.args.join(' ')
     expect(args('vesica')).toBe('a b c d')
-    expect(args('eq-lines')).toBe('a b c d')   // its first clause is the axiom `eq-lines a b b a`
+    expect(args('eq-length')).toBe('a b c d')   // its first clause is the axiom `eq-length a b b a`
     expect(predicates.value.some(p => p.name === 'false')).toBe(false)
   })
 })

@@ -98,7 +98,7 @@ block of ink, and a defined word one column right of the deepest word it uses, s
 left. Chapters are lanes, top to bottom; a word sits in its chapter's lane, near the words it uses
 there. Each word shows its figure, as the contents cards do. An accent dot marks a word of the plane. Arrows within a chapter are always drawn; arrows between chapters only along a trace, so the long cables down to chapter 1 appear for the word in hand. Hovering a word traces everything it rests on (accent)
 and everything that rests on it (ink), and fades the rest; a word with a page opens it. Only
-definitions draw arrows: an open word's rules (side-angle-side concluding `eq-lines`) are theorems
+definitions draw arrows: an open word's rules (side-angle-side concluding `eq-length`) are theorems
 about it, not what it means. The layout is our own (wordGraphLayout.ts), deterministic, with no
 library.
 
@@ -138,7 +138,7 @@ proof establishes. How the figure is *built* (the planner's route) is shown when
 and in the steps under the source. Every element and every mark can say where it came from.
 
 Until now the figure mixed three sources in one visual language, with nothing to tell them apart:
-the facts; the planner's loci that no fact states (the circle about c on `eq-lines a b c d`'s page,
+the facts; the planner's loci that no fact states (the circle about c on `eq-length a b c d`'s page,
 the perpendicular in `right`); and marks the drawing inferred on its own (ticks on the radii of the
 shallowest circles). The second and third are what confused.
 
@@ -148,13 +148,13 @@ Three sets of predicates matter to a figure, and they are kept apart:
 
 1. **Where meaning stops** (the logic): unfolding goes through every definition to the open predicates.
 2. **What the geometric model reads** as constraints (equations, loci, choices): `collinear`,
-   `between`, `eq-lines`, `distinct`, `eq-angle`, `supp`, `eq-spread`. The planner builds from these
+   `between`, `eq-length`, `distinct`, `eq-angle`, `supplementary`, `eq-spread`. The planner builds from these
    leaves.
 3. **What the figure draws**: the first drawn node on each path of the unfolding, leaf or definition.
 
 They used to be one list, so the wish to draw circles decided where unfolding stopped: `circle` was
 not unfolded although it is defined. Now unfolding is the logic's (built, November 2026): `circle a b
-c` reaches the planner as `eq-lines a b a c` (it already treated both as equal lengths, so no plan
+c` reaches the planner as `eq-length a b a c` (it already treated both as equal lengths, so no plan
 changed) and is drawn as a circle. A depiction can attach to any node, so a defined predicate can have
 a drawing of its own without losing its constraints (Byrne's square for `right`), and a user's
 predicate could be given one safely. Leaves with no geometric reading are reported on the page.
@@ -175,11 +175,11 @@ the planner moves onto it (roadmap, phase 1.3).
 | `collinear a b c` | the line through the points, across the page |
 | `between a b c` | the segment a–c at full strength (Byrne's finite straight line), its line continuing faint beyond the ends |
 | `circle a b c` | the circle about a through b and c |
-| `eq-lines a b c d` | the segments a–b and c–d, with matching tick marks |
+| `eq-length a b c d` | the segments a–b and c–d, with matching tick marks |
 | `eq-angle a b c d e f` | arcs at both vertices, with the arms |
-| `supp a b c d e f` | its arms; its marks are equal angles' arcs, d-e-f's on its other side (*Marks*). Side by side along a straight line, no mark: the line says it |
+| `supplementary a b c d e f` | its arms; its marks are equal angles' arcs, d-e-f's on its other side (*Marks*). Side by side along a straight line, no mark: the line says it |
 | `eq-ratio a b c d e f g h` | nothing yet: equal ratios have no mark decided |
-| `cyclic a b c d` | the circle through the four points, with no centre point (its centre is no point of the figure) |
+| `concyclic a b c d` | the circle through the four points, with no centre point (its centre is no point of the figure) |
 | `eq-turn a b c d e f g h` | nothing of its own; its marks are turning arrows where each pair of lines meets (*Marks*) |
 | `right a b c` | Byrne's small square at the vertex, and beneath it, fainter, its definition: a-b continued past b to its extension point, the right angle beside it squared too |
 | `parallel a b c d` | the segments a–b and c–d, their lines continuing faint, with arrows where the figure knows them parallel |
@@ -187,7 +187,7 @@ the planner moves onto it (roadmap, phase 1.3).
 | `eq-area a b c d e f` | the two triangles with their sides, hatched alike (Byrne colours them) |
 | `distinct` | nothing: it rules configurations out |
 
-The word chosen is the drawing you get: `circle a b c` and `eq-lines a b a c` mean the same, and draw
+The word chosen is the drawing you get: `circle a b c` and `eq-length a b a c` mean the same, and draw
 a circle and two ticked segments respectively. That is deliberate.
 
 Built (November 2026): each relation's entry in the table draws it through a pen (a line, a finite
@@ -236,10 +236,10 @@ pen.
 Tick marks and angle arcs mark equalities, arrows mark parallels, hatching marks equal areas, and
 each is marked only if it is
 
-- **stated**: an `eq-lines`, `eq-angle`, `parallel` or `eq-area` fact on the page or in a definition it uses; or
+- **stated**: an `eq-length`, `eq-angle`, `parallel` or `eq-area` fact on the page or in a definition it uses; or
 - **proven**: a ✓ lemma on the page, or a ✓ lemma *about a construction the figure uses*. Lemmas
   travel with their predicates: wherever `eq-triangle a b c` occurs in a figure, at any depth, the
-  proven `? eq-lines a b b c: eq-triangle a b c` contributes ab = bc for those points. Matching is a
+  proven `? eq-length a b b c: eq-triangle a b c` contributes ab = bc for those points. Matching is a
   renaming of the lemma's variables (a little matching for lemmas with several hypotheses), no search.
 
 A page marks only what it talks about (November 2026): a proven mark is drawn if its relation is in
@@ -279,8 +279,8 @@ triangles' sides are drawn. Hovering a hatched triangle reads its chain: `△def
 triangles overlap or tile a figure (the four halves of a parallelogram, made by its two diagonals)
 hatches the whole figure alike, which says less than it should; see the review notes.
 
-**Supplements are equal angles, one on its other side.** `supp a b c d e f` says a-b-c equals the
-angle beside d-e-f (a flip the engine proves, logic/structure.ts: `supp` is `eq-angle` with its second block flipped). So a
+**Supplements are equal angles, one on its other side.** `supplementary a b c d e f` says a-b-c equals the
+angle beside d-e-f (a flip the engine proves, logic/structure.ts: `supplementary` is `eq-angle` with its second block flipped). So a
 supplement joins the classes of equal angles, its second angle flipped: a class is a union-find with
 parity, each member in it as itself or flipped, and one class holds both, so a supplement gives two
 marks, not four. A flipped member's arcs go on its other side, between one arm and the other
@@ -321,7 +321,7 @@ circles; a limit on how deep marks are taken from is the dial if deep figures ge
 
 Marks are computed in two steps. First every known equality, stated or proven, at every depth, is put
 into classes: one union-find per relation the engine has *recognised* as an equivalence (structure.ts:
-`eq-lines` on pairs, `eq-angle` on triples), so the drawing knows no relation by name. Then the
+`eq-length` on pairs, `eq-angle` on triples), so the drawing knows no relation by name. Then the
 visible members of each class are marked. A deep equality x = y, joined at the surface to p = x and
 y = q, gives p and q the same ticks even when x and y are hidden. A class with one visible member is
 not marked: a tick must have something to be equal to on screen.
@@ -362,7 +362,7 @@ Built (November 2026): each fact of the extraction keeps the index of the writte
 and each element of the figure the facts that made it. Hovering an element puts its provenance in the
 status line (`src/figure/provenance.ts`), lights the source lines it came from, and brings forward
 what the same facts draw; hovering a mark brings forward its whole class and reads its chain, e.g.
-*pq = bc (stated: eq-lines b c p q (line 2)) = al (proven, of transfer a b c l (line 1))*.
+*pq = bc (stated: eq-length b c p q (line 2)) = al (proven, of transfer a b c l (line 1))*.
 
 ## Constructed or solved
 

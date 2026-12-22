@@ -23,7 +23,7 @@ import { analyseStructure } from '../logic/structure'
 const PROPERTIES = [...DEPICTION.values()].flatMap(d => d.mark && d.propertyOf ? [{ name: d.name, of: d.propertyOf }] : [])
 
 /**
- * What to ask the closure of a figure's classes. Relations that are an equivalence's flip (`supp`) are
+ * What to ask the closure of a figure's classes. Relations that are an equivalence's flip (`supplementary`) are
  * asked to join classes, and a difference's reversed blocks (`eq-turn`) too; both are proven from the
  * knowledge base's rules (logic/structure.ts).
  */

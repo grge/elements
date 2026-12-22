@@ -22,8 +22,8 @@ eq-angle a b c x b c: between b x a, distinct b x
 eq-angle a b c x b c: between b a x, distinct b a
 
 # Side-angle-side (an axiom, as in Hilbert): the third sides and the other angles are equal.
-eq-lines a c d f: eq-lines b a e d, eq-lines b c e f, eq-angle a b c d e f
-eq-angle b a c e d f: eq-lines b a e d, eq-lines b c e f, eq-angle a b c d e f
+eq-length a c d f: eq-length b a e d, eq-length b c e f, eq-angle a b c d e f
+eq-angle b a c e d f: eq-length b a e d, eq-length b c e f, eq-angle a b c d e f
 
 # ── equal spreads: an equivalence on pairs of lines, each line a pair of points
 
@@ -54,8 +54,8 @@ eq-spread b a b c e d e f: eq-angle a b c d e f
 # ── lemmas
 
 # The isosceles triangle (Euclid I.5), by Pappus: compare a-b-c with itself read as a-c-b.
-? eq-angle a b c a c b: eq-lines a b a c
-? eq-spread b a b c c a c b: eq-lines a b a c
+? eq-angle a b c a c b: eq-length a b a c
+? eq-spread b a b c c a c b: eq-length a b a c
 # Symmetries.
 ? eq-angle c b a f e d: eq-angle a b c d e f
 ? eq-spread c d a b g h e f: eq-spread a b c d e f g h

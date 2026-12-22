@@ -13,7 +13,7 @@ parallel a b e f: parallel a b c d, parallel c d e f
 # (on one line, e-a and f-d would be the same line, and its angles at e and f 0 or straight).
 eq-angle a e f d f e:
     parallel e a f d
-    opposite a d e f
+    other-side a d e f
     triangle a e f
     distinct f d
 
@@ -39,7 +39,7 @@ eq-angle a e f d f e:
 
 # And the angles they make on the same side together make a straight line (I.29), supplements, so no
 # sum is needed.
-? supp a e f e f d:
+? supplementary a e f e f d:
     parallel e a f d
     between d f x
     same-side a d e f

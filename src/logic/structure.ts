@@ -272,7 +272,7 @@ function analyse(rules: readonly Rule[]): Structure {
     // equivalence and the exchange, any pair).
     let pairs: string | null = null
     // Only an equivalence some rule for p substitutes by (its body one fact of p and one of q) can be
-    // it: trying others means refuting them, an exhaustive closure each (eq-lines, which a bridge to
+    // it: trying others means refuting them, an exhaustive closure each (eq-length, which a bridge to
     // turns names, took a minute and a half).
     const named = new Set(rules.filter(r => r.head.name === p && r.body.length === 2 && r.body.some(b => b.name === p))
       .flatMap(r => r.body.filter(b => b.name !== p).map(b => b.name)))

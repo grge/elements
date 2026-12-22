@@ -509,7 +509,7 @@ export function describeLocus(l: Locus): string {
   }
 }
 
-/** A fact as it is shown: `eq-lines a d₁ b c`. */
+/** A fact as it is shown: `eq-length a d₁ b c`. */
 export function describeFact(f: GroundPredicate): string {
   return `${f.name} ${f.args.map(displayName).join(' ')}`
 }

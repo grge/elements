@@ -51,7 +51,7 @@ describe('a written proof on its page', () => {
     const { lines, marks } = checked('thales-converse', 'beyond')
     const step = lines.indexOf('    ? double b o d')
     expect(step).toBeGreaterThan(1)
-    const head = lines.lastIndexOf('? eq-lines o a o b:', step)
+    const head = lines.lastIndexOf('? eq-length o a o b:', step)
     expect(step - head).toBeLessThanOrEqual(3)   // its hypothesis and its tag between
     expect(marks.find(m => m.line === head)?.type).toBe('verified')
     expect(marks.find(m => m.line === step)?.message).toMatch(/^constructs d/)
@@ -61,7 +61,7 @@ describe('a written proof on its page', () => {
 describe('a book lemma on its page', () => {
   it("the parallelogram is proved by the modules its words need, not through Ratio's similar triangles", () => {
     const { at } = checked('parallelogram', 'parallelograms')
-    const m = at('? eq-lines a b c d: parallelogram a b c d')!
+    const m = at('? eq-length a b c d: parallelogram a b c d')!
     expect(m.type).toBe('verified')
     const modules = new Set(m.proof!.steps.flatMap(s => s.by.kind === 'rule' && s.by.rule.module ? [s.by.rule.module] : []))
     expect([...modules].every(x => moduleFiles.indexOf(`${x}.geo`) < moduleFiles.indexOf('turns.geo')), [...modules].join(', ')).toBe(true)
@@ -99,7 +99,7 @@ describe('a book lemma on its page', () => {
     ws.setReadingLine(0)
     expect(drawn()).toEqual(['parallelogram a b c d'])
     // A lemma: its hypotheses.
-    ws.setReadingLine(at('? eq-lines a b c d: parallelogram a b c d'))
+    ws.setReadingLine(at('? eq-length a b c d: parallelogram a b c d'))
     expect(ws.drawnClause.value?.kind).toBe('lemma')
     expect(drawn()).toEqual(['parallelogram a b c d'])
     // A definition further down: its own word.
@@ -173,6 +173,6 @@ describe('a page read in the disk', () => {
 
   it('refutes I.34 with a figure in the disk: a parallelogram whose opposite sides differ', async () => {
     const { at } = await inDisk(() => ws.openPredicate('parallelogram', 'parallelograms'))
-    expect(at('? eq-lines a b c d: parallelogram a b c d')?.type).toBe('false')
+    expect(at('? eq-length a b c d: parallelogram a b c d')?.type).toBe('false')
   })
 })

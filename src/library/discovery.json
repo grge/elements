@@ -38,8 +38,8 @@
    "verdict": "fails",
    "known": "sampled",
    "failing": [
-    "false: right d a b, right a b c, right b c d, right c d a, opposite a c b d, opposite b d a c",
-    "eq-lines a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f"
+    "false: right d a b, right a b c, right b c d, right c d a, other-side a c b d, other-side b d a c",
+    "eq-length a b d e: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c, triangle d e f"
    ]
   },
   "parallels": {
@@ -137,7 +137,7 @@
    "known": "sampled",
    "failing": [
     "parallel a b e f: parallel a b c d, parallel c d e f",
-    "eq-angle a e f d f e: parallel e a f d, opposite a d e f, triangle a e f, distinct f d"
+    "eq-angle a e f d f e: parallel e a f d, other-side a d e f, triangle a e f, distinct f d"
    ]
   },
   "parallelograms": {
@@ -159,7 +159,7 @@
    "known": "sampled",
    "failing": [
     "eq-area a b c a b d: parallel a b c d",
-    "eq-area c a b c b d: between a b d, eq-lines a b b d"
+    "eq-area c a b c b d: between a b d, eq-length a b b d"
    ]
   },
   "squaring": {
@@ -175,14 +175,14 @@
   "cyclic": {
    "verdict": "meaningless",
    "unread": [
-    "cyclic",
+    "concyclic",
     "eq-turn"
    ]
   },
   "chords-and-tangents": {
    "verdict": "meaningless",
    "unread": [
-    "cyclic",
+    "concyclic",
     "eq-turn"
    ]
   },

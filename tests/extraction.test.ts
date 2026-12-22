@@ -20,7 +20,7 @@ describe('extraction', () => {
   it('draws a circle as a circle, and constrains with what it means: equal radii', () => {
     const x = extract(kb, [{ name: 'eq-triangle', args: ['a', 'b', 'c'] }])
     expect(keys(x.depicted)).toEqual(['circle a b c @1', 'circle b a c @1'])
-    expect(keys(x.constraints)).toEqual(['eq-lines a b a c @2', 'eq-lines b a b c @2'])
+    expect(keys(x.constraints)).toEqual(['eq-length a b a c @2', 'eq-length b a b c @2'])
     expect(x.unread).toEqual([])
   })
 
@@ -33,7 +33,7 @@ describe('extraction', () => {
   it('draws the first drawn node on each path: a circle, not its radii again', () => {
     const x = extract(kb, [{ name: 'circle', args: ['o', 'a', 'b'] }])
     expect(keys(x.depicted)).toEqual(['circle o a b @0'])
-    expect(keys(x.constraints)).toEqual(['eq-lines o a o b @1'])
+    expect(keys(x.constraints)).toEqual(['eq-length o a o b @1'])
   })
 
   it('a user predicate is unfolded like any other, through its definition', () => {

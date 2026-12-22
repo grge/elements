@@ -52,24 +52,24 @@ describe('every book lemma has a proof that replays', () => {
 
 describe('proofs', () => {
   it('the isosceles triangle is one step of side-angle-side, as Pappus has it', () => {
-    const proof = checkLemma(parseLemmas('? eq-angle a b c a c b: eq-lines a b a c')[0], kb, undefined, { explain: true }).proof!
+    const proof = checkLemma(parseLemmas('? eq-angle a b c a c b: eq-length a b a c')[0], kb, undefined, { explain: true }).proof!
     expect(proof.steps).toHaveLength(1)
     expect(proof.steps[0].by.kind).toBe('rule')
   })
 
   it('a replay finds a broken step: a premise that does not hold', () => {
-    const proof = checkLemma(parseLemmas('? eq-angle a b c a c b: eq-lines a b a c')[0], kb, undefined, { explain: true }).proof!
+    const proof = checkLemma(parseLemmas('? eq-angle a b c a c b: eq-length a b a c')[0], kb, undefined, { explain: true }).proof!
     const broken = { ...proof, hypotheses: [] }
     expect(replay(broken, fresh, prepare(kb).structure.equality)).toBe(0)
   })
 
   it('a kept proof is not used once a rule it cites is gone, nor for other hypotheses', () => {
-    const lemma = parseLemmas('? eq-angle a b c a c b: eq-lines a b a c')[0]
+    const lemma = parseLemmas('? eq-angle a b c a c b: eq-length a b a c')[0]
     const check = checkLemma(lemma, kb, undefined, { explain: true })
     const kept = { proof: check.proof!, apart: false }
     const rule = check.proof!.steps[0].by.kind === 'rule' ? check.proof!.steps[0].by.rule : null
     const without = new KnowledgeBase(libraryRules.filter(r => showRule(r) !== showRule(rule!)))
     expect(checkByReplay(lemma, without, kept, showRule)).toBeNull()
-    expect(checkByReplay(parseLemmas('? eq-angle a b c a c b: eq-lines b a b c')[0], kb, kept, showRule)).toBeNull()
+    expect(checkByReplay(parseLemmas('? eq-angle a b c a c b: eq-length b a b c')[0], kb, kept, showRule)).toBeNull()
   })
 })

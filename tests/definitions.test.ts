@@ -37,14 +37,14 @@ describe('definitions', () => {
   it('keeps a predicate defined when an extra clause follows from the definition', () => {
     const extra = 'eq-triangle a b c: eq-triangle b c a'
     expect(status(extra, 'eq-triangle')?.kind).toBe('definition')
-    expect(proves(extra, '? eq-lines a b b c: eq-triangle a b c')).toBe('verified')
+    expect(proves(extra, '? eq-length a b b c: eq-triangle a b c')).toBe('verified')
   })
 
   it('makes a weaker extra clause the definition, since that is what the clauses now say', () => {
     const weaker = 'eq-triangle a b c: circle a b c'
     const st = status(weaker, 'eq-triangle')
     expect(st?.kind === 'definition' && st.clause.body.length).toBe(1)
-    expect(proves(weaker, '? eq-lines a b b c: eq-triangle a b c')).toBe('not-provable')
+    expect(proves(weaker, '? eq-length a b b c: eq-triangle a b c')).toBe('not-provable')
   })
 
   it('opens a predicate whose clauses are genuine alternatives, and says why', () => {
@@ -54,7 +54,7 @@ describe('definitions', () => {
   })
 
   it('treats the geometry primitives as open', () => {
-    for (const p of ['collinear', 'between', 'eq-lines', 'eq-point']) {
+    for (const p of ['collinear', 'between', 'eq-length', 'eq-point']) {
       expect(status('', p)?.kind).toBe('open')
     }
   })
@@ -63,11 +63,11 @@ describe('definitions', () => {
 describe('auxiliary objects are existential (no capture)', () => {
   it('does not identify a construction\'s auxiliary point with a caller\'s point of the same name', () => {
     // cut-segment uses copy-segment, whose auxiliary apex is called d; the given segment is c-d.
-    expect(proves('', '? eq-lines a d a c: cut-segment a b x c d')).toBe('not-provable')
+    expect(proves('', '? eq-length a d a c: cut-segment a b x c d')).toBe('not-provable')
   })
 
   it('gives the same verdict under renaming', () => {
-    expect(proves('', '? eq-lines a x c d: cut-segment a b x c d')).toBe('verified')
-    expect(proves('', '? eq-lines a y p q: cut-segment a b y p q')).toBe('verified')
+    expect(proves('', '? eq-length a x c d: cut-segment a b x c d')).toBe('verified')
+    expect(proves('', '? eq-length a y p q: cut-segment a b y p q')).toBe('verified')
   })
 })

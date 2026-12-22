@@ -38,9 +38,9 @@ A tool can do three jobs, judged separately:
   hidden machinery (as an SMT solver's theories are): bridges in from familiar facts *and back out* to
   familiar conclusions. Quadrance does this (its equal lengths feed SSS); turns, without return
   bridges, do not yet, so their theorems must be restated in turn-language.
-- **Vocabulary**: is it a word a reader would want to say? `cyclic` (concyclic, classical), yes;
-  `quad-sum`, no: it stays internal; `eq-turn`, weakly.
-- **Tools**: does it give the workbench a new construction? `eq-turn` and `cyclic` (once a word of the
+- **Vocabulary**: is it a word a reader would want to say? `concyclic` (concyclic, classical), yes;
+  `sum-of-squares`, no: it stays internal; `eq-turn`, weakly.
+- **Tools**: does it give the workbench a new construction? `eq-turn` and `concyclic` (once a word of the
   plane) do.
 
 The book's statements use only words that pass the vocabulary test; the rest is machinery. A word that
@@ -48,7 +48,7 @@ appears in statements only because the engine needs it is a cost (the README: th
 
 ## Words
 
-- **`circle` and `cyclic`**: two words for being on a circle, one with a centre (defined, by equal
+- **`circle` and `concyclic`**: two words for being on a circle, one with a centre (defined, by equal
   lengths) and one without (open, concluded from equal turns). Perhaps one is the other's case, or the
   centre-free one is primary and the centre a separate fact. (November 2026)
 - **`right`**: a definition (an angle equal to its supplement, through a point past its vertex) with
@@ -57,7 +57,7 @@ appears in statements only because the engine needs it is a cost (the README: th
   `eq-turn` → `right`). Perhaps `right` should be open, or a turn. (November 2026)
 - **`eq-spread`**: a word of the plane the book never uses. Keep for the ratio chapter, or drop.
   (November 2026)
-- **`cyclic`**: a word of the plane since chapter 5's first step (measured, drawn, placed). Its
+- **`concyclic`**: a word of the plane since chapter 5's first step (measured, drawn, placed). Its
   rules still live in chapter 3, to move to chapter 5 (planned). (November 2026)
 - **`right` and the quarter turn**: a quarter turn cannot conclude `right`, because `right` is
   defined with a point past its vertex, which a figure need not have (Thales' does not). So Thales and
@@ -74,8 +74,8 @@ appears in statements only because the engine needs it is a cost (the README: th
   so a degenerate angle (an arm of no length) is right. It made the turn bridges unsound until each was
   guarded. Perhaps `right` should ask c ≠ b; and degenerate angles in `eq-angle`'s classes may carry the
   same risk (a measure that "holds" when there is nothing to measure is not an equality). (November 2026)
-- **`supp`**: an equal angle on the other side (marks.ts flips it). With turns, a supplement is a
-  reversed turn; perhaps `supp` is redundant in the big book. (November 2026) The engine now
+- **`supplementary`**: an equal angle on the other side (marks.ts flips it). With turns, a supplement is a
+  reversed turn; perhaps `supplementary` is redundant in the big book. (November 2026) The engine now
   recognises it as `eq-angle`'s flip and keeps it as signed classes, so it costs nothing to keep;
   whether the book wants the word is a vocabulary question only. An odd class is an angle equal to
   its own supplement, but degenerate angles (an arm of no length) land in such classes too, so odd
@@ -114,7 +114,7 @@ From [foundations.md](foundations.md), where each is argued.
 
 - **Turns in chapter 3**, used mostly by chapter 5 and the stress test. Chapter 3 is their home (they
   are about directions), but most of what they are for comes later. (November 2026)
-- **`cyclic` and III.21** move from chapter 3 to chapter 5 (planned). (November 2026)
+- **`concyclic` and III.21** move from chapter 3 to chapter 5 (planned). (November 2026)
 - **Proofs' points in statements**: the midline names its proof's two points; III.32 will name the far
   end of a diameter. If points not named come, these statements simplify. (November 2026)
 

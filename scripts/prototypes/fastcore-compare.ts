@@ -1,6 +1,6 @@
 /**
  * The spike's test: fastcore.ts against saturate.ts on the pages that were chapters 1 to 4, without the words that need a
- * solver (eq-turn, quad-sum, eq-ratio, cyclic). For every lemma, both engines get the same prepared
+ * solver (eq-turn, sum-of-squares, eq-ratio, cyclic). For every lemma, both engines get the same prepared
  * rules and the same unfolded hypotheses, and
  *   - full: where saturate's closure completes within --full-work (default 3 million), both closures,
  *     compared fact for fact both ways (every fact of each holds in the other);
@@ -18,7 +18,7 @@ import { library as pages } from '../../tests/library'
 
 // The pages that were chapters 1 to 4 (points and lines to quadrance), in the book's order.
 const first = pages.slice(0, pages.findIndex(p => p.id === 'quadrance') + 1)
-const BANNED = new Set(['eq-turn', 'quad-sum', 'eq-ratio', 'cyclic'])
+const BANNED = new Set(['eq-turn', 'sum-of-squares', 'eq-ratio', 'concyclic'])
 const uses = (names: string[]) => names.some(n => BANNED.has(n))
 const rules = first.flatMap(p => parseRules(p.source)).filter(r => !uses([r.head.name, ...r.body.map(b => b.name)]))
 const kb = new KnowledgeBase(rules)

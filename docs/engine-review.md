@@ -109,7 +109,7 @@ interface. Only provenance is engine-specific, and the prototype showed it costs
 `saturate.ts`; doing it there and again in the core is a small price for not blocking.
 
 1. **The three changes** in `saturate.ts` (from `scripts/prototypes/cold-start.patch`), signed
-   classes recognised from `supp`'s rules, the relevance trap handled. The windmill's tests return.
+   classes recognised from `supplementary`'s rules, the relevance trap handled. The windmill's tests return.
 2. **The tools design** (points 3 and 4 above), with the construction questions (points 1 and 2).
 3. **The proof object and step checker** against an interface; provenance in `saturate.ts`; proofs
    shown and replayed.

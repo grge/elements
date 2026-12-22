@@ -5,10 +5,10 @@
  *
  *   eq-angle a b c d e f       angle a-b-c (vertex b, unsigned, 0 to π) equals angle d-e-f
  *   eq-spread a b c d e f g h  the spread between lines a-b and c-d equals that between e-f and g-h
- *   supp a b c d e f           angles a-b-c and d-e-f together make a straight angle
+ *   supplementary a b c d e f           angles a-b-c and d-e-f together make a straight angle
  *   eq-area a b c d e f        triangle a-b-c has the area of triangle d-e-f (unsigned)
  *   eq-turn a b c d e f g h    the turn from line a-b to line c-d equals that from e-f to g-h
- *   cyclic a b c d             a, b, c and d lie on one circle
+ *   concyclic a b c d             a, b, c and d lie on one circle
  *
  * The spread between two lines is Wildberger's: the squared cross product of their directions over
  * the product of their squared lengths, in effect sin² of the angle between them. It does not tell an

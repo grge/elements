@@ -8,7 +8,7 @@ describe('runtime semantics layer', () => {
     const parsed = parseSource(`
 foo a: bar a
 circle a b c
-? eq-lines a b a c
+? eq-length a b a c
 ? midpoint m a b: between a m b
 `)
     const runtime = buildRuntimeState(new KnowledgeBase([]), parsed)

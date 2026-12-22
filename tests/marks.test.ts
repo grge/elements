@@ -42,7 +42,7 @@ describe('marks come from statements and proofs, not from the drawing', () => {
   })
 
   it('a stated equality is marked', () => {
-    const { figure } = figureFor('eq-lines a b c d', [])
+    const { figure } = figureFor('eq-length a b c d', [])
     expect(segmentClasses(figure)).toEqual([['ab@0', 'cd@0']])
   })
 
@@ -55,7 +55,7 @@ describe('marks come from statements and proofs, not from the drawing', () => {
   })
 
   it('does not reach inside what is drawn: a circle\'s radii are not marked through it', () => {
-    // `eq-lines o p o q: circle o a p, circle o a q` matches two drawn circles, never the radii they unfold to.
+    // `eq-length o p o q: circle o a p, circle o a q` matches two drawn circles, never the radii they unfold to.
     const { x } = figureFor('circle o a b')
     expect(x.outline.map(f => f.name)).toEqual(['circle'])
     const { figure } = figureFor('circle o a b')
@@ -65,7 +65,7 @@ describe('marks come from statements and proofs, not from the drawing', () => {
 
 describe('equality chains', () => {
   const eq = (args: string, source = 'stated'): Equality =>
-    ({ name: 'eq-lines', args: args.split(' '), depth: 0, source: { kind: 'stated', fact: { name: source, args: [], depth: 0 } } })
+    ({ name: 'eq-length', args: args.split(' '), depth: 0, source: { kind: 'stated', fact: { name: source, args: [], depth: 0 } } })
 
   it('joins p = x, x = y, y = q into one class, and explains p = q as the chain', () => {
     const [cls] = markClasses([eq('p a x b', 'one'), eq('x b y c', 'two'), eq('y c q d', 'three')], structure)
@@ -79,7 +79,7 @@ describe('equality chains', () => {
   })
 
   it('marks a class only where two members are on screen', () => {
-    const { x, figure } = figureFor('eq-lines a b c d')
+    const { x, figure } = figureFor('eq-length a b c d')
     const { drawing } = realise(plan(buildModel(x.constraints)))
     const coords = new Map(drawing.coords)
     const t = computeRenderTransform({ coords, energy: 0 }, 800, 600, 40, figure)!
@@ -103,7 +103,7 @@ describe('classes merged by the closure', () => {
   it('the hexagon\'s angles are one class, and its sides another', () => {
     const { before, after } = merged('hexagon', 'o a b c d e f')
     expect(before.filter(c => c.k === 3)).toHaveLength(5)
-    expect(after.map(c => `${c.name} ${c.members.length}`).sort()).toEqual(['eq-angle 15', 'eq-lines 11'])
+    expect(after.map(c => `${c.name} ${c.members.length}`).sort()).toEqual(['eq-angle 15', 'eq-length 11'])
     const angles = after.find(c => c.k === 3)!
     expect(angles.edges.filter(e => e.source.kind === 'derived')).toHaveLength(4)
     expect(chain(angles, 0, 14).length).toBeGreaterThan(0)
@@ -120,7 +120,7 @@ describe('while the closure is pending', () => {
   it('draws only the classes that cannot change: the hexagon keeps its sides, its angles wait', () => {
     const x = extract(kb, [{ name: 'hexagon', args: 'o a b c d e f'.split(' ') }])
     const classes = markClasses(equalities(x.outline, x.depicted, libraryLemmas, structure), structure)
-    expect(settledClasses(classes, closureQueries(classes)).map(c => c.name)).toEqual(['eq-lines'])
+    expect(settledClasses(classes, closureQueries(classes)).map(c => c.name)).toEqual(['eq-length'])
   })
 })
 
@@ -176,9 +176,9 @@ describe('parallels are marked with arrows, not ticks', () => {
     expect(scene.arcs.filter(a => a.kind === 'arrow')).toHaveLength(2 * 1 + 2 * 2)
     // Ticks come from equal lengths alone (the sides I.34 proves equal), never from a parallel: one
     // class of two sides with one tick each, the other with two.
-    expect(figure.marks.filter(m => m.name === 'eq-lines').map(m => m.members.length)).toEqual([2, 2])
+    expect(figure.marks.filter(m => m.name === 'eq-length').map(m => m.members.length)).toEqual([2, 2])
     expect(scene.ticks).toHaveLength(2 * 1 + 2 * 2)
-    expect(new Set(scene.meta.ticks.map(si => figure.marks[scene.meta.segments[si].mark!.mark].name))).toEqual(new Set(['eq-lines']))
+    expect(new Set(scene.meta.ticks.map(si => figure.marks[scene.meta.segments[si].mark!.mark].name))).toEqual(new Set(['eq-length']))
   })
 
   it('arrows of one class point one way', () => {
@@ -235,7 +235,7 @@ describe('a page marks what it talks about', () => {
     expect(new Set(figureFor('parallelogram a b c d').figure.marks.map(m => m.name)).has('eq-area')).toBe(true)   // every lemma, as before
     const marked = await relationsMarked('parallelogram a b c d', 'parallelogram')
     expect(marked.has('eq-area')).toBe(false)
-    expect(marked.has('eq-lines')).toBe(true)
+    expect(marked.has('eq-length')).toBe(true)
   })
 
   it('a page whose own lemma concludes equal areas draws its hatching', async () => {
@@ -267,16 +267,16 @@ describe('supplements are marked as equal angles, one of them on its other side'
     expect(cls.members.some(m => m.flipped)).toBe(false)
   })
 
-  it('reads supp facts, stated and proven, as flipped equal angles', () => {
-    const x = extract(kb, [{ name: 'supp', args: ['a', 'b', 'c', 'd', 'e', 'f'] }])
+  it('reads supplementary facts, stated and proven, as flipped equal angles', () => {
+    const x = extract(kb, [{ name: 'supplementary', args: ['a', 'b', 'c', 'd', 'e', 'f'] }])
     const known = equalities(x.outline, x.depicted, [], structure)
     expect(known).toMatchObject([{ name: 'eq-angle', args: ['a', 'b', 'c', 'd', 'e', 'f'], flip: true }])
   })
 
   it('the closure joins classes as supplements, flipping the joined part', () => {
     const classes = markClasses([stated('a b c d e f'), stated('p q r s t u')], structure)
-    const queries = closureQueries(classes, [], [{ name: 'supp', of: 'eq-angle' }])
-    expect(queries.map(q => q.fact.name)).toEqual(['eq-angle', 'supp'])
+    const queries = closureQueries(classes, [], [{ name: 'supplementary', of: 'eq-angle' }])
+    expect(queries.map(q => q.fact.name)).toEqual(['eq-angle', 'supplementary'])
     const merged = mergeByClosure(classes, queries, [false, true])
     expect(merged).toHaveLength(1)
     expect(merged[0].members.filter(m => m.flipped)).toHaveLength(2)
@@ -290,7 +290,7 @@ describe('supplements are marked as equal angles, one of them on its other side'
       const t = computeRenderTransform({ coords: drawing.coords, energy: 0 }, 800, 600, 40, figure)!
       return buildScene(figure, drawing.coords, t, 800, 600, 16)
     }
-    expect(sceneOf('supp a b c d e f').arcs.filter(a => a.kind === 'arc')).toHaveLength(2)
-    expect(sceneOf('between a b d\nsupp a b c c b d').arcs.filter(a => a.kind === 'arc')).toHaveLength(0)
+    expect(sceneOf('supplementary a b c d e f').arcs.filter(a => a.kind === 'arc')).toHaveLength(2)
+    expect(sceneOf('between a b d\nsupplementary a b c c b d').arcs.filter(a => a.kind === 'arc')).toHaveLength(0)
   })
 })

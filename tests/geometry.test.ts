@@ -34,7 +34,7 @@ describe('inference', () => {
   })
 
   it('saturation collapses a segment equal to a zero-length one', () => {
-    const seed = [{ name: 'eq-lines', args: ['a','b','c','c'] }]
+    const seed = [{ name: 'eq-length', args: ['a','b','c','c'] }]
     const sat = saturate(kb, seed)
     expect(sat.holds({ name: 'eq-point', args: ['a', 'b'] })).toBe(true)
   })
@@ -81,9 +81,9 @@ describe('the figure', () => {
   })
 
   it('draws a supplement with its arms (its marks are equal angles, marks.ts), a right angle as a square', () => {
-    const supp = figureOf([{ name: 'supp', args: ['a', 'b', 'c', 'c', 'b', 'd'] }])!
-    expect(supp.angles).toEqual([])
-    expect(supp.strokes.map(s => s.ends.join(''))).toEqual(['ba', 'bc', 'bc', 'bd'])
+    const supplementary = figureOf([{ name: 'supplementary', args: ['a', 'b', 'c', 'c', 'b', 'd'] }])!
+    expect(supplementary.angles).toEqual([])
+    expect(supplementary.strokes.map(s => s.ends.join(''))).toEqual(['ba', 'bc', 'bc', 'bd'])
     const right = figureOf([{ name: 'right', args: ['a', 'b', 'c'] }])!
     expect(right.angles.map(a => `${a.points.join('')} ${a.as}`)).toEqual(['abc square'])
   })
@@ -96,7 +96,7 @@ describe('the figure', () => {
   it('merges circles with the same centre and a radius stated equal', () => {
     const figure = figureOf([
       { name: 'circle', args: ['o', 'a', 'b'] }, { name: 'circle', args: ['o', 'c', 'd'] },
-      { name: 'eq-lines', args: ['o', 'a', 'o', 'c'] },
+      { name: 'eq-length', args: ['o', 'a', 'o', 'c'] },
     ])!
     expect(figure.circles).toEqual([{ center: 'o', points: ['a', 'b', 'c', 'd'], depth: 0, facts: ['circle(o,a,b)', 'circle(o,c,d)'] }])
   })
@@ -205,7 +205,7 @@ describe('a line still being typed', () => {
     const facts = [
       { name: 'circle', args: ['a', 'b', 'c'] },
       { name: 'between', args: ['a', 'b'] },
-      { name: 'eq-lines', args: ['a', 'b', 'c'] },
+      { name: 'eq-length', args: ['a', 'b', 'c'] },
       { name: 'circle', args: [] },
     ]
     const figure = figureOf(facts)

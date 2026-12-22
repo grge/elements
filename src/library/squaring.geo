@@ -77,7 +77,7 @@ triangle-to-rectangle a b c e f g:
 rectangle-to-square a b c d e m h j k:
     rectangle a b c d
     between a b e
-    eq-lines b e b c
+    eq-length b e b c
     midpoint m a e
     circle m a h
     between c b h

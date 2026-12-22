@@ -16,7 +16,7 @@ const kb = new KnowledgeBase(libraryRules)
 
 describe('the word table and depiction', () => {
   it('is where extraction learns which words are constraints and which are drawn', () => {
-    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'collinear', 'cyclic', 'distinct', 'eq-angle', 'eq-area', 'eq-lines', 'eq-ratio', 'eq-spread', 'eq-turn', 'opposite', 'parallel', 'quad-sum', 'same-side', 'supp', 'triangle'])
+    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'collinear', 'concyclic', 'distinct', 'eq-angle', 'eq-area', 'eq-length', 'eq-ratio', 'eq-spread', 'eq-turn', 'other-side', 'parallel', 'same-side', 'sum-of-squares', 'supplementary', 'triangle'])
     expect(DEPICTED_RELATIONS.has('circle')).toBe(true)     // drawn as itself, read and measured through its definition
     expect(CONSTRAINT_RELATIONS.has('circle')).toBe(false)
     expect(DEPICTED_RELATIONS.has('right')).toBe(true)     // drawn as itself, read through its definition
@@ -46,13 +46,13 @@ describe('the word table and depiction', () => {
     expect(holds({ name: 'between', args: ['a', 'c', 'b'] }, at)).toBe(true)
     expect(holds({ name: 'between', args: ['a', 'b', 'c'] }, at)).toBe(false)
     expect(holds({ name: 'collinear', args: ['a', 'b', 'c'] }, at)).toBe(true)
-    expect(holds({ name: 'eq-lines', args: ['a', 'b', 'a', 'd'] }, at)).toBe(true)
-    expect(holds({ name: 'eq-lines', args: ['a', 'c', 'c', 'b'] }, at)).toBe(true)
+    expect(holds({ name: 'eq-length', args: ['a', 'b', 'a', 'd'] }, at)).toBe(true)
+    expect(holds({ name: 'eq-length', args: ['a', 'c', 'c', 'b'] }, at)).toBe(true)
     // e is within tolerance of a: the same point, as far as the figure can tell.
     expect(holds({ name: 'eq-point', args: ['a', 'e'] }, at)).toBe(true)
     expect(holds({ name: 'distinct', args: ['a', 'e'] }, at)).toBe(false)
     expect(holds({ name: 'distinct', args: ['a', 'c'] }, at)).toBe(true)
-    expect(holds({ name: 'supp', args: ['d', 'a', 'b', 'd', 'a', 'b'] }, at)).toBe(true)     // two right angles
+    expect(holds({ name: 'supplementary', args: ['d', 'a', 'b', 'd', 'a', 'b'] }, at)).toBe(true)     // two right angles
     expect(holds({ name: 'triangle', args: ['a', 'b', 'd'] }, at)).toBe(true)
     expect(holds({ name: 'triangle', args: ['a', 'b', 'c'] }, at)).toBe(false)              // on one line
     // Equal areas, by their sizes: a-b-d and a-c-d are 2 and 1; a-b-d and b-a-d one triangle.
@@ -65,11 +65,11 @@ describe('the plan checks every fact it read', () => {
   it('a fact the construction does not imply is reported as the fact, when it fails', () => {
     // An equilateral triangle a b c, and d the other apex: c-d is not equal to a-b.
     const facts = [['a', 'b', 'a', 'c'], ['a', 'b', 'b', 'c'], ['a', 'b', 'a', 'd'], ['a', 'b', 'b', 'd'], ['c', 'd', 'a', 'b']]
-      .map(args => ({ name: 'eq-lines', args }))
+      .map(args => ({ name: 'eq-length', args }))
     const cp = plan(buildModel(facts))
     expect(cp.checks.map(c => `${c.fact.args.join('')}@${c.step}`)).toEqual(['abac@2', 'abbc@2', 'abad@3', 'abbd@3', 'cdab@3'])
     const d = execute(cp, [0, 0, 1, 0])
     expect(d.failure).toBeUndefined()
-    expect(d.violations.map(v => v.what)).toEqual(['eq-lines c d a b'])
+    expect(d.violations.map(v => v.what)).toEqual(['eq-length c d a b'])
   })
 })

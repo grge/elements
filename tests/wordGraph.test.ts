@@ -10,14 +10,14 @@ import { layoutWordGraph, SIZES } from '../src/components/wordGraphLayout'
 import { libraryRules } from './library'
 
 const rows = vocabulary(new KnowledgeBase(libraryRules))
-const lane = (name: string) => ['eq-point', 'eq-lines', 'between', 'collinear', 'distinct', 'circle', 'vesica', 'eq-triangle'].includes(name) ? 'one' : 'two'
+const lane = (name: string) => ['eq-point', 'eq-length', 'between', 'collinear', 'distinct', 'circle', 'vesica', 'eq-triangle'].includes(name) ? 'one' : 'two'
 const layout = layoutWordGraph(rows.map((r, i) => ({ id: r.name, lane: lane(r.name), order: i, dependsOn: r.dependsOn })), ['one', 'two'])
 
 describe('the word graph', () => {
   it('reads dependencies from definitions: open words rest on nothing', () => {
     const row = (n: string) => rows.find(r => r.name === n)!
-    expect(row('eq-lines').dependsOn).toEqual([])
-    expect(row('vesica').dependsOn).toEqual(['eq-triangle', 'opposite'])
+    expect(row('eq-length').dependsOn).toEqual([])
+    expect(row('vesica').dependsOn).toEqual(['eq-triangle', 'other-side'])
     expect(new Set(row('right').dependsOn)).toEqual(new Set(['between', 'distinct', 'eq-angle']))
   })
 

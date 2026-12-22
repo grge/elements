@@ -8,9 +8,9 @@ describe('queried-clause checker', () => {
   it('checks a lemma by unfolding hypotheses then forward-closing', () => {
     const kb = new KnowledgeBase(parseRules(`
       eq-triangle a b c: circle a b c, circle b a c
-      eq-lines a b a c: circle a b c
+      eq-length a b a c: circle a b c
     `))
-    const [lemma] = parseLemmas(`? eq-lines a b a c: eq-triangle a b c`)
+    const [lemma] = parseLemmas(`? eq-length a b a c: eq-triangle a b c`)
     const result = checkLemma(lemma, kb)
     expect(result.result).toBe('verified')
   })
@@ -47,11 +47,11 @@ describe('queried-clause checker', () => {
   it('checks a ground query against the session configuration using the same pipeline', () => {
     const kb = new KnowledgeBase(parseRules(`
       eq-triangle a b c: circle a b c, circle b a c
-      eq-lines a b a c: circle a b c
+      eq-length a b a c: circle a b c
     `))
     const cfg = new Configuration()
     cfg.addFact({ name: 'eq-triangle', args: ['a', 'b', 'c'] })
-    const [query] = parseSource(`? eq-lines a b a c`).filter((x): x is Extract<ReturnType<typeof parseSource>[number], { kind: 'ground-query' }> => x.kind === 'ground-query')
+    const [query] = parseSource(`? eq-length a b a c`).filter((x): x is Extract<ReturnType<typeof parseSource>[number], { kind: 'ground-query' }> => x.kind === 'ground-query')
     const result = checkGroundQuery(query.pred, kb, cfg)
     expect(result.result).toBe('verified')
   })
@@ -72,7 +72,7 @@ describe('queried-clause checker', () => {
     const kb = new KnowledgeBase(parseRules(`
       false: eq-point a b, distinct a b
     `))
-    const [lemma] = parseLemmas(`? eq-lines a b c d: eq-point a b, distinct a b`)
+    const [lemma] = parseLemmas(`? eq-length a b c d: eq-point a b, distinct a b`)
     expect(checkLemma(lemma, kb).result).toBe('vacuous')
   })
 
@@ -101,18 +101,18 @@ describe('the non-degeneracy convention: different names are different points', 
   })
 
   it('keeps the stronger result where the convention is not needed', () => {
-    const c = check('? eq-lines a m m b: midpoint m a b')
+    const c = check('? eq-length a m m b: midpoint m a b')
     expect(c.result).toBe('verified')
     expect(c.apart).toBeUndefined()
   })
 
   it('does not take apart what the lemma says is one point', () => {
-    expect(check('? eq-lines a c b c: eq-point a b, circle c a d').result).toBe('verified')
+    expect(check('? eq-length a c b c: eq-point a b, circle c a d').result).toBe('verified')
     expect(check('? eq-point m n: midpoint m a b, midpoint n a b').result).not.toBe('vacuous')
   })
 
   it('names the two points the hypotheses force together', () => {
-    const c = check('? parallel a x c d: eq-lines a b c c, triangle a c d')
+    const c = check('? parallel a x c d: eq-length a b c c, triangle a c d')
     expect(c.result).toBe('vacuous')
     expect(c.message).toMatch(/make [ab] and [ab] one point/)
   })

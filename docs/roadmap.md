@@ -49,7 +49,7 @@ the test of each step.
    - `circle` is in depiction only: it is read and measured through its definition.
    - `right` keeps a meaning, because evidence measures a right angle directly: its definition brings
      in a point of its own.
-   - Flips (`supp`) and differences (`eq-turn`, `eq-ratio`) come from the engine's proven structure.
+   - Flips (`supplementary`) and differences (`eq-turn`, `eq-ratio`) come from the engine's proven structure.
      That gives `eq-ratio` the turn's reversal and pairs, which the table had left out.
 
    The suite and the bench are unchanged.
@@ -119,7 +119,7 @@ The second plane, and the test of the map.
      - **Möbius maps** (`planes/mobius.ts`).
      - **A word's meaning is chosen by the measures a plane has.** Each meaning says what it uses
        beyond the common measures; `otherwise` lists further meanings, and `meaningOf` picks the
-       first the plane can measure. `eq-turn`, `eq-spread` and `cyclic` have no meaning in the disk,
+       first the plane can measure. `eq-turn`, `eq-spread` and `concyclic` have no meaning in the disk,
        and `parallel` there means not meeting: a condition, not an equation.
      - **The disk's tools** (`planes/hyperbolic/tools.ts`): line, circle, bisector, perpendicular,
        rays at an angle, and the angle's bisector. Each is worked out with its point at the centre and
@@ -160,7 +160,7 @@ The second plane, and the test of the map.
 3. **The matrix in two planes**: done (December 2026).
    - **The disk's column.** The neutral modules hold. `parallels` fails, with Playfair's
      counterexample drawn inside the rim. Pythagoras and the intercept theorem fail, so `quadrance`
-     and `ratio` are mixed. `turns` and `cyclic` cannot be read there.
+     and `ratio` are mixed. `turns` and `concyclic` cannot be read there.
    - **Area divides.**
      - `area` keeps equal area as an equivalence, congruent triangles and cutting, and holds in both
        planes.
@@ -243,7 +243,7 @@ lemma's standing in hand:
 - modules split where planes disagree, until no cell of the matrix is half true;
 - the library's order, curated so that what holds in more planes comes first, branching at the
   parallel postulate;
-- names, and where each thing lives; the words `circle` and `cyclic`, `right`, `supp` and
+- names, and where each thing lives; the words `circle` and `concyclic`, `right`, `supplementary` and
   `eq-spread`;
 - which words are primitive and which defined;
 - which rules are axioms and which theorems, with proved lemmas adopted as tools
@@ -277,7 +277,7 @@ After the five phases, in no order:
   hyperbolic plane's two parallels through a point be said directly.
 - **Further planes**:
   - the sphere and the elliptic plane, with separation;
-  - the inversive plane, with ∞ and `cyclic` as a primitive;
+  - the inversive plane, with ∞ and `concyclic` as a primitive;
   - the projective plane, with lines as objects;
   - finite planes, checked by enumeration (map.md, *The planes one by one*).
 - **Conic pens**: for Klein's disk, the globe and conics generally (below).
@@ -306,7 +306,7 @@ After the five phases, in no order:
 - **The pentagon and fifteen-gon** (IV.10, IV.11): the golden triangle's proof needs III.37 and runs
   past its budget.
 - **A quarter turn as a locus**: `eq-turn b a b c b c b a` is not placed, so the rule that takes it to
-  `quad-sum` has no figure for numeric evidence. Planner work, for turns.
+  `sum-of-squares` has no figure for numeric evidence. Planner work, for turns.
 - **Marks.**
   - One interface for marks, once there are enough cases: each level adding or restyling after its
     body has drawn, never deleting.
@@ -334,7 +334,7 @@ The chapters and what they wait on (book.md has each chapter's plan and notes):
 | 2, angle | written; spreads set aside |
 | 3, direction | written, with the midline, and turns after the postulate |
 | 4, area | written, Euclid's way without sums, to Pythagoras and squaring a triangle; II.14's proof and I.48 wait for sums |
-| 5, circle | first draft (November 2026): chords, tangents, turns in a circle, with `cyclic`; III.14 waits for the quarter, III.20 for the Euclid book |
+| 5, circle | first draft (November 2026): chords, tangents, turns in a circle, with `concyclic`; III.14 waits for the quarter, III.20 for the Euclid book |
 | 6, ratio | first draft (November 2026): `eq-ratio` (a difference of logarithms, solved as turns are), the intercept theorem, similarity by turns; parallels, the midline, the medians, crossing chords, the angle bisector, the mean proportional |
 | 7, regular figures | first draft (November 2026): the square and the hexagon's triangle in a circle; trisecting, the fourth proportional, the golden section; the pentagon and fifteen-gon wait for III.37 |
 
@@ -369,7 +369,7 @@ cannot be written honestly without them, and designed as a whole.
   being one least model. The one fork that changes what a lemma means.
 - **Sides of a line.** The figure knows which side a point is on; the logic does not, so every proof
   across a line was told by a crossing point in its hypotheses. Done as far as sides go: the
-  inventory, System E, the side words (`same-side`, `opposite`, `inside`) and Pasch are in
+  inventory, System E, the side words (`same-side`, `other-side`, `inside`) and Pasch are in
   foundations.md, and what is left needs cases, sizes or existence (*Later*). Options as first weighed:
   - `same-side` and `opposite-side` with their own axioms, as `between` has, following the
     diagrammatic consequences of Avigad, Dean and Mumma's system E (2009). Tarski defines the same two
@@ -400,7 +400,7 @@ cannot be written honestly without them, and designed as a whole.
   apart: plan with Euclid's moves only (a line through two points, a circle about a point through a
   point, where they meet, any point on one; `plan(model, { euclid: true })`) and say on the page
   whether the figure still draws. Measured: 25 of the 39 pages that draw pass. Chapter 1 passes but
-  for `eq-lines`; chapter 2's constructions pass (`bisect`, `bisect-angle`, `perpendicular`,
+  for `eq-length`; chapter 2's constructions pass (`bisect`, `bisect-angle`, `perpendicular`,
   `drop-perpendicular`) but `copy-angle`, which carries lengths rather than transferring them (I.2,
   I.22); chapters 3 and 4 pass nowhere, since `parallel-through` is built on `copy-angle` and the
   rest are written with the relations `parallel` and `right` rather than constructions of them. The
@@ -465,7 +465,7 @@ on word names) and the solver's energies, which phase 1.3 moves behind the plane
   `search` took the first branch that satisfied the facts, so every figure from `configurations` chose
   alike, and a claim false only for the other crossing read "holds in all 24 sampled figures". Now each
   sampled figure starts its choices at random, seeded by the plan (`search`'s `starts`); the drawing on
-  screen still prefers the first way. The example, `? eq-lines a e c d: triangle a b c, eq-triangle a b
+  screen still prefers the first way. The example, `? eq-length a e c d: triangle a b c, eq-triangle a b
   d, eq-triangle b c e`, is now ✗ (tests/evidence.test.ts). Sampling the axioms again
   (`scripts/standing.ts --write`) changed nothing.
 - **Proofs** (built November 2026, [engine.md](engine.md)): every ✓ carries the proof the engine

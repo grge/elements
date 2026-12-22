@@ -5,7 +5,7 @@
  * Three things are read off it, in one traversal:
  *
  *   constraints  the leaves the construction model can read (CONSTRAINT_RELATIONS): what the planner
- *                builds from. `circle a b c` arrives as its definition, `eq-lines a b a c`.
+ *                builds from. `circle a b c` arrives as its definition, `eq-length a b a c`.
  *   depicted     on each path from a written fact, the first node the figure draws
  *                (DEPICTED_RELATIONS): a circle node is drawn as a circle, and what it unfolds to is
  *                not drawn again, unless the relation draws its body too (`right`: its square, and the

@@ -53,8 +53,8 @@ describe('turns in the book', () => {
     // the solver: lines that turn by nothing run the same way (the difference's faithful rule).
     // Definitions only say what a word is (a figure that has a turn in it): not conclusions.
     const defined = new Set([...kb.definitions()].filter(([, d]) => d.kind === 'definition').map(([n]) => n))
-    const from = new Set(libraryRules.filter(r => !defined.has(r.head.name) && r.body.some(b => b.name === 'eq-turn' || b.name === 'cyclic')).map(r => r.head.name))
-    expect([...from].sort()).toEqual(['cyclic', 'eq-lines', 'eq-ratio', 'eq-turn', 'parallel', 'quad-sum'])
+    const from = new Set(libraryRules.filter(r => !defined.has(r.head.name) && r.body.some(b => b.name === 'eq-turn' || b.name === 'concyclic')).map(r => r.head.name))
+    expect([...from].sort()).toEqual(['concyclic', 'eq-length', 'eq-ratio', 'eq-turn', 'parallel', 'sum-of-squares'])
     expect(analyseStructure(kb.allRules()).differences.get('eq-turn')?.faithful?.head.name).toBe('parallel')
   })
 })
@@ -80,7 +80,7 @@ describe('rules see the turns the solver finds', () => {
   // Two right angles standing on one side are equal quarter turns only by the solver; the converse
   // of III.21 must still see them, or the circle through the four points is never found.
   it('two right angles on a-b put a, b and their vertices on one circle', () => {
-    const [l] = parseLemmas('? cyclic a b d e: right a d b, right a e b, triangle a b d, triangle a b e')
+    const [l] = parseLemmas('? concyclic a b d e: right a d b, right a e b, triangle a b d, triangle a b e')
     expect(checkLemma(l, kb, 2_000_000, { distinctNames: true }).result).toBe('verified')
   })
 }, 120_000)

@@ -20,15 +20,15 @@ const check = (text: string) => {
   })
 }
 
-const THALES = `? eq-lines o a o b:
+const THALES = `? eq-length o a o b:
     right a b c
     midpoint o a c
     ? double b o d           # continue b-o past o by its own length, to d
     ? eq-angle a o d c o b   # vertical angles
-    ? eq-lines a d c b       # side-angle-side
+    ? eq-length a d c b       # side-angle-side
     ? eq-angle a o b c o d
-    ? eq-lines a b c d
-    ? eq-lines b d a c       # a rectangle's diagonals
+    ? eq-length a b c d
+    ? eq-length b d a c       # a rectangle's diagonals
 `
 
 describe('parsing a written proof', () => {
@@ -36,12 +36,12 @@ describe('parsing a written proof', () => {
     const lemma = parseLemmas(THALES)[0]
     expect(lemma.hypotheses.map(h => h.name)).toEqual(['right', 'midpoint'])
     expect(lemma.steps!.map(s => [s.pred.name, s.line])).toEqual([
-      ['double', 4], ['eq-angle', 5], ['eq-lines', 6], ['eq-angle', 7], ['eq-lines', 8], ['eq-lines', 9],
+      ['double', 4], ['eq-angle', 5], ['eq-length', 6], ['eq-angle', 7], ['eq-length', 8], ['eq-length', 9],
     ])
   })
 
   it('a lemma without steps has none', () => {
-    expect(parseLemmas('? eq-angle a b c a c b: eq-lines a b a c')[0].steps).toBeUndefined()
+    expect(parseLemmas('? eq-angle a b c a c b: eq-length a b a c')[0].steps).toBeUndefined()
   })
 
   it('refuses a ? line in a clause, and a hypothesis after the steps', () => {
@@ -68,10 +68,10 @@ describe('checking a written proof', () => {
     midpoint e a c
     ? double d e f
     ? eq-angle a e d c e f
-    ? eq-lines a d c f
+    ? eq-length a d c f
     ? eq-angle d a e f c e
     ? parallel a b c f
-    ? eq-lines d b c f
+    ? eq-length d b c f
     ? parallel d f b c
 `)
     expect(r.steps.every(s => s.result === 'follows' || s.result === 'constructed')).toBe(true)
@@ -94,7 +94,7 @@ describe('checking a written proof', () => {
   }, 60_000)
 
   it('a step that does not follow is taken as given below, and the lemma is not ✓', () => {
-    const r = check(`? eq-lines a b a c:
+    const r = check(`? eq-length a b a c:
     triangle a b c
     ? eq-angle a b c a c b
 `)
@@ -106,22 +106,22 @@ describe('checking a written proof', () => {
   }, 60_000)
 
   it('a misspelt point is a construction, and says so', () => {
-    const r = check(`? eq-lines a b a c:
-    eq-lines a b a c
-    ? eq-lines a x a c
+    const r = check(`? eq-length a b a c:
+    eq-length a b a c
+    ? eq-length a x a c
 `)
     expect(r.steps[0]).toMatchObject({ result: 'constructed', newPoints: ['x'] })
     expect(writtenVerdicts(r, null).steps[0].message).toMatch(/^constructs x: freely chosen/)
   }, 60_000)
 
   it("cites a proved lemma as one step (tools.md, option A): Thales' converse, in a-k-b", () => {
-    const written = `? eq-lines f k f b:
+    const written = `? eq-length f k f b:
     right a k b
     midpoint f a b
-    ? eq-lines f a f k
+    ? eq-length f a f k
 `
     const lemma = parseLemmas(written)[0]
-    const thalesConverse = parseLemmas('? eq-lines o a o b: right a b c, midpoint o a c')[0]
+    const thalesConverse = parseLemmas('? eq-length o a o b: right a b c, midpoint o a c')[0]
     const without = checkWrittenProof(lemma, kb, { consistent: () => true, distinctNames: true })
     expect(without.steps[0].result).toBe('not-shown')
     const cited = checkWrittenProof(lemma, kb, { consistent: () => true, distinctNames: true, lemmas: [thalesConverse] })
@@ -212,7 +212,7 @@ tri a b c d:
   }, 60_000)
 
   it("refuses a step that chooses a point the claim is about (for any d, it says)", () => {
-    const r = check(`? eq-lines o b o d:
+    const r = check(`? eq-length o b o d:
     midpoint o a c
     distinct b o
     ? double b o d
@@ -229,7 +229,7 @@ tri a b c d:
     distinct a c
     distinct c d
     distinct e f
-    ? quad-sum p a c d e f
+    ? sum-of-squares p a c d e f
 `)
     expect(r.steps[0]).toMatchObject({ result: 'constructed', construction: { existence: 'witnessed' } })
   }, 60_000)

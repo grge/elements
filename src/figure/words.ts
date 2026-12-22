@@ -131,7 +131,7 @@ const TABLE: Word[] = [
     },
   },
   {
-    name: 'eq-lines', arity: 4,
+    name: 'eq-length', arity: 4,
     read: ([a, b, c, e], r) => r.equal(a, b, c, e),
     holds: (m, [a, b, c, e], tol) => Math.abs(m.distance(a, b) - m.distance(c, e)) <= tol,
   },
@@ -154,7 +154,7 @@ const TABLE: Word[] = [
     },
   },
   {
-    name: 'opposite', arity: 4,
+    name: 'other-side', arity: 4,
     read: ([, , a, b], r) => r.distinct(a, b),
     holds: (m, [p, q, a, b], tol) => {
       const s = side(m, p, a, b, tol), t = side(m, q, a, b, tol)
@@ -181,9 +181,9 @@ const TABLE: Word[] = [
   },
   {
     // Angles a-b-c and d-e-f together make a straight angle: a-b-c equals the angle beside d-e-f.
-    name: 'supp', arity: 6, equation: true,
+    name: 'supplementary', arity: 6, equation: true,
     loci: [{ order: 4, of: supplementLoci }],
-    read: (args, r) => r.measure('supp', args),
+    read: (args, r) => r.measure('supplementary', args),
     ...measured((m, P) => {
       if (same(m, P[0], P[1]) || same(m, P[2], P[1]) || same(m, P[3], P[4]) || same(m, P[5], P[4])) return NaN
       return Math.abs(m.angle(P[0], P[1], P[2]) + m.angle(P[3], P[4], P[5]) - Math.PI)
@@ -256,9 +256,9 @@ const TABLE: Word[] = [
     // a, b, c and d lie on one circle, its centre not named. Placed by the planner on the circle through
     // three placed points. Points named twice are one point: three points are on a circle unless they
     // are on a line, and two always are.
-    name: 'cyclic', arity: 4, equation: true,
+    name: 'concyclic', arity: 4, equation: true,
     loci: [{ order: 8, of: concyclicLoci }],
-    read: (args, r) => r.measure('cyclic', args),
+    read: (args, r) => r.measure('concyclic', args),
     uses: ['offCircle'],
     holds: (m, ps, tol) => { const r = m.offCircle!(ps); return r === null || r <= tol },
     residual: (m, ps) => m.offCircle!(ps) ?? 0,
@@ -268,9 +268,9 @@ const TABLE: Word[] = [
     // planner: a point in one segment is on a circle about its other end, in two on a circle or a
     // line (planner.ts, the quadrance locus). Compared as lengths, so the tolerance is a length:
     // the hypotenuse against the root of the legs'.
-    name: 'quad-sum', arity: 6, equation: true,
+    name: 'sum-of-squares', arity: 6, equation: true,
     loci: [{ order: 7, of: quadranceLoci }],
-    read: (args, r) => r.measure('quad-sum', args),
+    read: (args, r) => r.measure('sum-of-squares', args),
     holds: (m, [a, b, c, e, f, g], tol) => Math.abs(Math.sqrt(m.distance(a, b) ** 2 + m.distance(c, e) ** 2) - m.distance(f, g)) <= tol,
     residual: (m, [a, b, c, e, f, g]) => Math.abs(m.distance(a, b) ** 2 + m.distance(c, e) ** 2 - m.distance(f, g) ** 2),
   },

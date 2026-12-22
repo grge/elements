@@ -7,7 +7,7 @@
  *
  * Each clause belongs to a namespace (a module's id, or 'user'). A rule belongs to the predicate of
  * its head. A lemma belongs to the predicate it is about: of the predicates it mentions, the one
- * defined latest in the book (so `? eq-lines a c b d: vesica a b c d` belongs to vesica).
+ * defined latest in the book (so `? eq-length a c b d: vesica a b c d` belongs to vesica).
  */
 
 import { inModule } from '../logic/modules'
@@ -120,7 +120,7 @@ function owner(lemma: Lemma): string {
 }
 
 // The page that first defines each predicate: its home. Clauses and lemmas about a predicate on later
-// pages (side-angle-side concludes eq-lines) show on its word page, not as a card of their own there.
+// pages (side-angle-side concludes eq-length) show on its word page, not as a card of their own there.
 const homeOf = new Map<string, Namespace>()
 loaded.forEach(c => c.items.forEach(item => {
   if (item.kind === 'rule' && !homeOf.has(item.rule.head.name)) homeOf.set(item.rule.head.name, c.id)
@@ -263,7 +263,7 @@ const predicates = computed<PredicateEntry[]>(() => {
   }
 
   // Show a defined predicate with its definition's arguments; anything else (axioms such as
-  // `eq-lines a b b a` come first) with plain letters.
+  // `eq-length a b b a` come first) with plain letters.
   const definitions = kb.value.definitions()
   for (const entry of seen.values()) {
     const def = definitions.get(entry.name)

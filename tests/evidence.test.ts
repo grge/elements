@@ -31,14 +31,14 @@ describe('false lemmas are refuted by a sampled figure', () => {
   for (const s of [
     'eq-point a b: -',
     'between a b c: collinear a b c',
-    'eq-point a b: eq-lines a c b c',
-    'eq-lines a b b c: circle a b c',
+    'eq-point a b: eq-length a c b c',
+    'eq-length a b b c: circle a b c',
     'midpoint m a b: between a m b',
     'eq-triangle a b c: circle a b c',
-    'eq-lines a e b c: march a b c d e',
+    'eq-length a e b c: march a b c d e',
     'between a b d: vesica a b c d',
     // False only at one crossing (the triangles both outward): caught because samples take either.
-    'eq-lines a e c d: triangle a b c, eq-triangle a b d, eq-triangle b c e',
+    'eq-length a e c d: triangle a b c, eq-triangle a b d, eq-triangle b c e',
   ]) {
     it(s, () => {
       const l = lemma(s)

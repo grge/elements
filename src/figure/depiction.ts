@@ -26,7 +26,7 @@
  *             ticks, equal angles arcs, parallel lines arrows, equal triangles a hatching. `prefix` goes
  *             before a member's points when it is named (`∠abc`, `△abc`).
  *
- * Which words are equivalences, flips of one (`supp`, of `eq-angle`) or differences (`eq-turn`, whose
+ * Which words are equivalences, flips of one (`supplementary`, of `eq-angle`) or differences (`eq-turn`, whose
  * blocks are pairs of points and reverse to the opposite value) is proven by the engine from the rules
  * (logic/structure.ts), and marks.ts reads it there.
  */
@@ -64,19 +64,19 @@ export interface Depiction {
 const TABLE: Depiction[] = [
   { name: 'collinear', draw: (args, pen) => pen.line(args) },
   { name: 'between', draw: ([a, b, c], pen) => pen.segment(a, c, [a, b, c]) },
-  { name: 'eq-lines', classMark: { as: 'ticks', sign: '=' }, draw: ([a, b, c, e], pen) => pen.sameLength(a, b, c, e) },
-  // Defined in the library (equal radii), so the planner reads eq-lines; drawn as a circle.
+  { name: 'eq-length', classMark: { as: 'ticks', sign: '=' }, draw: ([a, b, c, e], pen) => pen.sameLength(a, b, c, e) },
+  // Defined in the library (equal radii), so the planner reads eq-length; drawn as a circle.
   { name: 'circle', arity: 3, draw: ([a, b, c], pen) => pen.circle(a, [b, c]) },
   // Drawn as its three sides.
   { name: 'triangle', draw: ([a, b, c], pen) => { pen.segment(a, b, [a, b]); pen.segment(b, c, [b, c]); pen.segment(c, a, [c, a]) } },
   // Drawn as the line and the segment p-q, which crosses it or does not.
   { name: 'same-side', draw: ([p, q, a, b], pen) => { pen.line([a, b]); pen.segment(p, q, [p, q]) } },
-  { name: 'opposite', draw: ([p, q, a, b], pen) => { pen.line([a, b]); pen.segment(p, q, [p, q]) } },
+  { name: 'other-side', draw: ([p, q, a, b], pen) => { pen.line([a, b]); pen.segment(p, q, [p, q]) } },
   { name: 'distinct' },
   { name: 'eq-angle', classMark: { as: 'arcs', sign: '=', prefix: '∠' } },
   // Drawn with its arms; marked as equal angles, d-e-f's arcs on its other side (marks.ts). Two side
   // by side along a straight line need no mark: the line says it.
-  { name: 'supp', draw: ([a, b, c, d, e, f], pen) => { pen.arms(a, b, c); pen.arms(d, e, f) } },
+  { name: 'supplementary', draw: ([a, b, c, d, e, f], pen) => { pen.arms(a, b, c); pen.arms(d, e, f) } },
   // Marked with turning arrows (scene.ts).
   { name: 'eq-turn', classMark: { as: 'turns', sign: '=', prefix: '↺' } },
   { name: 'eq-spread' },
@@ -91,9 +91,9 @@ const TABLE: Depiction[] = [
   // Draws nothing of its own (its mark is undecided).
   { name: 'eq-ratio' },
   // Drawn as the circle through its points.
-  { name: 'cyclic', draw: (args, pen) => pen.circleThrough(args) },
+  { name: 'concyclic', draw: (args, pen) => pen.circleThrough(args) },
   // Drawn as its three segments, unmarked (how to show a quadrance is a candidate: roadmap).
-  { name: 'quad-sum', draw: ([a, b, c, e, f, g], pen) => { for (const [x, y] of [[a, b], [c, e], [f, g]]) if (x !== y) pen.segment(x, y, [x, y]) } },
+  { name: 'sum-of-squares', draw: ([a, b, c, e, f, g], pen) => { for (const [x, y] of [[a, b], [c, e], [f, g]]) if (x !== y) pen.segment(x, y, [x, y]) } },
 ]
 
 export const DEPICTION: ReadonlyMap<string, Depiction> = new Map(TABLE.map(d => [d.name, d]))

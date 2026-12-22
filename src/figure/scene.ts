@@ -49,7 +49,7 @@ export interface Scene {
   points: { name: string; x: number; y: number; lx: number; ly: number }[]
   /**
    * Marks drawn as paths: arcs at angles' vertices marking equal angles, as Byrne marks them (equal
-   * angles share a number of concentric arcs), arcs of angles drawn as themselves (`supp`), Byrne's
+   * angles share a number of concentric arcs), arcs of angles drawn as themselves (`supplementary`), Byrne's
    * square for a right angle, and the arrows along parallel lines (parallels share a number of
    * arrows, all pointing one way). SVG path data, with the level.
    */

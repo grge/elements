@@ -172,15 +172,15 @@ hypotheses, as now. The `?` lines are its proof, read in order:
 
 ```
 # Thales' converse: the midpoint of the hypotenuse is as far from the right angle as from its ends.
-? eq-lines o a o b:
+? eq-length o a o b:
     right a b c
     midpoint o a c
     ? double b o d           # continue b-o past o by its own length, to d
     ? eq-angle a o d c o b   # vertical angles (I.15)
-    ? eq-lines a d c b       # side-angle-side
+    ? eq-length a d c b       # side-angle-side
     ? eq-angle a o b c o d   # vertical angles again
-    ? eq-lines a b c d       # side-angle-side
-    ? eq-lines b d a c       # a-b-c-d is a rectangle: its diagonals are equal
+    ? eq-length a b c d       # side-angle-side
+    ? eq-length b d a c       # a-b-c-d is a rectangle: its diagonals are equal
 ```
 
 The language keeps its two forms (a clause, and a clause with `?`). `?` already means "to be
@@ -274,13 +274,13 @@ A CPU profile of the windmill's first lemma (out of budget at 6.4 million units,
 | the rest | joins, solvers, the store |
 
 A rule match costs about 14 µs. The same rule done as a plain join on integers costs 0.019 µs a
-match. That was the common-supplement rule, over the windmill's 6,936 `supp` facts. It leaves out
+match. That was the common-supplement rule, over the windmill's 6,936 `supplementary` facts. It leaves out
 equal points, conclusions and symmetry breaking, so it bounds the overhead rather than predicting a
 whole engine.
 
 Two other things the measurements found:
-- **Overlap.** On the windmill's plain search, `supp` was 6,936 of 7,766 stored facts. They name
-  only 1,197 pairs of geometric angles. `supp` and `eq-angle` say one thing twice: a supplement is
+- **Overlap.** On the windmill's plain search, `supplementary` was 6,936 of 7,766 stored facts. They name
+  only 1,197 pairs of geometric angles. `supplementary` and `eq-angle` say one thing twice: a supplement is
   an equal angle on the other side.
 - **Repeats.** Lemmas with identical hypotheses recompute one closure: 15 sets, 21 s of the book's
   66 s at 2aef82e.
@@ -298,14 +298,14 @@ budget):
 | all three | 48 s | 9.6 M | 99 |
 
 1. **Signed angle classes.**
-   - `supp` is kept as parity inside `eq-angle`'s classes. An odd class is an angle equal to its own
+   - `supplementary` is kept as parity inside `eq-angle`'s classes. An odd class is an angle equal to its own
      supplement. This is how marks.ts already reads supplements.
-   - `supp`'s four structural rules then never fire, and no `supp` fact is stored.
+   - `supplementary`'s four structural rules then never fire, and no `supplementary` fact is stored.
    - Full closures are identical. The windmill's matches fall from 461,440 to 34,704 with all three
      changes.
-   - To build it properly, the structure is recognised from `supp`'s own rules, as equivalences are,
+   - To build it properly, the structure is recognised from `supplementary`'s own rules, as equivalences are,
      never wired to the names.
-   - A trap: the relevance cut must learn that `supp` feeds the angle classes. Otherwise it drops
+   - A trap: the relevance cut must learn that `supplementary` feeds the angle classes. Otherwise it drops
      the only rule that makes supplements.
 2. **Indexes.** A stored relation is indexed by (position, value), and an equivalence by (position in
    a block, value), so a bound argument is a lookup. Alone they gain 17%.
@@ -337,12 +337,12 @@ symmetries), computes the same closure rule by rule and round by round, and keep
   (position in a block, value).
 - **The subtle part of the semantics, carried over exactly.** A variable bound where equal points
   substitute stands for its whole class, until a position that does not substitute pins it to one
-  point. `supp` has such positions, so the slice exercised it.
+  point. `supplementary` has such positions, so the slice exercised it.
 
 **The spike** (`scripts/prototypes/fastcore.ts`, about 650 lines; its test is
 `fastcore-compare.ts`).
-- **The slice:** chapters 1 to 4 without the words that need a solver (`eq-turn`, `quad-sum`,
-  `eq-ratio`, `cyclic`): 143 of 175 rules and 68 lemmas. Both engines ran the same rules on the same
+- **The slice:** chapters 1 to 4 without the words that need a solver (`eq-turn`, `sum-of-squares`,
+  `eq-ratio`, `concyclic`): 143 of 175 rules and 68 lemmas. Both engines ran the same rules on the same
   hypotheses.
 - **Correctness:**
   - **full closures:** 64 of 64 identical, fact for fact both ways. That includes the rectangle's
@@ -494,7 +494,7 @@ Each step is useful alone and measured with `scripts/bench.ts` and the prototype
 - **The solvers in the new core.** A bound solver atom is answered by the solver in the middle of a
   join, and solvers feed facts back between rounds. The spike had none: the least certain part of
   the build. Answered (November 2026): built, join step for join step `Saturation`'s.
-- **Signed classes in general.** `supp` is one case of "an equivalence and its image under an
+- **Signed classes in general.** `supplementary` is one case of "an equivalence and its image under an
   involution". Turns and their reversal may be another. Recognised from the rules, they need a
   proof shape in `structure.ts` (the four rules of a flip) and a relevance rule.
 - **Order sensitivity.** A goal-stopped search's cost swings with small changes to the rules or

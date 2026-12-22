@@ -13,18 +13,18 @@
 # ── a line has two sides
 
 # A point with a side is off the line, whichever side.
-triangle a b p: opposite p q a b
+triangle a b p: other-side p q a b
 
 # A point off the line is on its own side.
 same-side p p a b: triangle a b p
 
 # Twice across is back on the first side. Nothing is on both sides.
-same-side p r a b: opposite p q a b, opposite q r a b
-false: same-side p q a b, opposite p q a b
+same-side p r a b: other-side p q a b, other-side q r a b
+false: same-side p q a b, other-side p q a b
 
 # Any two points of the line name it.
 same-side p q a c: same-side p q a b, collinear a b c, distinct a c
-opposite p q a c: opposite p q a b, collinear a b c, distinct a c
+other-side p q a c: other-side p q a b, collinear a b c, distinct a c
 
 # ── Pasch's axiom, in pieces
 
@@ -35,7 +35,7 @@ same-side p x a b: between p x q, same-side p q a b
 same-side x q a b: between p x q, collinear a b p, triangle a b x
 
 # Where the segment joining opposite sides meets the line, it crosses it.
-between p x q: opposite p q a b, collinear a b x, collinear p x q
+between p x q: other-side p q a b, collinear a b x, collinear p x q
 
 # A segment with one part across the line is across it as a whole.
-opposite p q a b: between p x q, opposite p x a b
+other-side p q a b: between p x q, other-side p x a b

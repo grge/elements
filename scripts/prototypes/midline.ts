@@ -20,7 +20,7 @@ for (const m of mods) if (m.id === 'angle') m.source += ALONG
 const kb = new KnowledgeBase(rulesOf(mods))
 const steps = `second-meeting y a d e
 midpoint p d y
-eq-lines a d a y
+eq-length a d a y
 eq-angle d p a a p y
 collinear p d e
 double a p k
@@ -29,9 +29,9 @@ eq-angle a p e e p k
 double p d q
 double p e r
 eq-angle a p d b q d
-eq-lines b q a p
-eq-lines c r a p
-eq-lines b q c r
+eq-length b q a p
+eq-length c r a p
+eq-length b q c r
 double b q g
 double c r h
 right b q r
@@ -39,11 +39,11 @@ collinear r e q
 eq-angle c r e e r h
 eq-angle c r q q r h
 right c r q
-eq-lines b r c q
+eq-length b r c q
 eq-angle q b c r c b
 midpoint n b c
 midpoint m q r
-eq-lines n q n r
+eq-length n q n r
 right q m n
 right b n m
 collinear p q r
@@ -55,21 +55,21 @@ collinear q e r
 triangle q r a
 triangle q r b
 triangle q r c
-opposite a b q r
-opposite a c q r
-opposite b a q r
+other-side a b q r
+other-side a c q r
+other-side b a q r
 same-side b c q r
 same-side b n q r
-opposite g b q r
-opposite b g q r
-opposite n g q r
-opposite g n q r
+other-side g b q r
+other-side b g q r
+other-side n g q r
+other-side g n q r
 eq-angle g q m n m q
-opposite g n q m
+other-side g n q m
 parallel q g m n
 parallel q b m n
 same-side b q m n
-opposite b r m n
+other-side b r m n
 eq-angle b n m r m n
 parallel n b m r
 collinear n b c

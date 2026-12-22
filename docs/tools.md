@@ -32,7 +32,7 @@ and each is described where its numbers appear.
 A `?` step whose atom names points not above it is a construction:
 
 ```
-? eq-lines o a o b:
+? eq-length o a o b:
     right a b c
     midpoint o a c
     ? double b o d           # constructs d

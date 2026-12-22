@@ -22,12 +22,12 @@ a name you write.
 
 | Item | Example | Meaning |
 |------|---------|---------|
-| clause | `midpoint m a b: between a m b, eq-lines a m m b` | for all values of its variables, the head holds when the body does |
+| clause | `midpoint m a b: between a m b, eq-length a m m b` | for all values of its variables, the head holds when the body does |
 | axiom | `eq-point a a: -` | a clause with no body: the head always holds |
 | fact | `eq-triangle a b c` | this holds, for these particular points |
-| lemma | `? eq-lines a b b c: eq-triangle a b c` | does the head follow from the body? |
+| lemma | `? eq-length a b b c: eq-triangle a b c` | does the head follow from the body? |
 | theorem | `? between a a b: -` | does the head hold outright? |
-| ground query | `? eq-lines a b b c` | does it follow from the page's facts? |
+| ground query | `? eq-length a b b c` | does it follow from the page's facts? |
 | needs | `needs length circles` | this module uses these modules directly |
 
 A body is written on one line, separated by commas, or indented, one atom per line:
@@ -48,15 +48,15 @@ step's mark says so ("constructs d"), so that a misspelt name is never silently 
 is shown from everything above. Comments give the reasons, as prose; there is no citation syntax.
 
 ```txt
-? eq-lines o a o b:
+? eq-length o a o b:
     right a b c
     midpoint o a c
     ? double b o d           # continue b-o past o by its own length, to d
     ? eq-angle a o d c o b   # vertical angles
-    ? eq-lines a d c b       # side-angle-side
+    ? eq-length a d c b       # side-angle-side
     ? eq-angle a o b c o d
-    ? eq-lines a b c d
-    ? eq-lines b d a c       # a rectangle's diagonals are equal
+    ? eq-length a b c d
+    ? eq-length b d a c       # a rectangle's diagonals are equal
 ```
 
 A step adds to what is known, never to what the lemma means: the lemma says what it said without its
@@ -106,9 +106,9 @@ conjunction, so it is still Horn. Consequences:
   changes a meaning. Adding a weaker one (`eq-triangle a b c: circle a b c`) makes it the definition,
   because that is what the clauses now say together. Genuinely alternative clauses leave the
   predicate open.
-- Axioms about a predicate in terms of itself (common notion 3 for `eq-lines`) are recursive, so they
-  are never taken for definitions. The geometry primitives (`eq-point`, `eq-lines`, `between`,
-  `collinear`, `distinct`) are open; `circle` is defined (`circle a b c: eq-lines a b a c`).
+- Axioms about a predicate in terms of itself (common notion 3 for `eq-length`) are recursive, so they
+  are never taken for definitions. The geometry primitives (`eq-point`, `eq-length`, `between`,
+  `collinear`, `distinct`) are open; `circle` is defined (`circle a b c: eq-length a b a c`).
 - Nothing marks a definition, so a slip shows another way. Planes read only open words, never
   definitions; an open word no plane reads cannot be placed in any plane, and is listed as such
   (`src/standing/unread.ts`). A definition given a second rule by mistake becomes one. A new axiom
@@ -130,7 +130,7 @@ copy-segment a l b c:
 ```
 
 `d` and `g` exist whenever the construction does. A lemma cannot refer to them: in
-`? eq-lines d a d b: copy-segment a l b c`, `d` is an arbitrary new point.
+`? eq-length d a d b: copy-segment a l b c`, `d` is an arbitrary new point.
 
 ### What a `?` line asks
 
@@ -207,7 +207,7 @@ be apart, and the verdict (⊥) names the two. `eq-point` stays the way to say t
 
 ## Equality
 
-Equality of points (`eq-point`) and of segments (`eq-lines`) is written as ordinary clauses:
+Equality of points (`eq-point`) and of segments (`eq-length`) is written as ordinary clauses:
 reflexivity, symmetry, transitivity, substitution of equals into other predicates. Those clauses are
 the whole meaning, with one exception: **equals for equals** for points is logic, so no module has to
 say it. Wherever the rules use `eq-point`, the knowledge base supplies, for every word that is not a

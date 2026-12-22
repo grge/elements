@@ -157,9 +157,9 @@ The step beyond the rules, taken deliberately: the solver adds values no pair of
 
 **Sums are solved, and give equal values back** (November 2026). A relation of three pairs whose
 rules prove it a sum (its parts exchange; equal pairs stand in; the parts determine the whole:
-`quad-sum`, quadrances over equal lengths) has its facts read as equations value(a b) + value(c d) =
+`sum-of-squares`, quadrances over equal lengths) has its facts read as equations value(a b) + value(c d) =
 value(e f), on the same integer lattice as turns; `holds` asks it, and after every round pairs it
-shows equal are asserted equal (`eq-lines`), so congruence and the rest use them. A difference's
+shows equal are asserted equal (`eq-length`), so congruence and the rest use them. A difference's
 *faithful* rule (`parallel` from a turn of nothing) is implemented the same way: equal directions go
 back as parallels, the rule itself not fired. Relevance follows these links. And an atom of a solved
 relation in a rule's body waits until its arguments are bound, then asks the solver, so rules see
@@ -389,7 +389,7 @@ as formulas on coordinates. Depiction (`depiction.ts`) has one entry per word th
 itself: how it is drawn (`draw`, through a pen: a line, a finite straight line, a circle, an angle as
 an arc or a square), whether its definition is drawn beneath it (`drawsBody`), and its marks
 (`classMark`, `mark`, `propertyOf`). A defined word can be in depiction alone (`circle`, read and
-measured through its definition). Which words are equivalences, an equivalence's flip (`supp`) or a
+measured through its definition). Which words are equivalences, an equivalence's flip (`supplementary`) or a
 difference (`eq-turn`, whose blocks are pairs and reverse to the turn back) the marks read from the
 engine's proven structure (`logic/structure.ts`), not from a table. Extraction, the model, the figure,
 the checks a drawing is held to and numeric evidence all ask the tables instead of switching on names. Every element of the figure keeps the facts that made it (`meta` in `scene.ts`), so bringing
@@ -400,7 +400,7 @@ open predicates, keeping the tree (`unfoldTree` in `inference.ts`), and reads th
 *constraints* are the leaves the model can read (words with a `read` in the word table): what the
 planner builds from. What is *depicted* is the
 first drawn node on each path: `circle a b c` is defined (equal radii) and arrives at the planner as
-`eq-lines a b a c`, but is drawn as a circle, and its radii are not drawn again. Where unfolding stops
+`eq-length a b a c`, but is drawn as a circle, and its radii are not drawn again. Where unfolding stops
 is the logic's business, not the drawing's. Leaves the model cannot read (`eq-point`, `triangle`, a
 user's open predicate, a fact with the wrong number of points) are *unread* and the page says so. That
 list belongs to the drawing layer, not to the logic. One supply of fresh names is shared by the whole figure, so two constructions never share
@@ -447,7 +447,7 @@ Equal ratios (`eq-ratio`, November 2026) give two: with one length of the four u
 its known end whose radius is the fourth proportional (`proportional`, VI.12); with two lengths from
 the point standing as a ratio, the circle of Apollonius (or the perpendicular bisector, the ratio one).
 
-Four points on one circle (`cyclic`, November 2026) put the fourth on the circle through the other
+Four points on one circle (`concyclic`, November 2026) put the fourth on the circle through the other
 three, once those are placed (`through`); the figure draws that circle with no centre point.
 
 Equal turns give two more (November 2026). A point whose line from a placed point must turn from a

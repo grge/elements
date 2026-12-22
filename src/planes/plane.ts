@@ -99,7 +99,7 @@ export type Locus =
   | { kind: 'apollonius'; from: string; to: string; ratio: [[string, string], [string, string]] }
   /**
    * The points whose quadrances to `terms`, each taken with its sign, sum to the quadrances of `plus`
-   * less those of `minus` (quad-sum). One term: a circle about it whose radius is a right triangle's
+   * less those of `minus` (sum-of-squares). One term: a circle about it whose radius is a right triangle's
    * leg or hypotenuse. Two of one sign: a circle about their midpoint (Apollonius' median law). Two of
    * opposite signs: a line perpendicular to the segment between them.
    */

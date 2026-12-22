@@ -38,7 +38,7 @@ sketch used "geometry", "chart" and "book" differently.
 
 **What is said**
 
-- **Word.** A predicate, primitive (`between`, `eq-lines`) or defined (`parallelogram`).
+- **Word.** A predicate, primitive (`between`, `eq-length`) or defined (`parallelogram`).
   - It has one name and one arity across the library.
   - Its meaning comes from the plane it is read in.
 - **Module.** A `.geo` file: rules (axioms and definitions), lemmas with their proofs, and prose.
@@ -219,7 +219,7 @@ that plane would be the first to exercise.
 | Elliptic | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
 | Affine | on a line, between, side, where lines meet, direction, area up to scale, ratio along a line | `collinear`, `between`, the sides, `parallel`, `eq-area` | the Euclidean model, under shears | words with no meaning; modules that must split |
 | Projective | on a line, separation, cross-ratio | `collinear`, and words still to write | a chart of the plane; the hemisphere | points off the canvas; duality |
-| Inversive | on a circle, angle between circles | `cyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `cyclic` as a primitive |
+| Inversive | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
 | Finite | incidence only | `collinear` | a fixed diagram | a plane without continuity |
 
 **Euclidean.**
@@ -265,7 +265,7 @@ that plane would be the first to exercise.
 - **The elliptic plane** identifies antipodes, and there a line no longer divides the plane.
 
 **Affine.** The Euclidean plane without distance or angle.
-- **Words without meaning:** `eq-lines`, `eq-angle` and `circle` have no meaning there.
+- **Words without meaning:** `eq-length`, `eq-angle` and `circle` have no meaning there.
 - **`eq-area` keeps its meaning,** because an affine map scales every area alike.
 - **Its tools** are the ruler and the parallel ruler, with no compass.
 - **Its theory is ordered affine geometry,** which the library does not have yet. Parallelograms and
@@ -284,8 +284,8 @@ that plane would be the first to exercise.
 
 **Inversive.** The canvas's own geometry.
 - Its points include ∞, and circles and lines are one kind of curve.
-- `cyclic` is its primitive. `collinear` is not a word of it, since a line is a circle through ∞.
-- That answers the ledger's question about `circle` and `cyclic` from the other side.
+- `concyclic` is its primitive. `collinear` is not a word of it, since a line is a circle through ∞.
+- That answers the ledger's question about `circle` and `concyclic` from the other side.
 
 **Finite planes.** The Fano plane and the affine planes of order n have no continuous figure.
 - **Evidence** comes from enumerating every assignment of points.
@@ -343,9 +343,9 @@ module.
 
 | Lemma | Euclidean | Hyperbolic | Why |
 |---|---|---|---|
-| I.5 `? eq-angle a b c a c b: eq-lines a b a c` | ✓ | ✓ | its proof uses neutral modules only |
-| I.34 `? eq-lines a b c d: parallelogram a b c d` | ✓ | ✗ | the disk has parallelograms whose opposite sides differ, drawn as the counterexample |
-| III.3's converse `? eq-lines a m m b: chord-foot o a b m` | ✓ | ? | true in the disk, but its proof here goes through Pythagoras; a neutral proof (hypotenuse-leg) is wanted |
+| I.5 `? eq-angle a b c a c b: eq-length a b a c` | ✓ | ✓ | its proof uses neutral modules only |
+| I.34 `? eq-length a b c d: parallelogram a b c d` | ✓ | ✗ | the disk has parallelograms whose opposite sides differ, drawn as the counterexample |
+| III.3's converse `? eq-length a m m b: chord-foot o a b m` | ✓ | ? | true in the disk, but its proof here goes through Pythagoras; a neutral proof (hypotenuse-leg) is wanted |
 | Playfair `? collinear c d e: parallel a b c d, parallel a b c e` | ✓ | ✗ | the disk draws two parallels through c |
 | No rectangles, in the proposed hyperbolic module | ✗ | ✓ | an axiom there; the Euclidean plane has rectangles |
 
@@ -453,7 +453,7 @@ interface Model {
 ```ts
 // figure/words.ts: the one place words meet planes
 const words = {
-  'eq-lines': {
+  'eq-length': {
     arity: 4,
     means: [{ uses: ['distance'], gap: (m, [a, b, c, d]) => m.distance(a, b) - m.distance(c, d) }],
     loci: compass,                  // a circle about a placed end, as long as a placed equal segment
@@ -472,7 +472,7 @@ const words = {
 const depiction = {
   circle: { draw: ([o, p, q], pen) => pen.circle(o, [p, q]) },
   right: { mark: 'square', drawsBody: true },
-  'eq-lines': { classMark: 'ticks' },
+  'eq-length': { classMark: 'ticks' },
 }
 ```
 
@@ -527,7 +527,7 @@ or see. How it looks, and how the concepts sit together on the screen, is decide
   - A ✗ in the disk opens its figure, such as a hyperbolic parallelogram whose opposite sides differ.
   - A quiet sign can tell a ✓ that holds in every plane the module can be read in from one that holds
     only in the current plane.
-- **Words without meaning, said plainly.** In the affine plane `eq-lines` has no meaning, and the
+- **Words without meaning, said plainly.** In the affine plane `eq-length` has no meaning, and the
   module says so, as it reports unread words today.
 - **The workbench.** A reader's own rule is tested in every plane: where it is true, and the figure
   that breaks it where it is not.
@@ -588,7 +588,7 @@ is decided.
 - **A ✗ has a counterexample,** for lemmas (I.34 in the disk) and for axioms (Playfair). Nothing
   shows the figure yet.
 - **Some figures the disk can only solve,** not construct: similar triangles (the third angle holds
-  only at the axiom's own conclusion) and quad-sum (no locus is a generalised circle). The page says
+  only at the axiom's own conclusion) and sum-of-squares (no locus is a generalised circle). The page says
   "Solved", which reads as a fault, though nothing is wrong.
 - **Words with no locus in the disk.** `parallel` there is a condition: two segments that never meet,
   with no arrows, since in the disk parallelism is no equivalence. Correct, though it may look as if

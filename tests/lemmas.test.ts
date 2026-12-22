@@ -45,12 +45,12 @@ const moduleOf = new Map<Lemma, string>(), scopeOfLemma = new Map<Lemma, Set<str
 const expectedFalse = new Set([
   'eq-point a b: -',
   'between a b c: collinear a b c',
-  'eq-point a b: eq-lines a c b c',
+  'eq-point a b: eq-length a c b c',
   'collinear a c d: collinear a b c, collinear a b d',
-  'eq-lines a b b c: circle a b c',
+  'eq-length a b b c: circle a b c',
   'midpoint m a b: between a m b',
   'eq-triangle a b c: circle a b c',
-  'eq-lines a e b c: march a b c d e',
+  'eq-length a e b c: march a b c d e',
   'between a b d: vesica a b c d',
   // Known gap: true only for a != c; the language cannot say that yet.
   'collinear a b d: between a b c, collinear a c d',

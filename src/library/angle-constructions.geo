@@ -43,9 +43,9 @@ drop-perpendicular p e f m:
 # Copying the angle a-b-c to the point e (I.23): g as far from e as c is from b, d as far from e as a is
 # from b and from g as a is from c. A triangle from three lengths (I.22), and so the same angle.
 copy-angle a b c e g d:
-    eq-lines e g b c
-    eq-lines e d b a
-    eq-lines g d c a
+    eq-length e g b c
+    eq-length e d b a
+    eq-length g d c a
 
 ? eq-angle a b c d e g: copy-angle a b c e g d
 
@@ -57,9 +57,9 @@ copy-angle a b c e g d:
 
 # Every point of the second diagonal c-d of the rhombus on a-b, the perpendicular bisector of a-b, is as
 # far from a as from b. Between c and d:
-? eq-lines x a x b: vesica a b c d, between c x d, distinct c x
+? eq-length x a x b: vesica a b c d, between c x d, distinct c x
 # and beyond d (beyond c is the same, with c and d exchanged):
-? eq-lines x a x b: vesica a b c d, between c d x, distinct c d
+? eq-length x a x b: vesica a b c d, between c d x, distinct c d
 #
 # Together they cover the whole line, but joining cases is a step the engine cannot take yet; so the
 # circumcentre of the first constructions, where two such lines meet, is still drawn rather than proved.

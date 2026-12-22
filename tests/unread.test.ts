@@ -17,13 +17,13 @@ describe('words taken as given that no plane reads', () => {
   })
 
   it('include a definition given a second rule', () => {
-    const definition = 'giraffe a b c: triangle a b c, eq-lines a b a c'
+    const definition = 'giraffe a b c: triangle a b c, eq-length a b a c'
     expect(withBook(definition)).toEqual([])
     expect(withBook(definition + '\ngiraffe a b c: parallel a b b c')).toEqual(['giraffe'])
   })
 
   it('leave out a new axiom about a word the planes read', () => {
-    expect(withBook('parallel a b c d: eq-lines a b c d, between a b c')).toEqual([])
+    expect(withBook('parallel a b c d: eq-length a b c d, between a b c')).toEqual([])
   })
 
   it('include a new word with axioms of its own, which no plane can place yet', () => {

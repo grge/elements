@@ -32,11 +32,11 @@ describe('emphasis', () => {
     expect([...em.points].sort()).toEqual(['a', 'b', 'c'])
   })
 
-  it('brings forward a line for a between fact, and the segments of an eq-lines fact', () => {
-    const scene = sceneOf('double a b c\neq-lines a b p q')
+  it('brings forward a line for a between fact, and the segments of an eq-length fact', () => {
+    const scene = sceneOf('double a b c\neq-length a b p q')
     const em = emphasise(scene, [{ name: 'between', args: ['a', 'b', 'c'] }], [])
     expect(em.lines.size).toBe(1)
-    const seg = emphasise(scene, [{ name: 'eq-lines', args: ['a', 'b', 'p', 'q'] }], [])
+    const seg = emphasise(scene, [{ name: 'eq-length', args: ['a', 'b', 'p', 'q'] }], [])
     expect(seg.segments.size).toBe(2)
   })
 
@@ -50,7 +50,7 @@ describe('emphasis', () => {
 describe("a lemma's marks", () => {
   it('brings forward the marks of the members it names, and nothing made by facts', () => {
     // Two pairs of equal segments, stated: two classes of ticks.
-    const scene = sceneOf('eq-lines a b c d\neq-lines p q r s')
+    const scene = sceneOf('eq-length a b c d\neq-length p q r s')
     const ticked = scene.meta.segments.flatMap((s, i) => s.mark ? [{ i, key: `${s.mark.mark}:${s.mark.member}` }] : [])
     expect(ticked.length).toBe(4)
     const first = ticked[0].key.split(':')[0]

@@ -53,7 +53,7 @@ same-side c d a b: parallel a b d c, triangle a b c
 # this holds in hyperbolic geometry too.
 parallel e a f d:
     eq-angle a e f d f e
-    opposite a d e f
+    other-side a d e f
     distinct e f
     distinct e a
     distinct f d
@@ -76,7 +76,7 @@ parallel e a f d:
     distinct f x
     distinct f g
 ? parallel e a f d:
-    supp a e f e f d
+    supplementary a e f e f d
     between d f x
     same-side a d e f
     triangle a e f
@@ -96,4 +96,4 @@ parallel-through a b p q:
     collinear b m p
 
 ? parallel a b p q: parallel-through a b p q
-? eq-lines p q a b: parallel-through a b p q
+? eq-length p q a b: parallel-through a b p q

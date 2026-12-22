@@ -12,14 +12,14 @@ line has a direction, so turns between lines can be measured too.
 
 - `collinear a b c`: the points lie on one line.
 - `between a b c`: b lies on the segment from a to c, ends included.
-- `eq-lines a b c d`: the segment a-b is as long as c-d.
+- `eq-length a b c d`: the segment a-b is as long as c-d.
 - `triangle a b c`: the three points are not on one line.
 - `same-side p q a b`: p and q are off the line a-b, on the same side of it.
-- `opposite p q a b`: p and q are off the line a-b, on opposite sides of it.
+- `other-side p q a b`: p and q are off the line a-b, on opposite sides of it.
 - `distinct a b`: a and b are different points.
 - `eq-angle a b c d e f`: the angle a-b-c, at b, equals the angle d-e-f, at e; angles are measured
   without a sense, from none to a straight angle.
-- `supp a b c d e f`: the angles a-b-c and d-e-f together make a straight angle.
+- `supplementary a b c d e f`: the angles a-b-c and d-e-f together make a straight angle.
 - `eq-turn a b c d e f g h`: the turn from line a-b to line c-d equals the turn from line e-f to line
   g-h, turns counted anticlockwise and round a half turn.
 - `eq-spread a b c d e f g h`: the spread between lines a-b and c-d, the square of the sine of the angle
@@ -27,5 +27,5 @@ line has a direction, so turns between lines can be measured too.
 - `eq-area a b c d e f`: triangles a-b-c and d-e-f have the same area.
 - `parallel a b c d`: lines a-b and c-d have one direction: they never meet, or are one line.
 - `eq-ratio a b c d e f g h`: the length a-b is to c-d as e-f is to g-h.
-- `cyclic a b c d`: the points lie on one circle.
-- `quad-sum a b c d e f`: the squares on a-b and c-d together make the square on e-f.
+- `concyclic a b c d`: the points lie on one circle.
+- `sum-of-squares a b c d e f`: the squares on a-b and c-d together make the square on e-f.

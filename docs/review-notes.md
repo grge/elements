@@ -551,7 +551,7 @@ units of work, 36 s):
 | the rest | joins, the solvers, the store |
 
 A match costs about 14 µs. The same rule done as a plain integer join (the common-supplement rule,
-over the windmill's 6,936 `supp` facts, every image bucketed by its first block) costs 0.019 µs a
+over the windmill's 6,936 `supplementary` facts, every image bucketed by its first block) costs 0.019 µs a
 match: 345,322 matches in 4.8 s against 683,708 in 12.7 ms. The toy leaves out equal points,
 conclusions and symmetry breaking, so it bounds the matching overhead, not the whole engine.
 
@@ -565,16 +565,16 @@ conclusions and symmetry breaking, so it bounds the matching overhead, not the w
 | all three | 48 s | 9.6 M | 99 |
 
 - **Signed angle classes.**
-  - `supp` is kept as parity in `eq-angle`'s classes (an odd class is an angle equal to its own
-    supplement), so its four structural rules (02-angle:106–108, 114) never fire, and no `supp`
+  - `supplementary` is kept as parity in `eq-angle`'s classes (an odd class is an angle equal to its own
+    supplement), so its four structural rules (02-angle:106–108, 114) never fire, and no `supplementary`
     fact is stored.
   - Full closures agree with today's fact for fact.
-  - In the windmill's plain search, `supp` was 6,936 of 7,766 stored facts, naming 1,197 pairs of
+  - In the windmill's plain search, `supplementary` was 6,936 of 7,766 stored facts, naming 1,197 pairs of
     geometric angles. Matches there fell from 461,440 to 100,284, and to 34,704 with the other
     two changes.
-  - A trap: the relevance cut must learn that `supp` feeds the angle classes. Otherwise it drops
+  - A trap: the relevance cut must learn that `supplementary` feeds the angle classes. Otherwise it drops
     02-angle:111, the only rule that makes supplements, and four lemmas fail.
-  - Built properly, the structure would be recognised from `supp`'s own rules, as equivalences are.
+  - Built properly, the structure would be recognised from `supplementary`'s own rules, as equivalences are.
 - **Indexes:**
   - per stored relation, (position, value) to the images of its facts;
   - per equivalence, (position in block, value) to the members whose images have it.
@@ -622,7 +622,7 @@ round:
 - canonical forms are the least packed image.
 
 It has no solvers, so it ran on chapters 1 to 4 without the words that need one (`eq-turn`,
-`quad-sum`, `eq-ratio`, `cyclic`): 143 of 175 rules, 68 lemmas. `fastcore-compare.ts` runs both
+`sum-of-squares`, `eq-ratio`, `concyclic`): 143 of 175 rules, 68 lemmas. `fastcore-compare.ts` runs both
 engines on the same rules and hypotheses.
 
 Correctness:
@@ -660,11 +660,11 @@ Speed:
 
 **Landed** (November 2026, after the engine review). The three changes are in `saturate.ts` and
 `structure.ts`, built as the review asked:
-- **Flips recognised by proof.** The structure analysis proves of `supp` and `eq-angle` that `supp`
-  is symmetric, respects `eq-angle`, and that two supplements make an equality: `supp` is
+- **Flips recognised by proof.** The structure analysis proves of `supplementary` and `eq-angle` that `supplementary`
+  is symmetric, respects `eq-angle`, and that two supplements make an equality: `supplementary` is
   `eq-angle`'s *flip*. Nothing is wired to the names, and a test recognises the same of two
-  colourings of a graph's edges. `supp`'s four structural rules become implied (02-angle:106–108,
-  114), and no `supp` fact is stored.
+  colourings of a graph's edges. `supplementary`'s four structural rules become implied (02-angle:106–108,
+  114), and no `supplementary` fact is stored.
 - **Relevance couples a flip with its equivalence:** each is needed wherever the other is. Without
   that, the cut drops 02-angle:111, the only rule that makes supplements.
 - **Indexes** for stored relations and for equivalences.
@@ -755,7 +755,7 @@ step on the page. Measured with the book's rules and *Beyond*'s:
     at b is right, under hypotheses that do not make it right, was accepted: planned jointly with
     the step, the figure moved an old point onto the new right-angle locus, and the lost freedom
     counted as "determined". The loosened check above let it through.
-  - *a step that chose a point of the claim.* `? eq-lines o b o d` with `? double b o d` proved for
+  - *a step that chose a point of the claim.* `? eq-length o b o d` with `? double b o d` proved for
     one d what the claim says of any d.
 
   Now a construction is planned after the figure above it, that figure's steps kept; every equation
@@ -862,7 +862,7 @@ the page's own checking worker, run in Node on each page's text, so they are wha
   the same (the equilateral triangle's angles end at `a b c a c b` for `a b c b c a`).
 - **The proof found is not the short one.** The triangle in a circle (chapter 7) is 101 steps, where
   its comment gives two congruent triangles. `bisector-feet` spent 10 of 31 steps on degenerate angles
-  (`eq-lines a a b b`, `eq-angle b e e …`): the ledger's degenerate-angle risk, visible in a proof.
+  (`eq-length a a b b`, `eq-angle b e e …`): the ledger's degenerate-angle risk, visible in a proof.
   Probes found nothing false.
 - **A comment against its proof, and a duplicate.** *Beyond*'s `chord-bisector` is chapter 5's
   `chord-foot` word for word; its comment promises a proof by quadrances, the engine finds one by
@@ -884,8 +884,8 @@ the page's own checking worker, run in Node on each page's text, so they are wha
   angle so thin its arcs vanish.
 
 *Across the book:*
-- **A word's page gathers every chapter, under one chapter's label.** Chapter 1's `eq-lines` page
-  holds side-angle-side, angle-angle-side, I.6 in turns, `quad-sum` and `eq-ratio`; `distinct` speaks
+- **A word's page gathers every chapter, under one chapter's label.** Chapter 1's `eq-length` page
+  holds side-angle-side, angle-angle-side, I.6 in turns, `sum-of-squares` and `eq-ratio`; `distinct` speaks
   of `triangle` before chapter 2. Nothing says which chapter a clause is from.
 - **Where lemmas land.** A lemma goes to the latest-defined word it mentions, so reflection's angle
   lemmas are on `eq-angle`, not `reflect`, while the vesica's chapter 2 lemmas are on `vesica`.

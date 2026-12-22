@@ -21,7 +21,7 @@ inscribed-square o a b c d:
 
 # Its sides are equal (the four triangles at the centre are equal), and its angles right (each is the
 # angle in a semicircle, as turns).
-? eq-lines a b b c: inscribed-square o a b c d
+? eq-length a b b c: inscribed-square o a b c d
 ? eq-turn b a b c b c b a: inscribed-square o a b c d
 
 # The triangle in a circle (IV.2, the equilateral case): every other corner of the hexagon (Circles).
@@ -29,7 +29,7 @@ inscribed-triangle o a b c d e f:
     hexagon o a b c d e f
 
 # Its sides are equal: each stands on two of the hexagon's equal triangles at the centre.
-? eq-lines a c c e: inscribed-triangle o a b c d e f
+? eq-length a c c e: inscribed-triangle o a b c d e f
 
 # ══ The arithmetic of ruler and compass ══════════════════════════════════════════════════════════
 
@@ -39,16 +39,16 @@ trisect a b x y z d e:
     triangle a b z
     between a x y
     between x y z
-    eq-lines a x x y
-    eq-lines x y y z
+    eq-length a x x y
+    eq-length x y y z
     between a d e
     between d e b
     parallel x d z b
     parallel y e z b
 
 # The three parts are equal: the parallels cut a-b as they cut a-z.
-? eq-lines a d d e: trisect a b x y z d e
-? eq-lines d e e b: trisect a b x y z d e
+? eq-length a d d e: trisect a b x y z d e
+? eq-length d e e b: trisect a b x y z d e
 
 # The fourth proportional (VI.12): on two lines from a, b then c on one and d on the other; the
 # parallel to b-d through c meets the second at e. Multiplication and division by ruler and compass.
@@ -67,13 +67,13 @@ fourth-proportional a b c d e:
 golden-section a b c m d e f:
     right a b d
     midpoint m a b
-    eq-lines b d b m
+    eq-length b d b m
     between a e d
-    eq-lines d e d b
+    eq-length d e d b
     between e d f
-    eq-lines d f d b
+    eq-length d f d b
     between a c b
-    eq-lines a c a e
+    eq-length a c a e
 
 # a-b touches the circle at b, so its square is the rectangle of a-e and a-f (III.36: crossing chords'
 # limit, a tangent and a secant); and a-f is a-c and a-b together.

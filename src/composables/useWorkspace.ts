@@ -49,8 +49,8 @@ export interface Solution {
 const DEFAULT_SCRATCH = `circle a b c
 eq-triangle a b c
 
-? eq-lines a b b c: eq-triangle a b c
-? eq-lines a b b c: circle a b c`
+? eq-length a b b c: eq-triangle a b c
+? eq-length a b b c: circle a b c`
 
 /** Clauses one per paragraph, except that a lemma without a comment of its own joins the lemmas before it. */
 function joinClauses(items: { source: string }[]): string {
@@ -135,7 +135,7 @@ export function useWorkspace() {
   /**
    * A predicate's signature: its definition's argument names, or plain letters (what the contents
    * show). Its page draws this, not the head of its first clause, which may be an axiom such as
-   * `eq-lines a b b a` and draw nothing worth seeing.
+   * `eq-length a b b a` and draw nothing worth seeing.
    */
   const signature = computed(() => {
     if (mode.value === 'page') return predicates.value.find(p => p.name === selectedPred.value)?.args ?? null

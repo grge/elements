@@ -106,7 +106,7 @@ describe('a page with a needs line', () => {
     checkPage({ text, rules: allRules }, new KeptProofs(), m => out.push(m))
     return out.map(m => m.type)
   }
-  const lemma = '? eq-lines o p o q: circle o a p, circle o a q\n'
+  const lemma = '? eq-length o p o q: circle o a p, circle o a q\n'
 
   it('is checked from its scope', () => {
     expect(marks(lemma)).toEqual(['verified'])

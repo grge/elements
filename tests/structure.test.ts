@@ -14,11 +14,11 @@ describe('structure recognised by proof in chapter 1', () => {
 
   it('finds eq-point as the equality, substitutable into the other primitives', () => {
     expect(st.equality).toBe('eq-point')
-    for (const p of ['eq-lines', 'between', 'collinear']) expect(st.congruent.get(p)!.every(Boolean)).toBe(true)
+    for (const p of ['eq-length', 'between', 'collinear']) expect(st.congruent.get(p)!.every(Boolean)).toBe(true)
   })
 
-  it('finds eq-lines as an equivalence on unordered pairs', () => {
-    const e = st.equivalences.get('eq-lines')!
+  it('finds eq-length as an equivalence on unordered pairs', () => {
+    const e = st.equivalences.get('eq-length')!
     expect(e.k).toBe(2)
     expect(e.blockGroup).toHaveLength(2)
   })
@@ -37,10 +37,10 @@ describe('structure recognised by proof in chapter 1', () => {
   it('skips only rules the structure implies', () => {
     const redundant = new Set(prepare(new KnowledgeBase(core)).redundant.map(showRule))
     expect(redundant).toContain('eq-point a c: eq-point a b, eq-point b c')
-    expect(redundant).toContain('eq-lines a b c d: eq-lines b a c d')
+    expect(redundant).toContain('eq-length a b c d: eq-length b a c d')
     expect(redundant).toContain('between x b c: between a b c, eq-point x a')
     // Real content is still fired as rules.
-    expect(redundant).not.toContain('eq-point a b: eq-lines a b c c')
+    expect(redundant).not.toContain('eq-point a b: eq-length a b c c')
     expect(redundant).not.toContain('collinear a b c: between a b c')
     expect(redundant).not.toContain('between a a b: -')
   })
@@ -168,6 +168,6 @@ same c d e f: other a b c d, other a b e f
   })
 
   it('finds supplements as the flip of equal angles in the book', () => {
-    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(moduleSource).join('\n'))).flips.get('supp')).toEqual({ of: 'eq-angle' })
+    expect(analyseStructure(parseRules(['points-and-lines.geo', 'order.geo', 'length.geo', 'angle.geo'].map(moduleSource).join('\n'))).flips.get('supplementary')).toEqual({ of: 'eq-angle' })
   })
 })

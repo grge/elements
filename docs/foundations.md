@@ -27,7 +27,7 @@ target that came out of it is [map.md](map.md).
 ## Where the axioms live
 
 **In the knowledge base.** Each chapter opens with an `Axioms` section of ordinary clauses:
-- *Equality and congruence:* `eq-point`; `eq-lines` as an equivalence; common notions 2 and 3
+- *Equality and congruence:* `eq-point`; `eq-length` as an equivalence; common notions 2 and 3
   along a line (chapter 1). Angles, supplements and right angles (chapter 2), where side-angle-side
   is an axiom, as in Hilbert.
 - *Incidence:* "two distinct points determine a line" is one clause in chapter 1.
@@ -192,7 +192,7 @@ sound and complete for ruler-and-compass geometry, through Tarski's axioms.
 
 | | System E | Elements |
 |---|---|---|
-| **Objects** | Six sorts: points, lines, circles; and lengths, angles and areas as values | Points only. A line is two points (`collinear`); a circle is a centre and a point (`circle a b c`). Magnitudes are classes (`eq-lines`, `eq-angle`), not values |
+| **Objects** | Six sorts: points, lines, circles; and lengths, angles and areas as values | Points only. A line is two points (`collinear`); a circle is a centre and a point (`circle a b c`). Magnitudes are classes (`eq-length`, `eq-angle`), not values |
 | **Diagram words** | `on`, `same-side`, strict `between`, `inside`, `centre`, `intersects` | `collinear`, `between`, `circle`. No `same-side`, `inside` or `intersects` |
 | **Negation** | Any fact may be negated | Two negations, each a positive word: `distinct` (not `eq-point`) and `triangle` (not `collinear`), tied back by `false` clauses |
 | **Deduction** | Each axiom read as a disjunction; any part follows once the others are known false (unit propagation, contrapositives included) | Horn forward chaining, with the structure the engine proves; a bounded search for written steps |
@@ -219,7 +219,7 @@ sound and complete for ruler-and-compass geometry, through Tarski's axioms.
 2. **Pasch in Horn-sized pieces.** E's same-side axioms make "same side of L" an equivalence with
    two classes per line: a signed class, the structure `ParityUnionFind` already implements. Its
    four Pasch axioms are nearly rules as stated; the fourth concludes `between` from "not on the
-   same side", so it needs `opposite`. These, with the triple-incidence axioms, are a first draft
+   same side", so it needs `other-side`. These, with the triple-incidence axioms, are a first draft
    of an order module.
 3. **Existence in the logic.** E's intersection axioms make "these circles meet" a fact derived from
    `inside` and `on`. That would replace "witnessed" with a proof, make continuity a module of rules
@@ -353,7 +353,7 @@ supplementary angles.
 
 ### Where it points
 
-- The six ways round meet one word (`opposite`, with `same-side` its pair) and two rules: E's Pasch
+- The six ways round meet one word (`other-side`, with `same-side` its pair) and two rules: E's Pasch
   axiom 4, which gives the crossing when it is needed, and E's angle transfer axiom 2, which gives
   "inside the angle".
 - Measure the order module against the six ways first, starting with the cheapest test of whether
@@ -369,10 +369,10 @@ Measured November 2026, at 62b9330. The rules are in `scripts/prototypes/sides.g
 in the book.
 
 **What was tried.** E's side axioms, said with points, in chapter 2 after `triangle`:
-- `same-side p q a b` and `opposite p q a b`, with their symmetries;
+- `same-side p q a b` and `other-side p q a b`, with their symmetries;
 - any two points of the line name it;
 - equal points exchanged;
-- same side an equivalence, `opposite` its flip, nothing on both;
+- same side an equivalence, `other-side` its flip, nothing on both;
 - Pasch in E's four pieces, plus one contrapositive written by hand;
 - `inside x a b c` as a definition.
 
@@ -405,9 +405,9 @@ The parallelogram's opposite sides cost almost nothing more (1,183 derivations a
    contradiction proves any goal. So every rule that can reach a contradiction joins every search,
    even when a figure has witnessed the hypotheses consistent, so that no contradiction can follow
    from true axioms.
-2. **Rules that leave the vocabulary.** Pasch's crossing (`opposite` gives `between`) and "a point
+2. **Rules that leave the vocabulary.** Pasch's crossing (`other-side` gives `between`) and "a point
    with a side is off the line" (giving `triangle`) make the side rules relevant to almost every
-   goal. Any axiom stated with sides (I.29 with `opposite`, say) would do the same for angles.
+   goal. Any axiom stated with sides (I.29 with `other-side`, say) would do the same for angles.
 3. **Lines as pairs of points.** Pasch's pieces make side facts from every `between` and every pair
    of points naming a line through it. The line-naming rules then copy each fact to every pair of
    points on that line, and the equivalence and flip rules multiply them again: O(n²) facts per line
@@ -468,14 +468,14 @@ the book.
 
 **What went in.**
 - **Chapter 2:**
-  - `same-side` and `opposite`, with their symmetries and equal points exchanged;
+  - `same-side` and `other-side`, with their symmetries and equal points exchanged;
   - one point with a side is off the line (the one rule concluding `triangle`);
   - across from one point of a side is across from all of it;
   - a segment crossing the line, short of its far end, joins opposite sides (half of Pasch);
   - `inside x a b c` defined from `same-side`, and two bridge rules from a point of the segment a-c
     of a triangle.
 - **Angle addition** says `inside x a b c` where it said `between a x c` with a triangle.
-- **I.27 and I.29** say `opposite a d e f` where they said a crossing point m.
+- **I.27 and I.29** say `other-side a d e f` where they said a crossing point m.
 - **The four same-side lemmas** of chapter 3 say `same-side a d e f` where they said opposite twice.
   x stays: the point past f that the proof needs, which the engine cannot introduce.
 - **I.31's construction** requires p off the line a-b, as Euclid's does.
@@ -501,7 +501,7 @@ the book.
   the crossing point (`between b a a` holds) and put a point of the line on one side of it.
 - **The windmill** proves with chapter 4's rules (44k derivations) but runs out of budget with the
   whole book's, which the suite checks with. Chapter 6 joins its search through two rules concluding
-  earlier words: equal ratios give `eq-lines`, and the intercept converse gives `parallel`. Then its
+  earlier words: equal ratios give `eq-length`, and the intercept converse gives `parallel`. Then its
   ratio rules, wide and many in a figure of squares, parallels and right angles, take 42k of 70k
   derivations and spend the budget of work. Before sides it squeezed through (39.5k).
   - It was left out of the suite as over budget (`tests/library.ts`, `overBudget`), not checked with
@@ -524,7 +524,7 @@ construction files and pages. A search runs module by module, in strata.
 a common word then brings a whole theory into every search that needs that word, with its rules
 firing on every new fact and spending the one budget. This happened twice:
 - the first build's side rules, through `between` and `triangle`;
-- chapter 6's ratios in the windmill, through `eq-lines` and `parallel`.
+- chapter 6's ratios in the windmill, through `eq-length` and `parallel`.
 
 **Three kinds of file.**
 1. **Theory modules:** words with their axioms (order, length, angle, the triangle criteria,
@@ -624,7 +624,7 @@ The order is per goal, derived from content: no declaration.
 
 **Sides: the grain decides.** The first build's side rules (`scripts/prototypes/sides.geo`, Pasch's
 pieces included) were put in as a file of their own:
-- **The file owning none of its words** (chapter 2 concludes `same-side` and `opposite` first): it
+- **The file owning none of its words** (chapter 2 concludes `same-side` and `other-side` first): it
   is a module of rules about other modules' words, never in a first level.
   - Goal first: 81 proved, 11.5 s, 3.69M.
   - One search: 79 proved, 437 s, 18.5M.
@@ -664,15 +664,15 @@ a theory module, and `--theory` runs the bench and `scripts/modules.ts` on that 
 | Module | Words | Rules | Uses |
 |---|---|---|---|
 | incidence | `collinear` `distinct` `triangle` | 16 | – |
-| order | `between` `same-side` `opposite` | 31 | incidence |
-| length | `eq-lines` | 17 | order, incidence |
-| angle | `eq-angle` `supp`, with the triangle criteria | 27 | length, order, incidence |
+| order | `between` `same-side` `other-side` | 31 | incidence |
+| length | `eq-length` | 17 | order, incidence |
+| angle | `eq-angle` `supplementary`, with the triangle criteria | 27 | length, order, incidence |
 | direction | `parallel`, with I.27 | 11 | angle, order, incidence |
 | parallels | extends `parallel`: Playfair (I.30) and I.29 | 2 | direction, order, incidence |
 | turns | `eq-turn` | 22 | direction, angle, length, order, incidence |
 | area | `eq-area` | 17 | direction, angle, length, order, incidence |
-| quadrance | `quad-sum` | 10 | turns, angle, length, order, incidence |
-| circle | `cyclic` | 7 | turns, length, incidence |
+| quadrance | `sum-of-squares` | 10 | turns, angle, length, order, incidence |
+| circle | `concyclic` | 7 | turns, length, incidence |
 | ratio | `eq-ratio` | 28 | turns, direction, length, order, incidence |
 
 Order is Hilbert's group II with Pasch's half in it: along a line, and a line's two sides. The triangle
@@ -777,10 +777,10 @@ and `language/library.ts` reads it for the app, the tests, the bench and the scr
 | Page | Owns | Kind |
 |---|---|---|
 | points-and-lines | `collinear` `distinct` `triangle` | axioms |
-| order | `between` `same-side` `opposite`, defines `inside` | axioms |
-| length | `eq-lines` | axioms |
+| order | `between` `same-side` `other-side`, defines `inside` | axioms |
+| length | `eq-length` | axioms |
 | circles | `circle` and the first constructions | constructions |
-| angle | `eq-angle` `supp`, defines `right` `right-triangles` | axioms, the triangle criteria, hypotenuse-leg, I.5, I.15 |
+| angle | `eq-angle` `supplementary`, defines `right` `right-triangles` | axioms, the triangle criteria, hypotenuse-leg, I.5, I.15 |
 | angle-constructions | bisections, perpendiculars, `copy-angle` | constructions, and the first constructions' debts |
 | direction | `parallel`, defines `parallel-through` | axioms (I.27), I.28, I.31 |
 | parallels | extends `parallel` | the postulate (I.30, I.29) |
@@ -788,8 +788,8 @@ and `language/library.ts` reads it for the app, the tests, the bench and the scr
 | turns | `eq-turn` | axioms |
 | area | `eq-area`, defines `complements` | axioms, I.34-I.43 |
 | squaring | the windmill and squaring | constructions |
-| quadrance | `quad-sum` | axioms |
-| cyclic | `cyclic` | axioms (III.21) |
+| quadrance | `sum-of-squares` | axioms |
+| cyclic | `concyclic` | axioms (III.21) |
 | chords-and-tangents | chords, tangents, turns in a circle | constructions |
 | ratio | `eq-ratio` | axioms |
 | proportion | the sixth book's figures | constructions |
@@ -841,12 +841,12 @@ December 2026, step 6's first move.
   reached ratio, and I.34's page check found a proof through it.
 - **The parallelogram said with sides.** Its definition said the diagonals cross at an invented m (way
   4 of *Six ways round*). Now it says each diagonal has the other two corners on opposite sides of
-  it: `opposite b d a c` and `opposite a c b d`. That follows from the parallels, but the proof is a
+  it: `other-side b d a c` and `other-side a c b d`. That follows from the parallels, but the proof is a
   crossbar argument the engine cannot make, so it stays in the definition, as the crossing did.
   - The diagonals' lemmas no longer write the parallelogram out to name m. They say
     `parallelogram a b c d, collinear a m c, collinear b m d`, and Pasch's crossing piece gives the
     betweens.
-  - I.33 says `opposite b d a c` where it said a crossing point m and two triangles.
+  - I.33 says `other-side b d a c` where it said a crossing point m and two triangles.
 
 **What it cost.** The bench, whole book, goal first:
 
@@ -927,7 +927,7 @@ things, each a decision:
    `right` from a quarter turn.
 
 **The vesica says its sides.** Its definition said two equilateral triangles on a-b, "drawn on
-opposite sides (the clauses allow either)". Now it says `opposite c d a b`, so the planner no longer
+opposite sides (the clauses allow either)". Now it says `other-side c d a b`, so the planner no longer
 guesses. `bisect` says `collinear c m d` where it said `between c m d` and `distinct c m`: Pasch
 places m between c and d. It keeps `between a m b`: that a and b are across c-d from each other is
 the rhombus's symmetry, not order. The vesica's lemmas take about three times the work (15k to 51k),
@@ -996,14 +996,14 @@ theory can state but whose proofs reach beyond it:
 - **6 hold in every sample of the disk, but no proof in the neutral theory is known yet.** Holding in
   both planes is evidence, not proof: a neutral theorem holds in every model of the neutral theory.
   These are the work this sort leaves:
-  - I.33: `parallel a d b c: parallel a b d c, eq-lines a b d c, opposite b d a c`, the ends of equal
+  - I.33: `parallel a d b c: parallel a b d c, eq-length a b d c, other-side b d a c`, the ends of equal
     segments that never meet joined by lines that never meet;
   - the midline: `parallel d e b c: midline a b c d e`;
-  - the foot of the perpendicular from a circle's centre halving the chord: `eq-lines a m m b:
+  - the foot of the perpendicular from a circle's centre halving the chord: `eq-length a m m b:
     chord-foot o a b m` (III.3's converse);
-  - the two tangents from a point: `eq-lines p a p b: tangents o a b p` and `eq-angle a p o b p o:
+  - the two tangents from a point: `eq-length p a p b: tangents o a b p` and `eq-angle a p o b p o:
     tangents o a b p`;
-  - the inscribed triangle's equal sides: `eq-lines a c c e: inscribed-triangle o a b c d e f`.
+  - the inscribed triangle's equal sides: `eq-length a c c e: inscribed-triangle o a b c d e f`.
 
   Their proofs here go through the Euclidean theories (Pythagoras for the chord, similar triangles
   for the midline). Neutral proofs would go through congruence: hypotenuse-leg for the chord and the
@@ -1074,7 +1074,7 @@ step* are done: the `false` option reverted, and the narrow experiment.
    pieces as a module owning no words moves to step 6, where they are written.
 6. **The order module grows** (Pasch's pieces, from the first build, as a module owning no words;
    begun, *The order module grows: Pasch*):
-   - `same-side`/`opposite` and `inside`/`outside`, with Pasch's other half;
+   - `same-side`/`other-side` and `inside`/`outside`, with Pasch's other half;
    - negations paired with their positives;
    - contrapositives written by hand, with their guards;
    - the rest of the six workarounds, then the blocked list (*Sides: the inventory*).
