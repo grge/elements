@@ -1,7 +1,8 @@
 /**
- * Modules (foundations.md, *Modules and strata: the design*). A module is a book file, and a rule's
+ * Modules (docs/architecture.md, *Modules*). A module is a book file, and a rule's
  * module is the file it is written in (`Rule.module`). Nothing else is declared: which module owns
- * each word, and which modules use which, are worked out from the rules.
+ * each word, and which modules use which, are worked out from the rules. (What a module needs, its first line, is
+ * checked against that: language/needs.ts.)
  *
  *   ownership  A word belongs to the module holding its own rules: those whose body mentions nothing
  *              but the word and the equality (its symmetries, its equivalence axioms, the exchange of
@@ -40,8 +41,8 @@ export interface ModuleAnalysis {
   modules: string[]
   owner: Map<string, string>
   /**
-   * Modules adding own rules to a word another module owns (a spike, foundations.md, *Theory modules*):
-   * by module, the words it extends. The word's owner is the module with most of its own rules.
+   * Modules adding own rules to a word another module owns (One parallel, `parallel`): by module, the
+   * words it extends. The word's owner is the module with most of its own rules.
    */
   extensions: Map<string, Set<string>>
   uses: Map<string, Set<string>>
@@ -142,7 +143,7 @@ export function needs(analysis: ModuleAnalysis, words: Iterable<string>): Set<st
 /**
  * A book's list of modules, checked against the uses: each listed module that uses (or extends a word
  * of) a module the list leaves out, with what it is missing. A book must list every module its modules
- * use; nothing is dropped quietly (foundations.md, *Checking by module*).
+ * use; nothing is dropped quietly.
  */
 export function unlistedUses(analysis: ModuleAnalysis, list: readonly string[]): { module: string; missing: string[] }[] {
   const listed = new Set(list)

@@ -2,8 +2,8 @@
 
 elements is written in Horn clauses: one clause form, read by a small set of conventions instead of
 extra syntax. This page covers the syntax, what it means, and what the checker does with it. For how
-the engine computes it see [architecture.md](architecture.md); for the book written in it see
-[book.md](book.md).
+the engine computes it see [architecture.md](architecture.md). The book written in it is in
+`src/library/`.
 
 ## Names and comments
 
@@ -44,7 +44,10 @@ is an error.
 **A written proof.** An indented lemma may go on with `?` lines, after its hypotheses: its proof, read in
 order. Each step is shown from the hypotheses and the steps above it, and gets its own mark. A step
 naming points not above it is a construction: the figure builds them from the points above, and the
-step's mark says so ("constructs d"), so that a misspelt name is never silently a new point. The head
+step's mark says so ("constructs d"), so that a misspelt name is never silently a new point. A
+construction may not choose a point the lemma's claim names, nor say anything new of the points above.
+If its point is one already named, in every figure, the mark says that too ("it is g in every
+figure"), and showing that they are one point is a step like any other. The head
 is shown from everything above. Comments give the reasons, as prose; there is no citation syntax.
 
 ```txt
@@ -220,5 +223,51 @@ closure; see [architecture.md](architecture.md#the-knowledge-base).
 
 ## Not in the language
 
-Negation as failure, comparisons of size, arithmetic on quantities and case splits. Comparisons, adding
-quantities and case splits are open questions on the [roadmap](roadmap.md#open-questions).
+Negation as failure, comparisons of size, arithmetic on quantities and case splits. Adding quantities is
+an open question on the [roadmap](roadmap.md#open-questions). For the rest a direction is decided:
+
+## Beyond Horn clauses
+
+Decided in December 2026 as the direction, not built. A Horn clause says: if all of these hold, this
+holds. Three things fall outside that, and the aim is a language that has them (coherent logic, with an
+order on magnitudes), in which geometry is usually axiomatised for automated proof. The syntax changes
+little:
+
+- **Or.** A head may offer alternatives, separated by `|`: `this a b | that a b: something a b`. It is the
+  only new syntax. (Two rules already say "or" among hypotheses.)
+- **There exists.** A head may name points its body does not, as a definition already may: "two lines
+  meet" is a rule concluding facts about a new point x.
+- **Greater than** is words, not syntax: `shorter a b c d`, `smaller-angle a b c d e f`, transitive,
+  respecting equals, and never true of a thing and itself (`false: shorter a b a b`).
+
+**What each opens.**
+
+- *Or* makes paired words exhaustive (collinear or a triangle, one side of a line or the other), which
+  is proof by cases. It gives order on a line, Pasch's axiom, trichotomy, III.32 as one lemma, and
+  counting in the finite planes. The engine splits into cases and succeeds when each reaches the goal
+  or a contradiction, within a budget. Proofs become trees.
+- *There exists* gives each plane its defining axiom: two lines always meet, a parallel exists, there
+  are two parallels. A construction is then justified by the module that says its point exists, not by
+  sampled figures, and a plane's tools become its reading of those axioms. First only for construction
+  steps a proof names; the engine choosing constructions for itself is the hard part of proving
+  geometry.
+- *Greater than* gives Book I's inequalities, Euclid's own form of the parallel postulate, and the angle
+  sums that tell the curved planes apart. It needs trichotomy (or), "a point between makes the equal
+  length" (there exists), and words for sums; and a solver for order, another structure recognised
+  from the rules.
+
+**Proving with alternatives.** Citing needs nothing new: a lemma with alternatives splits the proof
+where it is cited. Writing a proof by cases goes from no syntax to a little: a written step is checked in
+every open case; or the cases are lemmas, joined by one that says they are all there are; and only if
+real proofs ask for it, blocks of steps under `case`.
+
+**The points-apart convention stays,** with two refinements. It covers only the points a lemma speaks
+of, not one its conclusion creates, which may land on a named point. And two points are exempt when any
+alternative of the conclusion says they are one.
+
+**In what order:** existence for named constructions first, then order, then cases.
+
+**Until then,** the book works round what is missing, and says so where it does: III.32 is two lemmas; a
+proof by contradiction takes a point it needs as a hypothesis (`curved-planes`); and the curved planes
+are told apart by having no rectangle. Words that are each other's negation are paired by a `false`
+rule, so that "or" can later make the pair exhaustive.

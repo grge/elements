@@ -1,5 +1,5 @@
 /**
- * The matching-core spike (review-notes.md, *Cold-start search*; roadmap): the same forward closure
+ * The matching-core spike (November 2026, before `src/logic/core.ts`): the same forward closure
  * as `saturate.ts`, on integers. It takes the same `Prepared` rules (structure, definitions as
  * abbreviations, rule symmetries) and computes the same closure, rule by rule and round by round, so
  * that `scripts/prototypes/fastcore-compare.ts` can check it fact for fact against `Saturation`.
@@ -104,7 +104,7 @@ export class Core {
     if (st.differences.size || st.sums.size) throw new Error('the spike has no solvers')
     // Measured before flips were recognised (structure.ts, November 2026): it has no signed classes, so
     // with a flip it would store the flip's facts while its rules count as implied. Flips come with the build.
-    if (st.flips?.size) throw new Error('the spike has no signed classes: flips came after it (engine.md, path)')
+    if (st.flips?.size) throw new Error('the spike has no signed classes: flips came after it')
     this.eqName = st.equality
     this.compiled = [...prep.axioms, ...prep.rules].map(r => this.compile(r.body, r.head, r, prep.breaks.get(r)))
   }

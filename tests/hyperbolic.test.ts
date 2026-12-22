@@ -1,6 +1,6 @@
 /**
  * The hyperbolic plane in the Poincaré disk (planes/hyperbolic/): its measures, and Möbius maps
- * (planes/mobius.ts). Roadmap, phase 2.1.
+ * (planes/mobius.ts).
  */
 
 import { describe, it, expect } from 'vitest'

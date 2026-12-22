@@ -15,10 +15,10 @@ export interface Settings {
   /**
    * The plane a page is read in (docs/map.md): the Euclidean, the hyperbolic plane drawn in the
    * Poincaré disk, the affine or the projective plane. A plain switch until the redesign decides how
-   * planes are chosen (roadmap, 2.2).
+   * planes are chosen (docs/roadmap.md, *Next*).
    */
   plane: 'euclidean' | 'hyperbolic' | 'affine' | 'projective'
-  /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane (roadmap, 2.6). */
+  /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane. */
   model: 'disk' | 'half-plane'
 }
 

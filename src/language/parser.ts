@@ -36,8 +36,8 @@ export interface Lemma {
   head: Predicate
   hypotheses: Predicate[]
   /**
-   * A written proof: the `?` lines of the lemma's body, after its hypotheses, in order (engine.md,
-   * *Writing a proof*). Each is shown from the hypotheses and the steps above it; one naming points
+   * A written proof: the `?` lines of the lemma's body, after its hypotheses, in order
+   * (docs/language.md, *A written proof*). Each is shown from the hypotheses and the steps above it; one naming points
    * not above it is a construction. The head is shown from all of them.
    */
   steps?: ProofLine[]

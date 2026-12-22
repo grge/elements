@@ -1,6 +1,6 @@
 /**
- * The matching core (src/logic/core.ts) against its oracle, `Saturation` (engine-review.md: "saturate.ts
- * as the oracle, every closure compared"). Both run the same prepared rules on the same facts. On every
+ * The matching core (src/logic/core.ts) against its oracle, `Saturation` (docs/architecture.md, *The
+ * matching core*). Both run the same prepared rules on the same facts. On every
  * lemma of the book, from its module's scope as the checker proves it, and unfolded as it unfolds them
  * (with the convention), a goal search must agree in everything: whether the goal holds, whether the budget ran out, the join steps
  * (the budget's unit, which only the join order fixes) and the complete matches. A budget a small part

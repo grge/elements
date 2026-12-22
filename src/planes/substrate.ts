@@ -6,7 +6,7 @@
  * sits along one. The measures here are the canvas's, for drawing (how close two points look, how
  * nearly a figure is special); what a word means is measured by a plane (planes/plane.ts, `Measures`).
  *
- * Möbius maps between models come with the second model (roadmap, phase 2).
+ * Möbius maps between models are in mobius.ts.
  */
 
 import type { Point } from './plane'

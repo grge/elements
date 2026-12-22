@@ -15,10 +15,9 @@
  *    A ✓ whose reach the named theory includes (with the definitions of the construction modules it
  *    can read) holds in that theory by its own proof.
  * 4. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
- *    the theory's rules alone (checking by module, foundations.md): a ✓ there needs only the theory; a
- *    lemma ✓ from its scope but not there needs what the theory leaves out. Each of those is then
- *    weighed in the disk (standing in two planes, roadmap 2.5): failing there, it is Euclidean, and its
- *    counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
+ *    the theory's rules alone: a ✓ there needs only the theory; a lemma ✓ from its scope but not
+ *    there needs what the theory leaves out. Each of those is then weighed in the disk: failing
+ *    there, it is Euclidean, and its counterexample is found; holding in every sample, it holds in both planes, and no neutral proof
  *    of it is known yet; and some cannot be weighed there. The sort is printed at the end.
  *
  * With `--write` it writes each plane's discovery, module by module, to src/library/discovery.json,
@@ -26,8 +25,6 @@
  * and every lemma's reach to src/library/reach.json: the page reads them to know each plane's theory and
  * the ✓ that hold in it by their proofs (standing/theory.ts), and the tests hold them to the library. The
  * named theory is read from the discovery already written: after a change, write, then run again.
- *
- * It replaces scripts/theories.ts (phase 1.5).
  */
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma } from '../src/logic/checker'
@@ -49,7 +46,6 @@ import { lemmaKey, namedTheories, planeTheory, theoryModules } from '../src/stan
 import { writeFileSync } from 'fs'
 import { resolve } from 'path'
 import { allRules, libraryRules as all, library } from '../tests/library'
-import { theoryOf } from '../src/standing/theory'
 
 const args = process.argv.slice(2)
 const recheck = args.includes('--recheck')
@@ -57,13 +53,11 @@ const write = args.includes('--write')
 const columns: Record<string, Record<string, ModuleDiscovery>> = {}
 const reaches: Record<string, string[]> = {}
 const theory = args.find(a => !a.startsWith('--')) ?? 'neutral'
-// Every module, for sampling every axiom and for the modules' uses; the Euclidean plane's theory, for
-// proofs, with the disk's for what that theory cannot prove (its own module's consequences).
+// Every module, for sampling every axiom, for the modules' uses, and for drawing in the disk, whose
+// figures need definitions its theory leaves out; the Euclidean plane's theory, for proofs.
 const everything = new KnowledgeBase(allRules)
 const full = new KnowledgeBase(all)
 const a = modulesOf(everything)
-const diskTheory = theoryOf('hyperbolic', everything)
-const disk = diskTheory ? new KnowledgeBase(allRules.filter(r => !r.module || diskTheory.includes(r.module))) : null
 const t0 = performance.now()
 
 // ── 1. Discovery ──
@@ -183,8 +177,8 @@ for (const m of library) {
       const again = check(l, theoryKb).result === 'verified'
       if (!again) needs++
       note = again ? `in ${theory} by another proof` : `needs more than ${theory}`
-      if (!again && disk) {
-        const ev = numericEvidence({ ...l, steps: undefined }, disk, undefined, planes.hyperbolic)
+      if (!again) {
+        const ev = numericEvidence({ ...l, steps: undefined }, everything, undefined, planes.hyperbolic)
         const where = `${m.id}: ${show(l)}`
         if (ev.kind === 'fails') { sorted.euclidean.push(`${where}  (fails: ${ev.failing})`); note += '; fails in the disk' }
         else if (ev.kind === 'holds') { sorted.both.push(`${where}  (${ev.samples} samples)`); note += '; holds in the disk' }

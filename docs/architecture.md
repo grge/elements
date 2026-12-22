@@ -3,7 +3,7 @@
 How elements turns Horn clauses into checked lemmas and draggable ruler-and-compass figures, and why
 it is built this way. For the language itself see [language.md](language.md); for the visual design
 see [design.md](design.md). For what it is for and where it is going, see the [README](../README.md) and the [roadmap](roadmap.md);
-the target layout, which the roadmap's first phase moves to, is in [map.md](map.md).
+how words, modules, theories and planes fit together is in [map.md](map.md).
 
 ```
  the library (src/library/*.geo, each with its needs) · user clauses · the text on the page
@@ -43,7 +43,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk and the half-plane: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
 | `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
 | `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
-| `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and later the maps between models |
+| `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
 | `src/figure/figure.ts` | What the figure draws through the points: lines, circles, and its marks |
@@ -56,7 +56,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
 | `src/figure/vocabulary.ts` | Every word the knowledge base mentions, with what it can do and where each capability comes from: the word table or depiction, its definition, or its rules (the contents' index) |
 | `src/standing/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses, in a plane |
-| `src/standing/theory.ts`, `src/library/reach.json` | A plane's theory (for now: the disk's is the neutral list and the modules of definitions only), and the library lemmas' reaches, which say which ✓ hold in a plane by their proofs |
+| `src/standing/theory.ts`, `src/library/reach.json` | A plane's theory (the modules that hold there and whose needs do, from the discovery record), the theory planes have in common, and the library lemmas' reaches, which say which ✓ hold in a plane by their proofs |
 | `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
 | `src/standing/discovery.ts`, `src/library/discovery.json` | Discovery: each module's verdict in each plane, from its axioms and lemmas on figures there |
 | `src/standing/drawability.ts`, `checklist.ts` | What the planner cannot draw yet: each lemma in its module's first plane; each word in each plane, and the modules it leaves not wholly drawn |
@@ -72,7 +72,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 ## The knowledge base
 
 The knowledge base is the book (its modules, one `.geo` file each in `src/library/`, in the order
-worked out from their needs, read by `language/library.ts`; see [book.md](book.md)) plus the user's own
+worked out from their needs, read by `language/library.ts`) plus the user's own
 clauses, kept in the browser. Each page is a module (`logic/modules.ts`): a small theory, its axioms,
 constructions and propositions. A lemma of the book is proved from its module's scope, the module and
 what its needs bring in (`scopeOf`); a reader's page from what its own needs line names, or the whole
@@ -93,7 +93,7 @@ and the geometry primitives, which have several or only recursive clauses, are n
 one-way rule (`tall x: giraffe x`) *is* read as a definition: writing definitions as definitions is the
 knowledge base author's responsibility. Details in [language.md](language.md#definitions).
 
-**Structure** (`structure.ts`). Equality of points and of segments is written in chapter 1 as ordinary
+**Structure** (`structure.ts`). Equality of points and of segments is written in the library as ordinary
 rules (reflexivity, symmetry, transitivity, substitution). Fired one by one these are expensive: segment
 equality alone has n⁴ ground facts. So the engine *proves*, from each predicate's own rules on fresh
 constants, which predicates are equivalences (on single objects or on argument tuples, such as unordered
@@ -125,6 +125,35 @@ A supplement is the book's case: an equal angle on the other side. Together `p` 
 
 `p`'s reorderings and its substitution of equals follow from `q`'s. The candidates are the
 equivalences some rule for `p` substitutes by, as for sums.
+
+**Modules** (`modules.ts`). A module is a library file, and every rule carries its file (`Rule.module`,
+set where the library is loaded). A module states what it needs (`language/needs.ts`); the rest is
+worked out from its rules alone:
+- **Which module owns a word:** the one holding the word's own rules, those that mention nothing but
+  the word and equality (symmetries, equivalence, swapping equal points), or its definition. Every
+  primitive word has at least one such rule, since that is how its structure is recognised. A word
+  whose own rules are in two files, or none, is an error naming it.
+- **A module that extends a word** another module owns says something further about it that not every
+  plane grants: One parallel adds Playfair's axiom to `parallel`. It is a module of its own so that a
+  theory can leave it out.
+- **Which modules use which:** the words their rule bodies mention. A rule that concludes another
+  module's word is a *crossing*, not a use. A cycle of uses is an error.
+- **Logic belongs to no module:** `false`, `eq-point`, and the rules for equals the engine supplies
+  (`equality.ts`). A user's rule is in none either, and is in every search.
+
+`scripts/modules.ts` prints the analysis, and `tests/modules.test.ts` holds the library to it. A
+module that uses one a theory leaves out is reported (`unlistedUses`); nothing is dropped quietly.
+
+**Where the axioms live.** Incidence, order, sides, congruence and the parallel postulate are clauses in
+the library. The engine adds no geometry: it proves each structure it uses from a word's own rules,
+and its solvers are sound in any abelian group. Three things are elsewhere:
+- **Existence and continuity are code.** Forward chaining never makes a point, and no rule says that two
+  circles meet. That half of Euclid's postulates is in the planner's loci, `locusAlwaysExists` and the
+  construction checks (`constructionStep.ts`), each plane having its own tools.
+- **Different names are different points** is a convention of the checker (below), licensed by a figure
+  in which the points are apart.
+- **What a word means in a plane** is a check, not an axiom. A claim that holds only in Euclid's plane
+  passes every Euclidean figure, which is why the library is read in several planes.
 
 ## Checking lemmas and queries
 
@@ -176,7 +205,7 @@ structure analysis proved) and its head onto an equivalent head turns every matc
 the same conclusion: side-angle-side has three (exchange the triangles, read both backwards, both).
 Matching keeps only the least match of each such family in a fixed order of the variables, checked
 as soon as the deciding variables are bound (lex-leader). Any subset of the symmetries is sound: the
-least member of a family passes every check. Measured on chapters 1 to 3: every closure that runs to
+least member of a family passes every check. Measured on the earlier book's first three chapters: every closure that runs to
 its end identical, 16% less work; the windmill's proof 2.48 million units of work to 1.87 million.
 
 **Only rules that can help are fired** (November 2026, `relevant`): working back from what will be
@@ -216,7 +245,12 @@ every head variable is bound, and none stands for a class at a position where eq
 substitute: there the head is a fact for each member, and one holding says nothing of the others.
 It is skipped for heads that are defined or answered by a solver.
 
-**Proofs** (November 2026; `proof.ts`, engine.md *Part 1*).
+**Proofs** (November 2026; `proof.ts`). A proof is a list of steps, each a fact and what gives it: a
+rule, a cited lemma, a solver's step with its equations and their integer coefficients, or structure (a
+chain of equals, a symmetry). It is one object for what the engine finds, what an author writes and
+what is kept: small where the search is large (the earlier book's 91 lemmas had proofs of 518 steps,
+found in 1.58 million matches), so a kept proof turns a search into a cheap check. A proof never
+changes what a lemma means.
 - **Provenance.** The store records why each fact, each union of tuples (with its sign) and each
   merge of points is there:
   - a rule's match (premises worked out only when something new is recorded);
@@ -251,7 +285,7 @@ It is skipped for heads that are defined or answered by a solver.
 - **Not on the page.** A ✓ shows no proof (November 2026). A found proof is a trace of the search,
   not an argument for a reader, and showing one meant naming relations in code (which are side
   conditions, what a solver step is called). What a reader should see of a proof is a question for
-  the reorganisation (consolidation.md). Proofs serve the cache and the tests; a written proof is
+  the redesign ([roadmap](roadmap.md#the-interface-redesign)). Proofs serve the cache and the tests; a written proof is
   the reader's proof.
 - **Written proofs.** A lemma's `?` steps (`Lemma.steps`) are checked by `checkWrittenProof`: each
   step by a short search (`STEP_WORK`) from the unfolded hypotheses and the steps above, plain first,
@@ -260,15 +294,25 @@ It is skipped for heads that are defined or answered by a solver.
   naming only points above must be shown. The page answers the rest with `checkConstruction`
   (`figure/constructionStep.ts`): the step is planned after the figure above it, that figure's
   steps kept (`after`), and checked for four things: conservative (every equation it adds places a
-  new point); determined or freely chosen; apart from every other point (only then covered by the
-  convention); existing always (`locusAlwaysExists`) or only as witnessed. A new point that is a named one in every figure (the centroid, met again) is allowed with a note, and drawn as that one; that the two are one point is for the proof to show.
+  new point); determined or freely chosen; apart from every other point, or not; existing always
+  (`locusAlwaysExists`) or only as witnessed. In logic this is existential elimination: the head does not
+  name the new points, so it follows from the hypotheses if it follows from them with "there is such a
+  point", which the plane answers for. The convention never covers a constructed point (decided December
+  2026): a case no sample hits may put it on another, so what the proof needs of it, it shows. A new
+  point that is a named one in every figure (the centroid, met again) is allowed with a note, and
+  drawn as that one; that the two are one point is for the proof to show.
+  A construction that also said something of the points above would prove false lemmas, which is why it
+  must be conservative.
   `writtenVerdicts` (verdict.ts) turns the result into marks: one per step (a construction's says
   what it constructs, under its ✓), and the lemma's, unproven while any step is not shown.
   A step may cite lemmas (`lemmas`: the book's, `language/libraryLemmas.ts`, and the page's ✓ lemmas
   above): each joins that step's search as a rule over primitives, its hypotheses unfolded, only for
-  a step whose predicate it concludes (`citable`, `withCited`); `citedLemma` names it in the proof.
+  a step whose predicate it concludes (`citable`, `withCited`); `citedLemma` names it in the proof. As
+  an ordinary clause a lemma can put definitions on a cycle, so that `right` and `square` stop being
+  definitions; and every earlier lemma given to the search at once never finished. So lemmas are cited
+  a step at a time, never added wholesale.
 
-**The matching core** (November 2026; `core.ts`, engine.md *A new matching core*). `saturate()`
+**The matching core** (November 2026; `core.ts`). `saturate()`
 searches with the core, unless the figure has more than 256 points or `Saturation` is asked for;
 `Saturation` is the core's oracle (`tests/core.test.ts`). The core records provenance only when
 asked (`SaturateOptions.provenance`, which the checker sets when it explains), and both engines
@@ -283,20 +327,18 @@ makes the same search, join step for join step, in another representation:
   question with a value no equation mentions is answered no at once;
 - the classes of blocks compress their paths, parities kept.
 
-**Searches run in strata** (November 2026; foundations.md, *Modules and strata*). Each book file is
-a module, and each rule carries its file (`Rule.module`, set where the book is loaded). From the
-rules alone, `modules.ts` works out:
-- which module owns each word: the one holding its own rules (those mentioning only the word and the
-  equality), or its definition;
-- which modules use which: the words their rule bodies mention.
+**Searches run in strata** (November 2026). One rule concluding a common word would otherwise bring its
+whole theory into every search that needs the word: ratio, through `eq-length`, into the windmill. The
+strata are scheduling, not meaning. Horn clauses have one least model whatever order they fire in, so
+a badly placed boundary costs time, never truth.
 
 A search's first level is the rules of the modules its words need: those owning the goal's (or the
 asked) words and the seeds' words, everything those use, and every rule of no module. Only if that
 level reaches its fixpoint without the goal do the other modules' rules join (`levelOf`, in both
 `Saturation` and the core). Between the two, a module owning no words that uses only the first
 level's modules joins first: rules about the words already in play (Pasch, about order's words), so
-that a lemma needing them does not bring in every other theory with them (December 2026). The closure is the same, so verdicts are too. Measured on the book with
-all its rules: the same 75 lemmas, with 3.11M join steps against 5.01M; the windmill 250k against
+that a lemma needing them does not bring in every other theory with them (December 2026). The closure is the same,
+so verdicts are too. Measured on the earlier book: the same 75 lemmas, with 3.11M join steps against 5.01M; the windmill 250k against
 1.20M, since ratio never runs. `scripts/modules.ts` prints the analysis; `bench --one-level` runs
 without strata. Kept searches are keyed by their first level as well.
 
@@ -446,7 +488,7 @@ placed points the new point is equidistant from. Those come from the model's str
 from measure facts, each word saying which loci its facts give and in what order (words.ts, `loci`;
 the shapes in `loci.ts`). Every locus is a request to the plane's ruler and compass: the plane says
 which kinds it gives (`tools.gives`) and draws each as curves of the substrate (`tools.curvesOf`), and
-a kind it does not give is not offered. Since phase 1.3 (December 2026), a plan carries its plane.
+a kind it does not give is not offered. A plan carries its plane.
 
 Equal ratios (`eq-ratio`, November 2026) give two: with one length of the four unknown, a circle about
 its known end whose radius is the fourth proportional (`proportional`, VI.12); with two lengths from
@@ -555,7 +597,7 @@ drawing's assumption where it matters.
 `PageView.vue` composes the page; `useWorkspace` holds its state: the text being shown (scratchpad or a
 predicate from the knowledge base), the runtime built from it, the drawable facts, the construction and
 its current drawing. The contents' miniatures run the same pipeline for each predicate of a chapter
-(about 1 ms each for chapter 1), in idle time, cached per knowledge base. The figure is fitted so that
+(about 1 ms each for simple ones), in idle time, cached per knowledge base. The figure is fitted so that
 its points lie beside the text and its circles within the page. `GeometryDiagram` renders the figure, ghosting it under the text column, and
 reports parameter changes back after a drag. `CodeEditor` is CodeMirror with highlighting, completion
 and the verification gutter. See [design.md](design.md).
@@ -581,6 +623,13 @@ cannot tell a dependent equation (a theorem) from a contradiction
 **Continuity.** Keeping intersections on the nearest branch is the cheap, usual choice; it can jump near
 tangencies. The principled answer is Cinderella's complex tracing, and exact tracing is NP-hard in
 general ([Denner-Broser](https://www.mi.fu-berlin.de/inf/groups/ag-ti/theses/phd_finished/denner-broser_britta/index.html)).
+
+**Tried, and not the answer:** semi-naive evaluation (a full closure matches each rule instance only two
+or three times across rounds, so it can save little); cutting rules by predicate alone (every goal
+reaches nearly every rule); a backward search guided by the figure (out of budget at depth 2 on the
+windmill); a structure for angles along their arms (only 1.5 names per angle); a bigger budget (with
+twenty times as much, nothing more proved). Speed makes pages responsive; power comes from
+constructions, cited steps and the logic.
 
 **Considered and not adopted for now:** backward search with tabling (goal-directed, gives proof trees;
 not needed at the current size), SMT solvers (powerful but heavy and opaque), and

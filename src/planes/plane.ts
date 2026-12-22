@@ -16,7 +16,7 @@
  *             through three points;
  *   models    ways onto the canvas; the first one plans, and the others are reached by a Möbius map:
  *             the hyperbolic plane's disk and half-plane.
- * Motions (a plane's group, to move a figure without changing it) come with the disk (phase 2).
+ * Motions (a plane's group, to move a figure without changing it) are the disk's so far (mobius.ts).
  */
 
 import type { Arc, Curve } from './substrate'

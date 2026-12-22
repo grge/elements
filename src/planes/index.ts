@@ -1,6 +1,6 @@
 /**
- * The planes elements knows, and the one a figure is planned in until the reader can choose (roadmap,
- * phase 2: a plain plane switch).
+ * The planes elements knows, and the one a figure is planned in until the reader chooses
+ * another (the settings pane's plane switch).
  */
 
 import { euclidean } from './euclidean'

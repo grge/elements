@@ -83,7 +83,7 @@ export interface SaturateOptions {
   /** Which engine `saturate()` uses: the core (the default, where it can) or `Saturation` (the oracle). */
   engine?: 'core' | 'saturation'
   /**
-   * Strata (modules.ts; foundations.md, *Modules and strata*): each rule's level, by the rule as
+   * Strata (modules.ts): each rule's level, by the rule as
    * written. The search runs the rules of level 0 to their fixpoint, then those of levels 0 and 1
    * together, and so on, the store carried over. The closure is the same as one search's: only the
    * order of the work changes, so that a goal found among the first rules never waits on the rest.
@@ -308,9 +308,9 @@ export class Saturation {
   private derivations = 0
   /**
    * Join steps: every partial match a rule's body is extended from, the search's work. The budget's
-   * unit (engine-review.md, *The budget's unit*): deterministic, and fixed by the rule's join order
+   * unit: deterministic, and fixed by the rule's join order
    * alone, so another engine that joins in the same order counts the same; and it tracks time best
-   * (review-notes.md, *The budget's unit*). Index scans are not counted.
+   * of the units tried. Index scans are not counted.
    */
   work = 0
   /** Complete matches of rule bodies found (each a substitution whose heads are asserted). */

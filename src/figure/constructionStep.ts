@@ -1,5 +1,5 @@
 /**
- * A construction step of a written proof, checked on the figures (tools.md, *A construction step*).
+ * A construction step of a written proof, checked on the figures (docs/architecture.md, *Written proofs*).
  *
  * "Let d be a point such that…" is sound when two things hold of the step (the checker sees to a
  * third, that its new points are not in the claim):

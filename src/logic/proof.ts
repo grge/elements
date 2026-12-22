@@ -1,6 +1,6 @@
 /**
  * Proofs: why a fact follows, as the search found it (`Saturation.explain`), and an independent check
- * of one (`replay`). engine.md, *Part 1: proofs as objects*.
+ * of one (`replay`). docs/architecture.md, *Proofs*.
  *
  * A proof is a list of steps, each a fact with its justification and the facts it rests on, every one
  * of which is a hypothesis or an earlier step:

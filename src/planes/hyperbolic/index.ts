@@ -1,7 +1,7 @@
 /**
  * The hyperbolic plane, in the Poincaré disk: its measures, its ruler and compass, its domain (inside
- * the rim), the solver's energies, its pens, and its one model so far, the disk (the half-plane comes
- * in phase 2.6). Roadmap, phase 2.1.
+ * the rim), the solver's energies, its pens, and its models, the disk (which plans) and the
+ * half-plane.
  */
 
 import type { Coords, Domain, Energies, Plane, Point } from '../plane'

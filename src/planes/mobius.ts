@@ -1,7 +1,7 @@
 /**
  * Möbius maps of the canvas, z ↦ (αz + β)/(γz + δ) on points as complex numbers: the maps that keep
  * generalised circles generalised circles (substrate.ts). The motions of the disk are among them
- * (`toOrigin`, `rotation`), and so are the maps between models (the Cayley transform, phase 2.5).
+ * (`toOrigin`, `rotation`), and so are the maps between models (the Cayley transform).
  */
 
 import type { Point } from './plane'

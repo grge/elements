@@ -2,7 +2,7 @@
  * Named theories (standing/theory.ts, `namedTheories`): worked out from the planes, not declared. The
  * neutral theory is the theory the Euclidean and hyperbolic planes have in common (docs/map.md): every
  * module discovered holding in both (library/discovery.json) whose needs do too. Its lemmas are proved
- * with its rules alone (foundations.md, *Checking by module*; scripts/standing.ts --recheck reports a
+ * with its rules alone (scripts/standing.ts --recheck reports a
  * whole theory this way).
  */
 

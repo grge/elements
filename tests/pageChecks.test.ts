@@ -27,6 +27,9 @@ import { settings } from '../src/composables/useSettings'
 let ws: ReturnType<typeof import('../src/composables/useWorkspace').useWorkspace>
 beforeAll(async () => { ws = (await import('../src/composables/useWorkspace')).useWorkspace() })
 
+/** Between pages of a long test (tests/setup.ts says why). */
+const answerRunner = () => new Promise(resolve => setTimeout(resolve, 0))
+
 /** A page as the app opens it, checked as the worker checks it. */
 const checked = (name: string, ns: string) => { ws.openPredicate(name, ns); return marked() }
 const asWritten = (page: string) => { ws.openPage(page); return marked() }
@@ -111,18 +114,20 @@ describe('a book lemma on its page', () => {
     return !b || !reading(b.module).ownRules
   }
 
-  it('on every page of the book in the Euclidean plane\'s theory, every lemma drawn is ✓', () => {
+  it('on every page of the book in the Euclidean plane\'s theory, every lemma drawn is ✓', async () => {
     expect(book().length).toBe(moduleFiles.length)
     const words = ws.predicates.value.filter(p => book().some(c => c.id === p.namespace && reading(c.id).ownRules))
     expect(words.length).toBeGreaterThan(30)
     for (const p of words) {
+      await answerRunner()
       const { lines, marks } = checked(p.name, p.namespace)
       for (const m of marks) if (!undrawn(lines, m.line) && !elsewhere(lines, m.line)) expect(m.type, `${p.namespace} ${p.name}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')
     }
   })
 
-  it('on every page as written in the Euclidean plane\'s theory, every lemma drawn is ✓', () => {
+  it('on every page as written in the Euclidean plane\'s theory, every lemma drawn is ✓', async () => {
     for (const c of book().filter(c => reading(c.id).ownRules)) {
+      await answerRunner()
       const { lines, marks } = asWritten(c.id)
       expect(marks.length, c.id).toBe(lines.filter(l => l.trimStart().startsWith('?')).length)
       for (const m of marks) if (!undrawn(lines, m.line)) expect(m.type, `${c.id}, line ${m.line + 1}: ${lines[m.line]}`).toBe('verified')

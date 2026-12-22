@@ -1,5 +1,5 @@
 /**
- * Proofs (src/logic/proof.ts, engine.md): every book lemma's check, as the page makes it, gives a proof
+ * Proofs (src/logic/proof.ts): every book lemma's check, as the page makes it, gives a proof
  * whose every step is a hypothesis or an earlier step, and which replays: checked step by step on a
  * store that fires no rule.
  */

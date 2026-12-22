@@ -7,8 +7,8 @@ ruler and compass, as a figure whose points you can drag.
 ![A page of the book in elements](docs/images/screenshot.png)
 
 elements comes with a book, in progress: about sixty modules, each a small theory that says what it
-needs, gathered into ten chapters, from points and lines to inversion and the projective plane (see
-[docs/book.md](docs/book.md)). The order a reader meets them in is worked out from what each needs. A
+needs, gathered into ten chapters, from points and lines to inversion and the projective plane (in
+[src/library](src/library)). The order a reader meets them in is worked out from what each needs. A
 construction such as
 
 ```txt
@@ -60,7 +60,7 @@ How to decide what to build, and how:
   and a new figure layer. When something seems to need syntax, look first for a convention the engine
   can recognise, and make that visible.
 - **The workbench must not cost the book.** Push the system as far as it goes and write down where it
-  breaks ([review notes](docs/review-notes.md)). A change for generality's sake waits until a chapter or
+  breaks ([roadmap](docs/roadmap.md)). A change for generality's sake waits until a chapter or
   an experiment needs it.
 - **Big changes to the logic need a reason a reader would see.** Case splits, quantifiers in heads,
   sums: each changes what a lemma means and how a page reads. Take one up when a chapter cannot be
@@ -139,19 +139,11 @@ docs/           documentation
 
 ## Documentation
 
-- [Book](docs/book.md): what the bundled book covers and how it is organised.
 - [Language](docs/language.md): syntax and semantics, including how definitions are recognised.
 - [Architecture](docs/architecture.md): how checking and drawing work, and why.
 - [Design](docs/design.md): the visual design, what is built and what is planned.
 - [Roadmap](docs/roadmap.md): what comes next, in order, then everything else that is open.
-- [Map](docs/map.md): the target (December 2026): modules, theories, planes and models, how they
-  meet, and the code layout the roadmap moves toward.
-- [Review notes](docs/review-notes.md): what writing the book has shown about the engine, with the
-  measurements of the November 2026 review (`npx vite-node scripts/bench.ts` reproduces them).
-- [Engine](docs/engine.md): a design proposal (November 2026). It covers proofs the engine finds,
-  the page shows and an author writes, with constructions; and a much faster search, with the
-  matching-core spike. [Its review](docs/engine-review.md) proposes reordering its path.
-- [Tools](docs/tools.md): a design (November 2026) for a book's construction moves and for proved
-  lemmas as tools; the second step of the engine review's path.
-- [Foundations](docs/foundations.md): where the axioms live, which geometries could share them,
-  and how System E maps onto elements (November 2026).
+- [Map](docs/map.md): how words, modules, theories, planes and models fit together.
+
+Each plane says what it is, and what every word means in it, in its own `plane.md` (`src/planes/`). The
+November 2026 design notes, reviews and book plan are in the git history (`docs/` at 5e86794).

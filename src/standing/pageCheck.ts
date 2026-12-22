@@ -17,7 +17,7 @@
  * - A lemma once found ✓ keeps its proof (`KeptProofs`); a later check replays it before it searches.
  *
  * The verdicts carry the proofs found, for the cache and for tests. The page shows verdicts only:
- * what a reader should see of a proof is a question for the book's reorganisation (consolidation.md).
+ * what a reader should see of a proof is a question for the redesign (docs/roadmap.md, *Next*).
  */
 
 import { parseSource, type Lemma, type Predicate, type Rule } from '../language/parser'
@@ -101,7 +101,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   let analysis: ReturnType<typeof modulesOf> | undefined
   const reachOf = (proof: Proof) => [...proofModules(proof, analysis ??= modulesOf(runtime.kb))]
 
-  // Lemmas a written proof may cite (tools.md, option A), above it: for a book lemma, the book's
+  // Lemmas a written proof may cite above it: for a book lemma, the book's
   // before it; for any other, the book's, which are all ✓, and this page's own found ✓ above it.
   const pageCitable: Lemma[] = []
   const citableFor = (lemma: Lemma) => {

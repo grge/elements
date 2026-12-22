@@ -72,7 +72,7 @@ function stepVerdict(s: StepResult): StepVerdict {
 /**
  * A lemma with a written proof: each step's verdict, and the lemma's, from its head and its steps. A
  * step not shown, or a construction refused, leaves the lemma unproven, even if its head follows
- * from the steps; a construction that exists only as the figures witness it hedges the ✓ (tools.md).
+ * from the steps; a construction that exists only as the figures witness it hedges the ✓.
  */
 export function writtenVerdicts(check: WrittenCheck, evidence: Evidence | null): { head: Verdict; steps: StepVerdict[] } {
   const steps = check.steps.map(stepVerdict)

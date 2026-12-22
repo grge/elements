@@ -1,5 +1,5 @@
 /**
- * The engine's benchmark, the baseline for the roadmap's engine work (measurements in docs/review-notes.md).
+ * The engine's benchmark, the baseline for engine work (docs/roadmap.md, *Logic*).
  *
  *   npx vite-node scripts/bench.ts [--witness] [--one-level] [--only=text] [--json]   checking: every book lemma
  *   npx vite-node scripts/bench.ts pages                               drawing: every defined predicate's page

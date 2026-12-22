@@ -266,9 +266,9 @@ export function checkByReplay(
 // ── written proofs ──
 
 /**
- * Proved lemmas as rules a step may cite (tools.md, option A): each lemma's hypotheses unfolded to
- * primitives as the body, its head as the head, so that no definition gains a clause (engine.md:
- * lemmas join after unfolding). A lemma whose head is defined joins only if its head unfolds to
+ * Proved lemmas as rules a step may cite (docs/architecture.md, *Written proofs*): each lemma's hypotheses unfolded to
+ * primitives as the body, its head as the head, so that no definition gains a clause (as
+ * clauses, lemmas put definitions on a cycle). A lemma whose head is defined joins only if its head unfolds to
  * primitives over the lemma's own points, one rule for each.
  */
 function citable(lemmas: readonly Lemma[], kb: KnowledgeBase): Rule[] {
@@ -363,11 +363,11 @@ export interface WrittenCheck {
   head: CheckResponse
 }
 
-/** A step's search: enough for one rule or a few, not a lemma's whole search (engine.md, *How a step is checked*). */
+/** A step's search: enough for one rule or a few, not a lemma's whole search. */
 export const STEP_WORK = 300_000
 
 /**
- * Check a lemma's written proof (engine.md, *Writing a proof*): each `?` step from the hypotheses and
+ * Check a lemma's written proof (docs/language.md, *A written proof*): each `?` step from the hypotheses and
  * the steps above it, in order, then the head from all of them.
  * - A step naming points not above it is a construction, checked on the figures (`construct`); its
  *   facts, unfolded, join what is known, its new points named. The convention does not cover

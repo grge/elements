@@ -1,16 +1,16 @@
-# Sides of a line: the first build (November 2026; docs/foundations.md, *Sides: the first build*).
+# Sides of a line: the first build (November 2026).
 #
 # System E's same-side, Pasch and inside axioms, said with points, as tried in chapter 2 after the
 # triangle section, with a relation entry for each word (relations.ts: holds is the sign of each
 # point's distance from the line; read only keeps a and b apart). Not in the book: as plain rules
 # they cost too much, mostly through the rules concluding between and triangle. Kept as the source for
-# the narrower experiments of docs/foundations.md, *Sides: taking stock*.
+# the narrower experiments that followed.
 
 # ── sides of a line
 
 # p and q are on the same side of the line a-b; p and q are on opposite sides of it. Either says that a
 # and b are two points and p and q are off their line. (Avigad, Dean and Mumma's System E, said with
-# points: a line is two of its points. docs/foundations.md.)
+# points: a line is two of its points.)
 same-side q p a b: same-side p q a b
 same-side p q b a: same-side p q a b
 other-side q p a b: other-side p q a b

@@ -1,5 +1,5 @@
 /**
- * Written proofs (engine.md, *Writing a proof*; tools.md, *A construction step*): `?` lines in a
+ * Written proofs (docs/architecture.md, *Written proofs*): `?` lines in a
  * lemma's body, each checked from what is above it, constructions on the figures, then the head.
  */
 import { describe, it, expect } from 'vitest'
@@ -138,7 +138,7 @@ describe('checking a written proof', () => {
     expect(writtenVerdicts(r, null).steps[0].message).toMatch(/^constructs x: freely chosen/)
   }, 60_000)
 
-  it("cites a proved lemma as one step (tools.md, option A): Thales' converse, in a-k-b", () => {
+  it("cites a proved lemma as one step from the lemmas above it: Thales' converse, in a-k-b", () => {
     const written = `? eq-length f k f b:
     right a k b
     midpoint f a b

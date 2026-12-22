@@ -311,7 +311,7 @@ const { verificationMarks } = useVerification(() => ws.text.value, () => ws.chec
 
 // Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
 // is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if
-// some other proof shows it (roadmap, phase 2.5).
+// some other proof shows it.
 const marks = computed(() => verificationMarks.value.map(m => {
   if (m.type !== 'verified' || within(m.reach, ws.theory.value)) return m
   const outside = m.reach?.filter(x => !ws.theory.value?.has(x)) ?? []

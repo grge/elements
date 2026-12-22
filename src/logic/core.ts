@@ -1,10 +1,10 @@
 /**
- * The matching core (engine.md, *A new matching core*; the review's step 5): the same forward closure
+ * The matching core (docs/architecture.md, *The matching core*): the same forward closure
  * as `Saturation` (saturate.ts), on integers. It takes the same `Prepared` rules (structure,
  * definitions as abbreviations, rule symmetries, the relevant cut) and computes the same closure, rule
  * by rule and round by round, with the same join order, so that it makes the same join steps
  * (`work`, the budget's unit) and reaches the same verdicts. `Saturation` stays as its oracle
- * (tests/core.test.ts compares them on every lemma of the book and *Beyond*).
+ * (tests/core.test.ts compares them on every lemma of the book).
  *
  * What is different is only how it is done:
  *   - points are small integers, and a tuple a packed number (or, past six places, a string of them);

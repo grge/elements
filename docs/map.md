@@ -1,16 +1,17 @@
 # The map
 
-The target: how words, modules, theories, planes and models fit together, and how the code is laid
-out to match. [architecture.md](architecture.md) describes the code as it is, and the
-[roadmap](roadmap.md)'s *Next* is the way from there to here.
+How words, modules, theories, planes and models fit together, and why the code is laid out as it is.
+[architecture.md](architecture.md) describes the code itself, and the [roadmap](roadmap.md) says what
+is next.
 
 This was proposed on 5 December 2026 and agreed by George the same day, with two changes:
 - the unit of content is a module, with no separate "page";
 - there are no books: the reader reads one library in a chosen plane.
 
-None of it is built yet. The satisfaction matrix and the standing table below are expectations, not
-measurements. This document replaces *The map* in [foundations.md](foundations.md), whose first
-sketch used "geometry", "chart" and "book" differently.
+It was the target of December 2026's work, and most of it is now built: modules and theories, the word
+table, four planes (the Euclidean, the hyperbolic, the affine and the projective), and each module's
+verdict in each of them. Still ahead are the interface, the other planes, and models beyond the disk
+and the half-plane; where the text below speaks of those, it is a plan.
 
 ## In short
 
@@ -20,8 +21,8 @@ sketch used "geometry", "chart" and "book" differently.
   - satisfaction: which axioms hold in which plane;
   - standing: whether a lemma is ✓, ✗ or ? in each plane.
 - **Nothing is declared that can be found.** A word's module comes from its own rules, as now. A
-  plane's theory is the set of modules whose axioms hold in it. It is found by sampling and pinned
-  in a test.
+  plane's theory is the set of modules whose axioms hold in it. It is found by sampling and
+  kept as a record.
 - **Words are written over measures.** A plane supplies measures, such as distance, angle, side and
   where two lines meet. Each primitive word's meaning is written once, in terms of those measures. A
   plane gives meaning to exactly the words whose measures it has, and it names no word.
@@ -48,13 +49,13 @@ sketch used "geometry", "chart" and "book" differently.
     nothing to the module, as now.
   - The reader sees a module as a page of text with its figure. "Page" is the interface's word for
     that view, not a concept of its own.
-- **Theory.** A set of modules, closed under uses.
+- **Theory.** A set of modules, closed under needs.
   - Theories are worked out. A plane's theory is the modules that hold in it. The theory common to
     several planes is the modules they all satisfy: neutral geometry is the theory common to the
     Euclidean and hyperbolic planes.
   - A theory need not belong to a plane, because the engine checks in any set of modules. Two
-    examples: every module but `pasch`, to see what a proof needs; or the library plus a reader's
-    axioms that hold in no plane.
+    examples: every module but one, to see what a proof needs; or the library plus a reader's axioms
+    that hold in no plane.
 
 **What it is said about**
 
@@ -96,22 +97,22 @@ Here the first sense is called a plane and the second a model.
 
 ## How they meet
 
-Every link but the library's order is worked out from content.
+Every link is worked out from content; only what a module needs is written, and it is checked.
 
-- **Word to module.** A word belongs to the module holding its own rules. Built (`logic/modules.ts`).
-- **Module to theory.** A theory is closed under uses: a module that uses one outside the theory is
-  an error. Built (`unlistedUses`).
+- **Word to module.** A word belongs to the module holding its own rules. `logic/modules.ts` works it out.
+- **Module to theory.** A theory is closed under needs: a module is in it only if every module it needs
+  is (`standing/theory.ts`).
 - **The word table.**
   - A primitive word has meaning in a plane when the plane has every measure that word's meaning
     uses.
   - A module can be read in a plane when every word it uses has meaning there.
-- **Satisfaction.** Each axiom is sampled in each plane: take figures in which its body holds, and
-  check its head on each.
+- **Satisfaction, and discovery.** Each axiom is sampled in each plane: take figures in which its body
+  holds, and check its head on each.
   - A failure is a counterexample, and it is certain. A pass is evidence.
-  - A plane's theory is the set of modules all of whose axioms pass.
-  - The same check ran on Pasch's rules in the Euclidean plane in December 2026.
-  - Sampling is only as good as its samples, so the matrix is pinned in a test. A module that starts
-    or stops holding somewhere fails the suite until someone looks at it.
+  - A module's verdict comes from its axioms and from whether anything it says has a figure
+    (`standing/discovery.ts`): it holds, fails, is empty or is meaningless there.
+  - Sampling is only as good as its samples, so the verdicts are kept as a record
+    (`library/discovery.json`). A module that starts or stops holding somewhere shows as a change to it.
 - **Standing.** A lemma's standing in a plane:
   - ✓ when it is proved from that plane's theory;
   - ✗ when a figure in the plane satisfies its hypotheses and not its claim;
@@ -132,41 +133,38 @@ The rules for the library:
 
 - **One order, worked out, not written.** Chapter files (`library/chapters/*.md`) name their
   modules, and the chapters, then each chapter's modules, go in an order the modules' needs allow,
-  what most others rest on first: `src/language/chapters.ts`. (Until December 2026 the order was
-  curated in a `contents.json`.)
+  what most others rest on first: `src/language/chapters.ts`.
   - It must respect uses: a module comes after the modules whose words it uses. A test holds it to
     that.
   - Beyond that, the curation follows Euclid: what holds in more planes comes first. He proves
-    I.1–28 before he first uses the parallel postulate in I.29. Today's neutral list is exactly the
-    library's first eight modules.
+    I.1–28 before he first uses the parallel postulate in I.29.
   - The order branches at the parallel postulate. After the neutral modules, the Euclidean and the
     hyperbolic modules are alternatives. The affine plane cuts across both: it takes parallels and
     leaves out length and circles.
   - One order still serves every plane, as long as each plane's view folds away what does not hold
     there.
-- **A module has one of three states in a plane:**
+- **A module has one of four states in a plane:**
   - it holds;
-  - it fails, shown with a counterexample;
-  - it cannot be read, because a word it uses has no meaning there (circles in the affine plane).
+  - it fails, with a counterexample;
+  - it is meaningless, because a word it uses has no meaning there (circles in the affine plane);
+  - it is empty, because nothing it says has a figure there (right angles in the affine plane). It is
+    then true and says nothing, and stays out of the plane's theory.
 
   Modules of definitions only (the construction modules) assert nothing, so they hold wherever their
   words can be read. Their lemmas carry the news: I.34 is ✗ in the disk.
 - **A module holds or fails as a whole.** That is what makes "the modules a plane satisfies" well
-  defined. It is also the rule for module boundaries in the reorganisation: no cell of the
-  satisfaction matrix is half true.
+  defined. It is also the rule for module boundaries: no module is half true in a plane.
   - Where a word's rules divide, the division is a module boundary. `parallel` is symmetric in the
     disk, but Playfair's uniqueness fails there.
-  - The rules that fail go in a module of their own that extends the word. The parallel postulate's
-    two rules already work this way.
+  - The rules that fail go in a module of their own that extends the word. One parallel, and
+    Parallels and angles, are the Euclidean ones.
 - **The neutral theory** is worked out: the modules in both the Euclidean and the hyperbolic plane's
   theories (`standing/theory.ts`). A plane's theory is the modules that hold there and whose needs do
   (`library/discovery.json`).
 - **The reader's modules** are modules like any other. Write an axiom and the library says in which
   planes it holds, and shows the figure that breaks it where it does not.
-- ***Beyond the book*** (`extra/beyond.geo`), the stress test, was written in the earlier book's
-  words and left the app with it (December 2026): it defined words the new book has differently.
 
-Left open for the reorganisation and the redesign:
+Left open for the redesign:
 - how failing and unreadable modules show in a plane's reading;
 - how planes are compared: several chosen at once, with a mark per plane on each lemma;
 - whether one order is ever not enough: one order until a reader needs another.
@@ -209,40 +207,40 @@ the disk.
 
 ## The planes one by one
 
-What a plane measures decides which words have meaning in it. "First tests" is the part of the map
-that plane would be the first to exercise.
+What a plane measures decides which words have meaning in it. The last column is what the
+plane asks of the map that no plane before it does.
 
-| Plane | Measures | Words with meaning | Models | First tests |
+| Plane | Measures | Words with meaning | Models | What it tests |
 |---|---|---|---|---|
-| Euclidean | all: distance, angle, side, where lines meet, area, direction, ratio | all 19 primitives | itself | the refactor: nothing may change |
-| Hyperbolic | distance, angle, side, between, where lines meet, area as defect | all but `eq-turn` and `eq-spread` | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
-| Sphere | distance, angle, side, where lines meet, area as excess; separation for order | the same, without `between` | stereographic (plans); the globe later | order as a module that can be replaced |
-| Elliptic | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
-| Affine | on a line, between, side, where lines meet, direction, area up to scale, ratio along a line | `collinear`, `between`, the sides, `parallel`, `eq-area` | the Euclidean model, under shears | words with no meaning; modules that must split |
-| Projective | on a line, separation, cross-ratio | `collinear`, and words still to write | a chart of the plane; the hemisphere | points off the canvas; duality |
-| Inversive | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
-| Finite | incidence only | `collinear` | a fixed diagram | a plane without continuity |
+| Euclidean | all: distance, angle, side, where lines meet, area, direction, ratio | all but the other planes' own | itself | where the others part from |
+| Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
+| Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
+| Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
+| *Sphere* | distance, angle, side, where lines meet, area as excess; separation for order | the same as the hyperbolic, without `between`; `quarter-apart` | stereographic (plans); the globe later | order as a module that can be replaced |
+| *Elliptic* | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
+| *Inversive* | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
+| *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
+
+The last four, in italics, are not built. Each built plane says what it is, and what each word it reads
+means there, in its own `plane.md` (`src/planes/`).
 
 **Euclidean.**
-- Its theory is every module, and every word has meaning in it.
-- Its one model is itself, and its tools are today's loci.
-- Phase 1 puts exactly today's behaviour behind the new interfaces, so this plane is the refactor's
-  test: every verdict, figure and bench count stays the same.
+- Its theory is every module but the other planes' own, and those nothing draws yet.
+- Its one model is itself.
 
 **Neutral** is a theory, not a plane.
-- It is points and lines, order, Pasch, length, circles, angle with its constructions, and
-  direction, read in the Euclidean plane or in the disk.
-- Its 41 lemmas prove today, and each should stay ✓ in both planes.
+- It is the modules in both the Euclidean and the hyperbolic plane's theories, read in either.
+- Its lemmas are proved with its rules alone, and each stays ✓ in both planes.
 
-**Hyperbolic.** Its theory is the neutral modules plus a module of its own.
-- **Two hyperbolic axioms can be written as Horn clauses today:**
+**Hyperbolic.** Its theory is the neutral modules plus two of its own, Curved planes and Limiting
+parallels.
+- **Two of its axioms:**
   - *No rectangles*: `false` given four right angles round a quadrilateral. In neutral geometry with
     continuity this amounts to the hyperbolic parallel postulate.
   - *Similar triangles are congruent*: equal angles give equal sides.
 
   Both fail in the Euclidean plane.
-- **Its lines have no direction,** so `eq-turn` and `eq-spread` have no meaning there. The turns,
-  quadrance, cyclic and ratio modules all use turns, so none of them can be read there.
+- **Its lines have no direction,** so `eq-turn` has no meaning there, nor any module that uses turns.
 - **`parallel` changes kind.** In the Euclidean plane it is an equation (same direction), and its
   tool places a point. In the disk it means the lines do not meet. That is a condition, like an
   order fact: it chooses and checks, but removes no freedom.
@@ -266,29 +264,27 @@ that plane would be the first to exercise.
 - **The elliptic plane** identifies antipodes, and there a line no longer divides the plane.
 
 **Affine.** The Euclidean plane without distance or angle.
-- **Words without meaning:** `eq-length`, `eq-angle` and `circle` have no meaning there.
+- **`eq-length` and `eq-angle` mean less:** a slide, or a slide and a half turn, carries one onto the
+  other. So only segments and angles that run the same ways compare, a right angle does not exist, and
+  a triangle never has two equal sides. `circle` can be read, but `concyclic` cannot.
 - **`eq-area` keeps its meaning,** because an affine map scales every area alike.
-- **Its tools** are the ruler and the parallel ruler, with no compass.
-- **Its theory is ordered affine geometry,** which the library does not have yet. Parallelograms and
-  midpoints lean on length and angle today, and writing it is the module split the reorganisation
-  needs anyway.
+- **Its tools** are the ruler, the parallel ruler and the slide, with no compass.
 - **A view can apply a random shear** to show what survives.
 
 **Projective.**
-- **Points at infinity are ordinary points,** and lines always meet.
+- **Lines always meet, and points at infinity are ordinary points,** though the one model so far, the
+  Euclidean picture, leaves them out.
 - **Separation replaces `between`,** there is no distance or angle, and the measure is the
   cross-ratio.
-- **Models:**
-  - a chart of the plane, from which points at infinity leave the canvas;
-  - the hemisphere, which keeps every point on the canvas.
+- **A better model** is the hemisphere, which keeps every point on the canvas.
 - **Duality** between points and lines asks for lines as objects of their own (decision 9).
 
 **Inversive.** The canvas's own geometry.
 - Its points include ∞, and circles and lines are one kind of curve.
 - `concyclic` is its primitive. `collinear` is not a word of it, since a line is a circle through ∞.
-- That answers the ledger's question about `circle` and `concyclic` from the other side.
 
-**Finite planes.** The Fano plane and the affine planes of order n have no continuous figure.
+**Finite planes.** The Fano plane and the affine planes of order n have no continuous figure. Their
+modules are written (the chapter Finite planes), and fail in every plane above.
 - **Evidence** comes from enumerating every assignment of points.
 - **A drawing** is a fixed diagram whose points are chosen, not dragged.
 - **They test** that the plane interface does not assume continuity: no tools, and enumeration where
@@ -304,35 +300,14 @@ the Euclidean plane or in Wildberger's geometry over a finite field.
 
 ## Which axioms hold where
 
-Satisfaction, module by module, as expected before any of it is measured, in the earlier book's
-modules. Phase 1 measures the Euclidean column and phase 2 the hyperbolic one. The new library's
-verdicts are measured, in `library/discovery.json`.
-
-| Module | Euclidean | Hyperbolic | Sphere | Affine | Projective | Why, where it fails |
-|---|---|---|---|---|---|---|
-| points-and-lines | ✓ | ✓ | ✗ | ✓ | ✓ | sphere: two antipodal points lie on many lines |
-| order | ✓ | ✓ | ✗ | ✓ | — | sphere: lines are closed, so betweenness fails; projective: separation instead |
-| pasch | ✓ | ✓ | ✗ | ✓ | — | as order |
-| length | ✓ | ✓ | ~ | — | — | sphere: the rules that use between |
-| angle | ✓ | ✓ | ~ | — | — | sphere: angle-angle-side fails for large triangles |
-| direction | ✓ | ✓ | ✗ | — | — | sphere: equal alternate angles, and still the lines meet (I.27); affine: it uses angle |
-| parallels | ✓ | ✗ | ✓* | — | — | hyperbolic: two parallels through one point; *sphere: vacuously, since no two lines are parallel |
-| turns | ✓ | — | — | — | — | lines have no common direction outside the Euclidean plane |
-| area | ✓ | ~ | ~ | — | — | congruence and cutting hold; the shear (I.37) and the median (I.38) fail |
-| quadrance, cyclic, ratio | ✓ | — | — | — | — | each uses turns |
-| hyperbolic (proposed) | ✗ | ✓ | ✓ | — | — | the Euclidean plane has rectangles; the sphere has none either |
-
-The cells mean:
-- ✓: every axiom holds.
-- ✗: one fails, with a counterexample.
-- ~: some hold and some fail, so the module must split.
-- —: a word it uses has no meaning there.
-
-The matrix is kept per axiom; the table shows it per module.
-- **A ~ cell** is where a module must split, and the per-axiom detail says where. For example, area
-  divides into a neutral part (congruence and cutting) and a Euclidean part (the shear and the
-  median).
-- **Modules of definitions only** have no row, since they assert nothing.
+Measured, module by module, in `library/discovery.json`; `scripts/standing.ts` prints it with every
+axiom that fails. Where the planes part:
+- **The hyperbolic plane** loses One parallel and what rests on it: parallels and angles, proportion
+  along parallels, areas between parallels, and sums of squares.
+- **The affine plane** loses circles, as words, and right angles, as anything to talk about.
+- **The projective plane** keeps incidence, the cross-ratio, separation and conics.
+- **The sphere**, when it comes, should lose Lines (two opposite points lie on many), Between (its lines
+  are closed) and the angle criteria for large triangles, and keep the sides of a line.
 
 ## A lemma's standing
 
@@ -347,13 +322,13 @@ module.
 |---|---|---|---|
 | I.5 `? eq-angle a b c a c b: eq-length a b a c` | ✓ | ✓ | its proof uses neutral modules only |
 | I.34 `? eq-length a b c d: parallelogram a b c d` | ✓ | ✗ | the disk has parallelograms whose opposite sides differ, drawn as the counterexample |
-| III.3's converse `? eq-length a m m b: chord-foot o a b m` | ✓ | ? | true in the disk, but its proof here goes through Pythagoras; a neutral proof (hypotenuse-leg) is wanted |
+| The midline `? parallel d e b c: midline a b c d e` | ✓ | ? | true in every figure of the disk, but its proof here goes through parallelograms; no neutral proof is in the library |
 | Playfair `? collinear c d e: parallel a b c d, parallel a b c e` | ✓ | ✗ | the disk draws two parallels through c |
-| No rectangles, in the proposed hyperbolic module | ✗ | ✓ | an axiom there; the Euclidean plane has rectangles |
+| No rectangles, in Curved planes | ✗ | ✓ | an axiom there; the Euclidean plane has rectangles |
 
-This is the audit of the 20 lemmas that need more than the neutral theory (`scripts/standing.ts --recheck`).
-- Those that hold in the disk, like the chord's foot, are neutral theorems still without a neutral
-  proof.
+`scripts/standing.ts --recheck` sorts the lemmas that need more than the neutral theory this way.
+- Those that hold in every figure of the disk, like the midline, may be neutral theorems still
+  without a neutral proof.
 - Those that fail there are Euclidean, and their counterexamples can be shown.
 
 ## The code
@@ -361,15 +336,15 @@ This is the audit of the 20 lemmas that need more than the neutral theory (`scri
 **Three rules:**
 - **The engine names no word.** This is the rule today, kept.
 - **The planes name no word.** They are mathematics: measures, curves, maps and samples.
-- **The word table is the one place words meet planes** (`figure/words.ts`, since phase 1.2).
+- **The word table is the one place words meet planes** (`figure/words.ts`).
 
 **The layers.** Each arrow is an import. The logic and the planes never import each other. The figure
-layer joins words to planes, and standing sits above both, as `verdict.ts` does today.
+layer joins words to planes, and standing sits above both.
 
 ```
   app        components · composables · views · workers
    │
-  standing   evidence and verdicts per plane · the satisfaction matrix
+  standing   evidence and verdicts per plane · discovery · theories
    │                          │
   logic      unfold ·         figure     word table · depiction · planner · solver · pens
    │         saturate ·         │
@@ -389,115 +364,21 @@ only:
 
 Everything else is shared by every plane.
 
-**Directories.**
+The files are in architecture.md's [source map](architecture.md#source-map), and the interface a plane
+fills in is `planes/plane.ts`. Each measure is optional but the two every plane needs (telling points
+apart, and whether a point is on a line), because a plane has what it has.
 
-```
-src/
-  library/      the modules (*.geo), each with its needs; chapters/*.md; the records the page reads
-  language/     lexer, parser, library.ts (loads the library), needs.ts, chapters.ts (the order)
-  logic/        today's kb/: unfold, saturate, check, modules; theories worked out
-  planes/       plane.ts (the interface), substrate.ts, euclidean/, then hyperbolic/, affine/;
-                each plane's plane.md: its title, prose, models, and a sentence for each word it
-                reads (planeFile.ts)
-  figure/       today's geometry/: words.ts, depiction.ts, planner, solver, pens, scene
-  standing/     evidence, verdicts per plane, the satisfaction matrix
-  components/ composables/ views/ workers/      the app, as now
-```
-
-**The interfaces, sketched.** A plane is mathematics only. Each measure and tool is optional, because
-a plane has what it has.
-
-```ts
-// planes/plane.ts: no word, no rule
-interface Plane {
-  id: string                        // 'euclidean', 'hyperbolic', 'sphere'
-  measures: Measures                // what can be measured in it
-  domain: Domain                    // where points can be; samples at every scale
-  tools: Tools                      // the loci its ruler and compass give
-  motions?: Motions                 // its group: move a figure without changing it
-  models: Model[]                   // ways onto the canvas; the first one plans
-}
-
-interface Measures {
-  onLine?(ps: Point[]): number                     // how far from one line
-  between?(a: Point, b: Point, c: Point): number
-  side?(p: Point, a: Point, b: Point): -1 | 0 | 1
-  meet?(a: Point, b: Point, c: Point, d: Point): Point | null
-  distance?(a: Point, b: Point): number
-  angle?(a: Point, b: Point, c: Point): number     // unsigned, at b
-  area?(a: Point, b: Point, c: Point): number
-  direction?(a: Point, b: Point): number           // only where lines have one
-}
-
-interface Tools {                   // curves of the substrate, in the planning model
-  line?(a: Point, b: Point): Curve
-  circle?(centre: Point, radius: number): Curve
-  bisector?(a: Point, b: Point): Curve
-  rays?(vertex: Point, from: Point, angle: number): Curve[]
-  perpendicular?(at: Point, a: Point, b: Point): Curve
-  parallel?(through: Point, a: Point, b: Point): Curve   // the Euclidean and affine planes
-}
-
-interface Model {
-  id: string                        // 'euclidean', 'disk', 'half-plane'
-  fromPlanning: Mobius              // circles stay circles
-  boundary?: Curve                  // the disk's rim
-}
-```
-
-**The word table** is today's relation table with its formulas gone.
-- A word's meaning is one of two kinds:
+**The word table** says what each word means over a plane's measures.
+- A meaning is one of two kinds:
   - a gap: zero when the word holds, an equation that removes one freedom;
   - a condition: it chooses and checks, like an order fact.
 - A word can list more than one meaning, and the first whose measures the plane has is used. That is
-  how `parallel` changes kind between the Euclidean plane and the disk.
-
-```ts
-// figure/words.ts: the one place words meet planes
-const words = {
-  'eq-length': {
-    arity: 4,
-    means: [{ uses: ['distance'], gap: (m, [a, b, c, d]) => m.distance(a, b) - m.distance(c, d) }],
-    loci: compass,                  // a circle about a placed end, as long as a placed equal segment
-  },
-  parallel: {
-    arity: 4,
-    means: [
-      { uses: ['direction'], gap: (m, [a, b, c, d]) => turnBetween(m.direction(a, b), m.direction(c, d)) },
-      { uses: ['meet'], holds: (m, [a, b, c, d]) => !m.meet(a, b, c, d) },   // the disk: a condition
-    ],
-    loci: parallelRuler,            // only where the plane has the tool
-  },
-}
-
-// figure/depiction.ts: how a written word is drawn, in figure objects; no plane
-const depiction = {
-  circle: { draw: ([o, p, q], pen) => pen.circle(o, [p, q]) },
-  right: { mark: 'square', drawsBody: true },
-  'eq-length': { classMark: 'ticks' },
-}
-```
+  how `parallel` changes kind between the Euclidean plane and the disk, and how `eq-length` becomes a
+  slide in the affine plane.
+- How a word is drawn is apart from what it means (`figure/depiction.ts`), and names no plane.
 
 **The library has no manifest.** The order is worked out from the chapters and the needs, and
 theories from the planes.
-
-**From the files before phase 1.** Phase 1.1 made the moves of directories and names. The rest of
-the table is the later steps' work.
-
-| Today | Target |
-|---|---|
-| `language/book/*.geo`, `contents.json` (`pages`, `books`) | `library/*.geo`, `library/contents.json` (`modules`, in order) |
-| `language/extra/beyond.geo` | `library/extra/beyond.geo` |
-| `language/book.ts` (`books`, `pagesOf`, `rulesOf`) | `language/library.ts`: the modules and their order; theories worked out in `logic/` |
-| `kb/` | `logic/`, unchanged inside; `modules.ts` works out theories |
-| `geometry/relations.ts` | `figure/words.ts` (meaning over measures, and the loci a fact gives) and `figure/depiction.ts` |
-| `geometry/measure.ts`, and the formulas inside `relations.ts` | `planes/euclidean/` |
-| `construction.ts`: `curvesOf`, `curveOf`, `intersect` | each plane's `tools.ts`; `planes/substrate.ts` for curves, arcs, intersections and Möbius maps |
-| `construction.ts`: planning, realising, branches, legibility | `figure/planner.ts`, naming no word |
-| `solver.ts` | `figure/solver.ts`, on the word table's gaps, inside the plane's domain |
-| `evidence.ts`, `verdict.ts` | `standing/`: evidence and verdicts per plane, and the satisfaction matrix |
-| `figure.ts`, `marks.ts`, `scene.ts` | `figure/`: pens over figure objects, drawn as arcs |
-| `scripts/books.ts` | `scripts/standing.ts`: the matrix, and every lemma's standing in each plane |
 
 ## What the interface must offer
 
@@ -510,7 +391,7 @@ or see. How it looks, and how the concepts sit together on the screen, is decide
   - a word: its meaning in each plane, its definition, its lemmas;
   - a plane: its models, what it measures, and which modules hold in it, with figures;
   - the atlas.
-- **The atlas.** The satisfaction matrix as something to read. A cell opens its counterexample, such
+- **The atlas.** Every module's verdict in every plane, as something to read. A cell opens its counterexample, such
   as Playfair failing in the disk or the shear failing on the sphere. The map becomes visible in the
   product, as the index makes the vocabulary visible today.
 - **Plane and model, on the figure.**
@@ -524,7 +405,7 @@ or see. How it looks, and how the concepts sit together on the screen, is decide
   - A ✗ in the disk opens its figure, such as a hyperbolic parallelogram whose opposite sides differ.
   - A quiet sign can tell a ✓ that holds in every plane the module can be read in from one that holds
     only in the current plane.
-- **Words without meaning, said plainly.** In the affine plane `eq-length` has no meaning, and the
+- **Words without meaning, said plainly.** In the affine plane `concyclic` has no meaning, and the
   module says so, as it reports unread words today.
 - **The workbench.** A reader's own rule is tested in every plane: where it is true, and the figure
   that breaks it where it is not.
@@ -535,8 +416,7 @@ George agreed the structure on 5 December 2026, with two changes: the unit of co
 module, and there are no books. The proposal's other recommendations stand as the plan. Any of them
 can be reopened.
 
-1. **Names:** word, module, theory; plane, model, view; library and canvas. The directories are
-   renamed all at once, at the start of phase 1 (*The code*, above).
+1. **Names:** word, module, theory; plane, model, view; library and canvas. 
 2. **Theories are worked out, never declared.** This is November's rule ("dependencies come from
    the content") carried over to planes.
 3. **Words are written over measures,** in one word table, and planes name no word. The alternative
@@ -546,11 +426,10 @@ can be reopened.
 5. **A plane is a view on any module whose words it gives meaning to.** The reader chooses the
    plane, and verdicts re-read.
 6. **A ✓ keeps the modules its proof used.** A check in another plane's theory runs on demand.
-7. **The third plane is the affine plane.** It forces the module splits the reorganisation needs, and
-   it shares the Euclidean model.
-8. **The order of the phases:** the map in code, then the hyperbolic plane, then the affine plane,
-   then the reorganisation, then the interface. The reorganisation decides what the interface
-   shows.
+7. **The third plane is the affine plane,** since it shares the Euclidean model. The projective came with
+   it.
+8. **The order of the work:** the map in code, then the hyperbolic plane, then the affine plane, then the
+   reorganisation, then the interface. The reorganisation decides what the interface shows.
 9. **Points only, for now.** Lines and circles as objects of their own wait until projective duality
    or inversive circles need them.
 
@@ -564,15 +443,14 @@ can be reopened.
 
 ### Found while reading pages in the disk (December 2026)
 
-Issues met in phase 2, recorded for the redesign, which decides what to do about them. Nothing here
+Recorded for the redesign, which decides what to do about them. Nothing here
 is decided.
 
 - **A module outside the plane's theory can be opened.** It comes in three kinds, which may want
   different handling:
-  - its axioms fail there (the parallel postulate, the shear);
-  - some fail and some hold (quadrance, ratio), which the reorganisation's rule (no half-true cell)
-    would split;
-  - its words have no meaning there (turns, cyclic). This state might be made impossible to reach
+  - its axioms fail there (One parallel, Triangles between parallels);
+  - it is empty there (right angles, in the affine plane);
+  - its words have no meaning there (Turns). This state might be made impossible to reach
     rather than shown.
 - **What a page shows today in such a case is provisional.** A "Not here" notice gives the module's
   verdict from `discovery.json` (any such page, not one in particular). The page's own axioms are not

@@ -1,5 +1,5 @@
 /**
- * Proofs from provenance (proof.ts, engine.md *Part 1*): why a fact holds, as the search recorded it.
+ * Proofs from provenance (proof.ts): why a fact holds, as the search recorded it.
  * Shared by both engines (saturate.ts's `Saturation`, core.ts's `Core`), each of which answers for its
  * store through `ExplainStore`.
  *
