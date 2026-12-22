@@ -2,12 +2,14 @@
  "euclidean": [
   "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d",
   "eq-point d e: parallelogram a b c d, parallelogram a b c e",
-  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
+  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r",
+  "collinear p q r: concyclic a b c d, concyclic a b c e, concyclic a b c f, hexagon-crossings a b c d e f p q r"
  ],
  "hyperbolic": [
   "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d",
   "eq-length d a a b: right a m b, right b m c, right c m d, right d m a, eq-length a b b c, eq-length b c c d",
-  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
+  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r",
+  "collinear p q r: concyclic a b c d, concyclic a b c e, concyclic a b c f, hexagon-crossings a b c d e f p q r"
  ],
  "affine": [
   "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d",
@@ -20,10 +22,12 @@
  ],
  "sphere": [
   "eq-length o m o n: circle o a b, circle o a c, circle o a d, eq-length a b c d, midpoint m a b, midpoint n c d",
-  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
+  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r",
+  "collinear p q r: concyclic a b c d, concyclic a b c e, concyclic a b c f, hexagon-crossings a b c d e f p q r"
  ],
  "elliptic": [
   "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d",
   "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
- ]
+ ],
+ "inversive": []
 }

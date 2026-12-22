@@ -35,7 +35,7 @@
    "complements": "tools",
    "drop-corner": "tools",
    "concyclic": "tools",
-   "off-circle": "measured",
+   "off-circle": "tools",
    "circle": "tools",
    "equilateral": "tools",
    "transfer": "tools",
@@ -60,7 +60,9 @@
    "triangle-to-rectangle": "tools",
    "rectangle-to-square": "tools",
    "sum-of-squares": "tools",
-   "touch": "measured",
+   "touch": "tools",
+   "orthogonal": "tools",
+   "inverse": "tools",
    "quadrangle": "tools",
    "eq-cross-ratio": "measured",
    "projected": "tools",
@@ -94,9 +96,7 @@
    "similar-triangles": [],
    "parallels-and-proportion": [],
    "triangles-between-parallels": [],
-   "points-on-a-circle": [
-    "off-circle"
-   ],
+   "points-on-a-circle": [],
    "circles": [],
    "right-angles": [],
    "one-perpendicular": [],
@@ -110,9 +110,9 @@
    "regular-figures": [],
    "squaring": [],
    "sums-of-squares": [],
-   "circles-that-touch": [
-    "touch"
-   ],
+   "circles-that-touch": [],
+   "circles-at-right-angles": [],
+   "inversion": [],
    "miquel-theorem": [],
    "four-points": [],
    "cross-ratio": [
@@ -169,8 +169,8 @@
    "eq-ratio": "solver",
    "eq-area": "solver",
    "parallel-through": "tools",
-   "concyclic": "solver",
-   "off-circle": "measured",
+   "concyclic": "tools",
+   "off-circle": "tools",
    "circle": "tools",
    "equilateral": "tools",
    "transfer": "tools",
@@ -185,7 +185,8 @@
    "saccheri-middle": "tools",
    "limiting": "measured",
    "horocycle": "measured",
-   "touch": "measured",
+   "touch": "tools",
+   "orthogonal": "tools",
    "quadrangle": "tools",
    "eq-cross-ratio": "measured",
    "projected": "tools",
@@ -216,13 +217,8 @@
     "eq-area"
    ],
    "exterior-angle": [],
-   "points-on-a-circle": [
-    "concyclic",
-    "off-circle"
-   ],
-   "circles": [
-    "concyclic"
-   ],
+   "points-on-a-circle": [],
+   "circles": [],
    "right-angles": [],
    "one-perpendicular": [],
    "saccheri-quadrilateral": [],
@@ -233,13 +229,9 @@
     "limiting",
     "horocycle"
    ],
-   "circles-that-touch": [
-    "touch",
-    "concyclic"
-   ],
-   "miquel-theorem": [
-    "concyclic"
-   ],
+   "circles-that-touch": [],
+   "circles-at-right-angles": [],
+   "miquel-theorem": [],
    "four-points": [],
    "cross-ratio": [
     "eq-cross-ratio"
@@ -257,8 +249,7 @@
     "eq-cross-ratio"
    ],
    "circles-are-conics": [
-    "conic",
-    "concyclic"
+    "conic"
    ],
    "desargues": [],
    "separation": [
@@ -463,7 +454,7 @@
    "eq-ratio": "solver",
    "eq-area": "solver",
    "concyclic": "tools",
-   "off-circle": "measured",
+   "off-circle": "tools",
    "circle": "tools",
    "equilateral": "tools",
    "transfer": "tools",
@@ -477,7 +468,9 @@
    "quarter-apart": "tools",
    "pole": "tools",
    "polar-triangle": "tools",
-   "touch": "measured",
+   "touch": "tools",
+   "orthogonal": "tools",
+   "inverse": "tools",
    "quadrangle": "tools",
    "conic": "measured",
    "hexagon-crossings": "tools",
@@ -499,9 +492,7 @@
    "area": [
     "eq-area"
    ],
-   "points-on-a-circle": [
-    "off-circle"
-   ],
+   "points-on-a-circle": [],
    "circles": [],
    "right-angles": [],
    "saccheri-quadrilateral": [],
@@ -512,9 +503,9 @@
    "triangles-on-a-sphere": [
     "eq-area"
    ],
-   "circles-that-touch": [
-    "touch"
-   ],
+   "circles-that-touch": [],
+   "circles-at-right-angles": [],
+   "inversion": [],
    "miquel-theorem": [],
    "four-points": [],
    "diagonal-triangle": [],
@@ -575,6 +566,23 @@
     "eq-cross-ratio",
     "harmonic"
    ]
+  }
+ },
+ "inversive": {
+  "words": {
+   "concyclic": "tools",
+   "off-circle": "tools",
+   "touch": "tools",
+   "orthogonal": "tools",
+   "inverse": "tools"
+  },
+  "modules": {
+   "points": [],
+   "points-on-a-circle": [],
+   "circles-that-touch": [],
+   "circles-at-right-angles": [],
+   "inversion": [],
+   "miquel-theorem": []
   }
  }
 }

@@ -39,13 +39,17 @@ describe('discovery: each module\'s verdict in each plane', () => {
     expect(DISCOVERY.hyperbolic['one-parallel'].failing).toEqual(['parallel a b e f: parallel a b c d, parallel c d e f'])
   })
 
-  it('flags a module some of whose statements have no figure: points on a circle, off-circle having no locus', () => {
-    expect(DISCOVERY.euclidean['points-on-a-circle']).toEqual({ verdict: 'holds', known: 'sampled', figures: '5/10' })
+  it('flags a module some of whose statements have no figure: the cross-ratio, eq-cross-ratio having no locus', () => {
+    expect(DISCOVERY.euclidean['cross-ratio']).toEqual({ verdict: 'holds', known: 'sampled', figures: '2/13' })
     expect(DISCOVERY.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
   })
 
-  it('finds a module empty when none of its statements has a figure: circles at right angles, orthogonal having no locus', () => {
-    expect(DISCOVERY.euclidean['circles-at-right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
+  it('finds a module empty when none of its statements has a figure: right angles in the affine plane', () => {
+    expect(DISCOVERY.affine['right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
+  })
+
+  it('has circles at right angles hold wherever the circle tools draw them', () => {
+    for (const p of ['euclidean', 'hyperbolic', 'sphere', 'inversive']) expect(DISCOVERY[p]['circles-at-right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
   })
 })
 

@@ -5,10 +5,12 @@
  * circles generalised circles. The planner keeps them inside the rim (`Domain.rim`).
  *
  * The disk gives no parallel ruler (through a point there are many lines not meeting a line), no
- * Thales circle (the angle in a semicircle is less than right), and no area, ratio, turn or cyclic
- * loci: those words have no meaning here, or no construction yet.
+ * Thales circle (the angle in a semicircle is less than right), and no area, ratio or turn
+ * loci: those words have no meaning here, or no construction yet. Its circle tools are every plane's
+ * (circles.ts), for its circles are the canvas's.
  */
 
+import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
 import type { Curve } from '../substrate'
 import { abs, abs2, apply, compose, image, inverse, rotation, toOrigin, type Mobius } from '../mobius'
@@ -98,8 +100,8 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
       }
       return one(lineAt(v, dir))
     }
-    default: return []
+    default: return circlesOf(locus, at) ?? []
   }
 }
 
-export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector']), curvesOf }
+export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector', 'through', 'touching', 'across']), curvesOf }

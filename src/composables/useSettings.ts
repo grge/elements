@@ -16,12 +16,14 @@ export interface Settings {
   model: 'disk' | 'half-plane'
   /** The model the sphere is shown in: the globe, or its map from the top. */
   sphere: 'globe' | 'stereographic'
+  /** The model the inversive plane is shown in: flat, infinity to one side, or a ball. */
+  inversive: 'flat' | 'ball'
 }
 
 /** What each setting can be. */
-export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane'], sphere: ['globe', 'stereographic'] }
+export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane'], sphere: ['globe', 'stereographic'], inversive: ['flat', 'ball'] }
 
-const DEFAULTS: Settings = { marksAside: 'off', model: 'disk', sphere: 'globe' }
+const DEFAULTS: Settings = { marksAside: 'off', model: 'disk', sphere: 'globe', inversive: 'flat' }
 const KEY = 'elements.settings'
 
 function load(): Settings {

@@ -63,7 +63,7 @@ const domain: Domain = {
 const INSIDE = 0.97
 
 const energies: Energies = {
-  ...energiesOver({ distance, offLine: ball.offLine, along: ball.along! }, () => identity),
+  ...energiesOver({ distance, offLine: ball.offLine!, along: ball.along! }, () => identity),
   // Nothing held still, as on the sphere: its motions carry no figure away.
   gauge: () => 0,
   toGauge: coords => coords,

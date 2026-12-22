@@ -29,6 +29,8 @@ export const PLANE_LOOKS: readonly PlaneLook[] = [
     icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12M12 3A3.6 9 0 0 0 12 21` },
   { id: 'elliptic', name: say('plane.elliptic'), paper: '#593a10', ink: '#fbf1de', accent: '#ffc24d', soft: '#dbc8a8',
     icon: `${ring(12, 12, 9)}M5.6 5.6Q8 16 18.4 18.4M18.4 5.6Q8 8 5.6 18.4` },
+  { id: 'inversive', name: say('plane.inversive'), paper: '#9a1259', ink: '#fff1f7', accent: '#ffd24d', soft: '#f0c6da',
+    icon: `${ring(9, 9, 6.5)}${ring(15.5, 15.5, 6)}` },
 ]
 
 /** The planes that can be drawn two ways: the setting each choice is kept in, and the models by their ids. */
@@ -40,6 +42,10 @@ export const MODEL_CHOICES = [
   { plane: 'sphere', setting: 'sphere', models: [
     { id: 'globe', label: say('bar.globe'), icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12` },
     { id: 'stereographic', label: say('bar.map'), icon: `M3 3H21V21H3Z${ring(10, 13, 4.5)}` },
+  ] },
+  { plane: 'inversive', setting: 'inversive', models: [
+    { id: 'flat', label: say('bar.map'), icon: `M3 3H21V21H3Z${ring(10, 13, 4.5)}` },
+    { id: 'ball', label: say('bar.globe'), icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12` },
   ] },
 ] as const
 

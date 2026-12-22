@@ -5,6 +5,7 @@
  * a point is the pole of.
  */
 
+import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
 import type { Curve } from '../substrate'
 import { add, arcThrough, cross, len, lineless, section, sub, times, unit, up, type V } from './space'
@@ -61,7 +62,7 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
       return plane ? one(section(...plane)) : []
     }
     case 'quarter': return one(section(g(locus.from), 0))
-    default: return []
+    default: return circlesOf(locus, at) ?? []
   }
 }
 
@@ -72,7 +73,7 @@ function part(a: Point | null, b: Point | null, c: Point | null): Curve | null {
 }
 
 export const tools: Tools = {
-  gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector', 'through', 'quarter']),
+  gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector', 'through', 'quarter', 'touching', 'across']),
   curvesOf, part,
 }
 

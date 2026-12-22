@@ -27,8 +27,8 @@ import type { Mobius } from './mobius'
 export type Point = [number, number]
 
 /**
- * What can be measured in a plane. The first two every plane elements knows has: points told apart, and
- * lines. The rest only some: lengths and angles only where there are distances (not the affine or the
+ * What can be measured in a plane. Every plane elements knows tells points apart. The rest only some
+ * have: lines all but the inversive plane, lengths and angles only where there are distances (not the affine or the
  * projective plane), order only where a line has two sides (not the projective plane), and lines have a
  * direction, so turns and spreads, only in the Euclidean plane. A word has meaning in a plane when the
  * plane has every measure its meaning uses (figure/words.ts).
@@ -41,7 +41,7 @@ export interface Measures {
    */
   distance(a: Point, b: Point): number
   /** How far p is from the line through a and b, signed by its side where lines have sides (NaN when a and b are one point). */
-  offLine(p: Point, a: Point, b: Point): number
+  offLine?(p: Point, a: Point, b: Point): number
   /**
    * How far a and b are from being opposite, where two different points can fail to define a line (the
    * sphere's two ends of a diameter: every line through one passes through the other).
@@ -90,6 +90,11 @@ export interface Measures {
    * disk), on the canvas: null when they are on one line of the plane, or two are one point.
    */
   cycle?(a: Point, b: Point, c: Point): { c: Point; r: number } | null
+  /**
+   * How two circles cross, each through three points, where circles have no centres (the inversive plane):
+   * the cosine of the angle they cross at, and its sine at the first point of `k`, if that is on both.
+   */
+  crossed?(k: readonly Point[], l: readonly Point[]): { cos: number; sin: number } | null
   /** The inverse of p in the circle through a, b and c (null where there is none): only where inversion is a map of the plane. */
   invert?(p: Point, a: Point, b: Point, c: Point): Point | null
   /** The ideal end of the ray from a through b, on the canvas: only where rays have ends (the hyperbolic plane's rim). */
@@ -97,7 +102,7 @@ export interface Measures {
 }
 
 /** The measures only some planes have. */
-export type OptionalMeasure = 'opposite' | 'quarter' | 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
+export type OptionalMeasure = 'offLine' | 'opposite' | 'quarter' | 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'crossed' | 'invert' | 'end'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already
@@ -164,6 +169,10 @@ export type Locus =
   | { kind: 'halfway'; of: [string, string] }
   /** The points a quarter of a line's way round from `from`: the line it is the pole of (the sphere). */
   | { kind: 'quarter'; from: string }
+  /** The circle through `through` that touches the circle through `circle` at the first of its points. */
+  | { kind: 'touching'; circle: [string, string, string]; through: string }
+  /** The circle through both of `through` that crosses the circle through `circle` at right angles. */
+  | { kind: 'across'; through: [string, string]; circle: [string, string, string] }
 
 /** A plane's ruler and compass: which loci it gives, as curves (two rays for an angle, one curve otherwise; none if degenerate). */
 export interface Tools {
@@ -185,6 +194,11 @@ export interface Domain {
    * inside. A point dragged out through the rim comes in across from there.
    */
   home?(p: Point): Point
+  /**
+   * Where infinity is a point of the plane (the inversive plane): the place that stands for it, so far off
+   * that a circle through it is straight. `atInfinity` (substrate.ts) knows one.
+   */
+  infinity?: Point
   /** The other point that defines no line with p, where there is one (the sphere's opposite point). */
   twin?(p: Point): Point
   /** A free point at random, from a seeded generator: where a sampled figure starts. */
@@ -242,8 +256,8 @@ export interface Pens {
   segment(a: Point, b: Point): Arc | null
   /** The circle about a centre through points meant to be on it: as far out as they are on average. */
   circle(center: Point, through: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
-  /** The circle through points, its centre none of them: through the first three that make one. */
-  circleThrough(points: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
+  /** The circle through points, its centre none of them: through the first three that make one. Straight, through infinity, where that is a point. */
+  circleThrough(points: readonly Point[]): Curve | null
 }
 
 /**
@@ -256,6 +270,8 @@ export interface Model {
   /** What the reader calls it. */
   label: string
   map: Mobius
+  /** The one the plane is first shown in, when that is not its planning model. */
+  first?: boolean
   /** Seen instead as a ball from outside, which can be turned (figure/globe.ts). */
   globe?: boolean
 }

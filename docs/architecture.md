@@ -45,6 +45,8 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
 | `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
 | `src/planes/elliptic/` | The elliptic plane, the sphere with opposite points made one, in a disk: `index.ts` (the sphere's measures and tools that survive that, and `home`, which brings a place outside the rim in) |
+| `src/planes/inversive/` | The inversive plane, the canvas and a point at infinity: `index.ts` (its measures, on the ball, and where infinity is) |
+| `src/planes/circles.ts` | The circle tools of every plane whose circles are the canvas's: through three points, touching another, crossing another at right angles |
 | `src/planes/energy.ts` | The solver's energies for a plane with a curved metric, over its measures |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
@@ -528,6 +530,11 @@ the point standing as a ratio, the circle of Apollonius (or the perpendicular bi
 Four points on one circle (`concyclic`, November 2026) put the fourth on the circle through the other
 three, once those are placed (`through`); the figure draws that circle with no centre point.
 
+Circles named by their points give two more (December 2026): the circle through a placed point that
+touches another at a point (`touching`), and the circle through two placed points that crosses another at
+right angles (`across`), by which `inverse` is placed too. Two such circles through the same two points,
+or touching each other at one, are one condition, not two.
+
 Equal turns give two more (November 2026). A point whose line from a placed point must turn from a
 placed line as another pair of lines turns is on one line through that point (`turned`): directed,
 there is no second ray to choose. A point from which a placed chord is seen at a known turn is on one
@@ -723,6 +730,7 @@ records again.
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `inversive.test.ts` | the inversive plane's readings, the circle tools in every plane that has them, a point sent to infinity, its theory |
 | `elliptic.test.ts` | the elliptic plane's readings, points through the rim, its theory |
 | `globe.test.ts` | what the globe shows where, turning and dragging, the scene drawn on it |
 | `sphere.test.ts` | the sphere's readings, its tools against its measures, opposite points, its theory |

@@ -5,7 +5,7 @@
       class="figure"
       :figure="t.noFigure.value ? null : t.state.figure.value"
       :construction="t.state.construction.value"
-      :model="plane.id === 'sphere' ? settings.sphere : settings.model"
+      :model="shown"
       :use-planner="t.usingConstruction.value"
       :solution="t.state.solution.value"
       :veil="veil"
@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import GeometryDiagram from './GeometryDiagram.vue'
-import { lookOf, PLANE_COLOURS } from '../composables/usePlanes'
+import { lookOf, MODEL_CHOICES, PLANE_COLOURS } from '../composables/usePlanes'
 import { settings } from '../composables/useSettings'
 import { useTether, type Hovers, type Tether } from '../composables/useTether'
 import type { useWorkspace } from '../composables/useWorkspace'
@@ -61,6 +61,10 @@ const props = defineProps<{
   /** Width of the text lying over the figure's left (none, for a pane). */
   veil: number
 }>()
+
+/** The way of drawing it chosen for this plane, where it has two. */
+const shown = computed(() => { const c = MODEL_CHOICES.find(m => m.plane === props.plane.id); return c && settings[c.setting] })
+
 const emit = defineEmits<{
   /** What the pointer is over in the figure, in the text: names, and lines (0-based). */
   lit: [at: { names: string[]; lines: number[] }]

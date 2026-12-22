@@ -48,6 +48,8 @@
       <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
       <path v-if="scene.joins" class="joins" :d="scene.joins" />
+      <!-- The point at infinity: a point dragged onto it goes there. -->
+      <text v-if="scene.infinity" class="infinity" :class="{ far: scene.infinity.far }" :x="scene.infinity.x" :y="scene.infinity.y" text-anchor="middle" dominant-baseline="central">∞</text>
       <template v-if="scene.edge">
         <path class="rim-side" :d="scene.edge.side" />
         <line class="rim" :x1="scene.edge.line[0]" :y1="scene.edge.line[1]" :x2="scene.edge.line[2]" :y2="scene.edge.line[3]" />
@@ -554,7 +556,9 @@ function startInteraction(e: PointerEvent) {
   function onMove(ev: PointerEvent) {
     if (ev.pointerId !== e.pointerId) return
     const x = (ev.clientX - rect.left) * (viewportWidth.value / rect.width), y = (ev.clientY - rect.top) * (viewportHeight.value / rect.height)
-    const world = shownModel.value.globe && turn.value ? placeAt(x, y, turn.value, transform!, far) : toPlanning(screenToWorld(x, y, transform!))
+    const infinity = local.value?.plan.plane?.domain.infinity, spot = scene.value?.infinity
+    const world = planning.value && infinity && spot && !!spot.far === far && Math.hypot(x - spot.x, y - spot.y) < (shownModel.value.globe ? 12 : 44) ? infinity
+      : shownModel.value.globe && turn.value ? placeAt(x, y, turn.value, transform!, far) : toPlanning(screenToWorld(x, y, transform!))
     if (planning.value) {
       local.value = { ...local.value!, params: dragConstruction(local.value!.plan, local.value!.params, point!, world, lastCoords) }
       return
@@ -713,6 +717,10 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, ()
 
 /* A rim whose opposite points are one: an arrow on each half, both running the way they are joined. */
 .joins { fill: none; stroke: var(--dg-soft, #888); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* The point at infinity. */
+.infinity { fill: var(--dg-soft, #888); font-size: 34px; pointer-events: none; }
+.infinity.far { opacity: 0.5; }
 
 /* Triangles of one area: hatched in the ink, light enough that lines read over them. */
 .crisp .fill { stroke: none; transition: opacity 0.15s; }

@@ -11,14 +11,14 @@ plan and ledger.
 ## Next
 
 The map in the code, the hyperbolic plane, the affine and projective planes, the sphere with its
-globe, and the elliptic plane are done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
-files and discovery, the new library, and the planner's work for it.
+globe, the elliptic plane and the inversive plane are done (December 2026). So is the reorganisation, but
+for its last step: the engine changes, needs, chapters, plane files and discovery, the new library, and
+the planner's work for it.
 
 ### The planes to come
 
-In this order (decided, 22 December 2026), each read first by discovery, then drawn:
-1. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
-2. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
+The last of them (decided, 22 December 2026), read first by discovery, then drawn:
+1. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
 
 The projective plane could be shown in the elliptic plane's disk too, which shows that it is closed; it is
 still drawn flat, its line at infinity left out.
@@ -98,10 +98,9 @@ In no order:
   side, and Saccheri's quadrilateral, making parallels; and the altitudes meeting. The midline has a
   route through Saccheri's quadrilateral (`scripts/prototypes/midline.ts`), with a hole: the foot of its
   perpendicular may land on one of the midpoints. It is a test case for cases and existence.
-- **Words no plane draws yet** (the drawing checklist): `off-circle`, `touch`, `eq-cross-ratio`,
+- **Words no plane draws yet** (the drawing checklist): `eq-cross-ratio`,
   `harmonic`, `separate` and `conic` everywhere they are read, and the disk's `limiting` and `horocycle`.
-  They are measured, so claims about them are checked, but nothing places a point by them. `orthogonal`
-  is not either, which leaves circles at right angles and inversion outside the Euclidean theory. In the
+  They are measured, so claims about them are checked, but nothing places a point by them. In the
   affine plane equal angles, turns and ratios are drawn only by the solver.
 - **`eq-spread`**, a word the planes measure and the book never uses: keep it for a book of rational
   trigonometry, or drop it.

@@ -1,8 +1,6 @@
 {
  "collinear a b d: parallel a b c d, collinear a b c": "no figure of the hypotheses in the euclidean plane",
  "collinear c d e: parallel a b c d, parallel a b a c, collinear a b e": "no figure of the hypotheses in the euclidean plane",
- "concyclic c d e f: concyclic a b c d, concyclic a b c e, concyclic a b c f": "no figure of the hypotheses in the euclidean plane",
- "off-circle a b d x: off-circle a b c d, concyclic a b c x": "no figure of the hypotheses in the euclidean plane",
  "false : saccheri a b c d, right a d c": "no figure of the hypotheses in the hyperbolic plane",
  "eq-area a b c d e f: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c": "no figure of the hypotheses in the hyperbolic plane",
  "false : right a b c, circle o a b, midpoint o a c, midpoint o b d": "no figure of the hypotheses in the hyperbolic plane",
@@ -19,12 +17,6 @@
  "parallel a d c f: triangle a b c, collinear b c d, collinear a c e, collinear a b f": "no plane in the app holds its module",
  "collinear c f g: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": "no plane in the app holds its module",
  "collinear d e f: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": "no plane in the app holds its module",
- "concyclic a b c d: touch a b c b d": "no figure of the hypotheses in the euclidean plane",
- "touch a b c f g: touch a d e b c, touch a d e f g": "no figure of the hypotheses in the euclidean plane",
- "concyclic a b c d: orthogonal a b c a p q, orthogonal a b d a p q": "no plane in the app holds its module",
- "eq-point p q: inverse p q a b c, concyclic a b c p": "no plane in the app holds its module",
- "concyclic p q r s: inverse p q a b c, inverse r s a b c": "no plane in the app holds its module",
- "concyclic e f g h: concyclic a b c d, inverse a e x y z, inverse b f x y z, inverse c g x y z, inverse d h x y z": "no plane in the app holds its module",
  "distinct c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
  "collinear b c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
  "collinear o d h: eq-cross-ratio a b c d a f g h, triangle a b f, collinear o b f, collinear o c g, triangle o a b, triangle o a f": "no figure of the hypotheses in the euclidean plane",
@@ -32,7 +24,6 @@
  "harmonic a b d c: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
  "harmonic c d a b: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
  "eq-point d e: harmonic a b c d, harmonic a b c e": "no figure of the hypotheses in the euclidean plane",
- "collinear p q r: concyclic a b c d, concyclic a b c e, concyclic a b c f, hexagon-crossings a b c d e f p q r": "no figure of the hypotheses in the euclidean plane",
  "meet r p q a d: quadrangle a b c d p q r": "no plane in the app holds its module",
  "separate d b c a: separate a c b d": "no figure of the hypotheses in the euclidean plane"
 }

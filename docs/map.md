@@ -218,10 +218,10 @@ plane asks of the map that no plane before it does.
 | Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
 | Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
 | Elliptic | whether points are on a line, cross-ratios, a quarter turn | the projective plane's, and `quarter-apart` | a disk whose opposite rim points are one | a line that does not divide the plane; a rim that is walked through |
-| *Inversive* | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
+| Inversive | on a circle, how two circles cross, inversion | `concyclic`, `off-circle`, `touch`, `orthogonal`, `inverse` | the plane with ∞ in a corner (plans); a ball | ∞ as a point; a plane without lines |
 | *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
 
-The last two, in italics, are not built. Each built plane says what it is, and what each word it reads
+The last, in italics, is not built. Each built plane says what it is, and what each word it reads
 means there, in its own `plane.md` (`src/planes/`).
 
 **Euclidean.**
@@ -290,6 +290,14 @@ Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, D
 **Inversive.** The canvas's own geometry.
 - Its points include ∞, and circles and lines are one kind of curve.
 - `concyclic` is its primitive. `collinear` is not a word of it, since a line is a circle through ∞.
+- Its theory is six modules: Points, and the circles named by their points, through Miquel's theorem to
+  Inversion.
+- **It is measured on the ball** the canvas unrolls from, where ∞ is the top and a straight circle is a
+  plane section like any other; on the canvas ∞ is a place far off (`Domain.infinity`), through which a
+  circle is straight. A point dragged to the ∞ in the corner goes there.
+- **Its tools** draw the circle through three points, the one touching another at a point, and the one
+  crossing another at right angles (`src/planes/circles.ts`). Every plane whose circles are the canvas's
+  has them, and since it has, Circles at right angles is neutral.
 
 **Finite planes.** The Fano plane and the affine planes of order n have no continuous figure. Their
 modules are written (the chapter Finite planes), and fail in every plane above.

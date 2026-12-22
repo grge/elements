@@ -7,7 +7,7 @@
 import type { Domain, Energies, Plane } from '../plane'
 import { energiesOver, term } from '../energy'
 import { cayley, identity, toOrigin } from '../mobius'
-import { along, measures } from './measure'
+import { offLine, along, measures } from './measure'
 import { tools } from './tools'
 import { pens } from './pens'
 
@@ -40,7 +40,7 @@ const domain: Domain = {
 const INSIDE = 0.97
 
 const energies: Energies = {
-  ...energiesOver({ ...measures, along }, toOrigin),
+  ...energiesOver({ ...measures, along, offLine }, toOrigin),
   // Every point pushed back inside the rim.
   confine(x, g, w = 1e4) {
     let e = 0

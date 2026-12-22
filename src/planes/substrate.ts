@@ -43,6 +43,10 @@ export function startDirection(arc: Arc): Point {
   return arc.clockwise ? [r[1], -r[0]] : [-r[1], r[0]]
 }
 
+/** The place that stands for the point at infinity, where that is one (planes/plane.ts, `Domain.infinity`), and whether a place does. */
+export const INFINITY: Point = [1e14, 0]
+export const atInfinity = (p: Point): boolean => Math.abs(p[0]) > 1e6 || Math.abs(p[1]) > 1e6
+
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1]
 const cross = (a: Point, b: Point) => a[0] * b[1] - a[1] * b[0]

@@ -9,8 +9,9 @@ import { affine } from './affine'
 import { projective } from './projective'
 import { sphere } from './sphere'
 import { elliptic } from './elliptic'
+import { inversive } from './inversive'
 import type { Plane } from './plane'
 
-export const PLANES: Record<string, Plane> = { euclidean, hyperbolic, affine, projective, sphere, elliptic }
+export const PLANES: Record<string, Plane> = { euclidean, hyperbolic, affine, projective, sphere, elliptic, inversive }
 
 export const DEFAULT_PLANE: Plane = euclidean

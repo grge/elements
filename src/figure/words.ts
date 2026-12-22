@@ -14,7 +14,7 @@
  *   loci      for a measure, the loci its facts give a point (loci.ts), as requests to the plane's
  *             ruler and compass; `order` places them among other words' (of loci that are one
  *             condition, the planner keeps the first)
- *   equation  a measure that removes one freedom, counted against the figure's freedoms (an equal
+ *   equation  a measure that removes one freedom (or two), counted against the figure's freedoms (an equal
  *             spread, which no locus places, is only checked)
  *   apart     for a word that rules out degenerate figures (`distinct`, `triangle`): does it hold with a
  *             margin, at a figure's size? A figure that only just scrapes through witnesses nothing
@@ -42,7 +42,7 @@
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
+  areaLoci, concyclicLoci, equalAngleLoci, inverseLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -64,7 +64,7 @@ export interface Word {
   arity: number | { min: number }
   read?(args: readonly string[], m: ModelReader): void
   loci?: { order: number; of: LociOf }[]
-  equation?: boolean
+  equation?: boolean | 2
   chooses?: 'order' | 'apart'
   apart?(m: Measures, ps: readonly Point[], size: number): boolean
   byNames?(args: readonly string[]): boolean
@@ -121,7 +121,7 @@ function farthestPair(m: Measures, ps: readonly Point[]): [Point, Point] {
 /** Which side of the line a-b the point p is on: 1, -1, or 0 when on it (or a-b names no line). */
 function side(m: Measures, p: Point, a: Point, b: Point, tol: number): number {
   if (m.distance(a, b) <= tol) return 0
-  const c = m.offLine(p, a, b)
+  const c = m.offLine!(p, a, b)
   return Math.abs(c) <= tol ? 0 : Math.sign(c)
 }
 
@@ -182,26 +182,30 @@ function affineAngleGap(m: Measures, [a, b, c, d, e, f]: readonly Point[]): numb
   return Math.min(...[1, -1].flatMap(s => [Math.max(gap(x, u, s), gap(y, v, s)), Math.max(gap(x, v, s), gap(y, u, s))]))
 }
 
+/** The first three of these points name a circle: kept apart. */
+const circleOf = (r: ModelReader, [a, b, c]: readonly string[]) => { r.distinct(a, b); r.distinct(b, c); r.distinct(a, c) }
+
 const TABLE: Word[] = [
   {
     name: 'collinear', arity: { min: 3 },
+    uses: ['offLine'],
     read: (args, r) => r.collinear(args),
-    gaps: (m, ps) => { const [p, q] = farthestPair(m, ps); return ps.filter(r => r !== p && r !== q).map(r => m.offLine(r, p, q)) },
+    gaps: (m, ps) => { const [p, q] = farthestPair(m, ps); return ps.filter(r => r !== p && r !== q).map(r => m.offLine!(r, p, q)) },
     holds: (m, ps, tol) => {
       const [p, q] = farthestPair(m, ps)
-      return lineGap(m, p, q) <= tol || ps.every(r => Math.abs(m.offLine(r, p, q)) <= tol)
+      return lineGap(m, p, q) <= tol || ps.every(r => Math.abs(m.offLine!(r, p, q)) <= tol)
     },
   },
   {
     name: 'between', arity: 3, chooses: 'order',
     read: ([a, b, c], r) => { r.collinear([a, b, c]); r.between(a, b, c) },
-    gaps: (m, [a, b, c]) => [m.offLine(b, a, c)],
-    uses: ['along'],
+    gaps: (m, [a, b, c]) => [m.offLine!(b, a, c)],
+    uses: ['offLine', 'along'],
     holds: (m, [a, b, c], tol) => {
       const ac = m.distance(a, c)
       if (ac <= tol) return m.distance(a, b) <= tol
       const t = m.along!(b, a, c)
-      return Math.abs(m.offLine(b, a, c)) <= tol && t >= -tol / ac && t <= 1 + tol / ac
+      return Math.abs(m.offLine!(b, a, c)) <= tol && t >= -tol / ac && t <= 1 + tol / ac
     },
   },
   {
@@ -217,9 +221,10 @@ const TABLE: Word[] = [
     // Three points not on one line. Read as three pairs kept apart; that they are not on one line the
     // planner cannot impose, only check.
     name: 'triangle', arity: 3,
-    apart: (m, [a, b, c], size) => Math.abs(m.area ? m.area(a, b, c) : m.offLine(c, a, b) * m.distance(a, b) / 2) >= MARGIN * size * size,
+    uses: ['offLine'],
+    apart: (m, [a, b, c], size) => Math.abs(m.area ? m.area(a, b, c) : m.offLine!(c, a, b) * m.distance(a, b) / 2) >= MARGIN * size * size,
     read: ([a, b, c], r) => { r.distinct(a, b); r.distinct(b, c); r.distinct(a, c) },
-    holds: (m, [a, b, c], tol) => m.distance(a, b) > tol && Math.abs(m.offLine(c, a, b)) > tol,
+    holds: (m, [a, b, c], tol) => m.distance(a, b) > tol && Math.abs(m.offLine!(c, a, b)) > tol,
   },
   {
     // p and q off the line a-b, on one side of it, or on opposite sides. Order facts like triangle: read
@@ -227,7 +232,7 @@ const TABLE: Word[] = [
     name: 'same-side', arity: 4,
     read: ([, , a, b], r) => r.distinct(a, b),
     // A line has two sides where it has order (Hilbert defines sides by between): not in the projective plane.
-    uses: ['along'],
+    uses: ['offLine', 'along'],
     holds: (m, [p, q, a, b], tol) => {
       const s = side(m, p, a, b, tol), t = side(m, q, a, b, tol)
       return s !== 0 && s === t
@@ -236,7 +241,7 @@ const TABLE: Word[] = [
   {
     name: 'other-side', arity: 4,
     read: ([, , a, b], r) => r.distinct(a, b),
-    uses: ['along'],
+    uses: ['offLine', 'along'],
     holds: (m, [p, q, a, b], tol) => {
       const s = side(m, p, a, b, tol), t = side(m, q, a, b, tol)
       return s !== 0 && s === -t
@@ -386,6 +391,7 @@ const TABLE: Word[] = [
     // two different points have one line, so it reads as `distinct` there; on the sphere opposite points
     // are different but have many lines (decision register, question 54).
     name: 'defines-a-line', arity: 2, chooses: 'apart',
+    uses: ['offLine'],
     apart: (m, [a, b], size) => lineGap(m, a, b) >= MARGIN * size,
     read: ([a, b], r) => r.distinct(a, b),
     byNames: ([a, b]) => a !== b,
@@ -404,6 +410,7 @@ const TABLE: Word[] = [
     // Four points not on one circle, three of them different (with fewer, nothing to measure, and it
     // fails). Points on a line of the plane are on no circle.
     name: 'off-circle', arity: 4,
+    read: ([a, b, c], r) => { r.distinct(a, b); r.distinct(b, c); r.distinct(a, c) },
     uses: ['offCircle'],
     holds: (m, ps, tol) => { const r = m.offCircle!(ps); return r !== null && r > tol },
   },
@@ -411,7 +418,9 @@ const TABLE: Word[] = [
     // The circle through a, b, c crosses the circle through d, e, f at right angles: the squared
     // distance of their centres is the sum of the squared radii. Measured as the cosine of the angle they
     // cross at, which no motion or inversion changes, in a picture that keeps angles (`cycle`). No circle (three points on a line): it fails.
-    name: 'orthogonal', arity: 6,
+    name: 'orthogonal', arity: 6, equation: true,
+    loci: [{ order: 8, of: orthogonalLoci }],
+    read: (args, r) => { circleOf(r, args); circleOf(r, args.slice(3)); r.measure('orthogonal', args) },
     uses: ['cycle'],
     ...measured((m, P) => {
       const k = m.cycle!(P[0], P[1], P[2]), l = m.cycle!(P[3], P[4], P[5])
@@ -419,11 +428,14 @@ const TABLE: Word[] = [
       const d2 = (k.c[0] - l.c[0]) ** 2 + (k.c[1] - l.c[1]) ** 2
       return Math.abs(d2 - k.r * k.r - l.r * l.r) / (2 * k.r * l.r)
     }),
+    otherwise: [{ uses: ['crossed'], ...measured((m, P) => { const x = m.crossed!(P.slice(0, 3), P.slice(3)); return x ? Math.abs(x.cos) : 1 }) }],
   },
   {
     // The circles through a, b, c and through a, d, e touch at a: their centres and a are on one line.
     // Measured as the sine of the angle at a between the radii. No circle: it fails.
-    name: 'touch', arity: 5,
+    name: 'touch', arity: 5, equation: true,
+    loci: [{ order: 8, of: touchLoci }],
+    read: (args, r) => { circleOf(r, args); circleOf(r, [args[0], args[3], args[4]]); r.measure('touch', args) },
     uses: ['cycle'],
     ...measured((m, P) => {
       const k = m.cycle!(P[0], P[1], P[2]), l = m.cycle!(P[0], P[3], P[4])
@@ -431,10 +443,13 @@ const TABLE: Word[] = [
       const u = [k.c[0] - P[0][0], k.c[1] - P[0][1]], v = [l.c[0] - P[0][0], l.c[1] - P[0][1]]
       return Math.abs(u[0] * v[1] - u[1] * v[0]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]))
     }),
+    otherwise: [{ uses: ['crossed'], ...measured((m, P) => { const x = m.crossed!(P.slice(0, 3), [P[0], P[3], P[4]]); return x ? Math.abs(x.sin) : 1 }) }],
   },
   {
     // q is the inverse of p in the circle through a, b, c. Only where inversion is a map of the plane.
-    name: 'inverse', arity: 5,
+    name: 'inverse', arity: 5, equation: 2,
+    loci: [{ order: 8, of: inverseLoci }],
+    read: (args, r) => { circleOf(r, args.slice(2)); r.measure('inverse', args) },
     uses: ['invert'],
     holds: (m, [p, q, a, b, c], tol) => { const x = m.invert!(p, a, b, c); return !!x && m.distance(x, q) <= tol },
     residual: (m, [p, q, a, b, c]) => { const x = m.invert!(p, a, b, c); return x ? m.distance(x, q) : 1 },
@@ -463,7 +478,7 @@ const TABLE: Word[] = [
     name: 'separate', arity: 4,
     uses: ['projective'],
     holds: (m, [a, b, c, d], tol) => {
-      if (Math.abs(m.offLine(c, a, b)) > tol || Math.abs(m.offLine(d, a, b)) > tol) return false
+      if (Math.abs(m.offLine!(c, a, b)) > tol || Math.abs(m.offLine!(d, a, b)) > tol) return false
       const [n, e] = crossRatio([a, b, c, d].map(p => unit3(m.projective!(p))))
       return n * e < -1e-12 * (n * n + e * e)
     },

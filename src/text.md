@@ -33,6 +33,8 @@ missing here, and on an entry nothing uses.
 
 - `plane.elliptic`: elliptic
   The plane's name, in the bar at the foot and in sentences.
+- `plane.inversive`: inversive
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.sphere`: sphere
   The plane's name, in the bar at the foot and in sentences.
 - `plane.euclidean`: Euclidean
@@ -73,9 +75,9 @@ missing here, and on an entry nothing uses.
 - `bar.half-plane`: Half-plane
   The hyperbolic plane drawn above a line.
 - `bar.globe`: Globe
-  A way to draw the sphere.
+  A way to draw the sphere, and the inversive plane.
 - `bar.map`: Map
-  A way to draw the sphere.
+  A way to draw the sphere, and the inversive plane.
 
 ## Contents
 
@@ -202,6 +204,10 @@ missing here, and on an entry nothing uses.
   A segment moved without turning (the affine plane).
 - `tool.quarter`: quarter
   The line a point is the pole of (the sphere).
+- `tool.touching`: touching circle
+  The circle that touches another at a point of it.
+- `tool.across`: crossing circle
+  The circle that crosses another at right angles.
 - `tool.thales`: Thales circle
   The circle on a diameter.
 - `tool.circumcircle`: circumcircle
@@ -327,6 +333,10 @@ missing here, and on an entry nothing uses.
 - `locus.perpendicular`: the perpendicular to {line} at {point}
   Where a point lies.
 - `locus.through`: the circle through {points}
+  Where a point lies.
+- `locus.touching`: the circle through {point} that touches the circle {circle} at {at}
+  Where a point lies.
+- `locus.across`: the circle through {points} at right angles to the circle {circle}
   Where a point lies.
 - `locus.proportional`: the circle about {centre} with radius the fourth proportional to {first}, {second} and {third}
   Where a point lies.

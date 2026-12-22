@@ -19,7 +19,7 @@ import type { RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { circumcircle, clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
+import { atInfinity, circumcircle, clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
 import { apply, derivative, image, isIdentity, mul } from '../planes/mobius'
 import type { Model } from '../planes/plane'
 import { cross, dot, times, unit, up, type V } from '../planes/sphere/space'
@@ -41,6 +41,8 @@ export interface Scene {
   rim?: number[]
   /** On a rim whose opposite points are one, two arrows across from each other, the way each half is joined to the other: SVG path data. */
   joins?: string
+  /** Where infinity is a point: where it is shown, off to a side of the flat canvas, or at the top of a ball (`far`: behind it). */
+  infinity?: { x: number; y: number; far?: boolean }
   /**
    * The rim as a model shows it when it is a line (the half-plane): the line across the viewport, and
    * the viewport's part on the plane's side of it, as SVG path data, for its wash.
@@ -125,6 +127,15 @@ export function buildScene(
   const mapped = !isIdentity(model.map)
   const M = (p: Point): Point => mapped ? apply(model.map, p) : p
   const turnAt = (z: Point, d: Point): Point => mapped ? mul(derivative(model.map, z), d) : d
+  // Infinity has no place on the flat canvas: it is a corner of the picture, and points there stand beside it.
+  const spot = plane.domain.infinity && !model.globe ? { x: width - 34, y: 38 } : null
+  const beyond = spot ? [...coords].filter(([, c]) => atInfinity(c)).map(([p]) => p) : []
+  const placeOf = (p: string, c: Point): Point => {
+    const i = beyond.indexOf(p)
+    if (i >= 0) return [spot!.x - 30 * (i + 1), spot!.y]
+    const m = M(c)
+    return [tx(m[0]), ty(m[1])]
+  }
   const circleShown = (c: { c: Point; r: number }): { c: Point; r: number } | null => {
     if (!mapped) return c
     const found = image(model.map, { kind: 'circle', c: c.c, r: c.r })
@@ -141,7 +152,7 @@ export function buildScene(
   const virtual = new Map<string, Point>()
   /** The arm each of them continues. */
   const continued = new Map<string, string>()
-  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); if (!c) return null; if (globe) return globe.see(on(p)).at; const m = M(c); return [tx(m[0]), ty(m[1])] }
+  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); if (!c) return null; if (globe) return globe.see(on(p)).at; return placeOf(p, c) }
   const reach = width + height
 
   // Depths: the shallowest element is level 0.
@@ -210,6 +221,22 @@ export function buildScene(
 
   for (const circle of figure.circles) {
     const planned = circleAt(circle, coords, plane)
+    if (planned?.kind === 'line' && !globe) {
+      // Through infinity: straight across the page.
+      const [ux, uy] = [planned.d[0], planned.d[1]].map(x => x / Math.hypot(...planned.d) * reach), [x, y] = [tx(planned.p[0]), ty(planned.p[1])]
+      const back = ((x - width / 2) * ux + (y - height / 2) * uy) / (reach * reach)   // from its place nearest the page's middle
+      lines.push([x - (1 + back) * ux, y - (1 + back) * uy, x + (1 - back) * ux, y + (1 - back) * uy, level(circle.depth)])
+      meta.lines.push(circle.facts)
+      meta.keys.lines.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
+      continue
+    }
+    if (planned?.kind === 'line') {
+      circles.push([0, 0, 0, level(circle.depth)])
+      places.circles.push(round(planned))
+      meta.circles.push(circle.facts)
+      meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
+      continue
+    }
     const at = planned && circleShown(planned)
     if (!at) continue
     const [c, r] = [at.c, at.r]
@@ -621,7 +648,7 @@ export function buildScene(
   // definition drawn as itself, such as right's) is not drawn: like the route, it is how, not what.
   const mentioned = new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))])
   const placed = [...coords].filter(([name]) => mentioned.has(name))
-    .map(([name, c]): { name: string; x: number; y: number; far?: boolean } => { if (globe) { const { at: [x, y], far } = globe.see(on(name)); return { name, x, y, far } } const [x, y] = M(c); return { name, x: tx(x), y: ty(y) } })
+    .map(([name, c]): { name: string; x: number; y: number; far?: boolean } => { if (globe) { const { at: [x, y], far } = globe.see(on(name)); return { name, x, y, far } } const [x, y] = placeOf(name, c); return { name, x, y } })
   // What passes through each point: segments and lines along it (both ways where it lies partway
   // along), circles along their tangent.
   if (globe) {
@@ -664,9 +691,11 @@ export function buildScene(
   if (globe) {
     // What is behind first, for what is in front to be over it.
     points.sort((a, b) => Number(b.far) - Number(a.far))
-    return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale, strokes } }
+    return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale, strokes }, ...(plane.domain.infinity ? { infinity: topSeen() } : {}) }
   }
-  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown() }
+  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown(), ...(spot ? { infinity: spot } : {}) }
+
+  function topSeen() { const { at: [x, y], far } = globe!.see([0, 0, 1]); return { x, y, far } }
 
   /** The rim as the model shows it: a circle, or a line with the plane's side of the viewport. */
   function rimShown(): Pick<Scene, 'rim' | 'joins' | 'edge'> {

@@ -143,9 +143,10 @@ h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; l
 /* No room for the name beside the models: the tile and the colour say it. */
 @media (max-width: 420px) {
   .name:has(+ .models), .bar:has(.models) .all { display: none; }
-  .plane-row { flex: 0 1 auto; min-width: 0; gap: 0.4rem; overflow-x: auto; }
-  .plane { width: 28px; flex: none; }
-  .plane svg { width: 22px; }
+  .plane-row { flex: 0 1 auto; min-width: 0; gap: 0.2rem; overflow-x: auto; }
+  .models button { width: 28px; }
+  .plane { width: 26px; flex: none; }
+  .plane svg { width: 20px; }
   .columns, .models { flex: none; }
   .close { flex: none; }
 }

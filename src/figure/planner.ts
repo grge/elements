@@ -45,7 +45,7 @@ import { depictionOf } from './depiction'
 import type { LociContext } from './loci'
 import type { Locus, Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { angleBetween, circumcircle, clipToRim, insideRim, pullInside, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
+import { angleBetween, atInfinity, circumcircle, clipToRim, insideRim, pullInside, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'
 import { listed, say } from '../text'
 
@@ -194,6 +194,8 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   // condition between the points, not two on p (Playfair).
   // Likewise two circles about one placed centre never meet (or are one circle): one condition
   // between their radii.
+  // And two circles through the same two placed points meet nowhere else, nor two that touch each
+  // other at one: one condition again.
   const kept: Locus[] = []
   for (const l of out) {
     if (banned?.has(lociKey(p, l)) || !plane.tools.gives.has(l.kind)) continue
@@ -202,6 +204,8 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
     if (through.length && kept.some(k => pivots(k).some(q => through.includes(q)))) continue
     const hub = centre(l)
     if (hub && kept.some(k => centre(k) === hub)) continue
+    const round = onCircle(l)
+    if (round.length && kept.some(k => onCircle(k).filter(q => round.includes(q)).length >= 2 || tangent(k, l))) continue
     if (kept.some(k => sameLocus(k, l))) continue
     if (l.kind === 'parallel' && kept.some(k => k.kind === 'parallel' && new Set([...k.to, ...l.to]).size === 2)) continue
     kept.push(l)
@@ -245,6 +249,18 @@ export function pivots(l: Locus): string[] {
   }
 }
 
+/** The placed points a circle not about a point always passes through (none for any other locus). */
+function onCircle(l: Locus): readonly string[] {
+  return l.kind === 'through' ? l.points : l.kind === 'across' ? l.through : l.kind === 'touching' ? [l.circle[0], l.through] : []
+}
+
+/** Two circles that touch each other where they pass through one placed point: both touch one circle there, or both cross one at right angles there. */
+function tangent(k: Locus, l: Locus): boolean {
+  const one = (x: readonly string[], y: readonly string[]) => x.every(q => y.includes(q))
+  if (k.kind === 'touching' && l.kind === 'touching') return k.circle[0] === l.circle[0] && one(k.circle, l.circle)
+  return k.kind === 'across' && l.kind === 'across' && one(k.circle, l.circle) && k.through.some(q => l.through.includes(q) && l.circle.includes(q))
+}
+
 /** The placed point a circular locus is about, when it is about one (null otherwise). */
 export function centre(l: Locus): string | null {
   switch (l.kind) {
@@ -271,6 +287,7 @@ export function locusAlwaysExists(l: Locus): boolean {
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
+    case 'touching': case 'across': return true
     case 'through': return false
     default: { const unknown: never = l; return unknown }
   }
@@ -284,7 +301,7 @@ function countEquations(model: ConstructionModel, plane: Plane): number {
     !slid || model.lines.some(l => [...first, ...s].every(q => l.includes(q))) ? 1 : 2
   return model.lines.reduce((s, l) => s + l.length - 2, 0)
     + model.lengths.reduce((s, c) => s + c.slice(1).reduce((n, seg) => n + equal(c[0], seg), 0), 0)
-    + model.measures.filter(m => WORDS.get(m.name)?.equation).length
+    + model.measures.reduce((s, m) => s + Number(WORDS.get(m.name)?.equation ?? 0), 0)
 }
 
 const DP_LIMIT = 18
@@ -529,6 +546,8 @@ export function describeLocus(l: Locus): string {
     case 'drop': return say('locus.drop', { point: n([l.from]), line: n(l.onto) })
     case 'perpendicular': return say('locus.perpendicular', { line: n([l.at, l.to]), point: n([l.at]) })
     case 'through': return say('locus.through', { points: n(l.points) })
+    case 'touching': return say('locus.touching', { point: n([l.through]), circle: n(l.circle), at: n([l.circle[0]]) })
+    case 'across': return say('locus.across', { points: n(l.through), circle: n(l.circle) })
     case 'proportional': return say('locus.proportional', { centre: n([l.center]), first: n(l.over), second: n(l.times[0]), third: n(l.times[1]) })
     case 'apollonius': return say('locus.apollonius', { from: n([l.from]), to: n([l.to]), first: n(l.ratio[0]), second: n(l.ratio[1]) })
     case 'quadrance': {
@@ -679,6 +698,8 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       for (const u of us) for (const v of vs) {
         const f = intersect(u, v)
         if (f === 'same') { same++; continue }
+        // Where infinity is a point, straight circles meet there too.
+        if (plane.domain.infinity && u.kind === 'line' && v.kind === 'line') f.push(plane.domain.infinity)
         found.push(...f.filter(c => onRay(c, u, tol()) && onRay(c, v, tol()) && (rim === undefined || insideRim(c, rim))))
       }
       if (same === us.length * vs.length) return fail(say('stuck.coincide', { loci: loci() }), true)
@@ -710,7 +731,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
     }
 
     at.set(x, pos)
-    scale = Math.max(scale, Math.abs(pos[0]), Math.abs(pos[1]))
+    if (!plane.domain.infinity || !atInfinity(pos)) scale = Math.max(scale, Math.abs(pos[0]), Math.abs(pos[1]))
 
     // Every fact whose last point is now placed, except the orders the construction decided.
     for (const c of here) {
@@ -787,7 +808,7 @@ const MIN_SPREAD = 0.02
 
 /** How well spread a drawing is: smallest distance between points relative to its size. */
 function spread(coords: Map<string, Point>, plane: Plane = DEFAULT_PLANE): number {
-  const ps = [...coords.values()]
+  const ps = [...coords.values()].filter(p => !plane.domain.infinity || !atInfinity(p))
   if (ps.length < 2) return 1
   const { opposite } = plane.measures
   if (opposite && ps.some((p, i) => ps.some((q, j) => j > i && opposite(p, q) < MIN_SPREAD))) return 0
@@ -918,7 +939,7 @@ function sampler(cp: ConstructionPlan, seed = 0, toDraw = false): () => number[]
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
         const k = step.locus.kind
-        out.push(plane.tools.part || k === 'circle' || k === 'thales' ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
+        out.push(plane.tools.part || k === 'circle' || k === 'thales' || k === 'touching' || k === 'across' || (plane.domain.infinity && k === 'through') ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
       }
     }
     return out
@@ -1065,11 +1086,15 @@ export function drag(cp: ConstructionPlan, params: readonly number[], point: str
   // Re-run the construction with the dragged point aimed at `world`; everything placed before it is
   // unchanged, so its parameter is the projection of `world` onto its locus within its allowed range.
   let next: number[] = []
-  const { home } = (cp.plane ?? DEFAULT_PLANE).domain
+  const { home, infinity } = (cp.plane ?? DEFAULT_PLANE).domain
   const targets = new Map<string, Point>([[point, home ? home(world) : world]])
+  // Where a circle can be straightened, how far round it a point is says nothing of where: the others
+  // sliding on one stay by where they were.
+  if (infinity && previous) for (const s of cp.steps) if (s.kind === 'on' && s.point !== point && previous.has(s.point)) targets.set(s.point, previous.get(s.point)!)
   const offset = cp.steps.slice(0, k).reduce((s, st) => s + paramCount(st), 0)
   execute(cp, params, { targets, previous, onParams: p => { next = p } })
   const out = [...params]
+  if (infinity && next.length === out.length) return next
   for (let i = 0; i < paramCount(cp.steps[k]); i++) if (next[offset + i] !== undefined) out[offset + i] = next[offset + i]
   return out
 }

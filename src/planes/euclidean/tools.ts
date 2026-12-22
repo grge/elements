@@ -4,6 +4,7 @@
  * affine plane's own (`slid`, `halfway`), whose curves are here too, since it shares this picture.
  */
 
+import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
 import type { Curve } from '../substrate'
 import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from './measure'
@@ -160,10 +161,11 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
     }
     // Its lines do not close up.
     case 'quarter': return null
+    case 'touching': case 'across': return circlesOf(locus, at)?.[0] ?? null
   }
 }
 
 const KINDS: Locus['kind'][] = ['line', 'circle', 'bisector', 'angle', 'angle-bisector', 'parallel', 'area', 'thales',
-  'perpendicular', 'through', 'proportional', 'apollonius', 'quadrance', 'turned', 'seen']
+  'perpendicular', 'through', 'proportional', 'apollonius', 'quadrance', 'turned', 'seen', 'touching', 'across']
 
 export const tools: Tools = { gives: new Set(KINDS), curvesOf }

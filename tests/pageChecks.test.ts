@@ -83,13 +83,12 @@ describe('a book lemma on its page', () => {
 
   const book = () => order.filter(id => moduleFiles.includes(`${id}.geo`)).map(id => ({ id }))
 
-  it('is outside the Euclidean plane\'s theory where the module does not hold there, or has no figure yet', () => {
-    // The other planes' modules; and circles at right angles, none of whose statements the planner
-    // draws yet (orthogonal has no locus), with inversion, which needs it.
+  it('is outside the Euclidean plane\'s theory where the module does not hold there', () => {
+    // The other planes' modules.
     expect(book().filter(c => !reading(c.id).ownRules).map(c => c.id)).toEqual([
       'curved-planes', 'poles', 'limiting-parallels', 'triangles-on-a-sphere',
       'lines-of-three-points', 'diagonals-that-never-meet', 'lines-of-two-points', 'nine-points', 'seven-points',
-      'circles-at-right-angles', 'inversion', 'diagonal-line',
+      'diagonal-line',
     ])
   })
 

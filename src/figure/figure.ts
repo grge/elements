@@ -17,6 +17,7 @@ import { DEPICTION, depictionOf, type Pen } from './depiction'
 import { UnionFind, mergeLines, segmentKey } from './classes'
 import type { Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
+import type { Curve } from '../planes/substrate'
 import { equalities, markClasses, provenMarks, type MarkClass } from './marks'
 
 /** Every element says which facts made it, by key (extraction.ts `factKey`). */
@@ -154,7 +155,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
  * as its points are on average; through its points alone, the circle through three of them not on one
  * line. Null if there is none.
  */
-export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): { c: Point; r: number } | null {
+export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): Curve | null {
   const pts = circle.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
   if (circle.center !== null) {
     const c = coords.get(circle.center)

@@ -6,7 +6,7 @@
 import type { Domain, Plane, Point } from '../plane'
 import { energiesOver } from '../energy'
 import { apply, identity, type Mobius } from '../mobius'
-import { along, measures } from './measure'
+import { offLine, along, measures } from './measure'
 import { dot, down, middle, opposite, up } from './space'
 import { tools } from './tools'
 import { pens } from './pens'
@@ -53,7 +53,7 @@ const domain: Domain = {
 }
 
 const energies = {
-  ...energiesOver({ ...measures, along }, toCentre),
+  ...energiesOver({ ...measures, along, offLine }, toCentre),
   // Nothing held still: the sphere's motions are turns, which carry no figure away, and a point held at
   // the centre would have its opposite point off the canvas.
   gauge: () => 0,
@@ -64,6 +64,6 @@ export const sphere: Plane = {
   id: 'sphere', measures, tools, domain, energies, pens,
   models: [
     { id: 'stereographic', label: 'the sphere, seen from its top', map: identity },
-    { id: 'globe', label: 'the globe', map: identity, globe: true },
+    { id: 'globe', label: 'the globe', map: identity, globe: true, first: true },
   ],
 }

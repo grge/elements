@@ -33,7 +33,7 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
   })
 
   it('has every module holding but the other planes\', and those whose words it cannot draw yet', () => {
-    // unread: no figure of an axiom's body (the sphere's and the disk's words; the inversive and
+    // unread: no figure of an axiom's body (the sphere's and the disk's words; the
     // projective words, which the planes read but the planner does not place); mixed: some fail.
     expect(Object.fromEntries([...modules].filter(([, v]) => v !== 'holds'))).toEqual({
       'curved-planes': 'fails',
@@ -44,7 +44,6 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
       'diagonals-that-never-meet': 'fails',
       'lines-of-two-points': 'mixed',
       'nine-points': 'fails',
-      'circles-at-right-angles': 'unread',
       'harmonic-points': 'unread',
       'diagonal-line': 'fails',
       'separation': 'unread',
@@ -112,7 +111,7 @@ describe('a plane\'s theory, for now', () => {
     const euclidean = planeTheory(PLANES.euclidean, kb)!
     expect(euclidean.has('one-parallel')).toBe(true)
     expect(euclidean.has('limiting-parallels')).toBe(false)
-    expect(euclidean.size).toBe(51)
+    expect(euclidean.size).toBe(53)
     const disk = planeTheory(PLANES.hyperbolic, kb)!
     expect([...disk].filter(m => !neutral.includes(m))).toEqual(['curved-planes', 'limiting-parallels'])
     for (const m of neutral) expect(disk.has(m)).toBe(true)
@@ -159,7 +158,6 @@ describe('satisfaction in the disk (pinned)', () => {
       'diagonals-that-never-meet': 'fails',
       'lines-of-two-points': 'mixed',
       'nine-points': 'fails',
-      'circles-at-right-angles': 'unread',
       'inversion': 'unread',
       'harmonic-points': 'unread',
       'desargues-among-parallels': 'fails',

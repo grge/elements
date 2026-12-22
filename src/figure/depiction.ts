@@ -96,6 +96,11 @@ const TABLE: Depiction[] = [
   { name: 'quarter-apart', draw: ([a, b], pen) => pen.segment(a, b, [a, b]) },
   // Drawn as the circle through its points.
   { name: 'concyclic', draw: (args, pen) => pen.circleThrough(args) },
+  // Drawn as the circle, or both circles, they are about, unmarked.
+  { name: 'off-circle', draw: ([a, b, c], pen) => pen.circleThrough([a, b, c]) },
+  { name: 'touch', draw: ([a, b, c, d, e], pen) => { pen.circleThrough([a, b, c]); pen.circleThrough([a, d, e]) } },
+  { name: 'orthogonal', draw: (args, pen) => { pen.circleThrough(args.slice(0, 3)); pen.circleThrough(args.slice(3)) } },
+  { name: 'inverse', draw: ([, , a, b, c], pen) => pen.circleThrough([a, b, c]) },
   // Drawn as its three segments, unmarked (how to show a quadrance is a candidate: roadmap).
   { name: 'sum-of-squares', draw: ([a, b, c, e, f, g], pen) => { for (const [x, y] of [[a, b], [c, e], [f, g]]) if (x !== y) pen.segment(x, y, [x, y]) } },
 ]

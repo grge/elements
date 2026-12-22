@@ -25,7 +25,7 @@ describe('the neutral theory, worked out', () => {
       'points', 'lines', 'parallel-lines', 'two-lines-meet-once', 'one-line', 'between', 'sides-of-a-line',
       'lines-go-on-for-ever', 'length', 'angle', 'midpoints', 'congruent-triangles', 'isosceles-triangles',
       'ratio', 'area', 'exterior-angle', 'points-on-a-circle', 'circles', 'right-angles',
-      'one-perpendicular', 'saccheri-quadrilateral', 'circles-that-touch', 'miquel-theorem', 'four-points', 'cross-ratio',
+      'one-perpendicular', 'saccheri-quadrilateral', 'circles-that-touch', 'circles-at-right-angles', 'miquel-theorem', 'four-points', 'cross-ratio',
       'diagonal-triangle', 'pappus', 'seen-from-a-point', 'conics', 'harmonic-points',
       'circles-are-conics', 'desargues', 'separation',
     ])

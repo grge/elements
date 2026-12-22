@@ -231,3 +231,39 @@ export const concyclicLoci: LociOf = (args, { p, placed }) => {
   if (others.length !== 3 || !others.every(q => placed(q))) return []
   return [{ kind: 'through', points: [others[0], others[1], others[2]] }]
 }
+
+/** The three points are different, and all placed: they name a circle. */
+const named = (ps: readonly string[], placed: (q: string) => boolean) => new Set(ps).size === 3 && ps.every(q => placed(q))
+
+/** Circles a-b-c and a-d-e touching at a: the last of the four others to be placed is on the circle through its partner that touches the other there. */
+export const touchLoci: LociOf = ([a, b, c, d, e], { p, placed }) => {
+  if (p === a) return []
+  return ([[b, [c], [d, e]], [c, [b], [d, e]], [d, [e], [b, c]], [e, [d], [b, c]]] as const).flatMap(([mine, [partner], [x, y]]) =>
+    mine === p && partner !== a && partner !== p && placed(partner) && named([a, x, y], placed)
+      ? [{ kind: 'touching' as const, circle: [a, x, y] as [string, string, string], through: partner }] : [])
+}
+
+/** Two circles at right angles: one of the points that name one, the rest placed. */
+export const orthogonalLoci: LociOf = (args, { p, placed }) => {
+  if (args.filter(q => q === p).length !== 1) return []
+  const [mine, other] = args.indexOf(p) < 3 ? [args.slice(0, 3), args.slice(3)] : [args.slice(3), args.slice(0, 3)]
+  const [x, y] = mine.filter(q => q !== p)
+  return x !== y && placed(x) && placed(y) && named(other, placed)
+    ? [{ kind: 'across', through: [x, y], circle: [other[0], other[1], other[2]] }] : []
+}
+
+/**
+ * Images of each other in the circle a-b-c: every circle through both crosses it at right angles. So the
+ * image is where two of those through the point meet again, and a third point of the mirror is on a circle
+ * across one of them.
+ */
+export const inverseLoci: LociOf = ([q, r, a, b, c], { p, placed }) => {
+  if ([q, r, a, b, c].filter(x => x === p).length !== 1) return []
+  if (p === q || p === r) {
+    const from = p === q ? r : q
+    if (!placed(from) || !named([a, b, c], placed)) return []
+    return [a, b, c].filter(x => x !== from).slice(0, 2).map(x => ({ kind: 'across' as const, through: [from, x] as [string, string], circle: [a, b, c] as [string, string, string] }))
+  }
+  const [x, y] = [a, b, c].filter(z => z !== p)
+  return x !== y && placed(x) && placed(y) && named([q, r, x], placed) ? [{ kind: 'across', through: [x, y], circle: [q, r, x] }] : []
+}

@@ -5,11 +5,12 @@
 import type { WitnessModel } from './solver'
 import { circleAt, type Figure } from './figure'
 import type { Model, Plane, Point } from '../planes/plane'
+import { atInfinity } from '../planes/substrate'
 import { apply, image, isIdentity } from '../planes/mobius'
 import { DEFAULT_PLANE } from '../planes'
 
-/** The model a plane is first shown in: the globe, for one that has it, else its planning model. */
-export const firstModel = (plane: Plane): Model => plane.models.find(m => m.globe) ?? plane.models[0]
+/** The model a plane is first shown in: its planning model, unless it says another. */
+export const firstModel = (plane: Plane): Model => plane.models.find(m => m.first) ?? plane.models[0]
 
 export interface RenderTransform {
   minX: number
@@ -41,7 +42,7 @@ export function computeRenderTransform(
   const drawn = figure ? new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))]) : null
   const mapped = !isIdentity(model.map)
   const M = (p: Point): Point => mapped ? apply(model.map, p) : p
-  const coords = new Map([...witness.coords].filter(([p]) => !drawn || drawn.has(p)).map(([p, c]) => [p, M(c)] as [string, Point]))
+  const coords = new Map([...witness.coords].filter(([p, c]) => (!drawn || drawn.has(p)) && !(plane.domain.infinity && atInfinity(c) && !model.globe)).map(([p, c]) => [p, M(c)] as [string, Point]))
   if (!coords.size) return null
 
   // A globe is shown whole, clear of the text, whatever is on it: its middle, and its radius as the scale.
@@ -62,11 +63,15 @@ export function computeRenderTransform(
   const px = [...[...coords.values()].map(([x]) => x), ...ends.map(([x]) => x)]
   const py = [...[...coords.values()].map(([, y]) => y), ...ends.map(([, y]) => y)]
   const ax = [...px], ay = [...py]
+  // Where circles can be straight, one nearly so may run off the page as a straight one does.
+  const most = plane.domain.infinity ? 1.5 * Math.hypot(Math.max(...px) - Math.min(...px), Math.max(...py) - Math.min(...py)) : Infinity
   for (const circle of figure?.circles ?? []) {
     const planned = circleAt(circle, witness.coords, plane)
-    const found = planned && (mapped ? image(model.map, { kind: 'circle', c: planned.c, r: planned.r }) : { kind: 'circle' as const, ...planned })
+    // A straight one, through infinity, crosses the page wherever it is.
+    if (planned?.kind === 'line') continue
+    const found = planned && (mapped ? image(model.map, { kind: 'circle', c: planned.c, r: planned.r }) : planned)
     const at = found?.kind === 'circle' ? found : null
-    if (!at) continue
+    if (!at || at.r > most) continue
     ax.push(at.c[0] - at.r, at.c[0] + at.r)
     ay.push(at.c[1] - at.r, at.c[1] + at.r)
   }
