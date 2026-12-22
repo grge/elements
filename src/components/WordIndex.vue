@@ -20,7 +20,7 @@
         <thead>
           <tr>
             <th v-for="c in COLUMNS" :key="c.key" :class="[c.key, { sorted: sort.key === c.key }]" :aria-sort="ariaSort(c.key)" scope="col">
-              <button class="head" :title="c.help" @click="sortBy(c.key)">
+              <button class="head" @click="sortBy(c.key)">
                 {{ c.label }}<span class="arrow" aria-hidden="true">{{ sort.key === c.key ? (sort.dir > 0 ? '↓' : '↑') : '' }}</span>
               </button>
               <select
@@ -114,16 +114,16 @@ type CapKey = 'constructs' | 'draws' | 'marks'
 const CAPS: CapKey[] = ['constructs', 'draws', 'marks']
 type Key = 'name' | 'chapter' | 'defined' | CapKey | 'measured' | 'convention' | 'discovered'
 
-const COLUMNS: { key: Key; label: string; help: string; filter: boolean }[] = [
-  { key: 'name', label: say('index.word'), help: say('index.word-help'), filter: false },
-  { key: 'chapter', label: say('index.page'), help: say('index.page-help'), filter: true },
-  { key: 'defined', label: say('index.defined'), help: say('index.defined-help'), filter: true },
-  { key: 'constructs', label: say('index.constructs'), help: say('index.constructs-help'), filter: true },
-  { key: 'draws', label: say('index.draws'), help: say('index.draws-help'), filter: true },
-  { key: 'marks', label: say('index.marks'), help: say('index.marks-help'), filter: true },
-  { key: 'measured', label: say('index.measured'), help: say('index.measured-help'), filter: true },
-  { key: 'convention', label: say('index.convention'), help: say('index.convention-help'), filter: true },
-  { key: 'discovered', label: say('index.discovered'), help: say('index.discovered-help'), filter: true },
+const COLUMNS: { key: Key; label: string; filter: boolean }[] = [
+  { key: 'name', label: say('index.word'), filter: false },
+  { key: 'chapter', label: say('index.page'), filter: true },
+  { key: 'defined', label: say('index.defined'), filter: true },
+  { key: 'constructs', label: say('index.constructs'), filter: true },
+  { key: 'draws', label: say('index.draws'), filter: true },
+  { key: 'marks', label: say('index.marks'), filter: true },
+  { key: 'measured', label: say('index.measured'), filter: true },
+  { key: 'convention', label: say('index.convention'), filter: true },
+  { key: 'discovered', label: say('index.discovered'), filter: true },
 ]
 
 /** What a column's values are called, where it filters by them. */
@@ -142,7 +142,7 @@ function capText(k: CapKey, c: Capability): string {
 }
 function measureText(m: WordRow['measured']): string {
   if (m.source === 'none') return m.detail.length ? say('index.no-for', { words: m.detail.join(', ') }) : '–'
-  if (m.source === 'hypothesis') return say('index.as-hypothesis')
+  if (m.source === 'hypothesis') return VALUES.hypothesis
   return VALUES[m.source]
 }
 
@@ -282,7 +282,7 @@ td, tbody th { padding: 0.45rem 0.7rem 0.45rem 0; vertical-align: middle; text-a
 .word-name { font: 900 0.95rem var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); }
 .word-args { font: 0.75rem var(--font-mono); color: var(--accent); letter-spacing: 0.2em; }
 .word-doc {
-  font: 0.8rem/1.3 var(--font-prose); color: var(--soft); font-weight: 400;
+  font: 0.75rem/1.4 var(--font-mono); color: var(--soft); font-weight: 400;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
 }
 tbody tr:hover .word-doc { -webkit-line-clamp: 3; }

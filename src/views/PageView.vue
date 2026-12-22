@@ -1,18 +1,21 @@
 <template>
-  <div class="page" :class="{ short }" :style="[themeStyle, heightStyle]" @keydown.esc="contentsOpen = false; settingsOpen = false">
+  <div class="page" :class="{ short, book: ws.mode.value === 'contents' }" :style="[themeStyle, heightStyle]" @keydown.esc="settingsOpen = false">
     <header class="masthead">
-      <button class="wordmark" @click="contentsOpen = !contentsOpen" :aria-expanded="contentsOpen">{{ say('masthead.name') }}</button>
-      <h1 class="title" @click="contentsOpen = true">
+      <a class="wordmark" :href="hashOf({ kind: 'contents' })">{{ say('masthead.name') }}</a>
+      <nav v-if="ws.mode.value === 'contents'" class="views" :aria-label="say('contents.browse')">
+        <a v-for="v in VIEWS" :key="v.kind" :href="hashOf(v)" :class="{ current: v.kind === view }" :aria-current="v.kind === view || undefined">{{ v.label }}</a>
+      </nav>
+      <h1 v-else class="title">
         <template v-if="ws.mode.value === 'scratchpad'">{{ say('masthead.scratch') }}</template>
-        <template v-else-if="ws.mode.value === 'page'">{{ pageTitle }}</template>
+        <template v-else-if="ws.mode.value === 'page'">{{ moduleTitle(ws.selectedNamespace.value) }}</template>
         <template v-else>
           {{ ws.selectedPred.value }}
           <span v-for="(a, i) in headArgs" :key="i" class="arg">{{ a }}</span>
         </template>
       </h1>
-      <span v-if="ws.mode.value === 'predicate'" class="ns">{{ namespaceLabel }}</span>
-      <span v-else-if="ws.mode.value === 'page'" class="ns">{{ say('masthead.as-written') }}</span>
-      <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="ws.deleteSelected()">{{ say('masthead.delete') }}</button>
+      <!-- Where the page is: a word's module, a module's chapter. -->
+      <a v-if="home" class="within" :href="hashOf(home.route)">{{ home.title }}</a>
+      <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="deleteWord">{{ say('masthead.delete') }}</button>
 
       <div class="themes" role="group" :aria-label="say('theme.all')">
         <button
@@ -65,7 +68,22 @@
       </section>
     </template>
 
-    <main class="stage" :style="{ '--veil': `${veil}px` }">
+    <BookContents
+      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :kb="ws.euclideanKb.value"
+      :at="route.kind === 'chapter' ? route.name : undefined" @new="addUser"
+    />
+    <main v-else-if="ws.mode.value === 'contents'" class="contents words">
+      <WordIndex
+        v-if="view === 'index'" :rows="indexRows" :thumbnail="name => thumbnails.get(name)"
+        @open="(name, ns) => open(wordRoute(name, ns))"
+      />
+      <WordGraph
+        v-else :rows="indexRows" :lanes="lanes" :thumbnail="name => thumbnails.get(name)"
+        @open="(name, ns) => open(wordRoute(name, ns))"
+      />
+    </main>
+
+    <main v-else class="stage" :style="{ '--veil': `${veil}px` }">
       <GeometryDiagram
         class="figure"
         :figure="ws.figure.value"
@@ -126,62 +144,6 @@
       </footer>
     </main>
 
-    <transition name="fade">
-      <nav v-if="contentsOpen" class="contents" @click.self="contentsOpen = false">
-        <div class="contents-inner" :class="{ wide: browse === 'graph' }">
-          <div class="contents-head">
-            <button class="entry scratch" @click="go(() => ws.openScratchpad())">{{ say('masthead.scratch') }}</button>
-            <div class="views" role="radiogroup" :aria-label="say('contents.browse')">
-              <button role="radio" :class="{ current: browse === 'chapters' }" :aria-checked="browse === 'chapters'" @click="setBrowse('chapters')">{{ say('contents.pages') }}</button>
-              <button role="radio" :class="{ current: browse === 'index' }" :aria-checked="browse === 'index'" @click="setBrowse('index')">{{ say('contents.index') }}</button>
-              <button role="radio" :class="{ current: browse === 'graph' }" :aria-checked="browse === 'graph'" @click="setBrowse('graph')">{{ say('contents.graph') }}</button>
-            </div>
-          </div>
-          <WordIndex
-            v-if="browse === 'index'"
-            :rows="indexRows" :thumbnail="name => thumbnails.get(name)"
-            :current="ws.mode.value === 'predicate' ? ws.selectedPred.value : undefined"
-            @open="(name, ns) => go(() => ws.openPredicate(name, ns))"
-          />
-          <WordGraph
-            v-else-if="browse === 'graph'"
-            :rows="indexRows" :lanes="graphLanes" :thumbnail="name => thumbnails.get(name)"
-            :current="ws.mode.value === 'predicate' ? ws.selectedPred.value : undefined"
-            @open="(name, ns) => go(() => ws.openPredicate(name, ns))"
-          />
-          <template v-else>
-          <div class="chapters" role="tablist" :aria-label="say('contents.chapters')">
-            <button
-              v-for="g in groups" :key="g.ns" role="tab" class="chapter-tab"
-              :class="{ current: g.ns === shownGroup?.ns }" :aria-selected="g.ns === shownGroup?.ns"
-              @click="shownChapter = g.ns"
-            >{{ g.title }}</button>
-          </div>
-          <div v-if="shownGroup" class="cards">
-            <button
-              v-if="shownGroup.ns !== 'user'" class="card page-card"
-              :class="{ current: ws.mode.value === 'page' && ws.selectedNamespace.value === shownGroup.ns }"
-              @click="go(() => ws.openPage(shownGroup!.ns))"
-            >
-              <FigureThumb :thumbnail="pageAbout(shownGroup.ns) ? thumbnails.get(pageAbout(shownGroup.ns)!) : undefined" fallback="" />
-              <span class="card-name">{{ say('masthead.as-written') }}</span>
-              <span class="card-args">{{ pageHelp(shownGroup) }}</span>
-            </button>
-            <button
-              v-for="p in shownGroup.items" :key="p.name" class="card"
-              :class="{ current: ws.mode.value === 'predicate' && ws.selectedPred.value === p.name && ws.selectedNamespace.value === shownGroup.ns }"
-              @click="go(() => ws.openPredicate(p.name, shownGroup!.ns))"
-            >
-              <FigureThumb :thumbnail="thumbnails.get(p.name)" :fallback="p.args.join(' ')" />
-              <span class="card-name">{{ p.name }}</span>
-              <span class="card-args">{{ p.args.join(' ') }}</span>
-            </button>
-            <button v-if="shownGroup.ns === 'user'" class="card add" @click="addUser">{{ say('contents.new') }}</button>
-          </div>
-          </template>
-        </div>
-      </nav>
-    </transition>
   </div>
 </template>
 
@@ -189,7 +151,7 @@
 import { choose, planeName, settings, SETTING_CHOICES } from '../composables/useSettings'
 import { listed, say } from '../text'
 import { DISCOVERY, within } from '../standing/theory'
-import { order } from '../language/book'
+import { book, order } from '../language/book'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -201,18 +163,51 @@ import { extract } from '../figure/extraction'
 import { provenance, type ElementRef } from '../figure/provenance'
 import type { GroundPredicate } from '../logic/inference'
 import GeometryDiagram from '../components/GeometryDiagram.vue'
-import FigureThumb from '../components/FigureThumb.vue'
+import BookContents, { YOURS } from '../components/BookContents.vue'
 import WordIndex, { type IndexRow } from '../components/WordIndex.vue'
 import WordGraph from '../components/WordGraph.vue'
 import { vocabulary } from '../figure/vocabulary'
 import { useThumbnails } from '../composables/useThumbnails'
 import { describeFact, describeLocus, type Step } from '../figure/planner'
 import { displayName } from '../logic/names'
-import { modulePage, type Namespace } from '../composables/useKB'
+import { moduleTitle, type Namespace } from '../composables/useKB'
+import { hashOf, useRoute, type Route } from '../composables/useRoute'
 
 const ws = useWorkspace()
-const contentsOpen = ref(false)
 const settingsOpen = ref(false)
+
+// ── what is open, by the address (useRoute.ts) ──
+
+const { route, open } = useRoute()
+type View = 'contents' | 'index' | 'graph'
+/** The three ways to see the book: by chapter, and every word as a table or a graph. */
+const VIEWS: { kind: View; label: string }[] = [
+  { kind: 'contents', label: say('contents.contents') }, { kind: 'index', label: say('contents.index') }, { kind: 'graph', label: say('contents.graph') },
+]
+const view = computed<View | null>(() => ws.mode.value !== 'contents' ? null
+  : route.value.kind === 'index' || route.value.kind === 'graph' ? route.value.kind : 'contents')
+const wordRoute = (name: string, ns: Namespace): Route => ({ kind: ns === 'user' ? 'yours' : 'word', name })
+
+watch(route, (r, before) => {
+  if (r.kind === 'scratch') ws.openScratchpad()
+  else if (r.kind === 'module' && order.includes(r.name)) ws.openPage(r.name)
+  else if (r.kind === 'word' || r.kind === 'yours') {
+    const word = ws.predicates.value.find(p => p.name === r.name && (p.namespace === 'user') === (r.kind === 'yours'))
+    if (word) ws.openPredicate(word.name, word.namespace)
+    else ws.openContents()
+  } else ws.openContents()
+  if (before && ws.mode.value !== 'contents' && shuffle.value) shuffleTheme()
+}, { immediate: true })
+
+/** Where the open page is in the book: a word in its module, a module in its chapter. */
+const home = computed<{ title: string; route: Route } | null>(() => {
+  const ns = ws.selectedNamespace.value
+  if (!ns) return null
+  if (ns === 'user') return { title: say('contents.yours'), route: { kind: 'chapter', name: YOURS } }
+  if (ws.mode.value === 'predicate') return { title: moduleTitle(ns), route: { kind: 'module', name: ns } }
+  const chapter = book.chapters.find(c => c.modules.includes(ns))?.chapter
+  return chapter ? { title: chapter.title, route: { kind: 'chapter', name: chapter.id } } : null
+})
 
 // ── colour themes (contrast checked: ink and accent ≥ 4.5:1 on paper, soft ≥ 4.5:1) ──
 
@@ -283,8 +278,9 @@ onBeforeUnmount(() => vv?.removeEventListener('resize', onViewport))
 
 onMounted(() => {
   observer = new ResizeObserver(measure)
-  if (textRef.value) observer.observe(textRef.value)
   narrow.addEventListener('change', measure)
+  // The text is there only while a page is open, not in the contents.
+  watch(textRef, el => { observer?.disconnect(); if (el) observer?.observe(el); measure() }, { immediate: true })
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
@@ -333,33 +329,15 @@ const knownNames = computed(() => new Set(ws.kb.value.allRules().flatMap(r => [r
 // The predicate's signature, as the contents show it (its definition's argument names).
 const headArgs = computed(() => ws.signature.value ?? [])
 
-// The book's chapters in order, then the user's own predicates.
-const groups = computed(() => [
-  ...ws.chapters.map(c => ({ ns: c.id as Namespace, title: c.title, items: ws.predicates.value.filter(p => p.namespace === c.id) })),
-  { ns: 'user' as Namespace, title: say('contents.yours'), items: ws.predicates.value.filter(p => p.namespace === 'user') },
-])
-// The contents show one chapter at a time, as cards with a thumbnail of each figure.
-const shownChapter = ref<Namespace>('')
-const shownGroup = computed(() => groups.value.find(g => g.ns === shownChapter.value) ?? groups.value[0])
+// The contents' other views: every word the plane's book has, as an index, with what it can do
+// (vocabulary.ts), or as the graph of what each word's definition rests on, in lanes by module.
 const { thumbnails, request } = useThumbnails()
-watch(contentsOpen, open => {
-  if (!open) return
-  const here = ws.mode.value !== 'scratchpad' ? ws.selectedNamespace.value : ''
-  shownChapter.value = groups.value.some(g => g.ns === here) ? here : groups.value[0].ns
-})
-// Or as an index: every word the knowledge base knows, with what it can do (vocabulary.ts); or as the
-// graph of what each word's definition rests on, in lanes by chapter.
-type Browse = 'chapters' | 'index' | 'graph'
-const savedBrowse = stored('elements.browse')
-const browse = ref<Browse>(savedBrowse === 'index' || savedBrowse === 'graph' ? savedBrowse : 'chapters')
-const graphLanes = computed<[string, string][]>(() => [...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', say('contents.yours')]])
-function setBrowse(b: Browse) {
-  browse.value = b
-  store('elements.browse', b)
-}
+/** The modules of the contents, in order, then the reader's own words. */
+const lanes = computed<[string, string][]>(() =>
+  [...ws.contents.value.flatMap(c => c.modules).map(id => [id, moduleTitle(id)] as [string, string]), ['user', say('contents.yours')]])
 const indexRows = computed<IndexRow[]>(() => {
   const preds = ws.predicates.value
-  const title = new Map<string, string>([...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', say('contents.yours')]])
+  const title = new Map(lanes.value)
   return vocabulary(ws.kb.value).map(w => {
     const i = preds.findIndex(p => p.name === w.name)
     const p = preds[i]
@@ -368,39 +346,19 @@ const indexRows = computed<IndexRow[]>(() => {
       chapter: p ? title.get(p.namespace) ?? p.namespace : w.used ? say('index.no-clauses') : say('index.unused'),
       rank: i >= 0 ? i : preds.length + 1,
     }
-  }).sort((a, b) => a.rank - b.rank)
+  }).filter(r => !r.page || title.has(r.page)).sort((a, b) => a.rank - b.rank)
 })
-watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
-  if (!contentsOpen.value) return
-  if (browse.value !== 'chapters') request(ws.euclideanKb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
-  else if (shownGroup.value) {
-    const about = pageAbout(shownGroup.value.ns)
-    const forPage = about ? ws.predicates.value.filter(p => p.name === about && !shownGroup.value!.items.includes(p)) : []
-    request(ws.euclideanKb.value, [...shownGroup.value.items, ...forPage])
-  }
-})
+watch([view, () => ws.euclideanKb.value], () => {
+  if (view.value === 'index' || view.value === 'graph') request(ws.euclideanKb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
+}, { immediate: true })
 
-/** For a page that owns no words, the word it is about (its first rule's head), whose figure it draws. */
-const pageAbout = (ns: Namespace) => modulePage(ns)?.about
-/** What a module's card says under its name: to read it through, or, if it defines no word, what it is about. */
-function pageHelp(g: { ns: Namespace; items: readonly unknown[] }): string {
-  const about = pageAbout(g.ns)
-  return g.items.length ? say('contents.page-help')
-    : about ? say('contents.page-about', { word: about }) : say('contents.page-about-others')
-}
-const pageTitle = computed(() => modulePage(ws.selectedNamespace.value)?.title ?? '')
-
-const namespaceLabel = computed(() =>
-  ws.chapters.find(c => c.id === ws.selectedNamespace.value)?.title ?? say('masthead.your-word'))
-
-function go(fn: () => void) {
-  fn()
-  contentsOpen.value = false
-  if (shuffle.value) shuffleTheme()
+function deleteWord() {
+  ws.deleteSelected()
+  open({ kind: 'chapter', name: YOURS })
 }
 function addUser() {
   const name = window.prompt(say('contents.new-name'))
-  if (name && ws.newUserPredicate(name)) contentsOpen.value = false
+  if (name && ws.newUserPredicate(name)) open({ kind: 'yours', name })
 }
 
 // ── the tether between source and figure ──
@@ -563,7 +521,7 @@ const codeHighlight = computed(() => {
 function openByName(name: string) {
   const entry = ws.predicates.value.find(p => p.name === name && p.namespace !== 'user')
     ?? ws.predicates.value.find(p => p.name === name)
-  if (entry) go(() => ws.openPredicate(entry.name, entry.namespace))
+  if (entry) open(wordRoute(entry.name, entry.namespace))
 }
 
 // ── the construction, in words ──
@@ -672,16 +630,16 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   --ed-ink-readonly: var(--ink);
   /* Each face falls back to the nearest system face that keeps its role: a heavy grotesque for the
      display voice (asked for at 900, so a family without Archivo Black's single weight still shouts),
-     a modern system monospace rather than Courier, a book serif (Iowan Old Style on Apple devices is
-     itself a Caslon-like face). */
+     and a modern system monospace rather than Courier. */
   --font-display: 'Archivo Black', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  --font-prose: 'Libre Caslon Text', 'Iowan Old Style', Georgia, 'Noto Serif', 'Times New Roman', serif;
 
   --ed-font: var(--font-mono);
-  /* Byrne's edition was set in Caslon: the book's running text, beside the clauses' monospace. */
-  --ed-prose-font: var(--font-prose);
-  --ed-prose: var(--ink);
+  /* The book's running text: the clauses' own face, softer. */
+  --ed-prose-font: var(--font-mono);
+  --ed-prose-adjust: none;
+  --ed-prose-size: 0.88em;
+  --ed-prose: var(--soft);
   --ed-size: 19px;
   --ed-leading: 1.7;
   --ed-pad: 0.2rem 0;
@@ -718,18 +676,20 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   border-bottom: 8px solid var(--ink);
 }
 .wordmark {
-  background: var(--ink); color: var(--paper);
-  border: 0; padding: 0 2rem; cursor: pointer;
+  display: flex; align-items: center;
+  background: var(--ink); color: var(--paper); text-decoration: none;
+  padding: 0 2rem;
   font: 900 1.7rem var(--font-display);
   letter-spacing: 0.04em; text-transform: uppercase;
 }
 .title {
-  margin: 0; align-self: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 0; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font: 900 2rem var(--font-display);
   letter-spacing: 0.04em; text-transform: uppercase;
 }
-.arg { color: var(--accent); margin-left: 0.8rem; }
-.ns { align-self: center; color: var(--soft); font: 0.85rem var(--font-mono); }
+.arg { color: var(--accent); margin-left: 0.8rem; text-transform: none; }
+.within { align-self: center; color: var(--soft); font: 0.95rem var(--font-mono); text-underline-offset: 4px; white-space: nowrap; }
+.within:hover { color: var(--ink); }
 .masthead > .quiet { align-self: center; }
 
 .themes { margin-left: auto; margin-right: 1.5rem; align-self: center; display: flex; align-items: center; gap: 0.45rem; }
@@ -768,7 +728,7 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .setting-options button + button { border-left: 2px solid var(--ink); }
 .setting-options button.current { background: var(--ink); color: var(--paper); }
 .setting-options button:not(.current):hover { color: var(--accent); }
-.setting-help { margin: 0.6rem 0 0; font: 0.9rem/1.4 var(--font-prose); color: var(--ink); opacity: 0.8; }
+.setting-help { margin: 0.6rem 0 0; font: 0.8rem/1.5 var(--font-mono); color: var(--soft); }
 
 /* ── stage: the figure fills it, the text floats over its left side ── */
 .stage { position: relative; flex: 1; min-height: 0; }
@@ -848,72 +808,26 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .quiet:hover { color: var(--ink); }
 
 /* ── contents ── */
-.contents {
-  position: fixed; inset: 84px 0 0 0; background: var(--paper); overflow: auto; z-index: 5;
-  scrollbar-width: thin; scrollbar-color: var(--soft) transparent;
+.contents { flex: 1; min-height: 0; }
+.contents.words { overflow: auto; padding: 2rem 2.5rem 4rem; scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
+.views { align-self: center; display: flex; gap: 1.6rem; }
+.views a {
+  color: var(--soft); text-decoration: none; border-bottom: 3px solid transparent; padding: 0.2rem 0;
+  font: 0.95rem var(--font-mono);
 }
-.contents-inner { padding: 2rem 2.5rem 4rem; max-width: 1400px; }
-.contents-inner.wide { max-width: none; }
-.entry {
-  display: block; background: none; border: 0; padding: 0.1rem 0; cursor: pointer; color: var(--ink);
-  font: 900 1.5rem var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; text-align: left;
-}
-.entry:hover { color: var(--accent); }
-.entry.scratch { font-size: 2.2rem; margin-bottom: 1.2rem; }
-
-.contents-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
-.contents-head .entry.scratch { margin-bottom: 0; }
-.views { display: inline-flex; border: 2px solid var(--ink); }
-.views button {
-  background: none; border: 0; padding: 0.25rem 0.9rem; cursor: pointer; color: var(--ink);
-  font: 0.8rem var(--font-mono); letter-spacing: 0.15em; text-transform: uppercase;
-}
-.views button + button { border-left: 2px solid var(--ink); }
-.views button.current { background: var(--ink); color: var(--paper); }
-.views button:not(.current):hover { color: var(--accent); }
-.chapters { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-bottom: 1.6rem; }
-.chapter-tab {
-  background: none; border: 0; padding: 0 0 0.25rem; cursor: pointer; color: var(--soft);
-  font: 400 0.8rem var(--font-mono); letter-spacing: 0.15em; text-transform: uppercase;
-  border-bottom: 2px solid transparent;
-}
-.chapter-tab:hover { color: var(--ink); }
-.chapter-tab.current { color: var(--ink); border-bottom-color: var(--accent); }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.6rem 1.4rem; }
-.card {
-  --dg-ink: var(--ink); --dg-accent: var(--accent); --dg-paper: var(--paper);
-  display: flex; flex-direction: column; gap: 0.15rem; align-items: flex-start;
-  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); text-align: left;
-}
-.card :deep(.figure-thumb) {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  margin-bottom: 0.45rem;
-  transition: background 0.15s;
-}
-.card:hover :deep(.figure-thumb), .card.current :deep(.figure-thumb) { background: color-mix(in srgb, var(--ink) 13%, transparent); }
-.card-name {
-  font: 900 1rem var(--font-display); text-transform: uppercase; letter-spacing: 0.03em;
-  overflow-wrap: anywhere;
-}
-.card:hover .card-name, .card.current .card-name { color: var(--accent); }
-.card-args { font: 0.8rem var(--font-mono); color: var(--accent); letter-spacing: 0.2em; }
-.page-card .card-args { letter-spacing: 0.02em; line-height: 1.4; }
-.card.add {
-  justify-content: center; align-items: center; min-height: 8rem;
-  font: 0.95rem var(--font-mono); color: var(--soft);
-  border: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
-}
-.card.add:hover { color: var(--ink); }
-
-.fade-enter-active, .fade-leave-active { transition: opacity 0.12s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.views a.current { color: var(--ink); border-bottom-color: var(--accent); }
+.views a:hover { color: var(--ink); }
 
 @media (max-width: 720px) {
   .masthead { gap: 0.8rem; }
   .wordmark { padding: 0 1rem; font-size: 1.2rem; }
   .title { font-size: 1.3rem; }
-  .ns, .shuffle { display: none; }
+  .within, .shuffle { display: none; }
+  .views { gap: 0.9rem; }
+  .views a { font-size: 0.8rem; }
+  .contents.words { padding: 1.2rem 1rem 3rem; }
+  /* The contents' three views take a phone's masthead. */
+  .book .settings-toggle, .book .cycle { display: none; }
   .settings-toggle { margin: 0 0 0 auto; }
   .settings { top: auto; bottom: 1rem; right: 1rem; }
   /* One theme dot instead of six, so the title has room. */

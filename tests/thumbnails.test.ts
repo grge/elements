@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
-import { computeThumbnail } from '../src/composables/useThumbnails'
+import { computeModuleThumbnail, computeThumbnail } from '../src/composables/useThumbnails'
 import { buildScene } from '../src/figure/scene'
 import { computeRenderTransform } from '../src/figure/view'
 import { libraryRules } from './library'
@@ -21,6 +21,12 @@ describe('contents thumbnails', () => {
 
   it('has nothing to draw for a relation the drawing layer does not know', () => {
     expect(computeThumbnail(kb, 'eq-point', ['a', 'b'])).toBeNull()
+  })
+
+  it('draws a module with no words of its own as its first figure', () => {
+    // Pappus: its first axiom's conditions, with the line it claims.
+    const th = computeModuleThumbnail(kb, 'pappus')
+    expect([...th!.coords.keys()].sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'p', 'q', 'r'])
   })
 
   it('is stable: the same figure every time', () => {

@@ -1,7 +1,7 @@
 /**
  * useKB — the knowledge base: the library plus the user's own clauses.
  *
- * The library is its modules, the `.geo` files of src/library/ in the order of its contents.json
+ * The library is its modules, the `.geo` files of src/library/ in the order worked out from their needs
  * (language/library.ts), each shown as a page; a module's title is its first comment line. The user's
  * clauses live in the browser.
  *
@@ -19,11 +19,6 @@ import { KnowledgeBase } from '../logic/inference'
 /** A page's id (its file name without `.geo`), or 'user'. */
 export type Namespace = string
 export type { Lemma, SourceRef }
-
-export interface Chapter {
-  id: Namespace
-  title: string
-}
 
 export interface UserClause {
   id: string
@@ -60,11 +55,15 @@ export interface ClauseItem {
 const loaded = book.modules.map(m => ({ ...m, items: parseGeoFile(m.source, m.file) }))
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
 
-export const chapters: Chapter[] = loaded.map(({ id, title }) => ({ id, title }))
+/** A module's title, by its id. */
+export const moduleTitle = (id: Namespace): string => loaded.find(m => m.id === id)?.title ?? id
+
+/** A module's items, as parsed. */
+export const moduleItems = (id: Namespace): readonly TopLevel[] => loaded.find(m => m.id === id)?.items ?? []
 
 /**
- * A module as written, for a module that owns no words (the parallel postulate): its text
- * (its title line, which the masthead shows, left out), and the word it is about, the head of its first rule, whose figure it draws.
+ * A module as written: its text (its title line, which the masthead shows, left out), and the word it is
+ * about, the head of its first rule.
  */
 export function modulePage(id: Namespace): { title: string; source: string; about?: string } | undefined {
   const c = loaded.find(p => p.id === id)
@@ -315,7 +314,6 @@ export function useKB() {
     kb,
     predicates,
     userClauses,
-    chapters,
     addUserClause,
     updateUserClause,
     deleteUserClause,

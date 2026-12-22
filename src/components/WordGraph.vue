@@ -1,11 +1,11 @@
 <template>
   <div class="graph-view">
     <p class="legend">
-      <span>{{ say('graph.key-edges') }}</span>
       <span><i class="key leaf" /> {{ say('graph.key-open') }}</span>
       <span><i class="key defined" /> {{ say('graph.key-defined') }}</span>
       <span><i class="key plane" /> {{ say('graph.key-plane') }}</span>
-      <span class="hint">{{ say('graph.hint') }} <i class="swatch down" /> {{ say('graph.hint-up') }} <i class="swatch up" /></span>
+      <span><i class="swatch down" /> {{ say('graph.uses') }}</span>
+      <span><i class="swatch up" /> {{ say('graph.used-by') }}</span>
     </p>
 
     <div class="scroller">
@@ -132,7 +132,6 @@ const orderedEdges = computed(() => {
 <style scoped>
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.4rem; margin: 0 0 1.2rem; color: var(--soft); font: 0.75rem var(--font-mono); }
 .legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
-.legend .hint { flex-basis: 100%; }
 .key { display: inline-block; width: 16px; height: 10px; }
 .key.leaf { background: var(--ink); }
 .key.defined { box-shadow: inset 0 0 0 2px var(--ink); }

@@ -11,10 +11,6 @@ missing here, and on an entry nothing uses.
   The wordmark at the left; opens the contents.
 - `masthead.scratch`: Scratch
   The scratchpad: its title, and its place at the top of the contents.
-- `masthead.as-written`: the page as written
-  Beside a module's title; also its card in the contents.
-- `masthead.your-word`: your predicate
-  Beside the title of a word the reader made.
 - `masthead.delete`: delete
   Deletes the reader's own word.
 - `masthead.settings`: settings
@@ -90,88 +86,64 @@ missing here, and on an entry nothing uses.
 ## Contents
 
 - `contents.browse`: Browse by
-  Names the three views, for a screen reader.
-- `contents.pages`: pages
-  The view by module.
+  Names the three views in the masthead, for a screen reader.
+- `contents.contents`: contents
+  The view by chapter: the home page.
 - `contents.index`: index
   The view as a table of words.
 - `contents.graph`: graph
   The view as a graph of words.
 - `contents.chapters`: Chapters
-  Names the row of modules, for a screen reader.
-- `contents.page-help`: read it through: the figure follows the text
-  On a module's card.
-- `contents.page-about`: it owns no words of its own: its axioms are about {word}
-  On the card of a module that defines no word.
-- `contents.page-about-others`: it owns no words of its own: its axioms are about others
-  The same, when no one word is its subject.
-- `contents.yours`: Your predicates
-  The reader's own words, after the book's.
-- `contents.new`: + new predicate
+  Names the list of chapters, for a screen reader.
+- `contents.yours`: Yours
+  The reader's own words, after the book's chapters.
+- `contents.new`: + new word
   Makes a word of the reader's own.
-- `contents.new-name`: Name of the new predicate
+- `contents.new-name`: New word
   Asks for the new word's name.
 - `contents.new-comment`: What {word} means.
   The comment a new word starts with, for the reader to write over.
 
 ## Index
 
-- `index.search`: search words
+- `index.search`: search
   In the search field.
-- `index.search-label`: Search words
+- `index.search-label`: Search
   Names the search field, for a screen reader.
 - `index.count`: {shown} of {all}
   Beside the search field: how many words are shown.
-- `index.clear`: clear filters
+- `index.clear`: clear
   Clears the search and every filter.
-- `index.nothing`: No word matches.
+- `index.nothing`: No matches
   In the table, when the search finds nothing.
-- `index.key-itself`: the plane knows it itself
-  In the key above the table.
-- `index.key-definition`: through its definition
-  In the key above the table.
-- `index.key-rules`: proved from its rules
-  In the key above the table.
+- `index.key-itself`: itself
+  In the key above the table: the plane knows the word itself.
+- `index.key-definition`: definition
+  In the key above the table: through the words of its definition.
+- `index.key-rules`: rules
+  In the key above the table: proved from its rules.
 - `index.filter`: Filter by {column}
   Names a column's filter, for a screen reader.
 - `index.all`: all
   A filter that leaves nothing out.
 - `index.word`: Word
   A column.
-- `index.word-help`: The word, with its arguments
-  Over that column's heading.
-- `index.page`: Page
+- `index.page`: Module
   A column.
-- `index.page-help`: The page that first defines it
-  Over that column's heading.
 - `index.defined`: Defined
   A column.
-- `index.defined-help`: Defined: the book gives it a definition the engine may unfold. Open: only rules about it.
-  Over that column's heading.
 - `index.constructs`: Constructs
   A column.
-- `index.constructs-help`: The planner reads it when placing points
-  Over that column's heading.
 - `index.draws`: Draws
   A column.
-- `index.draws-help`: The figure draws ink for it
-  Over that column's heading.
 - `index.marks`: Marks
   A column.
-- `index.marks-help`: Equalities shown on the figure: ticks, arcs, arrows, hatching, the square of a right angle
-  Over that column's heading.
 - `index.measured`: Measured
   A column.
-- `index.measured-help`: Whether a claim of it can be checked against a figure’s positions
-  Over that column's heading.
 - `index.convention`: Convention
   A column.
-- `index.convention-help`: Held by the checker’s convention that different names are different points
-  Over that column's heading.
 - `index.discovered`: Discovered
   A column.
-- `index.discovered-help`: Structure the engine proves from the rules: the equality, equivalences, symmetries
-  Over that column's heading.
 - `index.is-defined`: defined
   In the Defined column.
 - `index.is-open`: open
@@ -181,8 +153,6 @@ missing here, and on an entry nothing uses.
 - `index.via-definition`: via definition
   In a column: the words of its definition do it.
 - `index.hypothesis-only`: hypothesis only
-  In the Measured column's filter: only where it is given, not claimed.
-- `index.as-hypothesis`: as a hypothesis
   In the Measured column: only where it is given, not claimed.
 - `index.no`: no
   In a column's filter: it does not.
@@ -195,27 +165,25 @@ missing here, and on an entry nothing uses.
 - `index.none-found`: nothing
   In the Discovered column's filter.
 - `index.no-clauses`: no clauses
-  In the Page column: a word the book uses and says nothing about.
+  In the Module column: a word the book uses and says nothing about.
 - `index.unused`: unused
-  In the Page column: a word nothing uses.
+  In the Module column: a word nothing uses.
 
 ## Graph
 
-- `graph.key-edges`: Each word points to the words its definition uses.
-  In the key above the graph.
-- `graph.key-open`: open: rests on nothing
-  In the key above the graph.
+- `graph.key-open`: open
+  In the key above the graph: a word that rests on nothing.
 - `graph.key-defined`: defined
-  In the key above the graph.
-- `graph.key-plane`: a word of the plane
-  In the key above the graph.
-- `graph.hint`: Arrows between pages show on hover. Hover a word to trace what it rests on
-  In the key above the graph, before a swatch of that colour.
-- `graph.hint-up`: and what rests on it
-  Goes on from the hint, before a swatch of the other colour.
-- `graph.unused`: Not used
+  In the key above the graph: a word with a definition.
+- `graph.key-plane`: plane
+  In the key above the graph: a word the plane reads.
+- `graph.uses`: uses
+  In the key above the graph: the colour of what the word pointed at rests on.
+- `graph.used-by`: used by
+  In the key above the graph: the colour of what rests on the word pointed at.
+- `graph.unused`: Unused
   The lane of words nothing uses.
-- `graph.no-clauses`: Without clauses
+- `graph.no-clauses`: No clauses
   The lane of words the book says nothing about.
 
 ## Editor

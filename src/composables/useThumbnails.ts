@@ -1,21 +1,23 @@
 /**
- * Thumbnails of predicates' figures for the contents page.
+ * Thumbnails of words' and modules' figures for the contents.
  *
- * A thumbnail is the figure a predicate's page would draw at first: its head as the only fact,
- * unfolded, planned and realised (realising is seeded, so a thumbnail is stable). They are computed
+ * A thumbnail is the figure a page would draw at first: a word's page its head as the only fact, a
+ * module's its first clause worth drawing (clauseFigure.ts), unfolded, planned and realised (realising
+ * is seeded, so a thumbnail is stable). They are computed
  * in idle time, a few milliseconds at a time, and cached per knowledge base, so editing a user
  * predicate (which makes a new knowledge base) refreshes them.
  */
 
 import { shallowRef, triggerRef, watch } from 'vue'
-import type { KnowledgeBase } from '../logic/inference'
+import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
 import { extract, type Extraction } from '../figure/extraction'
 import { marksNow, mergedMarks } from './useClosure'
 import { buildModel, plan, realise, type Point } from '../figure/planner'
 import type { Plane } from '../planes/plane'
 import { drawFigure, type Figure } from '../figure/figure'
 import type { Lemma } from '../language/parser'
-import { libraryLemmas, pageLemmas } from './useKB'
+import { libraryLemmas, moduleItems, pageLemmas } from './useKB'
+import { axiomClaim, clauseFacts } from './clauseFigure'
 import { settings } from './useSettings'
 
 export interface Thumbnail {
@@ -29,12 +31,28 @@ export interface Thumbnail {
 
 /** The figure of `name args`, or null if there is nothing to draw. */
 export function computeThumbnail(kb: KnowledgeBase, name: string, args: readonly string[], lemmas: readonly Lemma[] = []): Thumbnail | null {
-  const x = extract(kb, [{ name, args }])
-  const facts = x.constraints
   // Marked as its page is: by the relations in play there (its own `?` lines).
-  const figure = drawFigure(kb, x, lemmas, pageLemmas(name), settings.marksAside)
+  return figureOf(kb, [{ name, args: [...args] }], lemmas, pageLemmas(name))
+}
+
+/** The figure of the first clause of a module worth drawing, or null if it has none. */
+export function computeModuleThumbnail(kb: KnowledgeBase, id: string, lemmas: readonly Lemma[] = []): Thumbnail | null {
+  for (const item of moduleItems(id)) {
+    const facts = clauseFacts(item, kb)
+    if (!facts) continue
+    const claim = axiomClaim(item, kb), says = claim ?? (item.kind === 'lemma' ? item.lemma : null)
+    const th = figureOf(kb, facts, claim ? [...lemmas, claim] : lemmas, says ? [says] : [])
+    if (th) return th
+  }
+  return null
+}
+
+/** Facts drawn as a page draws them: marked by `lemmas`, for the relations `statement` puts in play. */
+function figureOf(kb: KnowledgeBase, given: readonly GroundPredicate[], lemmas: readonly Lemma[], statement: readonly Lemma[]): Thumbnail | null {
+  const x = extract(kb, given)
+  const figure = drawFigure(kb, x, lemmas, statement, settings.marksAside)
   if (!figure) return null
-  const { drawing } = realise(plan(buildModel(facts, args)))
+  const { drawing } = realise(plan(buildModel(x.constraints, given.flatMap(f => f.args))))
   return drawing.coords.size ? { figure, coords: drawing.coords, extraction: x } : null
 }
 
@@ -43,10 +61,16 @@ let cache = new WeakMap<KnowledgeBase, Map<string, Thumbnail | null>>()
 watch(() => settings.marksAside, () => { cache = new WeakMap() })
 const SLICE_MS = 12
 
+/** What a thumbnail is of: a word, or a module (whose `name` is `moduleKey`). */
+export interface ThumbnailOf { name: string; args?: readonly string[]; module?: string }
+/** A module's thumbnail's name, which no word can have. */
+export const moduleKey = (id: string) => `module:${id}`
+export const ofModule = (id: string): ThumbnailOf => ({ name: moduleKey(id), module: id })
+
 export function useThumbnails() {
   /** Computed so far: a thumbnail, null (nothing to draw), or absent (not yet computed). */
   const thumbnails = shallowRef(new Map<string, Thumbnail | null>())
-  let queue: Array<{ kb: KnowledgeBase; name: string; args: readonly string[] }> = []
+  let queue: Array<{ kb: KnowledgeBase; of: ThumbnailOf }> = []
   let scheduled = false
 
   const idle = (cb: () => void) => {
@@ -59,12 +83,13 @@ export function useThumbnails() {
     scheduled = false
     const start = performance.now()
     while (queue.length && performance.now() - start < SLICE_MS) {
-      const { kb, name, args } = queue.shift()!
+      const { kb, of } = queue.shift()!
+      const name = of.name
       let known = cache.get(kb)
       if (!known) cache.set(kb, known = new Map())
       if (!known.has(name)) {
         try {
-          const raw = computeThumbnail(kb, name, args, libraryLemmas)
+          const raw = of.module ? computeModuleThumbnail(kb, of.module, libraryLemmas) : computeThumbnail(kb, name, of.args ?? [], libraryLemmas)
           // Marks as far as the closure is known: the rest are drawn when it answers.
           const now = raw && marksNow(kb, raw.extraction, raw.figure)
           const th = raw && now ? { ...raw, figure: now.figure } : null
@@ -90,14 +115,14 @@ export function useThumbnails() {
     idle(pump)
   }
 
-  /** Show these predicates' thumbnails: cached ones at once, the rest as they are computed. */
-  function request(kb: KnowledgeBase, entries: ReadonlyArray<{ name: string; args: readonly string[] }>) {
+  /** Show these thumbnails: cached ones at once, the rest as they are computed, in this order. */
+  function request(kb: KnowledgeBase, entries: readonly ThumbnailOf[]) {
     const known = cache.get(kb)
     const next = new Map<string, Thumbnail | null>()
     queue = []
     for (const e of entries) {
       if (known?.has(e.name)) next.set(e.name, known.get(e.name)!)
-      else queue.push({ kb, name: e.name, args: e.args })
+      else queue.push({ kb, of: e })
     }
     thumbnails.value = next
     if (queue.length) schedule()

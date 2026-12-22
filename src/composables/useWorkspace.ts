@@ -4,7 +4,6 @@ import { say } from '../text'
 import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
 import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
 import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
-import { showRule } from '../logic/rules'
 import { extract, inPlane } from '../figure/extraction'
 import { DEFAULT_PLANE, PLANES } from '../planes'
 import { drawFigure, type Figure } from '../figure/figure'
@@ -14,6 +13,9 @@ import { solve, type WitnessModel } from '../figure/solver'
 import { meaningOf, wordOf } from '../figure/words'
 import { factKey, type DrawableFact } from '../figure/extraction'
 import { useKB, libraryLemmas, modulePage, type Namespace } from './useKB'
+import { axiomClaim, clauseFacts } from './clauseFigure'
+import { book } from '../language/book'
+import { bookOrder } from '../language/chapters'
 import { lemmasIn, planeTheory, theoryKb } from '../standing/theory'
 
 /** The current construction of the figure: the planned program and its parameters. */
@@ -61,15 +63,15 @@ function joinClauses(items: { source: string }[]): string {
 }
 
 /**
- * The current "page": either the scratchpad or one predicate from the knowledge base,
- * plus the runtime / geometry / plan derived from its text.
+ * What is open: the book's contents, the scratchpad, a word's page or a module's; and the runtime,
+ * geometry and plan derived from its text.
  */
 export function useWorkspace() {
   const kbApi = useKB()
-  const { kb, predicates, userClauses, clausesForPredicate, chapters } = kbApi
+  const { kb, predicates, userClauses, clausesForPredicate } = kbApi
 
-  /** The scratchpad, a word's page, or a page of the book as written (`openPage`). */
-  const mode = ref<'scratchpad' | 'predicate' | 'page'>('scratchpad')
+  /** The book's contents, the scratchpad, a word's page, or a module as written (`openPage`). */
+  const mode = ref<'contents' | 'scratchpad' | 'predicate' | 'page'>('contents')
   const selectedPred = ref('')
   const selectedNamespace = ref<Namespace | ''>('')
   /** On a word's page, the modules its clauses are written in (useKB `ClauseItem.module`). */
@@ -78,7 +80,7 @@ export function useWorkspace() {
   const clause = ref('')
 
   const readOnly = computed(() =>
-    mode.value === 'page' || (mode.value === 'predicate' && selectedNamespace.value !== 'user'))
+    mode.value === 'contents' || mode.value === 'page' || (mode.value === 'predicate' && selectedNamespace.value !== 'user'))
 
   /** The text shown in (and edited by) the editor. */
   const text = computed({
@@ -92,6 +94,14 @@ export function useWorkspace() {
       }
     },
   })
+
+  /** The contents: nothing to edit or draw. */
+  function openContents() {
+    mode.value = 'contents'
+    selectedPred.value = ''
+    selectedNamespace.value = ''
+    clause.value = ''
+  }
 
   function openScratchpad() {
     mode.value = 'scratchpad'
@@ -109,8 +119,7 @@ export function useWorkspace() {
   }
 
   /**
-   * A page of the book as it is written, read-only: for a page that owns no words, whose rules and
-   * lemmas no word page is its own (the parallel postulate). Its figure is the word it is about.
+   * A module as it is written, read-only: its figure is the clause being read.
    */
   function openPage(id: Namespace) {
     const p = modulePage(id)
@@ -161,27 +170,13 @@ export function useWorkspace() {
 
   /**
    * A page as written draws the clause being read, not one word: the reading line (0-based, set by the
-   * editor as scrolling settles) picks the last clause at or above it that is worth drawing.
-   *   a definition   its word, as the word's page draws it;
-   *   a lemma        its hypotheses, its claim marked once it checks;
-   *   an axiom       its conditions, its conclusion marked by the axiom itself.
-   * Clauses with nothing to draw (no conditions, a symmetry, the exchange of equal points) keep the
-   * figure before them. Before the first drawable clause, the first one after.
+   * editor as scrolling settles) picks the last clause at or above it that is worth drawing
+   * (clauseFigure.ts). Clauses with nothing to draw keep the figure before them. Before the first
+   * drawable clause, the first one after.
    */
   const readingLine = ref(0)
   function setReadingLine(line: number) { readingLine.value = line }
-  const drawable = (item: TopLevel): GroundPredicate[] | null => {
-    const eq = (p: { name: string }) => p.name === 'eq-point'
-    if (item.kind === 'lemma') {
-      return item.lemma.hypotheses.length ? item.lemma.hypotheses.map(h => ({ name: h.name, args: [...h.args] })) : null
-    }
-    if (item.kind !== 'rule') return null
-    const r = item.rule
-    const status = kb.value.definitions().get(r.head.name)
-    if (status?.kind === 'definition' && showRule(status.clause) === showRule(r)) return [{ name: r.head.name, args: [...r.head.args] }]
-    if (!r.body.length || r.body.some(eq) || r.body.every(b => b.name === r.head.name)) return null
-    return r.body.map(b => ({ name: b.name, args: [...b.args] }))
-  }
+  const drawable = (item: TopLevel) => clauseFacts(item, kb.value)
   /** The index, among the page's items, of the clause drawn: a number, so the figure changes only with it. */
   const drawnIndex = computed<number>(() => {
     if (mode.value !== 'page') return -1
@@ -252,6 +247,9 @@ export function useWorkspace() {
   /** As the Euclidean plane has them: what the contents' thumbnails, drawn in it, are drawn with. */
   const euclideanKb = computed(() => theoryKb(kb.value, planeTheory(DEFAULT_PLANE, kb.value)))
 
+  /** The book's contents as the plane has them: the chapters it has modules in, with those modules, in its order. */
+  const contents = computed(() => bookOrder(book.chapters.map(c => c.chapter), book.modules, theory.value ?? undefined))
+
   /** The page's facts unfolded: what the planner builds from, what is drawn, what cannot be read (in the plane). */
   const extraction = computed(() => {
     if (!runtime.value) return { constraints: [], depicted: [], unread: [], outline: [] }
@@ -276,12 +274,10 @@ export function useWorkspace() {
    */
   const axiomRead = computed<Lemma | null>(() => {
     const item = drawnClause.value
-    if (mode.value !== 'page' || item?.kind !== 'rule' || item.rule.head.name === 'false') return null
-    const status = kb.value.definitions().get(item.rule.head.name)
-    if (status?.kind === 'definition' && showRule(status.clause) === showRule(item.rule)) return null
+    if (mode.value !== 'page' || !item) return null
     const th = theory.value
     if (th !== null && !th.has(selectedNamespace.value)) return null
-    return { head: item.rule.head, hypotheses: item.rule.body }
+    return axiomClaim(item, kb.value)
   })
   const provenLemmas = computed<Lemma[]>(() => {
     const own = 'items' in parsed.value
@@ -388,10 +384,10 @@ export function useWorkspace() {
   }
 
   return {
-    kb, predicates, userClauses, chapters,
+    kb, predicates, userClauses, contents,
     mode, selectedPred, selectedNamespace, pageModules, readOnly, text, signature,
     parseError, items, runtime, plane, theory, checkingKb, euclideanKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
-    openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
+    openContents, openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
     readingLine, setReadingLine, drawnClause,
   }
 }

@@ -22,7 +22,7 @@
       <path v-for="(a, i) in scene.arcs" :key="`a${i}`" :d="a.d" :opacity="fade(a.level)" />
       <circle v-for="p in scene.points" :key="p.name" class="point" :cx="p.x" :cy="p.y" :r="isAuxiliary(p.name) ? 2 : 2.8" />
     </template>
-    <text v-else-if="thumbnail === null && fallback" class="fallback" :x="W / 2" :y="H / 2">{{ fallback }}</text>
+    <text v-else-if="thumbnail === null && fallback" class="fallback" :x="W / 2" :y="H / 2" :font-size="Math.min(22, (1.05 * W) / fallback.length)">{{ fallback }}</text>
   </svg>
 </template>
 
@@ -65,7 +65,7 @@ line, circle, path { fill: none; stroke: var(--dg-ink, currentColor); stroke-wid
 .hatch { stroke-width: 0.9; opacity: 0.7; }
 .fallback {
   fill: var(--dg-accent, currentColor);
-  font: 400 22px var(--ed-font, monospace);
+  font-family: var(--ed-font, monospace);
   text-anchor: middle;
   dominant-baseline: central;
   letter-spacing: 0.3em;

@@ -28,7 +28,7 @@ Built on the map:
 How these concepts sit together on the screen is decided here (map.md, *What the interface must
 offer*). Its steps, begun on 22 December 2026 on the `interface` branch:
 1. **The interface's text in one file,** `src/text.md`. Done.
-2. **The contents by chapter,** then module, then word, read in the Euclidean plane.
+2. **The contents by chapter,** then module, then word, read in the Euclidean plane. Done.
 3. **The bar at the foot,** folded away at first: planes, tools, modules.
 4. **Marks in each chosen plane,** beside every statement. A word's page lists its rules in groups.
 
