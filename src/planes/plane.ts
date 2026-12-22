@@ -54,10 +54,24 @@ export interface Measures {
   turnGap?(s: number, t: number): number
   /** Wildberger's spread between lines a-b and c-d. */
   spread?(a: Point, b: Point, c: Point, d: Point): number
+  /**
+   * Homogeneous coordinates in which the plane's lines are straight lines: cross-ratios and conics
+   * are measured in them (the plane itself, for Euclid's; the Klein model, for the hyperbolic).
+   */
+  projective?(p: Point): [number, number, number]
+  /**
+   * The circle through a, b and c in a picture of the plane that keeps angles (the plane itself; the
+   * disk), on the canvas: null when they are on one line of the plane, or two are one point.
+   */
+  cycle?(a: Point, b: Point, c: Point): { c: Point; r: number } | null
+  /** The inverse of p in the circle through a, b and c (null where there is none): only where inversion is a map of the plane. */
+  invert?(p: Point, a: Point, b: Point, c: Point): Point | null
+  /** The ideal end of the ray from a through b, on the canvas: only where rays have ends (the hyperbolic plane's rim). */
+  end?(a: Point, b: Point): Point
 }
 
 /** The measures only some planes have. */
-export type OptionalMeasure = 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread'
+export type OptionalMeasure = 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already

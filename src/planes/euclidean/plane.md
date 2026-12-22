@@ -17,6 +17,8 @@ line has a direction, so turns between lines can be measured too.
 - `same-side p q a b`: p and q are off the line a-b, on the same side of it.
 - `other-side p q a b`: p and q are off the line a-b, on opposite sides of it.
 - `distinct a b`: a and b are different points.
+- `defines-a-line a b`: a and b are different points, with one line only through both; here every two
+  different points have one.
 - `eq-angle a b c d e f`: the angle a-b-c, at b, equals the angle d-e-f, at e; angles are measured
   without a sense, from none to a straight angle.
 - `supplementary a b c d e f`: the angles a-b-c and d-e-f together make a straight angle.
@@ -27,5 +29,16 @@ line has a direction, so turns between lines can be measured too.
 - `eq-area a b c d e f`: triangles a-b-c and d-e-f have the same area.
 - `parallel a b c d`: lines a-b and c-d have one direction: they never meet, or are one line.
 - `eq-ratio a b c d e f g h`: the length a-b is to c-d as e-f is to g-h.
-- `concyclic a b c d`: the points lie on one circle.
+- `concyclic a b c d`: the points lie on one circle; points on a line lie on none.
+- `off-circle a b c d`: at least three of the points are different, and the four lie on no circle.
+- `orthogonal a b c d e f`: the circle through a, b and c crosses the circle through d, e and f at right
+  angles.
+- `touch a b c d e`: the circle through a, b and c and the circle through a, d and e touch at a.
+- `inverse p q a b c`: q is the inverse of p in the circle through a, b and c: on the ray from its centre
+  through p, as far from the centre as the radius squared over the distance of p.
+- `eq-cross-ratio a b c d e f g h`: a, b, c and d are on one line, and e, f, g and h on one, and the
+  cross-ratio of a, b; c, d equals that of e, f; g, h.
+- `separate a b c d`: the four points are on one line, and a and b separate c and d: exactly one of a
+  and b lies between c and d.
+- `conic a b c d e f`: the six points lie on one conic.
 - `sum-of-squares a b c d e f`: the squares on a-b and c-d together make the square on e-f.

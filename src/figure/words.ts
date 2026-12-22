@@ -111,6 +111,41 @@ function side(m: Measures, p: Point, a: Point, b: Point, tol: number): number {
   return Math.abs(c) <= tol ? 0 : Math.sign(c)
 }
 
+type H3 = [number, number, number]
+const det3 = (a: H3, b: H3, c: H3) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])
+const unit3 = (a: H3): H3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
+const cross3 = (a: H3, b: H3): H3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+/**
+ * The cross-ratio (a, b; c, d) of four points on a line, as a pair [ac][bd] and [ad][bc], brackets
+ * taken in the plane through the origin that holds the line (homogeneous coordinates, unit length).
+ */
+function crossRatio([a, b, c, d]: H3[]): [number, number] {
+  const ps = [a, b, c, d]
+  let n: H3 = [0, 0, 0]
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+    const x = cross3(ps[i], ps[j]), s = x[0] * n[0] + x[1] * n[1] + x[2] * n[2] >= 0 ? 1 : -1
+    n = [n[0] + s * x[0], n[1] + s * x[1], n[2] + s * x[2]]
+  }
+  const w = unit3(n), br = (x: H3, y: H3) => det3(x, y, w)
+  return [br(a, c) * br(b, d), br(a, d) * br(b, c)]
+}
+
+/** A square matrix's determinant, by elimination with the largest pivot. */
+function determinant(rows: number[][]): number {
+  const m = rows.map(r => [...r]), n = m.length
+  let d = 1
+  for (let i = 0; i < n; i++) {
+    let k = i
+    for (let j = i + 1; j < n; j++) if (Math.abs(m[j][i]) > Math.abs(m[k][i])) k = j
+    if (Math.abs(m[k][i]) < 1e-300) return 0
+    if (k !== i) { [m[i], m[k]] = [m[k], m[i]]; d = -d }
+    d *= m[i][i]
+    for (let j = i + 1; j < n; j++) { const f = m[j][i] / m[i][i]; for (let c = i; c < n; c++) m[j][c] -= f * m[i][c] }
+  }
+  return d
+}
+
 const TABLE: Word[] = [
   {
     name: 'collinear', arity: { min: 3 },
@@ -273,6 +308,100 @@ const TABLE: Word[] = [
     read: (args, r) => r.measure('sum-of-squares', args),
     holds: (m, [a, b, c, e, f, g], tol) => Math.abs(Math.sqrt(m.distance(a, b) ** 2 + m.distance(c, e) ** 2) - m.distance(f, g)) <= tol,
     residual: (m, [a, b, c, e, f, g]) => Math.abs(m.distance(a, b) ** 2 + m.distance(c, e) ** 2 - m.distance(f, g) ** 2),
+  },
+  {
+    // Different points with one line only through both. In the Euclidean and hyperbolic planes every
+    // two different points have one line, so it reads as `distinct` there; on the sphere opposite points
+    // are different but have many lines (decision register, question 54).
+    name: 'defines-a-line', arity: 2, chooses: 'apart',
+    apart: (m, [a, b], size) => m.distance(a, b) >= MARGIN * size,
+    read: ([a, b], r) => r.distinct(a, b),
+    byNames: ([a, b]) => a !== b,
+    holds: (m, [a, b], tol) => m.distance(a, b) > tol,
+  },
+  {
+    // Four points not on one circle, three of them different (with fewer, nothing to measure, and it
+    // fails). Points on a line of the plane are on no circle.
+    name: 'off-circle', arity: 4,
+    uses: ['offCircle'],
+    holds: (m, ps, tol) => { const r = m.offCircle!(ps); return r !== null && r > tol },
+  },
+  {
+    // The circle through a, b, c crosses the circle through d, e, f at right angles: the squared
+    // distance of their centres is the sum of the squared radii. Measured, as a share of that sum, in a
+    // picture that keeps angles (`cycle`). No circle (three points on a line): it fails.
+    name: 'orthogonal', arity: 6,
+    uses: ['cycle'],
+    ...measured((m, P) => {
+      const k = m.cycle!(P[0], P[1], P[2]), l = m.cycle!(P[3], P[4], P[5])
+      if (!k || !l) return 1
+      const d2 = (k.c[0] - l.c[0]) ** 2 + (k.c[1] - l.c[1]) ** 2
+      return Math.abs(d2 - k.r * k.r - l.r * l.r) / (k.r * k.r + l.r * l.r)
+    }),
+  },
+  {
+    // The circles through a, b, c and through a, d, e touch at a: their centres and a are on one line.
+    // Measured as the sine of the angle at a between the radii. No circle: it fails.
+    name: 'touch', arity: 5,
+    uses: ['cycle'],
+    ...measured((m, P) => {
+      const k = m.cycle!(P[0], P[1], P[2]), l = m.cycle!(P[0], P[3], P[4])
+      if (!k || !l) return 1
+      const u = [k.c[0] - P[0][0], k.c[1] - P[0][1]], v = [l.c[0] - P[0][0], l.c[1] - P[0][1]]
+      return Math.abs(u[0] * v[1] - u[1] * v[0]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]))
+    }),
+  },
+  {
+    // q is the inverse of p in the circle through a, b, c. Only where inversion is a map of the plane.
+    name: 'inverse', arity: 5,
+    uses: ['invert'],
+    holds: (m, [p, q, a, b, c], tol) => { const x = m.invert!(p, a, b, c); return !!x && Math.hypot(x[0] - q[0], x[1] - q[1]) <= tol },
+    residual: (m, [p, q, a, b, c]) => { const x = m.invert!(p, a, b, c); return x ? Math.hypot(x[0] - q[0], x[1] - q[1]) : 1 },
+  },
+  {
+    // a, b, c, d on one line, and e, f, g, h on one, with equal cross-ratios (a, b; c, d) and
+    // (e, f; g, h), measured in coordinates in which the plane's lines are lines (`projective`).
+    name: 'eq-cross-ratio', arity: 8,
+    uses: ['projective'],
+    ...measured((m, P) => {
+      const q = P.map(p => unit3(m.projective!(p)))
+      const [n1, d1] = crossRatio(q.slice(0, 4)), [n2, d2] = crossRatio(q.slice(4, 8))
+      const scale = Math.hypot(n1, d1) * Math.hypot(n2, d2)
+      if (scale < 1e-18) return 1
+      const lines = [q.slice(0, 4), q.slice(4, 8)].flatMap(([a, b, c, d]) => [det3(a, b, c), det3(a, b, d)].map(Math.abs))
+      return Math.max(Math.abs(n1 * d2 - n2 * d1) / scale, ...lines)
+    }),
+  },
+  {
+    // a, b, c, d on one line, a and b separating c and d: to go from c to d along the line, closed
+    // up through its point at infinity, you must pass a or b. The cross-ratio (a, b; c, d) is negative.
+    name: 'separate', arity: 4,
+    uses: ['projective'],
+    holds: (m, [a, b, c, d], tol) => {
+      if (Math.abs(m.offLine(c, a, b)) > tol || Math.abs(m.offLine(d, a, b)) > tol) return false
+      const [n, e] = crossRatio([a, b, c, d].map(p => unit3(m.projective!(p))))
+      return n * e < -1e-12 * (n * n + e * e)
+    },
+  },
+  {
+    // Six points on one conic, measured in coordinates in which the plane's lines are lines: the
+    // determinant of their conic terms, over the product of its rows' lengths.
+    name: 'conic', arity: 6,
+    uses: ['projective'],
+    ...measured((m, P) => {
+      const rows = P.map(p => { const [x, y, z] = unit3(m.projective!(p)); return [x * x, y * y, z * z, x * y, y * z, z * x] })
+      return Math.abs(determinant(rows)) / rows.reduce((s, r) => s * Math.hypot(...r), 1)
+    }),
+  },
+  {
+    // The rays a-b and c-d run to one ideal point: only where rays have ends (the hyperbolic plane).
+    name: 'limiting', arity: 4,
+    uses: ['end'],
+    ...measured((m, [a, b, c, d]) => {
+      if (same(m, a, b) || same(m, c, d)) return 1
+      const x = m.end!(a, b), y = m.end!(c, d)
+      return Math.hypot(x[0] - y[0], x[1] - y[1])
+    }),
   },
   {
     // Not read: the drawing takes distinct names for distinct points. Evaluated as a claim.

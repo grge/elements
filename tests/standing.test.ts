@@ -145,10 +145,10 @@ describe('a plane\'s theory, for now', () => {
 describe('satisfaction in the disk (pinned)', () => {
   const { axioms, modules } = satisfaction(kb, PLANES.hyperbolic)
 
-  it('has the neutral modules and its own holding, the parallel postulate and the shear failing, and turns and cyclic unread', () => {
+  it('has the neutral modules and its own holding, the parallel postulate and the shear failing, and turns unread', () => {
     expect(Object.fromEntries(modules)).toEqual({
       'points-and-lines': 'holds', order: 'holds', pasch: 'holds', length: 'holds', angle: 'holds', direction: 'holds',
-      hyperbolic: 'holds', parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'unread', ratio: 'mixed',
+      hyperbolic: 'holds', parallels: 'fails', turns: 'unread', area: 'holds', shear: 'fails', quadrance: 'mixed', cyclic: 'holds', ratio: 'mixed',
     })
   })
 
@@ -174,7 +174,8 @@ describe('discovery: each module\'s verdict in each plane', () => {
 
   it('makes a module that uses a word the plane cannot read meaningless there, not failing: turns, in the disk', () => {
     expect(found.hyperbolic.turns).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
-    expect(found.hyperbolic.cyclic.unread).toEqual(['concyclic', 'eq-turn'])
+    // Its axioms in points on a circle hold on cycles; those in turns cannot be read.
+    expect(found.hyperbolic.cyclic.unread).toEqual(['eq-turn'])
   })
 
   it('names the axioms that fail', () => {

@@ -98,7 +98,8 @@ describe('words in the disk', () => {
   it('have no meaning where they need a direction of lines', () => {
     expect(meaningOf(WORDS.get('eq-turn')!, m)).toBeUndefined()
     expect(meaningOf(WORDS.get('eq-spread')!, m)).toBeUndefined()
-    expect(meaningOf(WORDS.get('concyclic')!, m)).toBeUndefined()
+    // Points on a circle are read as on one cycle (planes/hyperbolic/measure.ts, `offCircle`).
+    expect(meaningOf(WORDS.get('concyclic')!, m)).toBeDefined()
     expect(meaningOf(WORDS.get('eq-length')!, m)).toBeDefined()
   })
 

@@ -16,7 +16,7 @@ const kb = new KnowledgeBase(libraryRules)
 
 describe('the word table and depiction', () => {
   it('is where extraction learns which words are constraints and which are drawn', () => {
-    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'collinear', 'concyclic', 'distinct', 'eq-angle', 'eq-area', 'eq-length', 'eq-ratio', 'eq-spread', 'eq-turn', 'other-side', 'parallel', 'same-side', 'sum-of-squares', 'supplementary', 'triangle'])
+    expect([...CONSTRAINT_RELATIONS].sort()).toEqual(['between', 'collinear', 'concyclic', 'defines-a-line', 'distinct', 'eq-angle', 'eq-area', 'eq-length', 'eq-ratio', 'eq-spread', 'eq-turn', 'other-side', 'parallel', 'same-side', 'sum-of-squares', 'supplementary', 'triangle'])
     expect(DEPICTED_RELATIONS.has('circle')).toBe(true)     // drawn as itself, read and measured through its definition
     expect(CONSTRAINT_RELATIONS.has('circle')).toBe(false)
     expect(DEPICTED_RELATIONS.has('right')).toBe(true)     // drawn as itself, read through its definition

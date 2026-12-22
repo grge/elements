@@ -5,14 +5,16 @@
  * where lines through it are diameters and angles are as on the canvas (the disk is conformal).
  *
  * Lines here have no direction to compare from afar: there are no turns, no spreads, and `parallel`
- * means not meeting (figure/words.ts). No `offCircle` either: a circle of the canvas inside the disk
- * is a hyperbolic circle, but one through three points may leave the disk (a hypercycle), so cyclic
- * points wait for a word of their own.
+ * means not meeting (figure/words.ts). Points on one circle are read as on one cycle, a circle of the
+ * canvas: a circle of the plane, a horocycle or a curve at a fixed distance from a line, never a line
+ * (`offCircle`, `cycle`). What the modules say of points on a circle is true of every cycle, and
+ * Miquel's theorem only of cycles. Inversion in a cycle is no map of the plane, so there is no `invert`.
  */
 
 import type { Measures, Point } from '../plane'
 import { abs, abs2, apply, compose, inverse, rotation, toOrigin, type Mobius } from '../mobius'
-import { intersect, type Curve } from '../substrate'
+import { circumcircle, intersect, type Curve } from '../substrate'
+import { offCircle as canvasOffCircle } from '../euclidean/measure'
 
 const atanh = Math.atanh
 
@@ -95,4 +97,42 @@ export function meet(a: Point, b: Point, c: Point, d: Point): Point | 'same' | n
   return apply(back, inside[0])
 }
 
-export const measures: Measures = { distance, offLine, along, angle, area, meet }
+/** The Klein model's point for a point of the disk, homogeneous: there the plane's lines are straight. */
+export function projective(p: Point): [number, number, number] {
+  const s = 1 + abs2(p)
+  return [2 * p[0] / s, 2 * p[1] / s, 1]
+}
+
+/** Are the different points among these all on one line of the plane? */
+function onOneLine(ps: readonly Point[]): boolean {
+  const d: Point[] = []
+  for (const p of ps) if (!d.some(q => distance(p, q) < 1e-9)) d.push(p)
+  return d.length < 3 || d.slice(2).every(p => Math.abs(offLine(p, d[0], d[1])) < 1e-9)
+}
+
+/**
+ * The cycle through a, b and c, as the disk draws it, a circle of the canvas: a circle of the plane,
+ * a horocycle, or a curve at a fixed distance from a line. Null when they are on one line of the plane,
+ * or two are one point. The disk keeps angles, so cycles meet and touch at the angles they do here.
+ */
+export function cycle(a: Point, b: Point, c: Point): { c: Point; r: number } | null {
+  if (distance(a, b) < 1e-9 || distance(b, c) < 1e-9 || distance(a, c) < 1e-9 || onOneLine([a, b, c])) return null
+  return circumcircle(a, b, c)
+}
+
+/** How far points are from one cycle (not a line), on the canvas: as Euclid's offCircle, infinite on a line of the plane. */
+export function offCircle(ps: readonly Point[]): number | null {
+  const d: Point[] = []
+  for (const p of ps) if (!d.some(q => distance(p, q) < 1e-12)) d.push(p)
+  if (d.length < 3) return null
+  if (onOneLine(d)) return Infinity
+  return canvasOffCircle(d)
+}
+
+/** The ideal end of the ray from a through b: where its line meets the rim, beyond b. */
+export function end(a: Point, b: Point): Point {
+  const f = frame(a, b)
+  return apply(inverse(f), [1, 0])
+}
+
+export const measures: Measures = { distance, offLine, along, angle, area, meet, projective, cycle, offCircle, end }

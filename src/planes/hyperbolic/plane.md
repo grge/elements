@@ -4,7 +4,10 @@ Euclid's plane with the parallel postulate turned round: through a point off a l
 that never meet it. Everything Euclid proves before he first uses parallels holds here too. Lengths and
 angles are measured in the plane itself, not on the drawing, and the area of a triangle is its defect,
 what its three angles fall short of a straight angle by. Lines have no direction to share, so turns
-cannot be measured, and three points not on a line need not lie on any circle.
+cannot be measured. Three points not on a line need not lie on a circle of the plane, but they always lie
+on a cycle: a circle, a horocycle (a circle whose centre has gone off to infinity) or a curve at a fixed
+distance from a line. What the book says of points on a circle is true of cycles, and Miquel's theorem
+only of cycles, so here points on a circle means on a cycle. Inversion in a cycle is no map of the plane.
 
 ## Models
 
@@ -22,11 +25,28 @@ cannot be measured, and three points not on a line need not lie on any circle.
 - `same-side p q a b`: p and q are off the line a-b, on the same side of it.
 - `other-side p q a b`: p and q are off the line a-b, on opposite sides of it.
 - `distinct a b`: a and b are different points.
+- `defines-a-line a b`: a and b are different points, with one line only through both; here every two
+  different points have one.
 - `eq-angle a b c d e f`: the angle a-b-c, at b, equals the angle d-e-f, at e; angles are measured
   without a sense, from none to a straight angle.
 - `supplementary a b c d e f`: the angles a-b-c and d-e-f together make a straight angle.
 - `eq-area a b c d e f`: triangles a-b-c and d-e-f have the same area, the same defect.
 - `parallel a b c d`: lines a-b and c-d never meet, or are one line.
 - `eq-ratio a b c d e f g h`: the length a-b is to c-d as e-f is to g-h, lengths measured in the plane.
-- `sum-of-squares a b c d e f`: the squares of the lengths of a-b and c-d, measured in the plane, add up to
-  the square of the length of e-f.
+- `sum-of-squares a b c d e f`: the squares of the lengths of a-b and c-d, measured in the plane, add up
+  to the square of the length of e-f.
+- `concyclic a b c d`: the points lie on one cycle: a circle, a horocycle or a curve at a fixed distance
+  from a line, never a line. In the disk, a circle of the drawing.
+- `off-circle a b c d`: at least three of the points are different, and the four lie on no cycle.
+- `orthogonal a b c d e f`: the cycle through a, b and c crosses the cycle through d, e and f at right
+  angles.
+- `touch a b c d e`: the cycle through a, b and c and the cycle through a, d and e touch at a.
+- `eq-cross-ratio a b c d e f g h`: a, b, c and d are on one line, and e, f, g and h on one, and the
+  cross-ratio of a, b; c, d equals that of e, f; g, h, taken where lines are drawn straight (the Klein
+  model).
+- `separate a b c d`: the four points are on one line, and a and b separate c and d: exactly one of a
+  and b lies between c and d.
+- `conic a b c d e f`: the six points lie on one conic, where lines are drawn straight (the Klein
+  model).
+- `limiting a b c d`: the rays from a through b and from c through d run to one ideal point: their lines
+  are parallel in the limit, neither meeting nor diverging.
