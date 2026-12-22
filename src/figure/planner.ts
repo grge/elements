@@ -831,7 +831,10 @@ const ON = 1e-9
 /** How a near-equality (a ratio's logarithm, an angle in radians) trades against crowding. */
 const GENERIC = 2
 
-export function legibility(cp: ConstructionPlan, coords: Map<string, Point>, why?: (what: string, score: number) => void): number {
+export function legibility(cp: ConstructionPlan, figure: Map<string, Point>, why?: (what: string, score: number) => void): number {
+  // As it will be looked at: a figure on the sphere, from in front of it.
+  const seen = cp.plane?.domain.viewed?.([...figure.values()])
+  const coords = seen ? new Map([...figure.keys()].map((p, i) => [p, seen.points[i]] as [string, Point])) : figure
   // The points the figure shows: named ones, and auxiliary ones a drawn line or circle passes through
   // (a right angle's extension point).
   const drawn = drawnBy(cp)
@@ -887,7 +890,7 @@ export function legibility(cp: ConstructionPlan, coords: Map<string, Point>, why
     apart(turn, `${pair} nearly parallel`)
     apart(Math.PI / 2 - turn, `${pair} nearly perpendicular`)
   }
-  return worst
+  return worst * (seen?.share ?? 1)
 }
 
 export interface Realisation {
@@ -902,16 +905,15 @@ export interface Realisation {
  * figure), otherwise sample (seeded by the plan, so the result is stable) and keep the best-spread
  * sample that satisfies every fact.
  */
-/** Random parameters for a plan, from a seeded generator (so a figure is stable). */
-/** Parameters at random, seeded by the plan. Which way a slider runs is a branch (`search`). */
-function sampler(cp: ConstructionPlan, seed = 0): () => number[] {
+/** Parameters at random, seeded by the plan: for a figure to be drawn, or for any. Which way a slider runs is a branch (`search`). */
+function sampler(cp: ConstructionPlan, seed = 0, toDraw = false): () => number[] {
   const random = rng(hash(JSON.stringify(cp.steps)) + seed)
   const plane = cp.plane ?? DEFAULT_PLANE
   return () => {
     const out: number[] = []
     for (const step of cp.steps) {
       if (step.kind === 'free') {
-        out.push(...plane.domain.sample(random))
+        out.push(...(toDraw && plane.domain.sampleToDraw ? plane.domain.sampleToDraw(random) : plane.domain.sample(random)))
       } else if (step.kind === 'on') {
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
@@ -977,7 +979,7 @@ export function configurations(cp: ConstructionPlan, n: number, attempts = 40 * 
 export function realise(cp: ConstructionPlan, options: { previous?: Map<string, Point>; attempts?: number } = {}): Realisation {
   const counts = cp.steps.map(paramCount)
   const total = counts.reduce((a, b) => a + b, 0)
-  const sample = sampler(cp)
+  const sample = sampler(cp, 0, true)
 
   if (options.previous && options.previous.size > 0) {
     let params: number[] = []

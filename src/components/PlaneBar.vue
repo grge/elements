@@ -23,13 +23,15 @@
     </button>
     <button v-if="several" class="all" :disabled="planes.length === PLANE_LOOKS.length" @click="readIn(PLANE_LOOKS.map(p => p.id))">{{ say('bar.all') }}</button>
     <span v-else class="name">{{ lookOf(current).name }}</span>
-    <!-- The hyperbolic plane can be drawn two ways. -->
-    <div v-if="planes.includes('hyperbolic')" class="models" role="radiogroup" :aria-label="say('bar.model')">
-      <button
-        v-for="m in MODELS" :key="m.id" role="radio" :class="{ current: settings.model === m.id }"
-        :title="m.label" :aria-label="m.label" :aria-checked="settings.model === m.id" @click="settings.model = m.id"
-      ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="MODEL_ICONS[m.id]" /></svg></button>
-    </div>
+    <!-- A plane that can be drawn two ways. -->
+    <template v-for="c in MODEL_CHOICES" :key="c.plane">
+      <div v-if="planes.includes(c.plane)" class="models" role="radiogroup" :aria-label="say('bar.model')">
+        <button
+          v-for="m in c.models" :key="m.id" role="radio" :class="{ current: settings[c.setting] === m.id }"
+          :title="m.label" :aria-label="m.label" :aria-checked="settings[c.setting] === m.id" @click="Object.assign(settings, { [c.setting]: m.id })"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="m.icon" /></svg></button>
+      </div>
+    </template>
     </div>
     <!-- On the scratchpad, what the page is drawn with and proved from. -->
     <div v-if="$slots.default" class="rows"><slot /></div>
@@ -42,7 +44,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { say } from '../text'
-import { lookOf, MODEL_ICONS, PLANE_COLOURS, PLANE_LOOKS } from '../composables/usePlanes'
+import { lookOf, MODEL_CHOICES, PLANE_COLOURS, PLANE_LOOKS } from '../composables/usePlanes'
 import { useRoute, type PlaneId } from '../composables/useRoute'
 import { settings } from '../composables/useSettings'
 import { DEFAULT_PLANE } from '../planes'
@@ -52,7 +54,6 @@ const emit = defineEmits<{ toggle: [] }>()
 
 const { planes, readIn } = useRoute()
 const current = computed(() => planes.value[0])
-const MODELS = [{ id: 'disk', label: say('bar.disk') }, { id: 'half-plane', label: say('bar.half-plane') }] as const
 
 /** Are several planes chosen, or about to be? */
 const several = ref(planes.value.length > 1)
@@ -142,5 +143,9 @@ h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; l
 /* No room for the name beside the models: the tile and the colour say it. */
 @media (max-width: 420px) {
   .name:has(+ .models), .bar:has(.models) .all { display: none; }
+  .plane-row { flex: 0 1 auto; min-width: 0; gap: 0.4rem; overflow-x: auto; }
+  .plane { width: 36px; flex: none; }
+  .columns, .models { flex: none; }
+  .close { flex: none; }
 }
 </style>

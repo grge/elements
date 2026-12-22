@@ -37,6 +37,22 @@ export const opposite = (p: Point): Point => down(times(up(p), -1))
 /** Two points that define no line: one point, or opposite. */
 export const lineless = (a: V, b: V) => len(cross(a, b)) < 1e-9
 
+/** The middle of some places: where the farthest of them is as near as can be, of `tries` places tried and what they lead to. */
+export function middle(vs: readonly V[], tries = 400): V {
+  let best: V = [0, 0, -1]
+  if (!vs.length) return best
+  const worst = (f: V) => Math.min(...vs.map(v => dot(f, v)))
+  let least = worst(best)
+  const consider = (f: V) => { const w = worst(f); if (w > least + 1e-12) { least = w; best = f } }
+  const sum = vs.reduce(add)
+  if (len(sum) > 1e-6) consider(unit(sum))
+  const golden = Math.PI * (3 - Math.sqrt(5))
+  for (let i = 0; i < tries; i++) { const z = 1 - (2 * i + 1) / tries, r = Math.sqrt(1 - z * z); consider([r * Math.cos(golden * i), r * Math.sin(golden * i), z]) }
+  // Then a little at a time towards whichever is farthest.
+  for (let k = 1; k <= 60; k++) { const far = vs.reduce((m, v) => dot(best, v) < dot(best, m) ? v : m); consider(unit(add(best, times(far, 0.3 / k)))) }
+  return best
+}
+
 /** The circle of the sphere where the plane n·x = h cuts it, on the canvas (n a unit vector). A line of the sphere has h = 0. */
 export function section(n: V, h: number): Curve | null {
   if (!(Math.abs(h) < 1)) return null

@@ -22,8 +22,13 @@ import { DEFAULT_PLANE } from '../planes'
 import { circumcircle, clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
 import { apply, derivative, image, isIdentity, mul } from '../planes/mobius'
 import type { Model } from '../planes/plane'
+import { cross, dot, times, unit, up, type V } from '../planes/sphere/space'
+import { apart, ball, facing, from, heading, round, way, type Seen, type Turn } from './globe'
 
 type Point = [number, number]
+
+/** What is drawn on a globe: a line, circle or segment, a tick or a mark, in its two parts (globe.ts). */
+export interface BallStroke extends Seen { kind: 'circles' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
 
 /**
  * Every element ends with its level: 0 for the shallowest in the figure, one more for each
@@ -39,6 +44,12 @@ export interface Scene {
    * the viewport's part on the plane's side of it, as SVG path data, for its wash.
    */
   edge?: { line: number[]; side: string }
+  /**
+   * On a globe, the ball as seen, and everything drawn on it but its points and hatchings: `lines`,
+   * `circles`, `segments`, `ticks` and `arcs` are then empty, and a stroke's `kind` and `i` are where
+   * its `meta` is.
+   */
+  ball?: { c: Point; r: number; strokes: BallStroke[] }
   /** Circles: [cx, cy, r, level]. */
   circles: number[][]
   /** Finite lines: stated (`between`), an angle's arms, segments marked equal: [x1, y1, x2, y2, level, bulge?]. */
@@ -46,7 +57,7 @@ export interface Scene {
   /** Tick marks across segments marked equal, one per stroke; equal segments share a number of ticks. */
   ticks: number[][]
   /** Points, each with where its label goes: in the widest gap between what is drawn at it. */
-  points: { name: string; x: number; y: number; lx: number; ly: number }[]
+  points: { name: string; x: number; y: number; lx: number; ly: number; far?: boolean }[]
   /**
    * Marks drawn as paths: arcs at angles' vertices marking equal angles, as Byrne marks them (equal
    * angles share a number of concentric arcs), arcs of angles drawn as themselves (`supplementary`), Byrne's
@@ -59,9 +70,9 @@ export interface Scene {
    * hatching (`n`: the first class one way, the second the other, then across and along), so where
    * two areas overlap the hatchings cross. SVG path data, with the level.
    */
-  fills: { d: string; n: number; level: number }[]
+  fills: { d: string; n: number; level: number; far?: string }[]
   /** The loci that placed the touched point, if any (see Helper), in screen coordinates. */
-  route: ({ kind: 'line'; x1: number; y1: number; x2: number; y2: number } | { kind: 'circle'; cx: number; cy: number; r: number })[]
+  route: ({ kind: 'line'; x1: number; y1: number; x2: number; y2: number } | { kind: 'circle'; cx: number; cy: number; r: number } | ({ kind: 'seen' } & Seen))[]
   /** Parallel to the arrays above: what made each element, as fact keys (extraction.ts `factKey`). */
   meta: {
     lines: string[][]
@@ -102,6 +113,8 @@ export function buildScene(
   plane: Plane = DEFAULT_PLANE,
   /** The model the plane is shown in (its first, the planning model, if none): coordinates are mapped into it. */
   model: Model = plane.models[0],
+  /** How a globe is turned; if not given, to show the figure's points. */
+  turn?: Turn,
 ): Scene {
   const tx = (x: number) => t.offsetX + (x - t.minX) * t.scale
   const ty = (y: number) => t.offsetY + (y - t.minY) * t.scale
@@ -115,10 +128,18 @@ export function buildScene(
     const found = image(model.map, { kind: 'circle', c: c.c, r: c.r })
     return found?.kind === 'circle' ? found : null
   }
+  // On a globe: the ball, each point's place on it, and the places along each circle and segment drawn.
+  const globe = model.globe ? ball(turn ?? facing(coords.values()), t) : null
+  const lifted = new Map<string, V>()
+  const on = (p: string): V => { let v = lifted.get(p); if (!v) lifted.set(p, v = up(coords.get(p)!)); return v }
+  const places = { circles: [] as V[][], segments: [] as V[][] }
+  const strokes: BallStroke[] = []
   // Points on screen only: the far end of an arm continued past its vertex, for marking the angle
   // beside an angle (a flipped member of a class of angles, marks.ts).
   const virtual = new Map<string, Point>()
-  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); if (!c) return null; const m = M(c); return [tx(m[0]), ty(m[1])] }
+  /** The arm each of them continues. */
+  const continued = new Map<string, string>()
+  const at = (p: string): Point | null => { const v = virtual.get(p); if (v) return v; const c = coords.get(p); if (!c) return null; if (globe) return globe.see(on(p)).at; const m = M(c); return [tx(m[0]), ty(m[1])] }
   const reach = width + height
 
   // Depths: the shallowest element is level 0.
@@ -139,6 +160,13 @@ export function buildScene(
     if (pts.length < 2) continue
     const curve = plane.pens.line(pts[0], pts[1])
     if (!curve) continue
+    if (globe) {
+      circles.push([0, 0, 0, level(line.depth) + (line.faint ? FAINT : 0)])
+      places.circles.push(round(curve))
+      meta.circles.push(line.facts)
+      meta.keys.circles.push(`line ${line.points.join(' ')}`)
+      continue
+    }
     if (rim !== undefined) {
       // From rim to rim: a chord, or an arc with its bulge.
       const inside = clipToRim(curve, rim)
@@ -184,6 +212,7 @@ export function buildScene(
     if (!at) continue
     const [c, r] = [at.c, at.r]
     circles.push([tx(c[0]), ty(c[1]), r * t.scale, level(circle.depth)])
+    if (globe) places.circles.push(round({ kind: 'circle', c, r }))
     meta.circles.push(circle.facts)
     meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
   }
@@ -192,6 +221,10 @@ export function buildScene(
   // apart, only while a point is touched (design.md, "The planner's route: shown on touch").
   const route: Scene['route'] = []
   for (const planned of helpers) {
+    if (globe) {
+      route.push({ kind: 'seen', ...globe.path(round(planned.kind === 'circle' ? { kind: 'circle', c: planned.c, r: planned.r } : { kind: 'line', p: planned.p, d: planned.d })) })
+      continue
+    }
     const h = mapped ? shownHelper(planned) : planned
     if (!h) continue
     if (h.kind === 'circle') {
@@ -222,6 +255,8 @@ export function buildScene(
     // The plane's finite line between them: straight, or an arc with its bulge.
     const [wa, wb] = [coords.get(a), coords.get(b)]
     const arc = wa && wb ? plane.pens.segment(wa, wb) : null
+    if (!arc && plane.domain.twin) return null   // opposite points: no one line between them
+    if (globe) places.segments.push(way(on(a), on(b)))
     const middle = arc && (arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point)
     const off = !arc ? 0 : mapped ? bulgeThrough(M(arc.from), M(arc.to), M(middle!)) * t.scale
       : arc.curve.kind === 'circle' ? bulge(arc.from, arc.to, middle!) * t.scale : 0
@@ -240,6 +275,8 @@ export function buildScene(
    * vertex on screen only.
    */
   const armDirection = (vertex: string, end: string, e: Point, v: Point): number => {
+    const of = continued.get(end)
+    if (of) return armDirection(vertex, of, at(of)!, v) + Math.PI
     const [wv, we] = [coords.get(vertex), coords.get(end)]
     const arm = wv && we && !virtual.has(end) ? plane.pens.segment(wv, we) : null
     if (!arm) return Math.atan2(e[1] - v[1], e[0] - v[0])
@@ -253,6 +290,7 @@ export function buildScene(
   const angleAt = (na: string, nb: string, nc: string, n: number, kind: Scene['arcs'][number]['kind'], lv: number, facts: string[], mark: { mark: number; member: number } | null) => {
     const [a, b, c] = [at(na), at(nb), at(nc)]
     if (!a || !b || !c) return
+    if (globe) return angleOnBall(na, nb, nc, n, kind, lv, facts, mark)
     // An arm continued past the vertex only on screen is drawn after the arcs, just far enough to meet them.
     if (!virtual.has(na)) addSegment(nb, na, lv, facts)
     if (!virtual.has(nc)) addSegment(nb, nc, lv, facts)
@@ -292,6 +330,38 @@ export function buildScene(
       meta.keys.segments.push(`arm ${nb} ${name}`)
     }
   }
+  /** As `angleAt`, on a globe: arcs of circles about the vertex, or a square of short ways along the arms. */
+  const headingAt = (vertex: string, end: string): V => { const of = continued.get(end); return of ? times(heading(on(vertex), on(of)), -1) : heading(on(vertex), on(end)) }
+  const angleOnBall = (na: string, nb: string, nc: string, n: number, kind: Scene['arcs'][number]['kind'], lv: number, facts: string[], mark: { mark: number; member: number } | null) => {
+    if (!globe) return
+    if (!virtual.has(na)) addSegment(nb, na, lv, facts)
+    if (!virtual.has(nc)) addSegment(nb, nc, lv, facts)
+    const v = on(nb), [ua, uc] = [headingAt(nb, na), headingAt(nb, nc)]
+    const θ = Math.atan2(dot(v, cross(ua, uc)), dot(ua, uc)), w = times(cross(v, ua), Math.sign(θ) || 1)
+    const towards = (k: number): V => { const [c, s] = [Math.cos(k), Math.sin(k)]; return [ua[0] * c + w[0] * s, ua[1] * c + w[1] * s, ua[2] * c + w[2] * s] }
+    const most = 0.45 * Math.min(...[na, nc].map(p => apart(v, on(continued.get(p) ?? p))))
+    const put = (ps: V[]) => { strokes.push({ kind: 'arcs', i: meta.arcs.length, level: lv, mark: kind, ...globe.path(ps) }); meta.arcs.push({ facts, mark }) }
+    const [x, y] = globe.see(v).at, m = globe.see(from(v, towards(Math.abs(θ) / 2), globe.angle(tick * 2))).at
+    claim(nb, Math.atan2(m[1] - y, m[0] - x))
+    if (kind === 'square') {
+      const s = Math.min(globe.angle(tick * 1.6), most)
+      put([from(v, ua, s), from(v, towards(Math.abs(θ) / 2), s * Math.SQRT2), from(v, uc, s)])
+      return
+    }
+    let outer = 0
+    for (let i = 0; i < n; i++) {
+      outer = Math.min(globe.angle(tick * 2.2 + i * tick * 0.75), most)
+      const steps = Math.max(2, Math.ceil(Math.abs(θ) / 0.1))
+      put(Array.from({ length: steps + 1 }, (_, k) => from(v, towards(Math.abs(θ) * k / steps), outer)))
+    }
+    for (const [name, u] of [[na, ua], [nc, uc]] as const) {
+      if (!virtual.has(name)) continue
+      segments.push([0, 0, 0, 0, lv])
+      places.segments.push([v, from(v, u, outer / 2), from(v, u, outer)])
+      meta.segments.push({ ends: [nb, name], facts: [...facts], mark: null })
+      meta.keys.segments.push(`arm ${nb} ${name}`)
+    }
+  }
   // Angles drawn as themselves: a right angle's square.
   for (const a of figure.angles) angleAt(...a.points, 1, a.as, level(a.depth), a.facts, null)
 
@@ -307,6 +377,11 @@ export function buildScene(
     const [a, b, c] = [coords.get(na), coords.get(nb), coords.get(nc)]
     if (!a || !b || !c) return null
     const beyond = (arm: Point): string | null => {
+      if (globe) {
+        const u = heading(on(nb), up(arm))
+        for (const name of coords.keys()) if (name !== nb && dot(u, heading(on(nb), on(name))) < -1 + 1e-9) return name
+        return null
+      }
       const u = [arm[0] - b[0], arm[1] - b[1]], len = Math.hypot(u[0], u[1])
       if (len < 1e-12) return null
       for (const [name, p] of coords) {
@@ -322,12 +397,14 @@ export function buildScene(
     if (pa) return [pa, nb, nc]
     const far = `\u0002${nc}@${nb}`
     const [sb, sc] = [at(nb)!, at(nc)!]
-    virtual.set(far, [2 * sb[0] - sc[0], 2 * sb[1] - sc[1]])
+    continued.set(far, nc)
+    virtual.set(far, globe ? globe.see(from(on(nb), headingAt(nb, far), 0.1)).at : [2 * sb[0] - sc[0], 2 * sb[1] - sc[1]])
     return [na, nb, far]
   }
   /** An angle on screen up to its arms' order: the same arcs would be drawn twice. */
   const angleKey = ([na, nb, nc]: [string, string, string]) => {
     const [a, b, c] = [at(na)!, at(nb)!, at(nc)!]
+    if (globe) return `${nb}|${[na, nc].map(p => headingAt(nb, p).map(x => Math.round(x * 1000) + 0).join(' ')).sort().join(',')}`
     const dir = (p: Point) => Math.round(Math.atan2(p[1] - b[1], p[0] - b[0]) * 1000)
     return `${nb}|${[dir(a), dir(c)].sort((x, y) => x - y).join(',')}`
   }
@@ -447,6 +524,7 @@ export function buildScene(
     const n = ++counts[kind]
     // Parallels point one way: the first member's direction on screen, which the others follow.
     let along: Point | null = null
+    let pole: V | null = null
     for (const mi of shown) {
       const member = cls.members[mi]
       const lv = level(member.depth)
@@ -459,7 +537,8 @@ export function buildScene(
         if (ps.some(p => !p)) continue
         addSegment(a, b, lv, facts); addSegment(b, c, lv, facts); addSegment(c, a, lv, facts)
         const [[x1, y1], [x2, y2], [x3, y3]] = ps as Point[]
-        fills.push({ d: `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} Z`, n, level: lv })
+        if (globe) { const f = globe.inside(on(a), on(b), on(c)); fills.push({ d: f.near, far: f.far, n, level: lv }) }
+        else fills.push({ d: `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} Z`, n, level: lv })
         meta.fills.push({ facts, mark })
         continue
       }
@@ -468,6 +547,21 @@ export function buildScene(
       // A segment says which equal lengths it is one of; its arrows carry their parallels themselves.
       if (kind === 'ticks') { meta.segments[si].mark = mark; ticked.push({ segment: si, n, lv }); continue }
       meta.segments[si].mark ??= mark
+      if (globe) {
+        // Along the ball, the class's way round its line.
+        const [a, b] = member.points.map(on), way1 = unit(cross(a, b)), back = !!pole && dot(pole, way1) < 0
+        pole ??= way1
+        const θ = apart(a, b), u = heading(a, b), s = back ? -1 : 1, px = (p: number) => globe.angle(p)
+        const span = px(tick * 0.7 + (n - 1) * tick * 0.65)
+        if (θ < span + px(tick * 3)) continue
+        const shift = Math.min(px(tick * 1.4) + span / 2, θ / 2 - span / 2 - px(tick * 0.5))
+        for (let i = 0; i < n; i++) {
+          const tip = θ / 2 + s * (shift + (i - (n - 1) / 2) * px(tick * 0.65) + px(tick * 0.35)), heel = from(a, u, tip - s * px(tick * 0.7))
+          strokes.push({ kind: 'arcs', i: meta.arcs.length, level: lv, mark: 'arrow', ...globe.path([from(heel, way1, px(tick * 0.53)), from(a, u, tip), from(heel, way1, -px(tick * 0.53))]) })
+          meta.arcs.push({ facts, mark })
+        }
+        continue
+      }
       const [x1, y1, x2, y2] = segments[si]
       const len = Math.hypot(x2 - x1, y2 - y1)
       let u: Point = [(x2 - x1) / len, (y2 - y1) / len]
@@ -478,6 +572,15 @@ export function buildScene(
   })
   const ticks: number[][] = []
   for (const { segment: si, n, lv } of ticked) {
+    if (globe) {
+      const ps = places.segments[si], [a, b] = [ps[0], ps[ps.length - 1]], u = heading(a, b), θ = apart(a, b), side = unit(cross(a, b))
+      for (let i = 0; i < n; i++) {
+        const m = from(a, u, θ / 2 + (i - (n - 1) / 2) * globe.angle(tick * 0.6)), h = globe.angle(tick / 2)
+        strokes.push({ kind: 'ticks', i: meta.ticks.length, level: lv, ...globe.path([from(m, side, h), m, from(m, side, -h)]) })
+        meta.ticks.push(si)
+      }
+      continue
+    }
     const [x1, y1, x2, y2, , b = 0] = segments[si]
     const len = Math.hypot(x2 - x1, y2 - y1)
     const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len]
@@ -515,10 +618,25 @@ export function buildScene(
   // Points the figure mentions. A point only the planner's route uses (an auxiliary point inside a
   // definition drawn as itself, such as right's) is not drawn: like the route, it is how, not what.
   const mentioned = new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))])
-  const placed = [...coords].filter(([name]) => mentioned.has(name)).map(([name, c]) => { const [x, y] = M(c); return { name, x: tx(x), y: ty(y) } })
+  const placed = [...coords].filter(([name]) => mentioned.has(name))
+    .map(([name, c]): { name: string; x: number; y: number; far?: boolean } => { if (globe) { const { at: [x, y], far } = globe.see(on(name)); return { name, x, y, far } } const [x, y] = M(c); return { name, x: tx(x), y: ty(y) } })
   // What passes through each point: segments and lines along it (both ways where it lies partway
   // along), circles along their tangent.
-  for (const p of placed) {
+  if (globe) {
+    const drawn = [
+      ...places.circles.map((ps, i): BallStroke => ({ kind: 'circles', i, level: circles[i][3], ...globe.path(ps) })),
+      ...places.segments.map((ps, i): BallStroke => ({ kind: 'segments', i, level: segments[i][4], ...globe.path(ps) })),
+    ]
+    strokes.unshift(...drawn)
+    // Which ways what is drawn leaves each point: the places along it a little way off, on its side of the ball.
+    for (const ps of [...places.circles, ...places.segments]) {
+      const seen = ps.map(globe.see)
+      for (const p of placed) for (const { at: [x, y], far } of seen) {
+        const d = Math.hypot(x - p.x, y - p.y)
+        if (far === p.far && d > LABEL_OFFSET / 2 && d < LABEL_OFFSET * 1.3 && ps.some(v => apart(v, on(p.name)) < 0.03)) claim(p.name, Math.atan2(y - p.y, x - p.x))
+      }
+    }
+  } else for (const p of placed) {
     const along = (x1: number, y1: number, x2: number, y2: number, bounded: boolean) => {
       const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy)
       if (L < 1e-9) return
@@ -541,6 +659,11 @@ export function buildScene(
     const [ux, uy] = labelDirection(taken.get(p.name) ?? [])
     return { ...p, lx: p.x + LABEL_OFFSET * ux, ly: p.y + LABEL_OFFSET * uy }
   })
+  if (globe) {
+    // What is behind first, for what is in front to be over it.
+    points.sort((a, b) => Number(b.far) - Number(a.far))
+    return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale, strokes } }
+  }
   return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown() }
 
   /** The rim as the model shows it: a circle, or a line with the plane's side of the viewport. */

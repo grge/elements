@@ -1,5 +1,5 @@
 <template>
-  <div class="geometry-diagram" ref="containerRef" :class="{ dragging: dragging !== null }">
+  <div class="geometry-diagram" ref="containerRef" :class="{ dragging: dragging !== null || turning, turns: !!scene?.ball }">
     <svg
       v-if="scene"
       :width="viewportWidth"
@@ -31,6 +31,20 @@
         </pattern>
       </defs>
 
+      <!-- A globe: the ball, then what is behind it, seen through it. -->
+      <template v-if="scene.ball">
+        <circle class="rim" :cx="scene.ball.c[0]" :cy="scene.ball.c[1]" :r="scene.ball.r" />
+        <g class="crisp behind" :class="{ pen: pen }" :style="{ '--pen-ms': `${penMs}ms` }">
+          <template v-for="(f, i) in scene.fills" :key="`bf${i}`">
+            <path v-if="f.far" class="fill" :d="f.far" :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
+          </template>
+          <template v-for="s in scene.ball.strokes" :key="`b ${strokeKey(s)}`">
+            <path v-if="s.far" :class="strokeClass(s)" :d="s.far" :style="inked(strokeLook(s), s.farLength)" />
+          </template>
+          <template v-for="(r, i) in scene.route" :key="`br${i}`"><path v-if="r.kind === 'seen'" class="route" :d="r.far" /></template>
+        </g>
+      </template>
+
       <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
       <template v-if="scene.edge">
@@ -55,6 +69,11 @@
       <g class="crisp" :class="{ pen: pen }" :mask="`url(#${uid}-crisp)`" :style="{ '--pen-ms': `${penMs}ms` }">
         <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
           :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :style="look(f.level, 'fills', i)" />
+        <template v-if="scene.ball">
+          <template v-for="s in scene.ball.strokes" :key="`n ${strokeKey(s)}`">
+            <path v-if="s.near" :class="strokeClass(s)" :d="s.near" :style="inked(strokeLook(s), s.nearLength)" />
+          </template>
+        </template>
         <!-- Keyed by what they are drawn through, so a new element is a new node, and the pen draws it. -->
         <template v-for="(l, i) in penLines" :key="keys.lines[i]">
           <path v-if="l[5]" class="curve" :d="arcPath(l)" :style="inked(look(l[4], 'lines', i), strokeLength(l))" />
@@ -69,13 +88,17 @@
         <path v-for="(a, i) in scene.arcs" :key="`a${i}`" class="arc" :class="a.kind" :d="a.d" :style="look(a.level, 'arcs', i)" />
         <template v-for="(r, i) in scene.route" :key="`r${i}`">
           <line v-if="r.kind === 'line'" class="route" :x1="r.x1" :y1="r.y1" :x2="r.x2" :y2="r.y2" />
+          <path v-else-if="r.kind === 'seen'" class="route" :d="r.near" />
           <circle v-else class="route" :cx="r.cx" :cy="r.cy" :r="r.r" />
         </template>
-        <text v-for="p in scene.points" :key="`t${p.name}`" class="label" :class="{ aux: p.aux, lit: lit(p.name), dim: dimPoint(p.name) }" :x="p.lx" :y="p.ly" text-anchor="middle" dominant-baseline="central">{{ p.label }}</text>
+        <text v-for="p in scene.points" :key="`t${p.name}`" class="label" :class="{ aux: p.aux, lit: lit(p.name), dim: dimPoint(p.name), far: p.far }" :x="p.lx" :y="p.ly" text-anchor="middle" dominant-baseline="central">{{ p.label }}</text>
       </g>
 
       <!-- Wide invisible strokes over each element: hovering one says where it came from. -->
-      <g v-if="!dragging" class="hits">
+      <g v-if="!dragging && !turning" class="hits">
+        <template v-if="scene.ball">
+          <path v-for="(s, i) in scene.ball.strokes" :key="`hb${i}`" :d="`${s.far} ${s.near}`" @pointerenter="hoverElement(madeBy(s))" @pointerleave="hoverElement(null)" />
+        </template>
         <path v-for="(f, i) in scene.fills" :key="`hf${i}`" class="hit-fill" :d="f.d"
           @pointerenter="hoverElement(scene.meta.fills[i])" @pointerleave="hoverElement(null)" />
         <template v-for="(l, i) in scene.lines" :key="`hl${i}`">
@@ -99,7 +122,7 @@
         v-for="p in scene.points"
         :key="p.name"
         class="pt"
-        :class="[p.kind, { aux: p.aux, active: dragging === p.name, lit: lit(p.name), dim: dimPoint(p.name) }]"
+        :class="[p.kind, { aux: p.aux, active: dragging === p.name, lit: lit(p.name), dim: dimPoint(p.name), far: p.far }]"
         :data-point="p.name"
         :transform="`translate(${p.x} ${p.y})`"
         @pointerenter="hoverPoint(p.name)"
@@ -129,7 +152,8 @@ import { solve, type WitnessModel } from '../figure/solver'
 import type { Figure } from '../figure/figure'
 import type { ElementRef } from '../figure/provenance'
 import { computeRenderTransform, screenToWorld, type RenderTransform } from '../figure/view'
-import { arcPath, buildScene, emphasise, strokeLength, type Emphasis, type Helper } from '../figure/scene'
+import { arcPath, buildScene, emphasise, strokeLength, type BallStroke, type Emphasis, type Helper } from '../figure/scene'
+import { facing, placeAt, turned, type Turn } from '../figure/globe'
 import type { GroundPredicate } from '../logic/inference'
 import {
   execute, drag as dragConstruction, draggable, plan as planConstruction, realise,
@@ -204,6 +228,9 @@ const animatedTransform = ref<RenderTransform | null>(null)
 const viewportWidth = ref(400)
 const viewportHeight = ref(400)
 const dragging = ref<string | null>(null)
+/** How a globe is turned (null until its figure is first drawn), and whether it is being turned. */
+const turn = shallowRef<Turn | null>(null)
+const turning = ref(false)
 let resizeObserver: ResizeObserver | null = null
 let animationFrame: number | null = null
 
@@ -237,6 +264,12 @@ function fit(witness: WitnessModel) {
   const top = props.ceiling ?? 0
   const t = computeRenderTransform(witness, viewportWidth.value, viewportHeight.value - top, currentPadding(), props.figure, veilAt.value, props.floor ?? 0, local.value?.plan.plane, shownModel.value)
   return t && { ...t, offsetY: t.offsetY + top }
+}
+
+/** The turn that shows the figure's points: not those only its construction uses. */
+function facingFigure(witness: WitnessModel): Turn {
+  const drawn = new Set([...props.figure?.points ?? [], ...(props.figure?.marks ?? []).flatMap(m => m.members.flatMap(x => x.points))])
+  return facing([...witness.coords].flatMap(([p, c]) => drawn.has(p) ? [c] : []))
 }
 
 /** The model the plane is shown in: the one asked for, if the plan's plane has it, else its planning model. */
@@ -305,6 +338,14 @@ function look(level: number | undefined, kind: 'lines' | 'circles' | 'segments' 
   if (!em || !focusing.value) return base   // a name alone lights its point, nothing else
   if (em[kind].has(i)) return { strokeWidth: `calc(var(--dg-stroke, 3) * 1.25)`, opacity: '1' }
   return { ...(base ?? {}), opacity: '0.18' }
+}
+// On a globe, every stroke is a path: which of the scene's elements it is says how it is drawn.
+const strokeLook = (s: BallStroke) => s.kind === 'ticks' ? look(s.level, 'segments', scene.value!.meta.ticks[s.i]) : look(s.level, s.kind, s.i)
+const strokeClass = (s: BallStroke) => s.kind === 'ticks' ? 'arc' : s.kind === 'arcs' ? ['arc', s.mark] : 'curve'
+const strokeKey = (s: BallStroke) => s.kind === 'circles' || s.kind === 'segments' ? keys.value[s.kind][s.i] : `${s.kind}${s.i}`
+function madeBy(s: BallStroke): ElementRef {
+  const m = scene.value!.meta
+  return s.kind === 'circles' ? { facts: m.circles[s.i], mark: null } : s.kind === 'arcs' ? m.arcs[s.i] : m.segments[s.kind === 'ticks' ? m.ticks[s.i] : s.i]
 }
 const lit = (name: string) => !!emphasis.value?.points.has(name)
 /** Does the focus pick out elements (facts or marks), not only points? Then the rest recedes. */
@@ -431,7 +472,7 @@ const scene = computed(() => {
   } else {
     try { helpers = helpersFor(witness.coords) } catch { /* a step whose points are missing: draw without */ }
   }
-  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane, shownModel.value)
+  const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane, shownModel.value, turn.value ?? undefined)
   const points = base.points.map(p => {
     const kind = kindOf(p.name)
     return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: say('figure.point', { point: displayName(p.name), how: TITLES[kind] }) }
@@ -457,6 +498,29 @@ function animateToTransform(from: RenderTransform, to: RenderTransform, duration
   animationFrame = requestAnimationFrame(step)
 }
 
+/** A drag that starts off the points turns the globe. */
+function startTurning(e: PointerEvent) {
+  if (!turn.value) return
+  e.preventDefault()
+  turning.value = true
+  let [x, y] = [e.clientX, e.clientY]
+  const onMove = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId || !turn.value || !displayTransform.value) return
+    turn.value = turned(turn.value, ev.clientX - x, ev.clientY - y, displayTransform.value)
+    ;[x, y] = [ev.clientX, ev.clientY]
+  }
+  const onUp = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return
+    turning.value = false
+    document.removeEventListener('pointermove', onMove)
+    document.removeEventListener('pointerup', onUp)
+    document.removeEventListener('pointercancel', onUp)
+  }
+  document.addEventListener('pointermove', onMove)
+  document.addEventListener('pointerup', onUp)
+  document.addEventListener('pointercancel', onUp)
+}
+
 function startInteraction(e: PointerEvent) {
   if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
   stopReveal()
@@ -464,6 +528,7 @@ function startInteraction(e: PointerEvent) {
   const point = target?.dataset.point
   const witness = activeWitness.value
   const svgEl = target?.ownerSVGElement
+  if (!point && scene.value?.ball) { startTurning(e); return }
   if (!point || !witness || !svgEl) return
   e.preventDefault()
 
@@ -482,15 +547,13 @@ function startInteraction(e: PointerEvent) {
   if (!transform) return
   frozenTransform.value = transform
   dragging.value = point
+  const far = !!scene.value?.points.find(p => p.name === point)?.far   // on a globe, it stays on its side
   const rect = svgEl.getBoundingClientRect()
 
   function onMove(ev: PointerEvent) {
     if (ev.pointerId !== e.pointerId) return
-    const world = toPlanning(screenToWorld(
-      (ev.clientX - rect.left) * (viewportWidth.value / rect.width),
-      (ev.clientY - rect.top) * (viewportHeight.value / rect.height),
-      transform!,
-    ))
+    const x = (ev.clientX - rect.left) * (viewportWidth.value / rect.width), y = (ev.clientY - rect.top) * (viewportHeight.value / rect.height)
+    const world = shownModel.value.globe && turn.value ? placeAt(x, y, turn.value, transform!, far) : toPlanning(screenToWorld(x, y, transform!))
     if (planning.value) {
       local.value = { ...local.value!, params: dragConstruction(local.value!.plan, local.value!.params, point!, world, lastCoords) }
       return
@@ -545,6 +608,7 @@ onUnmounted(() => {
 
 // A construction arrives with where it was drawn: branches are kept from there, not from the last figure.
 watch(() => props.construction, c => {
+  if (c?.plan !== local.value?.plan) turn.value = null   // a new figure: turned afresh to show it
   local.value = c ?? null
   if (c?.coords) lastCoords = c.coords
 }, { immediate: true })
@@ -556,8 +620,9 @@ watch([() => props.figure?.points.join(' '), () => props.usePlanner], () => {
   animatedTransform.value = null
 }, { immediate: true })
 
-watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, () => props.ceiling], () => {
+watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, () => props.ceiling, shownModel], () => {
   if (frozenTransform.value || !baseWitness.value) return
+  if (!turn.value && shownModel.value.globe) turn.value = facingFigure(baseWitness.value)
   animatedTransform.value = fit(baseWitness.value)
 }, { immediate: true })
 
@@ -607,6 +672,13 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, ()
 @media (prefers-reduced-motion: reduce) {
   .crisp.pen line, .crisp.pen > circle, .crisp.pen path.curve { animation: none; stroke-dasharray: none; }
 }
+
+/* Behind a globe: seen through it, faint and fine. */
+.behind { opacity: 0.32; --dg-stroke: 2; }
+.pt.far .dot, .pt.far .ring { opacity: 0.45; }
+.label.far { opacity: 0.5; }
+.turns svg { cursor: grab; }
+.turns.dragging svg { cursor: grabbing; }
 
 /* The route: the loci that placed the touched point. Not the figure, so drawn apart: thin, dashed,
    in the accent colour. */

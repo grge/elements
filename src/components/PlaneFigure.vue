@@ -5,7 +5,7 @@
       class="figure"
       :figure="t.noFigure.value ? null : t.state.figure.value"
       :construction="t.state.construction.value"
-      :model="settings.model"
+      :model="plane.id === 'sphere' ? settings.sphere : settings.model"
       :use-planner="t.usingConstruction.value"
       :solution="t.state.solution.value"
       :veil="veil"

@@ -185,6 +185,13 @@ export interface Domain {
   /** A free point at random, from a seeded generator: where a sampled figure starts. */
   sample(random: () => number): Point
   /**
+   * Where a free point starts in a figure to be drawn, if not just anywhere: on the sphere, near enough to
+   * the others to be seen with them. What is true is still tried on figures from everywhere (`sample`).
+   */
+  sampleToDraw?(random: () => number): Point
+  /** A figure's points as they will be looked at, and how much of its legibility is left by where they are, from 0 to 1. */
+  viewed?(points: readonly Point[]): { points: Point[]; share: number }
+  /**
    * Starting positions for the solver's restart `restart` of `n` points, flat (x at 2i, y at 2i+1).
    * While dragging, `near` gives the positions a restart should stay near.
    */
@@ -234,7 +241,6 @@ export interface Pens {
   circleThrough(points: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
 }
 
-/** A way onto the canvas. */
 /**
  * A way onto the canvas: a Möbius map from the planning model (the first model) to this one, which
  * keeps generalised circles generalised circles and angles as they are. The planner works in the
@@ -245,6 +251,8 @@ export interface Model {
   /** What the reader calls it. */
   label: string
   map: Mobius
+  /** Seen instead as a ball from outside, which can be turned (figure/globe.ts). */
+  globe?: boolean
 }
 
 export interface Plane {

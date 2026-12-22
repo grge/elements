@@ -53,6 +53,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
 | `src/figure/planner.ts` | The ruler-and-compass planner, executor and dragging, in a plane; it names no word and computes no geometry of its own |
 | `src/figure/loci.ts` | The loci a fact gives a point, by the shape of fact (the word table says which word has which shape) |
+| `src/figure/globe.ts` | The globe: a ball in perspective, seen from outside. Where each place of the planning canvas is seen, curves as paths in two parts (facing, and behind), hatched triangles cut at the edge, turning it, and a dragged point back to the canvas. `scene.ts` draws through it for a model marked `globe` (`Scene.ball`) |
 | `src/figure/newton.ts` | Figures exact to rounding, from random points, for checking what is true of a plane, not for drawing: an axiom with two of its points opposite |
 | `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model: the plane's energies and the word table's residuals |
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
@@ -721,6 +722,7 @@ records again (twice, since the theories are read from the discovery already wri
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `globe.test.ts` | what the globe shows where, turning and dragging, the scene drawn on it |
 | `sphere.test.ts` | the sphere's readings, its tools against its measures, opposite points, its theory |
 | `limits.test.ts` | what the engine holds in memory: a search's limit, and the searches kept |
 | `hyperbolic.test.ts`, `affineProjective.test.ts` | the other planes: their measures, what they draw, their theories |

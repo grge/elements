@@ -5,9 +5,9 @@
 
 import type { Domain, Plane, Point } from '../plane'
 import { energiesOver } from '../energy'
-import { identity, type Mobius } from '../mobius'
+import { apply, identity, type Mobius } from '../mobius'
 import { along, measures } from './measure'
-import { opposite, down } from './space'
+import { dot, down, middle, opposite, up } from './space'
 import { tools } from './tools'
 import { pens } from './pens'
 
@@ -17,6 +17,9 @@ const toCentre = (p: [number, number]): Mobius => ({ a: [1, 0], b: [-p[0], -p[1]
 /** How near the top a sampled point comes: it has no place on the canvas. */
 const TOP = 0.85
 
+/** A figure to be drawn: its points this near its middle, so that one side of the ball shows it, and at least this wide. */
+const NEAR = 0.9, WIDE = 0.9
+
 const domain: Domain = {
   twin: opposite,
   // Anywhere on the sphere but near the top, each part as likely as its size: a figure is as often
@@ -24,6 +27,15 @@ const domain: Domain = {
   sample(random) {
     const z = -1 + (1 + TOP) * random(), t = 2 * Math.PI * random(), r = Math.sqrt(1 - z * z)
     return down([r * Math.cos(t), r * Math.sin(t), z])
+  },
+  sampleToDraw(random) {
+    const z = -1 + (1 - Math.cos(NEAR)) * random(), t = 2 * Math.PI * random(), r = Math.sqrt(1 - z * z)
+    return down([r * Math.cos(t), r * Math.sin(t), z])
+  },
+  viewed(points) {
+    const front = middle(points.map(up), 60), out = Math.max(...points.map(p => Math.acos(Math.max(-1, Math.min(1, dot(front, up(p)))))))
+    const turn = toCentre(down(front))
+    return { points: points.map(p => apply(turn, p)), share: Math.min(1, 2 * out / WIDE) * Math.exp(-3 * Math.max(0, out - NEAR)) }
   },
   // As the disk's restarts: round a circle in order, or scattered.
   start(n, restart, random, near) {
@@ -50,5 +62,8 @@ const energies = {
 
 export const sphere: Plane = {
   id: 'sphere', measures, tools, domain, energies, pens,
-  models: [{ id: 'stereographic', label: 'the sphere, seen from its top', map: identity }],
+  models: [
+    { id: 'stereographic', label: 'the sphere, seen from its top', map: identity },
+    { id: 'globe', label: 'the globe', map: identity, globe: true },
+  ],
 }

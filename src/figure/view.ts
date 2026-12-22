@@ -8,6 +8,9 @@ import type { Model, Plane, Point } from '../planes/plane'
 import { apply, image, isIdentity } from '../planes/mobius'
 import { DEFAULT_PLANE } from '../planes'
 
+/** The model a plane is first shown in: the globe, for one that has it, else its planning model. */
+export const firstModel = (plane: Plane): Model => plane.models.find(m => m.globe) ?? plane.models[0]
+
 export interface RenderTransform {
   minX: number
   minY: number
@@ -40,6 +43,13 @@ export function computeRenderTransform(
   const M = (p: Point): Point => mapped ? apply(model.map, p) : p
   const coords = new Map([...witness.coords].filter(([p]) => !drawn || drawn.has(p)).map(([p, c]) => [p, M(c)] as [string, Point]))
   if (!coords.size) return null
+
+  // A globe is shown whole, clear of the text, whatever is on it: its middle, and its radius as the scale.
+  if (model.globe) {
+    const left = Math.min(insetLeft, width * 0.6) + padding, foot = Math.min(insetBottom, height * 0.4)
+    const scale = Math.max(20, Math.min(width - padding - left, height - foot - 2 * padding) / 2)
+    return { minX: 0, minY: 0, scale, offsetX: (left + width - padding) / 2, offsetY: (height - foot) / 2 }
+  }
 
   // A plane with a rim is shown whole where its model makes the rim a circle (the disk): the rim is
   // fitted as the points are. Where the model makes it a line (the half-plane), the points' feet on it

@@ -9,6 +9,11 @@
       </defs>
       <path v-for="(f, i) in scene.fills" :key="`f${i}`" class="fill" :d="f.d"
         :fill="`url(#${uid}-hatch${(f.n - 1) % HATCH_ANGLES.length})`" :opacity="fade(f.level)" />
+      <template v-if="scene.ball">
+        <circle class="rim" :cx="scene.ball.c[0]" :cy="scene.ball.c[1]" :r="scene.ball.r" />
+        <path v-for="(s, i) in scene.ball.strokes" :key="`bf${i}`" :d="s.far" :opacity="0.35 * Number(fade(s.level))" />
+        <path v-for="(s, i) in scene.ball.strokes" :key="`bn${i}`" :d="s.near" :opacity="fade(s.level)" />
+      </template>
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
       <template v-for="(l, i) in scene.lines" :key="`l${i}`">
         <path v-if="l[5]" :d="arcPath(l)" :opacity="fade(l[4])" />
@@ -31,7 +36,7 @@ import { computed, useId } from 'vue'
 
 /** Deeper levels fainter, as on the page (thumbnails are too small for thinner). */
 const fade = (level: number | undefined) => Math.max(0.3, 0.62 ** (level ?? 0)).toFixed(3)
-import { computeRenderTransform } from '../figure/view'
+import { computeRenderTransform, firstModel } from '../figure/view'
 import { arcPath, buildScene } from '../figure/scene'
 import { isAuxiliary } from '../logic/names'
 import type { Thumbnail } from '../composables/useThumbnails'
@@ -51,8 +56,9 @@ const uid = `thumb-${useId()}`
 const scene = computed(() => {
   const th = props.thumbnail
   if (!th) return null
-  const t = computeRenderTransform({ coords: th.coords, energy: 0 }, W, H, PAD, th.figure, 0, 0, th.plane)
-  return t ? buildScene(th.figure, th.coords, t, W, H, 5, [], th.plane) : null
+  const model = firstModel(th.plane)
+  const t = computeRenderTransform({ coords: th.coords, energy: 0 }, W, H, model.globe ? 5 : PAD, th.figure, 0, 0, th.plane, model)
+  return t ? buildScene(th.figure, th.coords, t, W, H, 5, [], th.plane, model) : null
 })
 </script>
 

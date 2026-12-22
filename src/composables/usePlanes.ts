@@ -29,8 +29,17 @@ export const PLANE_LOOKS: readonly PlaneLook[] = [
     icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12M12 3A3.6 9 0 0 0 12 21` },
 ]
 
-/** The hyperbolic plane's models, by their ids (planes/hyperbolic): the disk, or the half-plane. */
-export const MODEL_ICONS = { disk: ring(12, 12, 9), 'half-plane': 'M2 20H22M6 20A6 6 0 0 1 18 20' } as const
+/** The planes that can be drawn two ways: the setting each choice is kept in, and the models by their ids. */
+export const MODEL_CHOICES = [
+  { plane: 'hyperbolic', setting: 'model', models: [
+    { id: 'disk', label: say('bar.disk'), icon: ring(12, 12, 9) },
+    { id: 'half-plane', label: say('bar.half-plane'), icon: 'M2 20H22M6 20A6 6 0 0 1 18 20' },
+  ] },
+  { plane: 'sphere', setting: 'sphere', models: [
+    { id: 'globe', label: say('bar.globe'), icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12` },
+    { id: 'stereographic', label: say('bar.map'), icon: `M3 3H21V21H3Z${ring(10, 13, 4.5)}` },
+  ] },
+] as const
 
 export const lookOf = (id: string): PlaneLook => PLANE_LOOKS.find(p => p.id === id)!
 /** A plane's name, as it is said in a sentence (`the Hyperbolic plane`). */

@@ -70,6 +70,10 @@ missing here, and on an entry nothing uses.
   The hyperbolic plane drawn in a disk.
 - `bar.half-plane`: Half-plane
   The hyperbolic plane drawn above a line.
+- `bar.globe`: Globe
+  A way to draw the sphere.
+- `bar.map`: Map
+  A way to draw the sphere.
 
 ## Contents
 

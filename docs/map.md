@@ -198,7 +198,7 @@ circles.
   unchanged.
 - The affine and projective planes have no circles, so their lines are drawn straight in the
   Euclidean model.
-- Klein's disk and the globe bend circles into ellipses. They come later, as models for display
+- Klein's disk and the globe bend circles into ellipses. The globe is a model for display (figure/globe.ts); the disk comes later, as one
   only, once pens can draw conics.
 
 **One substrate under every figure:** generalised circles, their arcs and intersections, and the
@@ -216,7 +216,7 @@ plane asks of the map that no plane before it does.
 | Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
 | Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
 | Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
-| Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe next | two different points that define no line; lines that close up |
+| Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
 | *Elliptic* | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
 | *Inversive* | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
 | *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
@@ -258,7 +258,9 @@ Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, D
   (`Tools.part`). `between` is the short way round, and nothing is between opposite points.
 - **Angle-angle-side fails,** and the exterior angle with it; the other criteria hold, and triangles with
   equal angles are equal.
-- **Its models:** it plans by stereographic projection, where its lines are circles.
+- **Its models:** it plans by stereographic projection, where its lines are circles, and is first shown as
+  a globe, turned by dragging. A figure is chosen to fit on the side that faces you; what is true is
+  still tried on figures of every size.
 
 **Elliptic plane.**
 - **The elliptic plane** identifies antipodes, and there a line no longer divides the plane.
@@ -422,7 +424,7 @@ can be reopened.
    the content") carried over to planes.
 3. **Words are written over measures,** in one word table, and planes name no word. The alternative
    was a relation table per plane, which repeats each word's meaning in every plane.
-4. **The canvas is an inversive plane.** Models for display only (Klein's disk, the globe) wait for
+4. **The canvas is an inversive plane.** Models for display only (the globe is built; Klein's disk is not) wait for
    conic pens.
 5. **A plane is a view on any module whose words it gives meaning to.** The reader chooses the
    plane, and verdicts re-read.

@@ -10,19 +10,16 @@ plan and ledger.
 
 ## Next
 
-The map in the code, the hyperbolic plane, the affine and projective planes, and the sphere's theory are
-done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
+The map in the code, the hyperbolic plane, the affine and projective planes, and the sphere with its
+globe are done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
 files and discovery, the new library, and the planner's work for it.
 
 ### The planes to come
 
 In this order (decided, 22 December 2026), each read first by discovery, then drawn:
-1. **The sphere's globe.** Its theory and its flat picture are done, but the flat picture is hard to
-   read. The globe shows the ball from outside, turned by dragging, the far side fainter. Its curves are
-   ellipses, which the scene has no element for yet. Two lemmas of three right angles are not drawn.
-2. **The elliptic plane:** the sphere with opposite points made one; no sides, no order but separation.
-3. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
-4. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
+1. **The elliptic plane:** the sphere with opposite points made one; no sides, no order but separation.
+2. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
+3. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
 
 ### The interface redesign
 
@@ -67,7 +64,7 @@ In no order:
   hyperbolic plane's two parallels through a point be said directly.
 - **Further planes**:
   - lines as objects, for the projective plane's duality.
-- **Conic pens**: for Klein's disk, the globe and conics generally (below).
+- **Conic pens**: for Klein's disk and conics generally (below).
 - **Motions as objects, and ideal points**: the modular group in the half-plane.
 - **The algebraic lens**: measures read as polynomials.
 - **Inequalities**, the second foundational gap: no `<` in the book. They would serve:

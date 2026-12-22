@@ -14,12 +14,14 @@ export interface Settings {
   marksAside: 'off' | 'faint'
   /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane. */
   model: 'disk' | 'half-plane'
+  /** The model the sphere is shown in: the globe, or its map from the top. */
+  sphere: 'globe' | 'stereographic'
 }
 
 /** What each setting can be. */
-export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane'] }
+export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane'], sphere: ['globe', 'stereographic'] }
 
-const DEFAULTS: Settings = { marksAside: 'off', model: 'disk' }
+const DEFAULTS: Settings = { marksAside: 'off', model: 'disk', sphere: 'globe' }
 const KEY = 'elements.settings'
 
 function load(): Settings {
