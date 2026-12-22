@@ -392,9 +392,11 @@ Everything else is shared by every plane.
 ```
 src/
   library/      the modules (*.geo), contents.json (their order), extra/beyond.geo
-  language/     lexer, parser, library.ts (loads the library)
+  language/     lexer, parser, library.ts (loads the library), needs.ts, chapters.ts (the order)
   logic/        today's kb/: unfold, saturate, check, modules; theories worked out
-  planes/       plane.ts (the interface), substrate.ts, euclidean/, then hyperbolic/, affine/
+  planes/       plane.ts (the interface), substrate.ts, euclidean/, then hyperbolic/, affine/;
+                each plane's plane.md: its title, prose, models, and a sentence for each word it
+                reads (planeFile.ts)
   figure/       today's geometry/: words.ts, depiction.ts, planner, solver, pens, scene
   standing/     evidence, verdicts per plane, the satisfaction matrix
   components/ composables/ views/ workers/      the app, as now
