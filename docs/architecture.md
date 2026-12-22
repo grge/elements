@@ -64,9 +64,9 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
 | `src/text.md`, `src/text.ts` | The interface's own text, every entry named, with where it goes; the code shows one by its name (`say`), and a test holds the file to the code (`tests/text.test.ts`) |
-| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open, in the address), `clauseFigure` (what a clause draws read on its own), `useVerification` (talks to the checking worker), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
-| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `CodeEditor` (CodeMirror), `GeometryDiagram` (the figure), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
-| `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's source and figure; themes |
+| `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `clauseFigure` (what a clause draws read on its own), `useVerification` (talks to the checking worker), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
+| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `CodeEditor` (CodeMirror), `GeometryDiagram` (the figure), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
+| `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's source and figure |
 | `src/workers/lemmaCheckWorker.ts` | Checks `?` lines off the main thread |
 | `src/workers/closureWorker.ts` | Saturates a figure's facts off the main thread, for merging its marks |
 
@@ -601,10 +601,16 @@ theory). A module with no words of its own shows its first figure. The index and
 words another way. What is open is in the address (`useRoute.ts`: `#/module/circles`, `#/word/midpoint`),
 so the browser's back button and links work; `PageView` opens it in the workspace.
 
+The address also says the plane the book is read in, when it is not the Euclidean
+(`#/module/circles?in=hyperbolic`). It is chosen in the bar at the foot (`PlaneBar.vue`), which starts
+as a tab in the corner and opens for another plane or the scratchpad. The plane decides the contents
+(its theory, in its order), the rules a page is checked with, the figures and miniatures, and the
+page's colours (`usePlanes.ts`).
+
 `PageView.vue` composes the page; `useWorkspace` holds its state: the text being shown (the scratchpad, a
 module, or a word's clauses), the runtime built from it, the drawable facts, the construction and
 its current drawing. The contents' miniatures run the same pipeline for each word and module
-(about 1 ms each for simple ones), in idle time, the chapter being read first, cached per knowledge base. The figure is fitted so that
+(about 1 ms each for simple ones), in idle time, the chapter being read first, cached per knowledge base and plane. The figure is fitted so that
 its points lie beside the text and its circles within the page. `GeometryDiagram` renders the figure, ghosting it under the text column, and
 reports parameter changes back after a drag. `CodeEditor` is CodeMirror with highlighting, completion
 and the verification gutter. See [design.md](design.md).

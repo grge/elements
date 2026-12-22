@@ -2,15 +2,15 @@
   <!-- The book's contents: its chapters, their modules, and the words each module is the first to define. -->
   <div ref="root" class="book" @scroll.passive="onScroll">
     <nav class="side" :aria-label="say('contents.chapters')">
-      <a class="side-scratch" :href="hashOf({ kind: 'scratch' })">{{ say('masthead.scratch') }}</a>
+      <a class="side-scratch" :href="href({ kind: 'scratch' })">{{ say('masthead.scratch') }}</a>
       <ol>
         <li v-for="c in chapters" :key="c.id">
           <a
             class="side-chapter" :class="{ current: c.id === here }" :aria-current="c.id === here || undefined"
-            :href="hashOf({ kind: 'chapter', name: c.id })" @click.exact.prevent="scrollTo(c.id, 'smooth')"
+            :href="href({ kind: 'chapter', name: c.id })" @click.exact.prevent="scrollTo(c.id, 'smooth')"
           >{{ c.title }}</a>
           <ol v-if="c.id === here && c.modules.length">
-            <li v-for="m in c.modules" :key="m.id"><a class="side-module" :href="hashOf({ kind: 'module', name: m.id })">{{ m.title }}</a></li>
+            <li v-for="m in c.modules" :key="m.id"><a class="side-module" :href="href({ kind: 'module', name: m.id })">{{ m.title }}</a></li>
           </ol>
         </li>
       </ol>
@@ -22,22 +22,22 @@
         <p v-for="(p, i) in c.prose" :key="i" class="prose">{{ p }}</p>
         <div class="modules">
         <div v-for="m in c.modules" :key="m.id" class="module" :style="{ '--tiles': Math.max(1, m.words.length) }">
-          <h3><a :href="hashOf({ kind: 'module', name: m.id })">{{ m.title }}</a></h3>
+          <h3><a :href="href({ kind: 'module', name: m.id })">{{ m.title }}</a></h3>
           <div class="tiles">
-            <a v-for="w in m.words" :key="w.name" class="tile" :href="hashOf({ kind: 'word', name: w.name })">
+            <a v-for="w in m.words" :key="w.name" class="tile" :href="href({ kind: 'word', name: w.name })">
               <FigureThumb :thumbnail="thumbnails.get(w.name)" :fallback="w.args.join(' ')" />
               <span class="tile-name">{{ w.name }}</span>
               <span class="tile-args">{{ w.args.join(' ') }}</span>
             </a>
             <!-- A module with no words of its own is all theorem: its figure. -->
-            <a v-if="!m.words.length" class="tile" :href="hashOf({ kind: 'module', name: m.id })" :aria-label="m.title">
+            <a v-if="!m.words.length" class="tile" :href="href({ kind: 'module', name: m.id })" :aria-label="m.title">
               <FigureThumb :thumbnail="thumbnails.get(moduleKey(m.id))" />
             </a>
           </div>
         </div>
         </div>
         <div v-if="c.id === YOURS" class="tiles">
-          <a v-for="w in yours" :key="w.name" class="tile" :href="hashOf({ kind: 'yours', name: w.name })">
+          <a v-for="w in yours" :key="w.name" class="tile" :href="href({ kind: 'yours', name: w.name })">
             <FigureThumb :thumbnail="thumbnails.get(w.name)" :fallback="w.args.join(' ')" />
             <span class="tile-name">{{ w.name }}</span>
             <span class="tile-args">{{ w.args.join(' ') }}</span>
@@ -60,11 +60,12 @@ export const YOURS = 'yours'
 import { computed, onMounted, ref, watch } from 'vue'
 import FigureThumb from './FigureThumb.vue'
 import { say } from '../text'
-import { hashOf } from '../composables/useRoute'
+import { useRoute } from '../composables/useRoute'
 import { moduleKey, ofModule, useThumbnails, type ThumbnailOf } from '../composables/useThumbnails'
 import { moduleTitle, type PredicateEntry } from '../composables/useKB'
 import type { OrderedChapter } from '../language/chapters'
 import type { KnowledgeBase } from '../logic/inference'
+import type { Plane } from '../planes/plane'
 
 const props = defineProps<{
   /** The chapters, in the plane's order, each with the modules it has there. */
@@ -72,11 +73,14 @@ const props = defineProps<{
   words: readonly PredicateEntry[]
   /** What the thumbnails are drawn with. */
   kb: KnowledgeBase
+  /** The plane the book is read in, and its figures drawn in. */
+  plane: Plane
   /** The chapter to open at, if one was asked for; otherwise where the contents were left. */
   at?: string
 }>()
 const emit = defineEmits<{ new: [] }>()
 
+const { href } = useRoute()
 const wordsOf = (id: string) => props.words.filter(w => w.namespace === id)
 const yours = computed(() => wordsOf('user'))
 const chapters = computed(() => [
@@ -116,11 +120,11 @@ watch(() => props.at, at => { if (at) scrollTo(at) }, { flush: 'post' })
 // ── thumbnails: every figure of the contents, those of the chapter being read first ──
 
 const { thumbnails, request } = useThumbnails()
-watch([here, chapters, () => props.kb], () => {
+watch([here, chapters, () => props.kb, () => props.plane], () => {
   const of = (c: typeof chapters.value[number]): ThumbnailOf[] =>
     c.id === YOURS ? yours.value : c.modules.flatMap((m): ThumbnailOf[] => m.words.length ? m.words : [ofModule(m.id)])
   const at = Math.max(0, chapters.value.findIndex(c => c.id === here.value))
-  request(props.kb, [...chapters.value.slice(at), ...chapters.value.slice(0, at)].flatMap(of))
+  request(props.kb, props.plane, [...chapters.value.slice(at), ...chapters.value.slice(0, at)].flatMap(of))
 }, { immediate: true })
 </script>
 

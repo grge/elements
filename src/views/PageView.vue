@@ -1,9 +1,9 @@
 <template>
-  <div class="page" :class="{ short, book: ws.mode.value === 'contents' }" :style="[themeStyle, heightStyle]" @keydown.esc="settingsOpen = false">
+  <div class="page" :class="{ short, book: ws.mode.value === 'contents' }" :style="[coloursOf(lookOf(ws.plane.value.id)), heightStyle]" @keydown.esc="settingsOpen = false">
     <header class="masthead">
-      <a class="wordmark" :href="hashOf({ kind: 'contents' })">{{ say('masthead.name') }}</a>
+      <a class="wordmark" :href="href({ kind: 'contents' })">{{ say('masthead.name') }}</a>
       <nav v-if="ws.mode.value === 'contents'" class="views" :aria-label="say('contents.browse')">
-        <a v-for="v in VIEWS" :key="v.kind" :href="hashOf(v)" :class="{ current: v.kind === view }" :aria-current="v.kind === view || undefined">{{ v.label }}</a>
+        <a v-for="v in VIEWS" :key="v.kind" :href="href(v)" :class="{ current: v.kind === view }" :aria-current="v.kind === view || undefined">{{ v.label }}</a>
       </nav>
       <h1 v-else class="title">
         <template v-if="ws.mode.value === 'scratchpad'">{{ say('masthead.scratch') }}</template>
@@ -14,36 +14,13 @@
         </template>
       </h1>
       <!-- Where the page is: a word's module, a module's chapter. -->
-      <a v-if="home" class="within" :href="hashOf(home.route)">{{ home.title }}</a>
+      <a v-if="home" class="within" :href="href(home.route)">{{ home.title }}</a>
       <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="deleteWord">{{ say('masthead.delete') }}</button>
 
-      <div class="themes" role="group" :aria-label="say('theme.all')">
-        <button
-          v-for="(t, i) in THEMES" :key="t.id"
-          class="swatch" :class="{ current: i === themeIndex }"
-          :style="{ background: t.paper, color: t.accent, borderColor: t.ink }"
-          :title="t.name" :aria-label="t.name" :aria-pressed="i === themeIndex"
-          @click="setTheme(i)"
-        ><span /></button>
-        <button
-          class="quiet shuffle" :class="{ on: shuffle }" :aria-pressed="shuffle"
-          :title="say('theme.shuffle-help')"
-          @click="toggleShuffle"
-        >{{ say('theme.shuffle') }}</button>
-      </div>
       <button
         class="quiet settings-toggle" :class="{ on: settingsOpen }" :aria-expanded="settingsOpen"
-        :title="say('masthead.settings-help')"
         @click="settingsOpen = !settingsOpen"
       >{{ say('masthead.settings') }}</button>
-      <!-- Phones: one dot, the current theme, that steps to the next. -->
-      <button
-        class="swatch cycle"
-        :style="{ background: THEMES[themeIndex].paper, color: THEMES[themeIndex].accent, borderColor: THEMES[themeIndex].ink }"
-        :title="say('theme.next', { theme: THEMES[themeIndex].name })"
-        :aria-label="say('theme.next-label', { theme: THEMES[themeIndex].name })"
-        @click="setTheme((themeIndex + 1) % THEMES.length)"
-      ><span /></button>
     </header>
 
     <template v-if="settingsOpen">
@@ -53,23 +30,20 @@
           <h2>{{ say('settings.title') }}</h2>
           <button class="quiet" @click="settingsOpen = false">{{ say('settings.close') }}</button>
         </header>
-        <p class="settings-note">{{ say('settings.note') }}</p>
-        <div v-for="c in SETTING_CHOICES" :key="c.key" class="setting">
-          <div class="setting-label">{{ c.label }}</div>
-          <div class="setting-options" role="radiogroup" :aria-label="c.label">
+        <div class="setting">
+          <div class="setting-label">{{ say('settings.marks') }}</div>
+          <div class="setting-options" role="radiogroup" :aria-label="say('settings.marks')">
             <button
-              v-for="o in c.options" :key="String(o.value)" role="radio"
-              :class="{ current: settings[c.key] === o.value }" :aria-checked="settings[c.key] === o.value"
-              @click="choose(c.key, o.value)"
-            >{{ o.label }}</button>
+              v-for="o in OPTIONS.marksAside" :key="o" role="radio" :class="{ current: settings.marksAside === o }"
+              :aria-checked="settings.marksAside === o" @click="settings.marksAside = o"
+            >{{ o === 'off' ? say('settings.marks-off') : say('settings.marks-faint') }}</button>
           </div>
-          <p class="setting-help">{{ c.help }}</p>
         </div>
       </section>
     </template>
 
     <BookContents
-      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :kb="ws.euclideanKb.value"
+      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :kb="ws.checkingKb.value" :plane="ws.plane.value"
       :at="route.kind === 'chapter' ? route.name : undefined" @new="addUser"
     />
     <main v-else-if="ws.mode.value === 'contents'" class="contents words">
@@ -144,14 +118,18 @@
       </footer>
     </main>
 
+    <PlaneBar :open="barOpen" @toggle="barPinned = !barOpen" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { choose, planeName, settings, SETTING_CHOICES } from '../composables/useSettings'
+import { OPTIONS, settings } from '../composables/useSettings'
+import { coloursOf, lookOf, planeName } from '../composables/usePlanes'
+import PlaneBar from '../components/PlaneBar.vue'
 import { listed, say } from '../text'
 import { DISCOVERY, within } from '../standing/theory'
 import { book, order } from '../language/book'
+import { DEFAULT_PLANE } from '../planes'
 import type { Lemma } from '../language/parser'
 import { DEPICTION } from '../figure/depiction'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -171,14 +149,14 @@ import { useThumbnails } from '../composables/useThumbnails'
 import { describeFact, describeLocus, type Step } from '../figure/planner'
 import { displayName } from '../logic/names'
 import { moduleTitle, type Namespace } from '../composables/useKB'
-import { hashOf, useRoute, type Route } from '../composables/useRoute'
+import { useRoute, type Route } from '../composables/useRoute'
 
 const ws = useWorkspace()
 const settingsOpen = ref(false)
 
 // ── what is open, by the address (useRoute.ts) ──
 
-const { route, open } = useRoute()
+const { route, planes, href, open } = useRoute()
 type View = 'contents' | 'index' | 'graph'
 /** The three ways to see the book: by chapter, and every word as a table or a graph. */
 const VIEWS: { kind: View; label: string }[] = [
@@ -188,6 +166,12 @@ const view = computed<View | null>(() => ws.mode.value !== 'contents' ? null
   : route.value.kind === 'index' || route.value.kind === 'graph' ? route.value.kind : 'contents')
 const wordRoute = (name: string, ns: Namespace): Route => ({ kind: ns === 'user' ? 'yours' : 'word', name })
 
+// ── the bar at the foot: closed until another plane is wanted, or the scratchpad ──
+
+/** Open or closed by the reader; null while they have not said. */
+const barPinned = ref<boolean | null>(null)
+const barOpen = computed(() => barPinned.value ?? (route.value.kind === 'scratch' || planes.value.join() !== DEFAULT_PLANE.id))
+
 watch(route, (r, before) => {
   if (r.kind === 'scratch') ws.openScratchpad()
   else if (r.kind === 'module' && order.includes(r.name)) ws.openPage(r.name)
@@ -196,7 +180,7 @@ watch(route, (r, before) => {
     if (word) ws.openPredicate(word.name, word.namespace)
     else ws.openContents()
   } else ws.openContents()
-  if (before && ws.mode.value !== 'contents' && shuffle.value) shuffleTheme()
+  if (r.kind === 'scratch' && before?.kind !== 'scratch') barPinned.value = null
 }, { immediate: true })
 
 /** Where the open page is in the book: a word in its module, a module in its chapter. */
@@ -208,45 +192,6 @@ const home = computed<{ title: string; route: Route } | null>(() => {
   const chapter = book.chapters.find(c => c.modules.includes(ns))?.chapter
   return chapter ? { title: chapter.title, route: { kind: 'chapter', name: chapter.id } } : null
 })
-
-// ── colour themes (contrast checked: ink and accent ≥ 4.5:1 on paper, soft ≥ 4.5:1) ──
-
-/** `id` is what the browser remembers it by. */
-interface Theme { id: string; name: string; paper: string; ink: string; accent: string; soft: string }
-const THEMES: Theme[] = [
-  { id: 'Byrne blue', name: say('theme.byrne-blue'), paper: '#0a3fd0', ink: '#ffffff', accent: '#ffc21a', soft: '#bfcdf3' },
-  { id: 'Vermilion', name: say('theme.vermilion'), paper: '#b01c12', ink: '#fff4e2', accent: '#ffe066', soft: '#f2d1c1' },
-  { id: 'Ochre', name: say('theme.ochre'), paper: '#f0b400', ink: '#141210', accent: '#8a1208', soft: '#4d3c0c' },
-  { id: 'Vellum', name: say('theme.vellum'), paper: '#f3ecdc', ink: '#1d1b17', accent: '#b8221a', soft: '#55514a' },
-  { id: 'Night', name: say('theme.night'), paper: '#121419', ink: '#ece7dc', accent: '#f2b705', soft: '#b3b0a9' },
-  { id: 'Verdigris', name: say('theme.verdigris'), paper: '#0a4f46', ink: '#f3ecdc', accent: '#ffc845', soft: '#b6c3b5' },
-]
-
-function stored(key: string): string | null {
-  try { return localStorage.getItem(key) } catch { return null }
-}
-function store(key: string, value: string) {
-  try { localStorage.setItem(key, value) } catch { /* private window etc.: not remembered */ }
-}
-
-const themeIndex = ref(Math.max(0, THEMES.findIndex(t => t.id === stored('elements.theme'))))
-const shuffle = ref(stored('elements.shuffle') !== 'off')
-const themeStyle = computed(() => {
-  const t = THEMES[themeIndex.value]
-  return { '--paper': t.paper, '--ink': t.ink, '--accent': t.accent, '--soft': t.soft }
-})
-function setTheme(i: number) {
-  themeIndex.value = i
-  store('elements.theme', THEMES[i].id)
-}
-function toggleShuffle() {
-  shuffle.value = !shuffle.value
-  store('elements.shuffle', shuffle.value ? 'on' : 'off')
-}
-function shuffleTheme() {
-  const others = THEMES.map((_, i) => i).filter(i => i !== themeIndex.value)
-  setTheme(others[Math.floor(Math.random() * others.length)])
-}
 
 // ── text over the figure: the diagram is told how wide the text column is ──
 
@@ -348,8 +293,8 @@ const indexRows = computed<IndexRow[]>(() => {
     }
   }).filter(r => !r.page || title.has(r.page)).sort((a, b) => a.rank - b.rank)
 })
-watch([view, () => ws.euclideanKb.value], () => {
-  if (view.value === 'index' || view.value === 'graph') request(ws.euclideanKb.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
+watch([view, () => ws.checkingKb.value, ws.plane], () => {
+  if (view.value === 'index' || view.value === 'graph') request(ws.checkingKb.value, ws.plane.value, indexRows.value.filter(r => r.page).map(r => ({ name: r.name, args: r.args })))
 }, { immediate: true })
 
 function deleteWord() {
@@ -692,20 +637,7 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .within:hover { color: var(--ink); }
 .masthead > .quiet { align-self: center; }
 
-.themes { margin-left: auto; margin-right: 1.5rem; align-self: center; display: flex; align-items: center; gap: 0.45rem; }
-.swatch {
-  width: 22px; height: 22px; border-radius: 50%; padding: 0; cursor: pointer;
-  border: 2px solid; display: grid; place-items: center;
-  transition: transform 0.15s;
-}
-.swatch span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.swatch:hover { transform: scale(1.15); }
-.swatch.current { outline: 2px solid var(--ink); outline-offset: 3px; }
-.cycle { display: none; }
-.shuffle { margin-left: 0.4rem; text-decoration-style: dotted; }
-.shuffle.on { color: var(--ink); text-decoration-style: solid; }
-.themes { margin-right: 1rem; }
-.settings-toggle { align-self: center; margin-right: 1.5rem; text-decoration-style: dotted; }
+.settings-toggle { margin-left: auto; margin-right: 2rem; text-decoration-style: dotted; }
 .settings-toggle.on { color: var(--ink); text-decoration-style: solid; }
 
 /* ── settings: a card under the masthead, in the page's own colours ── */
@@ -717,7 +649,7 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 }
 .settings-head { display: flex; align-items: baseline; justify-content: space-between; }
 .settings-head h2 { margin: 0; font: 900 1.1rem var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
-.settings-note { margin: 0.3rem 0 1rem; color: var(--soft); font: 0.75rem var(--font-mono); }
+.settings-head { margin-bottom: 1rem; }
 .setting + .setting { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--soft); }
 .setting-label { font: 400 0.75rem var(--font-mono); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
 .setting-options { display: inline-flex; border: 2px solid var(--ink); }
@@ -728,7 +660,6 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
 .setting-options button + button { border-left: 2px solid var(--ink); }
 .setting-options button.current { background: var(--ink); color: var(--paper); }
 .setting-options button:not(.current):hover { color: var(--accent); }
-.setting-help { margin: 0.6rem 0 0; font: 0.8rem/1.5 var(--font-mono); color: var(--soft); }
 
 /* ── stage: the figure fills it, the text floats over its left side ── */
 .stage { position: relative; flex: 1; min-height: 0; }
@@ -822,22 +753,14 @@ const status = computed(() => elementInfo.value?.text ?? unreadNote.value)
   .masthead { gap: 0.8rem; }
   .wordmark { padding: 0 1rem; font-size: 1.2rem; }
   .title { font-size: 1.3rem; }
-  .within, .shuffle { display: none; }
+  .within { display: none; }
   .views { gap: 0.9rem; }
   .views a { font-size: 0.8rem; }
   .contents.words { padding: 1.2rem 1rem 3rem; }
   /* The contents' three views take a phone's masthead. */
-  .book .settings-toggle, .book .cycle { display: none; }
+  .book .settings-toggle { display: none; }
   .settings-toggle { margin: 0 0 0 auto; }
   .settings { top: auto; bottom: 1rem; right: 1rem; }
-  /* One theme dot instead of six, so the title has room. */
-  .themes { display: none; }
-  .cycle {
-    display: grid; flex: none; align-self: center; margin: 0 0.9rem 0 0.8rem;
-    width: 30px; height: 30px; position: relative;
-  }
-  .cycle span { width: 11px; height: 11px; }
-  .cycle::after { content: ''; position: absolute; inset: -8px; }  /* a 46px target */
   .stage { display: flex; flex-direction: column; }
   .text { order: -1; position: relative; width: 100%; max-height: 45%; flex: none; padding: 1rem; }
   /* Phones show the source and the figure only, without the construction steps. */

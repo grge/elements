@@ -4,16 +4,18 @@
  * A thumbnail is the figure a page would draw at first: a word's page its head as the only fact, a
  * module's its first clause worth drawing (clauseFigure.ts), unfolded, planned and realised (realising
  * is seeded, so a thumbnail is stable). They are computed
- * in idle time, a few milliseconds at a time, and cached per knowledge base, so editing a user
+ * in idle time, a few milliseconds at a time, and cached per knowledge base and plane, so editing a user
  * predicate (which makes a new knowledge base) refreshes them.
  */
 
 import { shallowRef, triggerRef, watch } from 'vue'
 import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
-import { extract, type Extraction } from '../figure/extraction'
+import { extract, inPlane, type Extraction } from '../figure/extraction'
 import { marksNow, mergedMarks } from './useClosure'
 import { buildModel, plan, realise, type Point } from '../figure/planner'
+import { DEFAULT_PLANE } from '../planes'
 import type { Plane } from '../planes/plane'
+import { lemmasIn, planeTheory } from '../standing/theory'
 import { drawFigure, type Figure } from '../figure/figure'
 import type { Lemma } from '../language/parser'
 import { libraryLemmas, moduleItems, pageLemmas } from './useKB'
@@ -25,38 +27,47 @@ export interface Thumbnail {
   coords: Map<string, Point>
   /** What it was drawn from (for merging its marks by the closure). */
   extraction: Extraction
-  /** The plane it was drawn in (the default, the Euclidean, if none). */
-  plane?: Plane
+  /** The plane it was drawn in. */
+  plane: Plane
 }
 
 /** The figure of `name args`, or null if there is nothing to draw. */
-export function computeThumbnail(kb: KnowledgeBase, name: string, args: readonly string[], lemmas: readonly Lemma[] = []): Thumbnail | null {
+export function computeThumbnail(kb: KnowledgeBase, name: string, args: readonly string[], lemmas: readonly Lemma[] = [], plane = DEFAULT_PLANE): Thumbnail | null {
   // Marked as its page is: by the relations in play there (its own `?` lines).
-  return figureOf(kb, [{ name, args: [...args] }], lemmas, pageLemmas(name))
+  return figureOf(kb, [{ name, args: [...args] }], lemmas, pageLemmas(name), plane)
 }
 
 /** The figure of the first clause of a module worth drawing, or null if it has none. */
-export function computeModuleThumbnail(kb: KnowledgeBase, id: string, lemmas: readonly Lemma[] = []): Thumbnail | null {
+export function computeModuleThumbnail(kb: KnowledgeBase, id: string, lemmas: readonly Lemma[] = [], plane = DEFAULT_PLANE): Thumbnail | null {
   for (const item of moduleItems(id)) {
     const facts = clauseFacts(item, kb)
     if (!facts) continue
     const claim = axiomClaim(item, kb), says = claim ?? (item.kind === 'lemma' ? item.lemma : null)
-    const th = figureOf(kb, facts, claim ? [...lemmas, claim] : lemmas, says ? [says] : [])
+    const th = figureOf(kb, facts, claim ? [...lemmas, claim] : lemmas, says ? [says] : [], plane)
     if (th) return th
   }
   return null
 }
 
 /** Facts drawn as a page draws them: marked by `lemmas`, for the relations `statement` puts in play. */
-function figureOf(kb: KnowledgeBase, given: readonly GroundPredicate[], lemmas: readonly Lemma[], statement: readonly Lemma[]): Thumbnail | null {
-  const x = extract(kb, given)
+function figureOf(kb: KnowledgeBase, given: readonly GroundPredicate[], lemmas: readonly Lemma[], statement: readonly Lemma[], plane: Plane): Thumbnail | null {
+  const x = inPlane(extract(kb, given), plane)
   const figure = drawFigure(kb, x, lemmas, statement, settings.marksAside)
   if (!figure) return null
-  const { drawing } = realise(plan(buildModel(x.constraints, given.flatMap(f => f.args))))
-  return drawing.coords.size ? { figure, coords: drawing.coords, extraction: x } : null
+  const { drawing } = realise(plan(buildModel(x.constraints, given.flatMap(f => f.args)), { plane }))
+  return drawing.coords.size ? { figure, coords: drawing.coords, extraction: x, plane } : null
 }
 
-let cache = new WeakMap<KnowledgeBase, Map<string, Thumbnail | null>>()
+type Known = Map<string, Thumbnail | null>
+let cache = new WeakMap<KnowledgeBase, Map<Plane, Known>>()
+/** What is known of a knowledge base's thumbnails in a plane, to look up and add to. */
+function knownIn(kb: KnowledgeBase, plane: Plane): Known {
+  let planes = cache.get(kb)
+  if (!planes) cache.set(kb, planes = new Map())
+  let known = planes.get(plane)
+  if (!known) planes.set(plane, known = new Map())
+  return known
+}
 // A thumbnail's marks follow the settings: drawn afresh when they change.
 watch(() => settings.marksAside, () => { cache = new WeakMap() })
 const SLICE_MS = 12
@@ -70,7 +81,7 @@ export const ofModule = (id: string): ThumbnailOf => ({ name: moduleKey(id), mod
 export function useThumbnails() {
   /** Computed so far: a thumbnail, null (nothing to draw), or absent (not yet computed). */
   const thumbnails = shallowRef(new Map<string, Thumbnail | null>())
-  let queue: Array<{ kb: KnowledgeBase; of: ThumbnailOf }> = []
+  let queue: Array<{ kb: KnowledgeBase; plane: Plane; of: ThumbnailOf }> = []
   let scheduled = false
 
   const idle = (cb: () => void) => {
@@ -83,21 +94,21 @@ export function useThumbnails() {
     scheduled = false
     const start = performance.now()
     while (queue.length && performance.now() - start < SLICE_MS) {
-      const { kb, of } = queue.shift()!
-      const name = of.name
-      let known = cache.get(kb)
-      if (!known) cache.set(kb, known = new Map())
+      const { kb, plane, of } = queue.shift()!
+      const name = of.name, known = knownIn(kb, plane)
       if (!known.has(name)) {
         try {
-          const raw = of.module ? computeModuleThumbnail(kb, of.module, libraryLemmas) : computeThumbnail(kb, name, of.args ?? [], libraryLemmas)
+          // Only what is proved within the plane's theory marks a figure in it.
+          const lemmas = lemmasIn(libraryLemmas, planeTheory(plane, kb))
+          const raw = of.module ? computeModuleThumbnail(kb, of.module, lemmas, plane) : computeThumbnail(kb, name, of.args ?? [], lemmas, plane)
           // Marks as far as the closure is known: the rest are drawn when it answers.
           const now = raw && marksNow(kb, raw.extraction, raw.figure)
           const th = raw && now ? { ...raw, figure: now.figure } : null
           known.set(name, th)
           if (raw && th && !now!.settled) void mergedMarks(kb, raw.extraction, raw.figure, 'background').then(figure => {
-            if (known!.get(name) !== th) return
+            if (known.get(name) !== th) return
             const next = { ...th, figure }
-            known!.set(name, next)
+            known.set(name, next)
             if (thumbnails.value.get(name) === th) { thumbnails.value.set(name, next); triggerRef(thumbnails) }
           }).catch(() => {})
         }
@@ -116,13 +127,13 @@ export function useThumbnails() {
   }
 
   /** Show these thumbnails: cached ones at once, the rest as they are computed, in this order. */
-  function request(kb: KnowledgeBase, entries: readonly ThumbnailOf[]) {
-    const known = cache.get(kb)
+  function request(kb: KnowledgeBase, plane: Plane, entries: readonly ThumbnailOf[]) {
+    const known = knownIn(kb, plane)
     const next = new Map<string, Thumbnail | null>()
     queue = []
     for (const e of entries) {
-      if (known?.has(e.name)) next.set(e.name, known.get(e.name)!)
-      else queue.push({ kb, of: e })
+      if (known.has(e.name)) next.set(e.name, known.get(e.name)!)
+      else queue.push({ kb, plane, of: e })
     }
     thumbnails.value = next
     if (queue.length) schedule()

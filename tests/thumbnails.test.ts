@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { KnowledgeBase } from '../src/logic/inference'
+import { PLANES } from '../src/planes'
 import { computeModuleThumbnail, computeThumbnail } from '../src/composables/useThumbnails'
 import { buildScene } from '../src/figure/scene'
 import { computeRenderTransform } from '../src/figure/view'
@@ -27,6 +28,13 @@ describe('contents thumbnails', () => {
     // Pappus: its first axiom's conditions, with the line it claims.
     const th = computeModuleThumbnail(kb, 'pappus')
     expect([...th!.coords.keys()].sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'p', 'q', 'r'])
+  })
+
+  it('draws in the plane the book is read in', () => {
+    // In the disk every point is within the rim, and what the plane cannot read is left out.
+    const th = computeThumbnail(kb, 'midpoint', ['m', 'a', 'b'], [], PLANES.hyperbolic)
+    expect(th!.plane).toBe(PLANES.hyperbolic)
+    expect([...th!.coords.values()].every(p => Math.hypot(...p) < 1)).toBe(true)
   })
 
   it('is stable: the same figure every time', () => {

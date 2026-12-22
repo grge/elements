@@ -1,6 +1,6 @@
 /**
  * The planes elements knows, and the one a figure is planned in until the reader chooses
- * another (the settings pane's plane switch).
+ * another (the bar at the foot, PlaneBar.vue).
  */
 
 import { euclidean } from './euclidean'

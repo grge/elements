@@ -15,33 +15,6 @@ missing here, and on an entry nothing uses.
   Deletes the reader's own word.
 - `masthead.settings`: settings
   Opens the settings.
-- `masthead.settings-help`: Working settings: choices the design has not settled
-  Over the settings button.
-
-## Colour themes
-
-- `theme.all`: Colour theme
-  Names the row of theme dots, for a screen reader.
-- `theme.byrne-blue`: Byrne blue
-  Over its dot.
-- `theme.vermilion`: Vermilion
-  Over its dot.
-- `theme.ochre`: Ochre
-  Over its dot.
-- `theme.vellum`: Vellum
-  Over its dot.
-- `theme.night`: Night
-  Over its dot.
-- `theme.verdigris`: Verdigris
-  Over its dot.
-- `theme.shuffle`: shuffle
-  Turns changing the theme on and off.
-- `theme.shuffle-help`: Change theme whenever something is opened from the contents
-  Over the shuffle button.
-- `theme.next`: {theme}: tap for the next theme
-  Over the one dot a phone shows.
-- `theme.next-label`: Colour theme {theme}; next theme
-  The same dot, for a screen reader.
 
 ## Settings
 
@@ -49,39 +22,38 @@ missing here, and on an entry nothing uses.
   The heading of the settings.
 - `settings.close`: close
   Closes the settings.
-- `settings.note`: Choices still being settled. Remembered in this browser.
-  Under the heading.
-- `settings.marks`: Marks from elsewhere
-  A setting's name.
-- `settings.marks-help`: Equalities a page's lemmas don't speak of, though they hold of its figure: the area of a parallelogram's halves, on the parallelogram's page.
-  Under that setting.
+- `settings.marks`: Other marks
+  Whether a figure shows equalities its page does not speak of, though they hold of it.
 - `settings.marks-off`: off
   A choice of that setting.
 - `settings.marks-faint`: faint
-  A choice of that setting.
-- `settings.plane`: Plane
-  A setting's name.
-- `settings.plane-help`: Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey. The affine plane has no lengths or angles; the projective plane has no order or parallels either.
-  Under that setting.
-- `settings.model`: Model
-  A setting's name.
-- `settings.model-help`: How the hyperbolic plane is shown: in the Poincaré disk, or in the half-plane above a line. One plane, drawn two ways, by a map that keeps circles circles and angles as they are. The figure is planned in the disk either way.
-  Under that setting.
-- `settings.model-disk`: disk
-  A choice of that setting.
-- `settings.model-half-plane`: half-plane
   A choice of that setting.
 
 ## Planes
 
 - `plane.euclidean`: Euclidean
-  The plane's name, in the settings and in sentences.
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.hyperbolic`: hyperbolic
-  The plane's name, in the settings and in sentences.
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.affine`: affine
-  The plane's name, in the settings and in sentences.
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.projective`: projective
-  The plane's name, in the settings and in sentences.
+  The plane's name, in the bar at the foot and in sentences.
+
+## The bar at the foot
+
+- `bar.open`: Planes
+  The tab that opens the bar.
+- `bar.close`: Close
+  Closes the bar.
+- `bar.plane`: Plane
+  The heading of the planes.
+- `bar.model`: Model
+  Names the hyperbolic plane's two pictures, for a screen reader.
+- `bar.disk`: Disk
+  The hyperbolic plane drawn in a disk.
+- `bar.half-plane`: Half-plane
+  The hyperbolic plane drawn above a line.
 
 ## Contents
 

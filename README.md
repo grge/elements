@@ -97,11 +97,12 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
   step) shows the loci that placed it. If the figure cannot be built in its current position (two
   circles that no longer meet), the failing step is marked and the reason shown. A figure the planner
   cannot construct is drawn by a numerical solver instead, and the page says which points it placed.
-- **Contents**: click `ELEMENTS` or the title to browse the book page by page, as cards with a
-  miniature of each figure, or add predicates of your own (stored in your browser). A construction's
-  page shows its definition with the propositions about it.
-- **Themes**: the swatches top right; with *shuffle* on, the colours change each time you open
-  something from the contents.
+- **Contents**: the app opens on the book's contents: its chapters, their modules, and the words each
+  module defines, with a miniature of each figure; `ELEMENTS` goes back there. A word's page shows its
+  definition with the propositions about it. Add words of your own at the end (stored in your browser).
+- **Planes**: the tab in the bottom corner opens a bar with the planes. Choosing one narrows the
+  contents to what holds there, draws every figure in it, and gives the page its colour. The address
+  says what is open and in which plane, so any page can be linked to.
 
 ## How it works, in brief
 

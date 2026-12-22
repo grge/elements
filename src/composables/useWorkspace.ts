@@ -1,5 +1,6 @@
 import { ref, computed, shallowRef, watch } from 'vue'
 import { settings } from './useSettings'
+import { useRoute } from './useRoute'
 import { say } from '../text'
 import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
 import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
@@ -232,8 +233,8 @@ export function useWorkspace() {
     }
   }
 
-  /** The plane the page is read in (the settings' plane switch). */
-  const plane = computed(() => PLANES[settings.plane] ?? DEFAULT_PLANE)
+  /** The plane the page is read in: the first of those chosen in the bar (useRoute.ts). */
+  const plane = computed(() => PLANES[useRoute().planes.value[0]] ?? DEFAULT_PLANE)
   /** Its theory: the modules that hold in it (null: every one), standing/theory.ts. */
   const theory = computed(() => planeTheory(plane.value, kb.value))
   /**
@@ -244,8 +245,6 @@ export function useWorkspace() {
   const planeKb = computed(() => runtime.value ? theoryKb(runtime.value.kb, theory.value) : null)
   /** The library and the user's rules as the plane has them: what the page's `?` lines are checked with. */
   const checkingKb = computed(() => theoryKb(kb.value, theory.value))
-  /** As the Euclidean plane has them: what the contents' thumbnails, drawn in it, are drawn with. */
-  const euclideanKb = computed(() => theoryKb(kb.value, planeTheory(DEFAULT_PLANE, kb.value)))
 
   /** The book's contents as the plane has them: the chapters it has modules in, with those modules, in its order. */
   const contents = computed(() => bookOrder(book.chapters.map(c => c.chapter), book.modules, theory.value ?? undefined))
@@ -386,7 +385,7 @@ export function useWorkspace() {
   return {
     kb, predicates, userClauses, contents,
     mode, selectedPred, selectedNamespace, pageModules, readOnly, text, signature,
-    parseError, items, runtime, plane, theory, checkingKb, euclideanKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
+    parseError, items, runtime, plane, theory, checkingKb, extraction, facts, figure, construction, drawing, solution, setConstruction, setVerified,
     openContents, openScratchpad, openPredicate, openPage, newUserPredicate, deleteSelected,
     readingLine, setReadingLine, drawnClause,
   }

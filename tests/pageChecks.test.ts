@@ -14,13 +14,15 @@ import { describe, it, expect, beforeAll, vi } from 'vitest'
 
 // Its first check also loads the workspace and the library: past the default 5 s when the whole suite runs.
 vi.setConfig({ testTimeout: 30_000 })
-import { chapters } from '../src/composables/useKB'
+import { order } from '../src/language/book'
 import { bookLemmas, library, moduleFiles } from './library'
 import { lemmaKey } from '../src/standing/theory'
 import { scopeOf } from '../src/language/library'
 import { DRAWABILITY } from '../src/standing/drawability'
 import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'
-import { settings } from '../src/composables/useSettings'
+import { useRoute } from '../src/composables/useRoute'
+
+const { readIn } = useRoute()
 
 // The workspace's marks closure runs in a worker of its own, which is not wanted here.
 ;(globalThis as any).Worker ??= class { postMessage() {} terminate() {} addEventListener() {} }
@@ -38,7 +40,7 @@ const asWritten = (page: string) => { ws.openPage(page); return marked() }
  * own rules may be assumed: not those of a module outside the plane's theory.
  */
 const reading = (ns: string) => ({
-  plane: settings.plane, module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
+  plane: ws.plane.value.id, module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
   ...(ws.mode.value === 'predicate' ? { modules: ws.pageModules.value } : {}),
 })
 // Proofs kept from page to page and replayed, as the app keeps them: each lemma of the book is on its
@@ -79,7 +81,7 @@ describe('a book lemma on its page', () => {
     expect(m.proof!.steps.every(s => s.fact.name !== 'eq-ratio')).toBe(true)
   })
 
-  const book = () => chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))
+  const book = () => order.filter(id => moduleFiles.includes(`${id}.geo`)).map(id => ({ id }))
 
   it('is outside the Euclidean plane\'s theory where the module does not hold there, or has no figure yet', () => {
     // The other planes' modules; and circles at right angles, none of whose statements the planner
@@ -180,22 +182,20 @@ describe('a book lemma on its page', () => {
 
 describe('an axiom on a page as written', () => {
   it('marks its figure with its conclusion: triangles on one base between parallels, hatched alike (I.37)', async () => {
-    const { settings } = await import('../src/composables/useSettings')
     ws.openPage('triangles-between-parallels')
     ws.setReadingLine(ws.text.value.split('\n').findIndex(l => l.startsWith('eq-area a b c a b d: parallel a b c d')))
     const area = () => ws.figure.value?.marks.find(m => m.name === 'eq-area')
     expect(area()?.members.map(m => m.points.join(''))).toEqual(['abc', 'abd'])
     // In the disk the shear does not hold: the axiom says nothing there, and marks nothing.
-    settings.plane = 'hyperbolic'
-    try { expect(area()).toBeUndefined() } finally { settings.plane = 'euclidean' }
+    readIn(['hyperbolic'])
+    try { expect(area()).toBeUndefined() } finally { readIn(['euclidean']) }
   })
 })
 
 describe('a page read in the disk', () => {
   /** A page checked as the worker checks it in the disk: in the disk's theory, its evidence sampled there. */
   const inDisk = async (open: () => void) => {
-    const { settings } = await import('../src/composables/useSettings')
-    settings.plane = 'hyperbolic'
+    readIn(['hyperbolic'])
     try {
       open()
       const ns = ws.selectedNamespace.value
@@ -204,7 +204,7 @@ describe('a page read in the disk', () => {
       checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic', ownRules }, kept, m => marks.push(m))
       const lines = ws.text.value.split('\n')
       return { ownRules, at: (line: string) => marks.find(m => m.line === lines.findIndex(l => l.startsWith(line))) }
-    } finally { settings.plane = 'euclidean' }
+    } finally { readIn(['euclidean']) }
   }
 
   it('does not assume the parallel postulate on its own page: Playfair is not a ✓ there', async () => {
@@ -215,19 +215,18 @@ describe('a page read in the disk', () => {
 
   it('refutes I.34 with a figure in the disk: two pairs of parallel sides, opposite sides differing', async () => {
     // Not in the word: parallelogram is defined in One parallel, which the disk's theory leaves out.
-    const { settings } = await import('../src/composables/useSettings')
-    settings.plane = 'hyperbolic'
+    readIn(['hyperbolic'])
     try {
       const marks: PageMark[] = []
       checkPage({ text: '? eq-length a b d c: triangle a b c, parallel a b d c, parallel a d b c', rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic' }, kept, m => marks.push(m))
       expect(marks[0]?.type).toBe('false')
-    } finally { settings.plane = 'euclidean' }
+    } finally { readIn(['euclidean']) }
   })
 })
 
 describe('a page in the affine plane (decision register, question 35)', () => {
   it('proves I.34 in it, and reads isosceles triangles, partly empty, in its theory, and right angles, empty, outside it', () => {
-    settings.plane = 'affine'
+    readIn(['affine'])
     try {
       const { at } = asWritten('parallelograms')
       expect(reading('parallelograms').ownRules).toBe(true)
@@ -235,6 +234,6 @@ describe('a page in the affine plane (decision register, question 35)', () => {
       expect(reading('isosceles-triangles').ownRules).toBe(true)
       expect(asWritten('isosceles-triangles').at('? eq-angle a b c a c b: eq-length a b a c')?.type).toBe('verified')
       expect(reading('right-angles').ownRules).toBe(false)
-    } finally { settings.plane = 'euclidean' }
+    } finally { readIn(['euclidean']) }
   })
 })
