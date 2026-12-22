@@ -8,13 +8,15 @@ import { parseRules, parseLemmas } from '../src/language/parser'
 import { KnowledgeBase } from '../src/logic/inference'
 import { analyseModules, inModule, needs, showProblem, unlistedUses } from '../src/logic/modules'
 import { order } from '../src/language/library'
-import { namedTheories } from '../src/standing/theory'
+import { parseLemmas as lemmasIn } from '../src/language/parser'
+import { missingNeeds, needsProblems, showNeedsProblem, unusedNeeds } from '../src/language/needs'
+import { lemmaKey, namedTheories, REACH } from '../src/standing/theory'
 import { modulesOf, prepare, saturate, strata } from '../src/logic/saturate'
 import { checkLemma } from '../src/logic/checker'
 import { unfold } from '../src/logic/inference'
 import { FreshNames } from '../src/logic/names'
 import { showRule } from '../src/logic/rules'
-import { libraryRules, moduleFiles } from './library'
+import { library, libraryRules, moduleFiles } from './library'
 
 const logic = new Set(['false', 'eq-point'])
 const analyse = (files: Record<string, string>, defined: string[] = []) =>
@@ -84,6 +86,19 @@ describe('the library as modules', () => {
 
   it('has every word in one home, and no cycle', () => {
     expect(analysis.problems.map(showProblem)).toEqual([])
+  })
+
+  // A module's needs (decision register, questions 4 to 6) must name modules, never go round, and bring
+  // in what the module rests on: the modules its rules use, and its lemmas' reach (library/reach.json).
+  // A need nothing comes through is a warning. Today's modules have no needs lines (until the new library).
+  it('has needs that bring in what each module rests on', () => {
+    expect(needsProblems(library).map(showNeedsProblem)).toEqual([])
+    for (const m of library.filter(f => f.needs)) {
+      const required = new Set([...analysis.uses.get(m.id) ?? [], ...lemmasIn(m.source).flatMap(l => REACH[lemmaKey(l)] ?? [])])
+      expect(missingNeeds(m, library, required), `${m.id} rests on these, not in its needs`).toEqual([])
+      const unused = unusedNeeds(m, library, required)
+      if (unused.length) console.warn(`${m.id} needs ${unused.join(', ')}, which nothing it says uses`)
+    }
   })
 
   it('reads in an order its logic allows: every module uses only earlier modules', () => {

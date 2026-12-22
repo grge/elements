@@ -14,10 +14,33 @@ import { checkLemma, checkWrittenProof } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
 import { numericEvidence } from '../src/standing/evidence'
 import { holds, wordOf } from '../src/figure/words'
-import type { Lemma } from '../src/language/parser'
-import { libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'
+import { parseLemmas, type Lemma } from '../src/language/parser'
+import { inScope, scopeOf } from '../src/language/library'
+import { library, libraryLemmas, libraryRules, overBudget, regressionLemmas } from './library'
 
 const kb = new KnowledgeBase(libraryRules)
+
+/**
+ * The knowledge base each book lemma is proved from: its module and what the module's needs bring in
+ * (decision register, question 5); for a module with no `needs` line, the whole book, until the new
+ * library replaces today's.
+ */
+const kbOf = new Map<Lemma, KnowledgeBase>()
+/** Each book lemma's module, and its scope (undefined: the whole book). */
+const moduleOf = new Map<Lemma, string>(), scopeOfLemma = new Map<Lemma, Set<string> | undefined>()
+{
+  // libraryLemmas are the modules' lemmas, module by module, in order.
+  let i = 0
+  for (const m of library) {
+    const scope = scopeOf(m.needs, library, m.id)
+    const own = scope ? new KnowledgeBase(inScope(libraryRules, scope)) : kb
+    for (const _ of parseLemmas(m.source)) {
+      const l = libraryLemmas[i++]
+      kbOf.set(l, own); moduleOf.set(l, m.id); scopeOfLemma.set(l, scope)
+    }
+  }
+  if (i !== libraryLemmas.length) throw new Error('the book\'s lemmas and its modules\' disagree')
+}
 
 const expectedFalse = new Set([
   'eq-point a b: -',
@@ -49,12 +72,14 @@ describe('the book', () => {
     const test = overBudget.has(show(lemma)) ? it.skip : it
     test(`✓ ? ${show(lemma)}`, async () => {
       await yieldToRunner()
+      const kb = kbOf.get(lemma)!
       // Derived (as the page derives it: under the convention that different names are different
       // points, where it must), and no contradiction found by the full search (which may run out of
       // budget).
       // A written proof: every step shown, every construction allowed, citing the lemmas before it.
       const written = lemma.steps ? checkWrittenProof(lemma, kb, {
-        strict: true, distinctNames: true, lemmas: libraryLemmas.slice(0, libraryLemmas.indexOf(lemma)),
+        strict: true, distinctNames: true,
+        lemmas: libraryLemmas.slice(0, libraryLemmas.indexOf(lemma)).filter(l => scopeOfLemma.get(lemma)?.has(moduleOf.get(l)!) ?? true),
         construct: (s, above, np) => checkConstruction(kb, s, above, np),
       }) : null
       expect(written?.steps.filter(s => s.result === 'not-shown' || s.result === 'refused').map(s => `l. ${s.line}`) ?? []).toEqual([])

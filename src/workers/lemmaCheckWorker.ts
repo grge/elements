@@ -13,6 +13,7 @@ interface VerifyRequest {
   rules: Rule[]
   plane?: string
   ownRules?: boolean
+  module?: string
 }
 
 type VerifyResponse =

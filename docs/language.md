@@ -28,6 +28,7 @@ a name you write.
 | lemma | `? eq-lines a b b c: eq-triangle a b c` | does the head follow from the body? |
 | theorem | `? between a a b: -` | does the head hold outright? |
 | ground query | `? eq-lines a b b c` | does it follow from the page's facts? |
+| needs | `needs length circles` | this module uses these modules directly |
 
 A body is written on one line, separated by commas, or indented, one atom per line:
 
@@ -61,7 +62,16 @@ is shown from everything above. Comments give the reasons, as prose; there is no
 A step adds to what is known, never to what the lemma means: the lemma says what it said without its
 proof.
 
-The book's `.geo` files hold clauses, axioms and lemmas only. A page holds anything: its clauses extend
+**What a module needs.** A module's first line may be `needs`, then the modules it uses directly. Its
+lemmas are proved from the module itself (the statements above them) and what its needs bring in,
+directly or through their own needs; the rest of the book is out of reach. Needs are written by hand
+and checked (`src/language/needs.ts`): a need must name a module, needs must not go round, a module
+must need what its rules and its lemmas' proofs rest on (the tests fail it), and a need nothing comes
+through is a warning. So no word may be called `needs`. A page may have a needs line too; a module or
+page without one sees the whole book, as today's modules do until the new library, which declares them
+all, replaces them.
+
+The book's `.geo` files hold clauses, axioms, lemmas and a needs line only. A page holds anything: its clauses extend
 the knowledge base while the page is open, its facts are drawn, and its `?` lines are checked. Your own
 predicates, made from the contents, are kept in your browser.
 
@@ -152,7 +162,8 @@ and the verdict weighs the two:
 ### How it is checked
 
 1. **Unfold** each hypothesis, giving auxiliary points fresh names.
-2. **Forward chaining**: compute the closure of the unfolded facts under every clause.
+2. **Forward chaining**: compute the closure of the unfolded facts under every clause in scope (the
+   module's own, and what its needs bring in).
 3. **Look** for the head. The search stops as soon as the head appears, unless `false` is derivable at
    all from the kinds of facts involved; then it runs to the end to rule out a contradiction.
 

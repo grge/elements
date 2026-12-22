@@ -13,7 +13,7 @@
  * sources here by file name, so that there is one reading of the library.
  */
 import contents from '../library/contents.json'
-import { parseLemmas, parseRules, type Lemma, type Rule } from './parser'
+import { parseLemmas, parseNeeds, parseRules, type Lemma, type Rule } from './parser'
 import { inModule } from '../logic/modules'
 
 export interface ModuleFile {
@@ -22,6 +22,8 @@ export interface ModuleFile {
   file: string
   title: string
   source: string
+  /** The modules it says it needs directly (its `needs` line), or undefined if it has none. */
+  needs?: string[]
 }
 
 /** The library's order: every module, as a reader meets them. */
@@ -30,7 +32,8 @@ export const order: readonly string[] = contents.modules
 const fileOf = (path: string, source: string): ModuleFile => {
   const file = path.split('/').pop()!
   const id = file.replace(/\.geo$/, '')
-  return { id, file, title: source.match(/^#\s*(.+)$/m)?.[1].trim() ?? id, source }
+  const needs = parseNeeds(source)
+  return { id, file, title: source.match(/^#\s*(.+)$/m)?.[1].trim() ?? id, source, ...(needs ? { needs } : {}) }
 }
 
 /** The library's modules, in order. Every `.geo` file must be in the order, and every module in the order must have a file. */
@@ -54,3 +57,27 @@ export const rulesOf = (modules: readonly ModuleFile[]): Rule[] => modules.flatM
 
 /** The modules' lemmas, in order. */
 export const lemmasOf = (modules: readonly ModuleFile[]): Lemma[] => modules.flatMap(m => parseLemmas(m.source))
+
+/**
+ * What a lemma of a module may use (decision register, question 5): its own module, and every module
+ * its needs bring in, directly or through theirs. A module with no `needs` line sees the whole book,
+ * until the new library, which declares them all, replaces today's (question 50, step 3): then
+ * `undefined` is returned, meaning no limit.
+ */
+export function scopeOf(needs: readonly string[] | undefined, modules: readonly ModuleFile[], own?: string): Set<string> | undefined {
+  if (!needs) return undefined
+  const byId = new Map(modules.map(m => [m.id, m]))
+  const scope = new Set<string>()
+  const visit = (id: string) => {
+    if (scope.has(id)) return
+    scope.add(id)
+    for (const n of byId.get(id)?.needs ?? []) visit(n)
+  }
+  for (const n of needs) visit(n)
+  if (own) scope.add(own)
+  return scope
+}
+
+/** The rules a scope allows: those of its modules, and those of no module (logic, and a reader's own). */
+export const inScope = <R extends { module?: string }>(rules: readonly R[], scope: ReadonlySet<string> | undefined): R[] =>
+  scope ? rules.filter(r => !r.module || scope.has(r.module)) : [...rules]

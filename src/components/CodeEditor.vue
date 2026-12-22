@@ -25,6 +25,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { autocompletion, snippetCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete'
 import { Compartment } from '@codemirror/state'
 import type { VerdictType } from '../standing/verdict'
+import { NEEDS } from '../language/parser'
 
 export interface EditorMark {
   /** 0-based line of the `?`. */
@@ -220,7 +221,7 @@ const deco = {
 const unknownMark = (name: string) =>
   Decoration.mark({ class: 'tok-pred tok-nowrap tok-unknown', attributes: { title: `nothing defines or uses ${name}` } })
 
-interface Token { from: number; to: number; text: string; pred: boolean }
+interface Token { from: number; to: number; text: string; pred: boolean; keyword?: boolean; plain?: boolean }
 
 /** Names and punctuation of a line's code part (before any comment); offsets within the line. */
 function tokens(code: string): Token[] {
@@ -241,6 +242,9 @@ function tokens(code: string): Token[] {
       i++
     }
   }
+  // A module's `needs` line: the keyword, then module names, which are no predicates or points.
+  if (out[0]?.text === NEEDS && out.every(t => /^[A-Za-z0-9_]/.test(t.text)))
+    return out.map((t, i) => ({ ...t, pred: false, keyword: i === 0, plain: i > 0 }))
   return out
 }
 
@@ -291,7 +295,7 @@ function typography(view: EditorView): DecorationSet {
     for (const t of tokens(code)) {
       // A name still being typed is not marked: the cursor is at its end.
       const typing = view.hasFocus && state.selection.ranges.some(r => r.empty && r.head === from + t.to)
-      const d = /^[A-Za-z0-9_]/.test(t.text)
+      const d = t.plain ? deco.word : t.keyword ? deco.punct : /^[A-Za-z0-9_]/.test(t.text)
         ? (t.pred ? (isUnknown(t.text) && !typing ? unknownMark(t.text) : deco.pred) : deco.arg)
         : deco.punct
       out.push(d.range(from + t.from, from + t.to))

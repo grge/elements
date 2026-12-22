@@ -12,9 +12,9 @@ type WorkerMessage =
 /**
  * `reading`: the plane the page is read in (its evidence is sampled there), and whether the page's own
  * rules may be assumed: not those of a module the plane's theory leaves out (the parallel postulate's
- * page, read in the disk).
+ * page, read in the disk); and the library module the page is, if it is one (its scope, by its needs).
  */
-export function useVerification(text: () => string, kb: () => KnowledgeBase | null, reading: () => { plane: string; ownRules: boolean } = () => ({ plane: 'euclidean', ownRules: true })) {
+export function useVerification(text: () => string, kb: () => KnowledgeBase | null, reading: () => { plane: string; ownRules: boolean; module?: string } = () => ({ plane: 'euclidean', ownRules: true })) {
   const worker = new Worker(new URL('../workers/lemmaCheckWorker.ts', import.meta.url), { type: 'module' })
   const lastRequestId = ref(0)
   const verificationMarksState = ref<EditorMark[]>([])

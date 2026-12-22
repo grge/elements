@@ -9,8 +9,9 @@
  *   witness that the hypotheses are consistent, which spares the checker its search for a contradiction.
  * - A lemma with a written proof has a verdict for each step, then one for itself (checker.ts,
  *   `checkWrittenProof`; constructions on the figures, constructionStep.ts).
- * - Every lemma is checked with the page's rules (on a book page, the whole book's), as the tests check
- *   it; the search runs in strata (logic/modules.ts), so a lemma's own modules come first.
+ * - Every lemma is checked with the page's rules, as the tests check it: a page with a `needs` line, its
+ *   own and what its needs bring in (library.ts, `scopeOf`); any other, the whole book's. The search
+ *   runs in strata (logic/modules.ts), so a lemma's own modules come first.
  * - A written proof cites only lemmas above it, so that citations cannot go round in a circle: a book
  *   lemma, the book's lemmas before it; any other, the book's and the page's own found ✓ above it.
  * - A lemma once found ✓ keeps its proof (`KeptProofs`); a later check replays it before it searches.
@@ -27,7 +28,8 @@ import { showRule } from '../logic/rules'
 import type { Proof } from '../logic/proof'
 import { proofModules } from '../logic/modules'
 import { modulesOf } from '../logic/saturate'
-import { libraryLemmas } from '../language/libraryLemmas'
+import { libraryLemmas, libraryLemmaModules, libraryModuleFiles } from '../language/libraryLemmas'
+import { inScope, scopeOf } from '../language/library'
 import { checkConstruction } from '../figure/constructionStep'
 import { numericEvidence, type Evidence } from './evidence'
 import { DEFAULT_PLANE, PLANES } from '../planes'
@@ -40,6 +42,8 @@ export interface PageCheckRequest {
   plane?: string
   /** Whether the page's own rules are assumed (not those of a module its plane's theory leaves out). */
   ownRules?: boolean
+  /** The library module the page is, if it is one: in its scope, beside what its needs bring in. */
+  module?: string
 }
 
 /** A verdict for one line of the page (0-based), or for a lemma spanning lines up to `endLine`. */
@@ -79,9 +83,12 @@ libraryLemmas.forEach((l, i) => { if (!bookPlace.has(lemmaKey(l))) bookPlace.set
 
 /** Check every `?` line of the page, calling `emit` with each verdict as it is decided. */
 export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (mark: PageMark) => void): void {
-  const { text, rules } = request
+  const { text } = request
   const plane = PLANES[request.plane ?? ''] ?? DEFAULT_PLANE
   const parsed = parseSource(text)
+  const needs = parsed.find(i => i.kind === 'needs')
+  const scope = scopeOf(needs?.kind === 'needs' ? needs.modules : undefined, libraryModuleFiles, request.module)
+  const rules = inScope(request.rules, scope)
   const runtime = buildRuntimeState(new KnowledgeBase([...rules]), request.ownRules === false ? parsed.filter(i => i.kind !== 'rule') : parsed)
   const present = new Set(rules.flatMap(r => r.module ? [r.module] : []))
   let analysis: ReturnType<typeof modulesOf> | undefined
@@ -92,7 +99,8 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
   const pageCitable: Lemma[] = []
   const citableFor = (lemma: Lemma) => {
     const place = bookPlace.get(lemmaKey(lemma))
-    return place !== undefined ? libraryLemmas.slice(0, place) : [...libraryLemmas, ...pageCitable]
+    const book = place !== undefined ? libraryLemmas.slice(0, place) : libraryLemmas
+    return [...book.filter((_, i) => !scope || scope.has(libraryLemmaModules[i])), ...(place !== undefined ? [] : pageCitable)]
   }
 
   for (const item of parsed) {

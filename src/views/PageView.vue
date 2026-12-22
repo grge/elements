@@ -302,7 +302,10 @@ const moduleOutside = computed(() => {
   return ws.mode.value !== 'scratchpad' && ns && ns !== 'user' && th !== null && order.includes(ns) && !th.has(ns) ? ns : null
 })
 const { verificationMarks } = useVerification(() => ws.text.value, () => ws.checkingKb.value,
-  () => ({ plane: ws.plane.value.id, ownRules: !moduleOutside.value }))
+  () => {
+    const ns = ws.selectedNamespace.value
+    return { plane: ws.plane.value.id, ownRules: !moduleOutside.value, ...(ns && order.includes(ns) ? { module: ns } : {}) }
+  })
 
 // Read in a plane other than the Euclidean, a ✓ whose proof rests on modules outside the plane's theory
 // is grey, and says which (standing/theory.ts): it holds in the Euclidean plane, and in this one only if

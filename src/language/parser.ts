@@ -66,8 +66,13 @@ export type TopLevel =
   | ({ kind: 'goal'; pred: Predicate } & BaseTopLevel)
   | ({ kind: 'ground-query'; pred: Predicate } & BaseTopLevel)
   | ({ kind: 'lemma'; lemma: Lemma } & BaseTopLevel)
+  /** A module's `needs` line: the modules it uses directly (decision register, question 4). */
+  | ({ kind: 'needs'; modules: string[] } & BaseTopLevel)
 
 // ── Parser ────────────────────────────────────────────────────────────
+
+/** The keyword of a module's needs line; no word may be called this. */
+export const NEEDS = 'needs'
 
 class Parser {
   private tokens: Token[]
@@ -104,6 +109,9 @@ class Parser {
       if (this.current.type === TokenType.QUESTION) {
         this.advance()
         item = this.parseQuestioned()
+      } else if (this.current.type === TokenType.IDENTIFIER && this.current.value === NEEDS) {
+        if (result.length) throw new ParseError(`a module's \`${NEEDS}\` line comes first, and only once`, this.current.line)
+        item = this.parseNeeds()
       } else if (this.current.type === TokenType.IDENTIFIER) {
         item = this.parseRuleOrGoal()
       } else {
@@ -166,6 +174,17 @@ class Parser {
     if (t !== TokenType.NEWLINE && t !== TokenType.COMMENT && t !== TokenType.EOF) {
       throw new ParseError(`unexpected ${this.describe()}`, this.current.line)
     }
+  }
+
+  /** `needs` and the modules a module uses directly, on one line. */
+  private parseNeeds(): TopLevel {
+    const line = this.current.line
+    this.advance()
+    const modules: string[] = []
+    while (this.current.type === TokenType.IDENTIFIER) { modules.push(this.current.value); this.advance() }
+    if (!modules.length) throw new ParseError(`\`${NEEDS}\` names the modules this one uses`, line)
+    this.expectLineEnd()
+    return { kind: 'needs', modules }
   }
 
   private parseRuleOrGoal(): TopLevel {
@@ -340,6 +359,12 @@ export function parseRules(text: string): Rule[] {
   return parseSource(text)
     .filter((t): t is { kind: 'rule'; rule: Rule } => t.kind === 'rule')
     .map(t => t.rule)
+}
+
+/** The modules a module's text says it needs, or undefined if it has no `needs` line. */
+export function parseNeeds(text: string): string[] | undefined {
+  const item = parseSource(text).find(t => t.kind === 'needs')
+  return item?.kind === 'needs' ? item.modules : undefined
 }
 
 export function parseLemmas(text: string): Lemma[] {
