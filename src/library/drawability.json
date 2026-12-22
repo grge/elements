@@ -12,11 +12,6 @@
  "right n m a: horocycle a b c d, midpoint m a c, limiting m n a b": "no figure of the hypotheses in the hyperbolic plane",
  "equilateral a b c: right a b c, right b c a, right c a b": "no figure of the hypotheses in the sphere plane",
  "eq-area a b c d e f: right a b c, right b c a, right c a b, right d e f, right e f d, right f d e": "no figure of the hypotheses in the sphere plane",
- "parallelogram a c b d: parallelogram a b c d": "no plane in the app holds its module",
- "parallelogram a b c d: ": "no plane in the app holds its module",
- "parallel a d c f: triangle a b c, collinear b c d, collinear a c e, collinear a b f": "no plane in the app holds its module",
- "collinear c f g: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": "no plane in the app holds its module",
- "collinear d e f: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": "no plane in the app holds its module",
  "distinct c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
  "collinear b c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
  "collinear o d h: eq-cross-ratio a b c d a f g h, triangle a b f, collinear o b f, collinear o c g, triangle o a b, triangle o a f": "no figure of the hypotheses in the euclidean plane",
@@ -24,6 +19,5 @@
  "harmonic a b d c: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
  "harmonic c d a b: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
  "eq-point d e: harmonic a b c d, harmonic a b c e": "no figure of the hypotheses in the euclidean plane",
- "meet r p q a d: quadrangle a b c d p q r": "no plane in the app holds its module",
  "separate d b c a: separate a c b d": "no figure of the hypotheses in the euclidean plane"
 }

@@ -584,5 +584,245 @@
    "inversion": [],
    "miquel-theorem": []
   }
+ },
+ "projective-2": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quadrangle": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "lines-of-three-points": [],
+   "seven-points": [],
+   "four-points": [],
+   "diagonal-line": []
+  }
+ },
+ "projective-3": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "no figure",
+   "projected": "no figure",
+   "conic": "tools",
+   "hexagon-crossings": "tools",
+   "harmonic": "tools",
+   "perspective": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "projected",
+    "eq-cross-ratio"
+   ],
+   "conics": [],
+   "harmonic-points": [
+    "eq-cross-ratio",
+    "projected"
+   ],
+   "desargues": []
+  }
+ },
+ "projective-4": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "tools",
+   "projected": "tools",
+   "conic": "tools",
+   "hexagon-crossings": "tools",
+   "perspective": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "four-points": [],
+   "cross-ratio": [],
+   "pappus": [],
+   "seen-from-a-point": [],
+   "conics": [],
+   "desargues": [],
+   "diagonal-line": []
+  }
+ },
+ "projective-5": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "tools",
+   "projected": "tools",
+   "conic": "tools",
+   "hexagon-crossings": "tools",
+   "harmonic": "tools",
+   "perspective": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "four-points": [],
+   "cross-ratio": [],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
+   "desargues": []
+  }
+ },
+ "affine-2": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "no figure",
+   "triangle": "tools",
+   "meet": "no figure",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [
+    "collinear",
+    "meet"
+   ],
+   "parallel-lines": [
+    "collinear"
+   ],
+   "two-lines-meet-once": [
+    "collinear",
+    "meet"
+   ],
+   "one-parallel": [
+    "collinear"
+   ],
+   "one-line": [],
+   "diagonals-that-never-meet": [],
+   "lines-of-two-points": []
+  }
+ },
+ "affine-3": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools",
+   "conic": "tools",
+   "hexagon-crossings": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-parallel": [],
+   "one-line": [],
+   "lines-of-three-points": [],
+   "nine-points": [],
+   "pappus": [],
+   "conics": [],
+   "desargues-among-parallels": [],
+   "pappus-among-parallels": []
+  }
+ },
+ "affine-4": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools",
+   "eq-cross-ratio": "tools",
+   "projected": "tools",
+   "conic": "tools",
+   "hexagon-crossings": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-parallel": [],
+   "one-line": [],
+   "diagonals-that-never-meet": [],
+   "cross-ratio": [],
+   "pappus": [],
+   "seen-from-a-point": [],
+   "conics": [],
+   "desargues-among-parallels": [],
+   "pappus-among-parallels": []
+  }
+ },
+ "affine-5": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "tools",
+   "projected": "tools",
+   "conic": "tools",
+   "hexagon-crossings": "tools",
+   "harmonic": "tools",
+   "perspective": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-parallel": [],
+   "one-line": [],
+   "four-points": [],
+   "cross-ratio": [],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
+   "desargues": [],
+   "desargues-among-parallels": [],
+   "pappus-among-parallels": []
+  }
  }
 }

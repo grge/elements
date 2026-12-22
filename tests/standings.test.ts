@@ -46,6 +46,17 @@ describe('a statement\'s mark in a plane', () => {
     }
   })
 
+  // A ✓ on record is a proof's in its own module's scope, said of every plane that has the modules it
+  // rests on. Were one of those left out of the record, a figure would tell.
+  it('is ✓ on record for nothing a figure refutes, in any plane', () => {
+    for (const plane of Object.values(PLANES)) {
+      const theory = planeTheory(plane, kb)
+      const refuted = order.flatMap(m => KB.moduleStatements(m)).filter(s => s.item.kind === 'lemma')
+        .filter(s => { const r = recorded(s, plane, theory); return r !== 'ask' && r?.type === 'verified' && tried(s.item, kb, plane).type === 'false' })
+      expect(refuted.map(s => `${plane.id} ${s.module}: ${statementKey(s.item)}`)).toEqual([])
+    }
+  }, 120_000)
+
   it('is ✗ where a figure refutes it, with the figure', () => {
     const sides = statement('parallelograms', '? eq-length a b d c: parallelogram a b c d')
     expect(mark('euclidean', sides)).toMatchObject({ sign: '✓', why: 'proved' })

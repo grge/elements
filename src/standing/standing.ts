@@ -71,7 +71,7 @@ export function tried(item: Statement['item'], kb: KnowledgeBase, plane: Plane):
   // figure with its points apart; a figure of them is where it fails (satisfaction.ts reads an axiom so).
   const { head, hypotheses } = item.lemma
   if (head.name === 'false' || uniquenessMerged(item.lemma)) {
-    const v = satisfies({ head, body: hypotheses }, kb, plane)
+    const v = satisfies({ head, body: hypotheses }, kb, plane, undefined, { apart: true })
     return v.kind === 'fails' ? { type: 'false', failing: v.failing, coords: v.coords } : held(v.kind === 'holds' ? v : { samples: 0 })
   }
   const ev = numericEvidence({ head, hypotheses }, kb, undefined, plane)

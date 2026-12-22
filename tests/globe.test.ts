@@ -84,7 +84,7 @@ describe('a figure on the globe', () => {
   })
   it('is drawn as strokes, each with what made it', () => {
     const { scene } = drawn('? eq-length p a p b: right p a b, right p b a')
-    const strokes = scene.ball!.strokes
+    const strokes = scene.strokes!
     expect(strokes.filter(s => s.mark === 'square')).toHaveLength(2)
     expect(scene.segments).toHaveLength(0)
     for (const s of strokes) {

@@ -10,8 +10,8 @@ This was proposed on 5 December 2026 and agreed by George the same day, with two
 
 It was the target of December 2026's work, and most of it is now built: modules and theories, the word
 table, the interface, seven planes (the Euclidean, the hyperbolic, the affine, the projective, the
-sphere, the elliptic and the inversive), and each module's verdict in each of them. Still ahead are the
-finite planes and some further models; where the text below speaks of those, it is a plan.
+sphere, the elliptic and the inversive) and eight finite ones, and each module's verdict in each of them.
+Still ahead are some further models; where the text below speaks of those, it is a plan.
 
 ## In short
 
@@ -219,10 +219,10 @@ plane asks of the map that no plane before it does.
 | Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
 | Elliptic | whether points are on a line, cross-ratios, a quarter turn | the projective plane's, and `quarter-apart` | a disk whose opposite rim points are one | a line that does not divide the plane; a rim that is walked through |
 | Inversive | on a circle, how two circles cross, inversion | `concyclic`, `off-circle`, `touch`, `orthogonal`, `inverse` | the plane with ∞ in a corner (plans); a ball | ∞ as a point; a plane without lines |
-| *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
+| Finite, projective and affine of orders 2 to 5 | whether points are on a line, cross-ratios, conics; where lines meet, in the affine ones | the projective plane's but for `separate`, and `parallel` in the affine ones | a fixed diagram | a plane without continuity |
 
-The last, in italics, is not built. Each built plane says what it is, and what each word it reads
-means there, in its own `plane.md` (`src/planes/`).
+Each plane says what it is, and what each word it reads means there, in its own `plane.md`
+(`src/planes/`); the finite ones of a kind share a `finite.md`.
 
 **Euclidean.**
 - Its theory is every module but the other planes' own, and those nothing draws yet.
@@ -299,12 +299,23 @@ Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, D
   crossing another at right angles (`src/planes/circles.ts`). Every plane whose circles are the canvas's
   has them, and since it has, Circles at right angles is neutral.
 
-**Finite planes.** The Fano plane and the affine planes of order n have no continuous figure. Their
-modules are written (the chapter Finite planes), and fail in every plane above.
-- **Evidence** comes from enumerating every assignment of points.
-- **A drawing** is a fixed diagram whose points are chosen, not dragged.
-- **They test** that the plane interface does not assume continuity: no tools, and enumeration where
-  the others sample.
+**Finite planes.** Projective and affine, of orders 2, 3, 4 and 5: the plane with only so many numbers. The
+smallest projective one is the Fano plane. In the picker they are the projective and affine planes with an
+order beside them, ℝ or 2 to 5, and they have those planes' colours.
+- **Evidence** comes from trying every figure (`src/figure/finite.ts`), so ✓ is said of what is true on all of
+  them, proved or not, and "no such figure" is certain. Figures that a motion of the plane carries onto
+  one another are tried once, which keeps the largest plane to a few seconds for the whole library.
+- **A drawing** is on a picture of the whole plane, the same for every figure (`src/planes/finite/layout.ts`):
+  the Fano plane's usual triangle, a square grid in a round rim for orders 3 and 5, a five-fold picture for
+  order 4, and for the affine planes a square whose opposite edges are joined. A line is drawn whole. Of a
+  figure's many places, one is chosen that reads well, and a point is dragged from place to place, the
+  others moving as little as they can.
+- **Their theories** part where the arithmetic does. Where one and one make nothing (orders 2 and 4) the
+  diagonal points of four points are on one line and a parallelogram's diagonals never meet; elsewhere
+  neither is so. The chapter Finite planes has the modules that hold in one or two of them:
+  seven points, nine points, lines of two points and of three.
+- **They show** that the plane interface does not assume continuity: a figure is looked for, not
+  constructed or solved, so they have no loci, no energies and no pens.
 
 **Out of reach.**
 - **Taxicab geometry.** Two circles can meet in a segment there, which breaks the planner. Evidence
@@ -329,7 +340,8 @@ axiom that fails. Where the planes part:
 ## A lemma's standing
 
 **A ✓ keeps the modules its proof used.** Proofs already record each step's rule, and each rule its
-module.
+module. A written proof's are those of all its steps, and of the lemmas it cites. A test tries every ✓ kept
+so on figures of each plane it is said to hold in.
 - If those modules all hold in a plane, the ✓ holds there with no further search.
 - If not, a check in that plane's theory runs when the reader asks for it. Strata make the smaller
   theory's search the cheaper one.

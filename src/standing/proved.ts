@@ -17,14 +17,15 @@ import type { Plane } from '../planes/plane'
 import { tried } from './standing'
 import { lemmaKey, planeTheory, REACH, theoryKb, within } from './theory'
 
-/** The lemmas a plane's theory proves beyond those whose reach it includes, by their text, in the library's order. */
-export function provedBeyondReach(plane: Plane, kb: KnowledgeBase, modules: readonly ModuleFile[]): string[] {
+/** The lemmas a plane's theory proves beyond those whose reach it includes, by their text, in the library's order. The reaches are those on record, unless new ones are given. */
+export function provedBeyondReach(plane: Plane, kb: KnowledgeBase, modules: readonly ModuleFile[], reaches: Readonly<Record<string, readonly string[]>> = REACH): string[] {
   const theory = planeTheory(plane, kb), rules = theoryKb(kb, theory)
   return [...new Set(modules.flatMap(m => parseLemmas(m.source)).filter(lemma => {
-    const reach = REACH[lemmaKey(lemma)]
+    const reach = reaches[lemmaKey(lemma)]
     if (reach && within(reach, theory)) return false
     const v = tried({ kind: 'lemma', lemma }, kb, plane)
-    if (v.type !== 'unproven' || !v.samples) return false
+    // In a finite plane what holds is known to be true, every figure tried; whether it is proved is another question.
+    if (v.type !== 'verified' && (v.type !== 'unproven' || !v.samples)) return false
     return checkLemma({ ...lemma, steps: undefined }, rules, undefined, { consistent: () => true, strict: true, distinctNames: true }).result === 'verified'
   }).map(lemmaKey))]
 }

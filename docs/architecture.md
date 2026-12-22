@@ -46,6 +46,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
 | `src/planes/elliptic/` | The elliptic plane, the sphere with opposite points made one, in a disk: `index.ts` (the sphere's measures and tools that survive that, and `home`, which brings a place outside the rim in) |
 | `src/planes/inversive/` | The inversive plane, the canvas and a point at infinity: `index.ts` (its measures, on the ball, and where infinity is) |
+| `src/planes/finite/` | The finite planes, projective and affine of orders 2 to 5: `field.ts` (their numbers), `incidence.ts` (points, lines, cross-ratios, conics, and which points a motion can exchange), `layout.ts` (the picture of each: a place for every point, a path for every line), `index.ts` (the planes; a figure's points are kept as places in the picture) |
 | `src/planes/circles.ts` | The circle tools of every plane whose circles are the canvas's: through three points, touching another, crossing another at right angles |
 | `src/planes/energy.ts` | The solver's energies for a plane with a curved metric, over its measures |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
@@ -56,7 +57,9 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
 | `src/figure/planner.ts` | The ruler-and-compass planner, executor and dragging, in a plane; it names no word and computes no geometry of its own |
 | `src/figure/loci.ts` | The loci a fact gives a point, by the shape of fact (the word table says which word has which shape) |
-| `src/figure/globe.ts` | The globe: a ball in perspective, seen from outside. Where each place of the planning canvas is seen, curves as paths in two parts (facing, and behind), hatched triangles cut at the edge, turning it, and a dragged point back to the canvas. `scene.ts` draws through it for a model marked `globe` (`Scene.ball`) |
+| `src/figure/globe.ts` | The globe: a ball in perspective, seen from outside. Where each place of the planning canvas is seen, curves as paths in two parts (facing, and behind), hatched triangles cut at the edge, turning it, and a dragged point back to the canvas. `scene.ts` draws through it for a model marked `globe` (`Scene.ball`, `Scene.strokes`) |
+| `src/figure/finite.ts` | Figures in a finite plane, found by trying its points: every one (evidence), the one that reads best (drawing), the one nearest a drag. The planner's and the solver's place there |
+| `src/figure/finiteScene.ts` | A figure in a finite plane in screen coordinates: the whole plane behind it (`Scene.diagram`), and each of its lines whole |
 | `src/figure/newton.ts` | Figures exact to rounding, from random points, for checking what is true of a plane, not for drawing: an axiom with two of its points opposite |
 | `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model: the plane's energies and the word table's residuals |
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
@@ -730,6 +733,7 @@ records again.
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `finite.test.ts` | the finite planes: their arithmetic, points and lines, that every line in the pictures passes through its points and clear of the others, that trying figures up to a motion leaves none out, drawing and dragging |
 | `inversive.test.ts` | the inversive plane's readings, the circle tools in every plane that has them, a point sent to infinity, its theory |
 | `elliptic.test.ts` | the elliptic plane's readings, points through the rim, its theory |
 | `globe.test.ts` | what the globe shows where, turning and dragging, the scene drawn on it |

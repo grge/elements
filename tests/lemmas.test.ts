@@ -18,8 +18,8 @@ import { parseLemmas, type Lemma } from '../src/language/parser'
 import { allRules, bookLemmas, firstPlaneOf, libraryRules, overBudget, regressionLemmas, scopedKb } from './library'
 import { DRAWABILITY, undrawable } from '../src/standing/drawability'
 import { lemmaKey, REACH } from '../src/standing/theory'
-import { checkBookLemma } from '../src/standing/bookCheck'
-import { proofModules, type ModuleAnalysis } from '../src/logic/modules'
+import { checkBookLemma, reachOf } from '../src/standing/bookCheck'
+import type { ModuleAnalysis } from '../src/logic/modules'
 import { modulesOf } from '../src/logic/saturate'
 
 const kb = new KnowledgeBase(libraryRules)
@@ -54,7 +54,7 @@ let modules: ModuleAnalysis | undefined
 const analysis = () => modules ??= modulesOf(new KnowledgeBase(allRules))
 
 describe('the book', () => {
-  for (const { lemma, module, citable } of bookLemmas) {
+  for (const { lemma, module, scope, citable } of bookLemmas) {
     const test = overBudget.has(show(lemma)) ? it.skip : it
     test(`✓ ? ${show(lemma)}`, async () => {
       await yieldToRunner()
@@ -68,14 +68,14 @@ describe('the book', () => {
       // points, where it must), and no contradiction found by the full search (which may run out of
       // budget). A written proof: every step shown, every construction allowed, citing the lemmas
       // before it (standing/bookCheck.ts).
-      const { written, head: check } = checkBookLemma(lemma, kb, { citable, plane, drawn: !listed })
+      const checked = checkBookLemma(lemma, kb, { citable, plane, drawn: !listed }), { written, head: check } = checked
       expect(written?.steps.filter(s => s.result === 'not-shown' || s.result === 'refused').map(s => `l. ${s.line}`) ?? []).toEqual([])
       expect(['verified', 'unshown']).toContain(check.result)
       // Its reach, as the page reads it (library/reach.json): the modules its proof rests on. A lemma
       // stated twice has the first one's.
       const key = lemmaKey(lemma)
       if (bookLemmas.find(b => lemmaKey(b.lemma) === key)!.lemma === lemma) {
-        const reach = check.result === 'verified' && check.proof ? [...proofModules(check.proof, analysis())].sort((x, y) => analysis().modules.indexOf(x) - analysis().modules.indexOf(y)) : undefined
+        const reach = check.result === 'verified' ? reachOf(checked, analysis(), scope, cited => REACH[lemmaKey(cited)]) : undefined
         expect(REACH[key], 'regenerate library/reach.json (scripts/standing.ts --write)').toEqual(reach)
       }
       // What the closure derived about the lemma's own points holds in the witness: otherwise an axiom

@@ -122,9 +122,9 @@ function failingOn(goal: readonly GroundPredicate[], coords: ReadonlyMap<string,
   })
 }
 
-/** One axiom in a plane. */
-export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT_PLANE, samples?: number): AxiomVerdict {
-  if (plane.finite) return onEveryFigure(axiom, kb, plane)
+/** One axiom in a plane; or, `apart`, a lemma read as one, whose names are different points. */
+export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT_PLANE, samples?: number, { apart = false } = {}): AxiomVerdict {
+  if (plane.finite) return onEveryFigure(axiom, kb, plane, !apart)
   const verdict = onFigures(axiom, kb, plane, samples)
   return verdict.kind === 'fails' || (verdict.kind === 'holds' && verdict.logic) ? verdict : failsOnTwins(merged(axiom), kb, plane) ?? verdict
 }
@@ -132,8 +132,8 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
 /** Places tried for an axiom: enough for every figure of any in the book, in the largest finite plane (a few seconds, for the longest). */
 const AXIOM_LIMIT = 30_000_000
 
-/** One axiom, on every figure of a finite plane. It holds of figures with points together too, and applies (`samples`) where it has one with them apart. */
-function onEveryFigure(axiom: Rule, kb: KnowledgeBase, plane: Plane): AxiomVerdict {
+/** One axiom, on every figure of a finite plane. With `together`, it holds of figures with points together too, and applies (`samples`) where it has one with them apart. */
+function onEveryFigure(axiom: Rule, kb: KnowledgeBase, plane: Plane, together: boolean): AxiomVerdict {
   const rule = merged(axiom), [x, y] = rule.head.args, unique = rule.head.name === 'eq-point'
   if (unique && x === y) return { kind: 'holds', samples: 0, logic: true }
   const read = (r: Rule) => {
@@ -150,7 +150,7 @@ function onEveryFigure(axiom: Rule, kb: KnowledgeBase, plane: Plane): AxiomVerdi
     const failing = aim ? failingIn(aim.goal, coords, plane) : 'false'
     if (failing) bad = { coords, failing }
     return !!bad
-  }, { together: true, limit: AXIOM_LIMIT })
+  }, { together, limit: AXIOM_LIMIT })
   if (bad) return { kind: 'fails', ...bad }
   const one = unique ? uniquenessMerged({ head: rule.head, hypotheses: rule.body }) : null
   const met = one ? read({ ...rule, head: one.head, body: one.hypotheses }) : { given, names }

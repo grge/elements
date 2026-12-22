@@ -11,14 +11,11 @@ plan and ledger.
 ## Next
 
 The map in the code, the hyperbolic plane, the affine and projective planes, the sphere with its
-globe, the elliptic plane and the inversive plane are done (December 2026). So is the reorganisation, but
-for its last step: the engine changes, needs, chapters, plane files and discovery, the new library, and
-the planner's work for it.
+globe, the elliptic plane, the inversive plane and the finite planes are done (December 2026). So is the
+reorganisation, but for its last step: the engine changes, needs, chapters, plane files and discovery, the
+new library, and the planner's work for it.
 
-### The planes to come
-
-The last of them (decided, 22 December 2026), read first by discovery, then drawn:
-1. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
+### Drawing the planes there are
 
 The projective plane could be shown in the elliptic plane's disk too, which shows that it is closed; it is
 still drawn flat, its line at infinity left out.

@@ -23,6 +23,11 @@
   "points",
   "parallel-lines"
  ],
+ "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d": [
+  "lines",
+  "points",
+  "two-lines-meet-once"
+ ],
  "eq-point a x: triangle a b c, collinear a b x, collinear a c x": [
   "lines",
   "two-lines-meet-once"
@@ -41,6 +46,13 @@
   "lines",
   "points",
   "parallel-lines",
+  "one-parallel"
+ ],
+ "eq-point d e: parallelogram a b c d, parallelogram a b c e": [
+  "lines",
+  "points",
+  "parallel-lines",
+  "two-lines-meet-once",
   "one-parallel"
  ],
  "collinear a b d: between a b c, collinear a c d": [
@@ -376,20 +388,42 @@
   "points",
   "length",
   "parallel-lines",
-  "one-parallel"
+  "sides-of-a-line",
+  "angle",
+  "midpoints",
+  "one-parallel",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
  "parallel p q s r: varignon a b c d p q r s": [
   "between",
   "lines",
+  "points",
   "length",
   "parallel-lines",
-  "one-parallel"
+  "sides-of-a-line",
+  "angle",
+  "midpoints",
+  "one-parallel",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
  "collinear c g f: triangle a b c, midpoint d b c, midpoint e a c, midpoint f a b, between a g d, between b g e": [
   "between",
   "lines",
+  "points",
   "length",
-  "parallel-lines"
+  "parallel-lines",
+  "sides-of-a-line",
+  "angle",
+  "lines-go-on-for-ever",
+  "midpoints",
+  "one-parallel",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "exterior-angle"
  ],
  "eq-ratio a d d b a e e c: triangle a b c, between a d b, between a e c, parallel d e b c": [
   "between",
@@ -973,10 +1007,13 @@
   "points-on-a-circle",
   "sides-of-a-line",
   "angle",
+  "circles",
+  "midpoints",
   "one-parallel",
   "turns",
   "angles-in-a-circle",
   "right-angles",
+  "one-perpendicular",
   "right-angles-as-turns"
  ],
  "eq-turn a t a b c a c b: right o a t, circle o a c, midpoint o a b": [
@@ -1101,9 +1138,16 @@
   "lines",
   "points",
   "length",
+  "one-line",
   "parallel-lines",
+  "sides-of-a-line",
   "angle",
-  "midpoints"
+  "midpoints",
+  "one-parallel",
+  "parallels-and-angles",
+  "congruent-triangles",
+  "right-angles",
+  "exterior-angle"
  ],
  "eq-ratio p a p c p d p b: concyclic a b c d, between a p b, between c p d, triangle a p c": [
   "between",
@@ -1160,21 +1204,31 @@
   "points",
   "length",
   "parallel-lines",
+  "points-on-a-circle",
   "sides-of-a-line",
   "angle",
+  "circles",
+  "midpoints",
   "one-parallel",
   "ratio",
   "turns",
-  "similar-triangles"
+  "angles-in-a-circle",
+  "right-angles",
+  "similar-triangles",
+  "one-perpendicular",
+  "right-angles-as-turns"
  ],
  "eq-ratio b d d c a b a c: triangle a b c, eq-turn a b a d a d a c, between b d c": [
   "between",
   "lines",
+  "points",
   "length",
   "one-line",
   "parallel-lines",
+  "one-parallel",
   "ratio",
-  "turns"
+  "turns",
+  "parallels-and-proportion"
  ],
  "right o m b: circumcentre o a b c, midpoint m b c": [
   "between",
@@ -1218,10 +1272,18 @@
   "one-line",
   "parallel-lines",
   "points-on-a-circle",
+  "sides-of-a-line",
   "angle",
+  "midpoints",
   "one-parallel",
+  "parallels-and-angles",
+  "ratio",
   "turns",
-  "angles-in-a-circle"
+  "angles-in-a-circle",
+  "congruent-triangles",
+  "parallels-and-proportion",
+  "right-angles",
+  "exterior-angle"
  ],
  "eq-area a b d f b c: windmill a b c f g d e l": [
   "between",
@@ -1288,11 +1350,16 @@
  ],
  "equilateral o f a: hexagon o a b c d e f": [
   "lines",
+  "points",
   "length",
   "parallel-lines",
   "sides-of-a-line",
   "angle",
-  "circles"
+  "circles",
+  "lines-go-on-for-ever",
+  "one-parallel",
+  "congruent-triangles",
+  "exterior-angle"
  ],
  "eq-ratio a b a e a f a b: golden-section a b c m d e f": [
   "between",
@@ -1359,7 +1426,14 @@
   "sides-of-a-line",
   "angle",
   "one-parallel",
-  "ratio"
+  "parallels-and-angles",
+  "ratio",
+  "turns",
+  "right-angles",
+  "similar-triangles",
+  "exterior-angle",
+  "one-perpendicular",
+  "right-angles-as-turns"
  ],
  "right a b c: sum-of-squares b a b c a c": [
   "lines",
@@ -1400,9 +1474,15 @@
   "nine-points",
   "parallel-lines"
  ],
+ "collinear c f g: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": [
+  "lines",
+  "points",
+  "lines-of-three-points"
+ ],
  "collinear d e f: triangle a b c, collinear b c d, collinear c a e, collinear a b f, meet g a d b e": [
   "lines",
-  "points"
+  "points",
+  "lines-of-three-points"
  ],
  "concyclic a b c d: touch a b c b d": [
   "points-on-a-circle",
@@ -1505,7 +1585,11 @@
  ],
  "harmonic p q x y: quadrangle a b c d p q r, meet x p q a d, meet y p q b c": [
   "lines",
+  "points",
   "cross-ratio",
+  "four-points",
+  "seen-from-a-point",
+  "diagonal-triangle",
   "harmonic-points"
  ],
  "collinear o c f: triangle a b c, triangle d e f, meet p b c e f, meet q c a f d, meet r a b d e, collinear p q r, meet o a d b e, triangle a d b, triangle r a d, triangle a d q, triangle b e p, triangle r a q, triangle r d q": [
@@ -1530,6 +1614,9 @@
  "separate p q x y: quadrangle a b c d p q r, meet x p q a d, meet y p q b c": [
   "lines",
   "cross-ratio",
+  "four-points",
+  "seen-from-a-point",
+  "diagonal-triangle",
   "harmonic-points",
   "separation"
  ]

@@ -2782,5 +2782,3742 @@
     "triangle"
    ]
   }
+ },
+ "projective-2": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "13/15"
+  },
+  "parallel-lines": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn",
+    "parallel"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "parallel"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "nine-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "cross-ratio": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "triangle p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "conics": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "harmonic-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "diagonal-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "pappus-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "projective-3": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "14/15"
+  },
+  "parallel-lines": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn",
+    "parallel"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "parallel"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "nine-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "3/13"
+  },
+  "diagonal-triangle": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "1/4"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "5/6"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "diagonal-line": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "collinear p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "projective-4": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "parallel-lines": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn",
+    "parallel"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "parallel"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "nine-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "triangle p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "diagonal-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "pappus-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "projective-5": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "parallel-lines": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn",
+    "parallel"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "parallel"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "parallel",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "parallel",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "nine-points": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "diagonal-line": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "collinear p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus-among-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "parallel"
+   ]
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "affine-2": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "8/15"
+  },
+  "parallel-lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "5/10"
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "2/3"
+  },
+  "one-parallel": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "3/5"
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines-of-two-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "nine-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "seven-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "cross-ratio": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "conics": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "harmonic-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "diagonal-line": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus-among-parallels": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "affine-3": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "13/15"
+  },
+  "parallel-lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "8/10"
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "parallel a c b d: parallelogram a b c d"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "triangle a b c: distinct a b, distinct b c, distinct a c",
+    "parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d"
+   ]
+  },
+  "nine-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seven-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "cross-ratio": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-line": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "affine-4": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "14/15"
+  },
+  "parallel-lines": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "9/10"
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines-of-two-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "triangle a b c: distinct a b, distinct b c, distinct a c",
+    "parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d"
+   ]
+  },
+  "nine-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "parallel a d b e: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e",
+    "parallel d e a b: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "3/4"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-line": {
+   "verdict": "empty",
+   "known": "no figure"
+  },
+  "pappus-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
+ },
+ "affine-5": {
+  "points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "lines": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "parallel-lines": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "two-lines-meet-once": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-parallel": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "one-line": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "between": {
+   "verdict": "meaningless",
+   "unread": [
+    "between"
+   ]
+  },
+  "sides-of-a-line": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side",
+    "same-side"
+   ]
+  },
+  "lines-go-on-for-ever": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "other-side"
+   ]
+  },
+  "length": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "midpoints": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length"
+   ]
+  },
+  "congruent-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length"
+   ]
+  },
+  "isosceles-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "ratio": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "area": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length"
+   ]
+  },
+  "exterior-angle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "parallels-and-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "eq-turn"
+   ]
+  },
+  "parallelograms": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side"
+   ]
+  },
+  "similar-triangles": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-ratio",
+    "eq-turn"
+   ]
+  },
+  "parallels-and-proportion": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio"
+   ]
+  },
+  "triangles-between-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side"
+   ]
+  },
+  "points-on-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "off-circle"
+   ]
+  },
+  "circles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length"
+   ]
+  },
+  "right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "one-perpendicular": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "saccheri-quadrilateral": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "curved-planes": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "poles": {
+   "verdict": "meaningless",
+   "unread": [
+    "quarter-apart"
+   ]
+  },
+  "limiting-parallels": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-angle",
+    "eq-length",
+    "limiting",
+    "supplementary"
+   ]
+  },
+  "triangles-on-a-sphere": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-angle",
+    "eq-area",
+    "eq-length",
+    "quarter-apart",
+    "supplementary"
+   ]
+  },
+  "right-angles-as-turns": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "angles-in-a-circle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-angle",
+    "eq-length",
+    "eq-turn",
+    "other-side",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "rectangles-and-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "chords-and-means": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "eq-ratio",
+    "eq-turn",
+    "supplementary"
+   ]
+  },
+  "centres-of-a-triangle": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "concyclic",
+    "eq-length",
+    "supplementary"
+   ]
+  },
+  "pythagoras": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "same-side",
+    "supplementary"
+   ]
+  },
+  "regular-figures": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-length",
+    "eq-ratio",
+    "other-side",
+    "supplementary"
+   ]
+  },
+  "squaring": {
+   "verdict": "meaningless",
+   "unread": [
+    "between",
+    "eq-area",
+    "eq-length",
+    "eq-ratio",
+    "supplementary"
+   ]
+  },
+  "sums-of-squares": {
+   "verdict": "meaningless",
+   "unread": [
+    "eq-length",
+    "sum-of-squares",
+    "supplementary"
+   ]
+  },
+  "lines-of-three-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "eq-point d e: collinear a b d, collinear a b e, distinct a b, distinct a d, distinct b d, distinct a e, distinct b e"
+   ]
+  },
+  "diagonals-that-never-meet": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "parallel a c b d: parallelogram a b c d"
+   ]
+  },
+  "lines-of-two-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "triangle a b c: distinct a b, distinct b c, distinct a c",
+    "parallel a b c d: distinct a b, distinct a c, distinct a d, distinct b c, distinct b d, distinct c d"
+   ]
+  },
+  "nine-points": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "parallel a d b e: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e",
+    "parallel d e a b: triangle a b c, collinear b c d, collinear a c e, distinct b d, distinct c d, distinct a e, distinct c e"
+   ]
+  },
+  "seven-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "circles-that-touch": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "touch"
+   ]
+  },
+  "circles-at-right-angles": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "inversion": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic",
+    "inverse",
+    "off-circle",
+    "orthogonal",
+    "touch"
+   ]
+  },
+  "miquel-theorem": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "four-points": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "cross-ratio": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-triangle": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "pappus": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "seen-from-a-point": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "conics": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "6/7"
+  },
+  "harmonic-points": {
+   "verdict": "holds",
+   "known": "every figure",
+   "figures": "5/6"
+  },
+  "circles-are-conics": {
+   "verdict": "meaningless",
+   "unread": [
+    "concyclic"
+   ]
+  },
+  "desargues": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "desargues-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "diagonal-line": {
+   "verdict": "fails",
+   "known": "every figure",
+   "failing": [
+    "collinear p q r: quadrangle a b c d p q r"
+   ]
+  },
+  "pappus-among-parallels": {
+   "verdict": "holds",
+   "known": "every figure"
+  },
+  "separation": {
+   "verdict": "meaningless",
+   "unread": [
+    "separate"
+   ]
+  }
  }
 }

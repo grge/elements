@@ -11,7 +11,7 @@
  *    Then the drawing checklist (standing/checklist.ts): in each plane, how each word of its theory is
  *    drawn, and the modules whose words the plane's tools do not all draw.
  * 3. Reach: every lemma of the library checked from its module's scope, as the tests check it
- *    (standing/bookCheck.ts), and the modules its proof rests on (logic/modules.ts, `proofModules`).
+ *    (standing/bookCheck.ts), and the modules its proof rests on (`reachOf` there).
  *    A ✓ whose reach the named theory includes (with the definitions of the construction modules it
  *    can read) holds in that theory by its own proof.
  * 4. With `--recheck`, a lemma the theory can state whose proof reaches beyond it is checked again in
@@ -31,7 +31,7 @@
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma } from '../src/logic/checker'
 import { modulesOf, prepare } from '../src/logic/saturate'
-import { proofModules, unlistedUses } from '../src/logic/modules'
+import { unlistedUses } from '../src/logic/modules'
 import { showRule } from '../src/logic/rules'
 import { parseLemmas, type Lemma } from '../src/language/parser'
 import { inScope, rulesOf, scopeOf } from '../src/language/library'
@@ -40,7 +40,7 @@ import type { AxiomSatisfaction } from '../src/standing/satisfaction'
 import { discover, type ModuleDiscovery } from '../src/standing/discovery'
 import { firstPlane, undrawable } from '../src/standing/drawability'
 import { checklist, type PlaneChecklist } from '../src/standing/checklist'
-import { checkBookLemma } from '../src/standing/bookCheck'
+import { checkBookLemma, reachOf } from '../src/standing/bookCheck'
 import { provedBeyondReach } from '../src/standing/proved'
 import type { Plane } from '../src/planes/plane'
 import { numericEvidence } from '../src/standing/evidence'
@@ -149,7 +149,7 @@ const citable = new Map<Lemma, Lemma[]>()
 }
 /** A book lemma checked as the tests check it (standing/bookCheck.ts). */
 const bookCheck = (l: Lemma, m: string, kb: KnowledgeBase) =>
-  checkBookLemma(l, kb, { citable: citable.get(l) ?? [], plane: planeOfModule.get(m), drawn: !drawable[lemmaKey(l)] }).head
+  checkBookLemma(l, kb, { citable: citable.get(l) ?? [], plane: planeOfModule.get(m), drawn: !drawable[lemmaKey(l)] })
 const theoryKb = recheck ? new KnowledgeBase(rulesOf([...own, ...read])) : null
 if (theoryKb) prepare(theoryKb)
 
@@ -163,17 +163,17 @@ for (const m of library) {
   console.log(`${m.id}`)
   // Each lemma is proved from its module's scope (decision register, question 5), as the tests prove
   // it; a written proof with its steps, the lemmas before it in scope citable.
-  const scoped = new KnowledgeBase(inScope(allRules, scopeOf(m.needs ?? [], library, m.id)))
+  const scope = scopeOf(m.needs ?? [], library, m.id)!, scoped = new KnowledgeBase(inScope(allRules, scope))
   for (const l of lemmas) {
-    const r = bookCheck(l, m.id, scoped)
-    if (r.result !== 'verified' || !r.proof) {
-      // Proved, but its proof not written out (explain.ts), or its hypotheses not shown consistent
-      // (the search for a contradiction ran out of budget); anything else is not proved.
-      const why = r.result === 'verified' ? 'proved, its proof not explained' : r.result === 'unshown' ? 'proved, its hypotheses not shown consistent' : `not proved (${r.result})`
+    const checked = bookCheck(l, m.id, scoped), r = checked.head
+    if (r.result !== 'verified') {
+      // Proved, but its hypotheses not shown consistent (the search for a contradiction ran out of
+      // budget); anything else is not proved.
+      const why = r.result === 'unshown' ? 'proved, its hypotheses not shown consistent' : `not proved (${r.result})`
       noReach++; console.log(`    ${why}: ${show(l)}`); continue
     }
     proved++
-    const reach = [...proofModules(r.proof, a)].sort((x, y) => a.modules.indexOf(x) - a.modules.indexOf(y))
+    const reach = reachOf(checked, a, scope, cited => reaches[lemmaKey(cited)])
     reaches[lemmaKey(l)] ??= reach
     const inTheory = reach.every(x => listed.has(x))
     if (inTheory) within++; else beyond++
@@ -210,7 +210,7 @@ if (recheck) {
 const provedIn: Record<string, string[]> = {}
 console.log('\nproved in a plane beyond the reaches on record')
 for (const plane of Object.values(PLANES)) {
-  provedIn[plane.id] = provedBeyondReach(plane, everything, library)
+  provedIn[plane.id] = provedBeyondReach(plane, everything, library, reaches)
   for (const k of provedIn[plane.id]) console.log(`  ${plane.id}: ${k}`)
 }
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)

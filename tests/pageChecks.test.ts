@@ -100,8 +100,12 @@ describe('a book lemma on its page', () => {
   const headOf = (lines: string[], i: number) => {
     let h = i
     while (h > 0 && !lines[h].startsWith('?')) h--
-    const head = lines[h].slice(2).replace(/: -$/, ': ')   // as lemmaKey writes no hypotheses
-    return (k: string) => head.endsWith(':') ? k.startsWith(head) : k === head
+    // All of it, its conditions on lines of their own: two lemmas can conclude the same.
+    let end = h + 1
+    while (/^\s+[^\s?#]/.test(lines[end] ?? '')) end++
+    const conditions = lines.slice(h + 1, end).map(l => l.trim().replace(/,$/, '')).join(', ')
+    const said = [lines[h].slice(2).trimEnd().replace(/: -$/, ': '), conditions].filter(Boolean).join(' ')   // as lemmaKey writes no hypotheses
+    return (k: string) => k === said
   }
   const undrawn = (lines: string[], i: number) => Object.keys(DRAWABILITY).some(headOf(lines, i))
   /**
