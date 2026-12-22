@@ -56,24 +56,12 @@ export const areaLoci: LociOf = (args, { p, placed }) => {
 }
 
 /**
- * Two equal angles at one vertex v sharing an arm v-s, whose other arms run either way along one
- * straight line (v between their points): together they make a straight angle, so each is right. The
- * vertex is on the circle on the arms' points (Thales), once both are placed; an arm on the
- * perpendicular at the vertex, once the vertex and the other arm are. (The equal angles give a bisector
- * too, once the straight line is placed, which is the same perpendicular.)
+ * A right angle at a vertex, one arm's point and the other's (or others': the points on either side
+ * of the vertex along one straight line). The vertex is on the circle on an arm's point and another's
+ * (Thales), once both are placed; an arm's point on the perpendicular at the vertex, once the vertex
+ * and another arm's point are.
  */
-export const rightAngleLoci: LociOf = (args, { p, placed, rank, lines, between }) => {
-  const [t1, t2] = [args.slice(0, 3), args.slice(3)]
-  const v = t1[1]
-  if (t2[1] !== v) return []
-  const ends1 = [t1[0], t1[2]], ends2 = [t2[0], t2[2]]
-  const shared = ends1.filter(q => ends2.includes(q))
-  if (shared.length !== 1 || shared[0] === v) return []
-  const s = shared[0]
-  const a = ends1.find(q => q !== s)!, b = ends2.find(q => q !== s)!
-  const straight = between.some(([x, y, z]) => y === v && ((x === a && z === b) || (x === b && z === a)))
-  if (a === b || a === v || b === v || !straight) return []
-  const r = { vertex: v, arm: s, outer: [a, b] }
+function rightAt(r: { vertex: string; arm: string; outer: string[] }, { p, placed, rank, lines }: LociContext): Locus[] {
   const outer = r.outer.filter(q => placed(q)).sort((x, y) => rank(x) - rank(y))[0]
   if (p === r.vertex && placed(r.arm) && outer) {
     // With p on a line through two placed points, one of them an end of that circle's diameter, p is
@@ -88,6 +76,40 @@ export const rightAngleLoci: LociOf = (args, { p, placed, rank, lines, between }
   if (p === r.arm && placed(r.vertex) && outer) return [{ kind: 'perpendicular', at: r.vertex, to: outer }]
   if (r.outer.includes(p) && placed(r.vertex) && placed(r.arm)) return [{ kind: 'perpendicular', at: r.vertex, to: r.arm }]
   return []
+}
+
+/**
+ * Two equal angles at one vertex v sharing an arm v-s, whose other arms run either way along one
+ * straight line (v between their points): together they make a straight angle, so each is right.
+ * (The equal angles give a bisector too, once the straight line is placed, which is the same
+ * perpendicular.)
+ */
+export const rightAngleLoci: LociOf = (args, ctx) => {
+  const [t1, t2] = [args.slice(0, 3), args.slice(3)]
+  const v = t1[1]
+  if (t2[1] !== v) return []
+  const ends1 = [t1[0], t1[2]], ends2 = [t2[0], t2[2]]
+  const shared = ends1.filter(q => ends2.includes(q))
+  if (shared.length !== 1 || shared[0] === v) return []
+  const s = shared[0]
+  const a = ends1.find(q => q !== s)!, b = ends2.find(q => q !== s)!
+  const straight = ctx.between.some(([x, y, z]) => y === v && ((x === a && z === b) || (x === b && z === a)))
+  if (a === b || a === v || b === v || !straight) return []
+  return rightAt({ vertex: v, arm: s, outer: [a, b] }, ctx)
+}
+
+/**
+ * An angle that is its own supplement, a-v-b with a-v-b (or b-v-a): it is right (decision register,
+ * question 37). This is the pattern `right` unfolds to, so the right angle is drawn from what the word
+ * means, never from its name.
+ */
+export const ownSupplementLoci: LociOf = (args, ctx) => {
+  const [t1, t2] = [args.slice(0, 3), args.slice(3)]
+  const v = t1[1]
+  const same = t2[1] === v && ((t2[0] === t1[0] && t2[2] === t1[2]) || (t2[0] === t1[2] && t2[2] === t1[0]))
+  const [a, b] = [t1[0], t1[2]]
+  if (!same || a === b || a === v || b === v) return []
+  return rightAt({ vertex: v, arm: a, outer: [b] }, ctx)
 }
 
 /**

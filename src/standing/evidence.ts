@@ -96,8 +96,7 @@ export function numericEvidence(lemma: Lemma, kb: KnowledgeBase, samples = SAMPL
   if (unmeasurable) return { kind: 'none', why: `${unmeasurable.name} cannot be measured`, witness }
   let goal = [...claim.constraints, ...claim.unread]
   // Points the head's own definition introduces would need witnesses: some point exists such that…
-  // Unless the word table can measure the head itself (`right`: an angle of a right angle, whose
-  // definition adds an extension point).
+  // Unless the word table can measure the head itself.
   if (goal.some(f => f.args.some(a => a.includes('#') && !known.has(a)))) {
     const head = { name: lemma.head.name, args: [...lemma.head.args], depth: 0 }
     if (!measurable(head)) return { kind: 'none', why: 'the claim introduces points of its own', witness }

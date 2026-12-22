@@ -10,8 +10,7 @@
  *   arity     how many points it takes (a fact with the wrong number is not read: a line being typed)
  *   read      how the construction model reads it: as a collinear group, an equal length, an order,
  *             a pair kept apart, or a measure. Absent for a word the figure cannot impose
- *             (`eq-point`: the drawing takes distinct names for distinct points; `right`: the planner
- *             reads its definition).
+ *             (`eq-point`: the drawing takes distinct names for distinct points).
  *   loci      for a measure, the loci its facts give a point (loci.ts), as requests to the plane's
  *             ruler and compass; `order` places them among other words' (of loci that are one
  *             condition, the planner keeps the first)
@@ -35,16 +34,15 @@
  *             the Euclidean plane, not meeting in the disk). A word with none a plane can measure has
  *             no meaning in it (`meaningOf`).
  *
- * `right` is defined in the library, and the planner reads its definition, but it keeps a meaning here:
- * numeric evidence measures a right angle directly, since its definition brings in a point of its own
- * (evidence.ts). `circle`, defined too, has none: its definition is equal radii, read and measured as
- * such, and it is only drawn (depiction.ts).
+ * A word defined in the library has no entry: the planner, evidence and the planes read its definition
+ * (decision register, question 37). `right` is an angle equal to its own supplement, which
+ * `supplementary`'s loci place (loci.ts); `circle` is equal radii. Both are only drawn (depiction.ts).
  */
 
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, ratioLoci, rightAngleLoci, supplementLoci, turnLoci,
+  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -217,7 +215,7 @@ const TABLE: Word[] = [
   {
     // Angles a-b-c and d-e-f together make a straight angle: a-b-c equals the angle beside d-e-f.
     name: 'supplementary', arity: 6, equation: true,
-    loci: [{ order: 4, of: supplementLoci }],
+    loci: [{ order: 3, of: ownSupplementLoci }, { order: 4, of: supplementLoci }],
     read: (args, r) => r.measure('supplementary', args),
     ...measured((m, P) => {
       if (same(m, P[0], P[1]) || same(m, P[2], P[1]) || same(m, P[3], P[4]) || same(m, P[5], P[4])) return NaN
@@ -267,12 +265,6 @@ const TABLE: Word[] = [
       uses: ['meet'],
       holds: (m, [a, b, c, e]) => { if (same(m, a, b) || same(m, c, e)) return true; const x = m.meet!(a, b, c, e); return x === null || x === 'same' },
     }],
-  },
-  {
-    // Defined in the library (an angle equal to its own supplement), so the planner reads its
-    // definition; measured directly for evidence (above).
-    name: 'right', arity: 3,
-    ...measured((m, [a, b, c]) => same(m, a, b) || same(m, c, b) ? NaN : Math.abs(m.angle(a, b, c) - Math.PI / 2)),
   },
   {
     // a-b is to c-d as e-f is to g-h: equal ratios of lengths. Measured as a difference of logarithms,

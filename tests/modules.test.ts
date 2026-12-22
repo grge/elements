@@ -112,7 +112,7 @@ describe('the library as modules', () => {
     // Leaving out a module others use is an error naming them, not a quiet drop.
     const noLength = namedTheories(new KnowledgeBase(libraryRules)).neutral.filter(m => m !== 'length')
     expect(unlistedUses(analysis, noLength).map(u => u.module).sort())
-      .toEqual(['area', 'circles', 'congruent-triangles', 'exterior-angle', 'isosceles-triangles', 'midpoints', 'one-perpendicular', 'ratio'])
+      .toEqual(['area', 'circles', 'congruent-triangles', 'exterior-angle', 'isosceles-triangles', 'midpoints', 'one-perpendicular', 'ratio', 'saccheri-quadrilateral'])
     expect(unlistedUses(analysis, noLength).every(u => u.missing.includes('length'))).toBe(true)
   })
 })

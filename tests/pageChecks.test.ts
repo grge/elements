@@ -52,12 +52,11 @@ const marked = () => {
 }
 
 describe('a written proof on its page', () => {
-  it('III.32 is shown with its construction step, which cannot be checked while its hypotheses have no figure', () => {
-    // library/drawability.json lists it: the planner draws no right angle yet (question 50, step 4).
+  it('III.32 is shown with its construction step, checked on the figure of its hypotheses', () => {
     const { text, at } = asWritten('angles-in-a-circle')
     expect(text).toContain('    ? double a o e\n')
-    expect(at('    ? double a o e')?.message).toMatch(/the lines above have no figure yet, so the construction cannot be checked/)
-    expect(at('? eq-turn a t a b c a c b:')?.type).toBe('unproven')
+    expect(at('    ? double a o e')?.message).toMatch(/^constructs e: determined, always exis/)
+    expect(at('? eq-turn a t a b c a c b:')?.type).toBe('verified')
   })
 })
 
@@ -76,11 +75,10 @@ describe('a book lemma on its page', () => {
   const book = () => chapters.filter(c => moduleFiles.includes(`${c.id}.geo`))
 
   it('is outside the Euclidean plane\'s theory where the module does not hold there, or has no figure yet', () => {
-    // The other planes' modules; and those none of whose statements the planner draws yet (right
-    // angles: question 50, step 4), which come in when it does.
+    // The other planes' modules; and circles at right angles, none of whose statements the planner
+    // draws yet (orthogonal has no locus), with inversion, which needs it.
     expect(book().filter(c => !reading(c.id).ownRules).map(c => c.id)).toEqual([
-      'saccheri-quadrilateral', 'curved-planes', 'poles', 'limiting-parallels', 'triangles-on-a-sphere',
-      'rectangles-and-squares', 'centres-of-a-triangle', 'pythagoras', 'squaring',
+      'curved-planes', 'poles', 'limiting-parallels', 'triangles-on-a-sphere',
       'lines-of-three-points', 'diagonals-that-never-meet', 'lines-of-two-points', 'nine-points', 'seven-points',
       'circles-at-right-angles', 'inversion', 'diagonal-line',
     ])

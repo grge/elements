@@ -153,8 +153,7 @@ describe('right angles', () => {
     expect(merged.filter(c => c.as === 'right').map(c => c.members.map(m => m.points.join('')).sort())).toEqual([['emp', 'fmp']])
   })
 
-  // The square is not drawn yet (library/drawability.json: right angles are the planner's next step).
-  it.skip('a right angle is a property of angles, not of a class of equal areas: the square', () => {
+  it('a right angle is a property of angles, not of a class of equal areas: the square', () => {
     // The square's equal halves, a-b-c among them, are a class of three points like an angle's; that
     // a-b-c is a right angle says nothing of a-c-d or a-b-d.
     const x = extract(kb, [{ name: 'square', args: 'a b c d'.split(' ') }])

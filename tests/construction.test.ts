@@ -69,7 +69,7 @@ const figures: Array<{ text: string; dof: number; mayFail?: boolean }> = [
   // Chapter 2: angles placed by rays and bisectors, not by the numerical solver.
   { text: 'eq-angle a b c d e f', dof: 11 },
   { text: 'supplementary a b c d e f', dof: 11 },
-  // { text: 'right a b c', dof: 6 }: drawn again in step 4 (decision register, question 50).
+  { text: 'right a b c', dof: 5 },
   { text: 'copy-angle a b c e g d', dof: 9 },
   { text: 'bisect-angle a b c d', dof: 6, mayFail: true },     // only possible when ba < bc
   { text: 'perpendicular a c d', dof: 4 },
@@ -314,8 +314,7 @@ describe('equal areas', () => {
 })
 
 describe('branches the order facts decide only later', () => {
-  // Step 4: the new library's square is a rectangle, which the planner draws once it draws right angles.
-  it.skip('the windmill constructs: its squares stand outside the triangle, which only its sides say', () => {
+  it('the windmill constructs: its squares stand outside the triangle, which only its sides say', () => {
     // c slides on the parallel to b-f through a, and d is one of two meeting points; that a and c are
     // inside the angles f-b-c and a-b-d is checked only once both are placed.
     const cp = plan(buildModel(factsOf('windmill a b c f g d e l')))
@@ -354,8 +353,8 @@ describe('figures that read well', () => {
 
   it('polishes the sampled figure: the chapter 4 constructions read better than their best sample', () => {
     // Below this, points crowd or a triangle is a sliver at the size the page draws them.
-    // The rectangle and the windmill come back in step 4, when the planner draws right angles.
-    for (const [text, least] of [['drop-corner a b c d e', 0.09]] as const) {
+    // The windmill draws both whole squares: fourteen points, more crowded.
+    for (const [text, least] of [['drop-corner a b c d e', 0.09], ['triangle-to-rectangle a b c e f g', 0.09], ['windmill a b c f g d e l', 0.06]] as const) {
       const cp = plan(buildModel(factsOf(text), text.split(' ').slice(1)))
       const { drawing, valid } = realise(cp)
       expect(valid).toBe(true)
@@ -373,22 +372,21 @@ describe('right angles', () => {
     return cp
   }
 
-  // Right is now defined, as its own supplement: the planner places it again in step 4 (decision
-  // register, question 50). Skipped until then.
-  it.skip('places a right angle\'s arm on the perpendicular at its vertex, its extension point after', () => {
+  // Right is defined, as its own supplement: the planner reads the pattern (decision register, question 37).
+  it('places a right angle\'s arm on the perpendicular at its vertex', () => {
     const cp = constructs('right a b c')
-    expect(cp.steps.map(s => s.point)).toEqual(['a', 'b', 'c', 'd#1'])
+    expect(cp.steps.map(s => s.point)).toEqual(['a', 'b', 'c'])
     expect(cp.steps[2]).toMatchObject({ kind: 'on', locus: { kind: 'perpendicular', at: 'b', to: 'a' } })
   })
 
-  it.skip('places a vertex after both arms on the circle on them (Thales): the foot of a perpendicular', () => {
+  it('places a vertex after both arms on the circle on them (Thales): the foot of a perpendicular', () => {
     // Three feet from one point: no order places every vertex before its arms.
     const cp = constructs('triangle a b c\ncollinear b c d\nright a d b\ncollinear c a e\nright b e c\ncollinear a b f\nright c f a')
     expect(cp.steps.some(s => s.kind === 'meet' && s.loci.some(l => l.kind === 'thales'))).toBe(true)
-    expect(cp.dof).toBe(6 + 3)   // the triangle, and each right angle's extension point
+    expect(cp.dof).toBe(6)   // the triangle: a right angle has no point of its own
   })
 
-  it.skip('constructs the figures that need it: four right angles, the orthocentre, the Simson line', () => {
+  it('constructs the figures that need it: four right angles, the orthocentre, the Simson line', () => {
     constructs('right d a b\nright a b c\nright b c d\nright c d a')
     constructs('triangle a b c\nbetween b h c\nright a h b\nbetween a k c\nright b k a\nbetween a o h\nbetween b o k')
     constructs('circle o a b\ncircle o a c\ncircle o a p\ntriangle a b c\ncollinear b c d\nright p d b\ncollinear c a e\nright p e c\ncollinear a b f\nright p f a')
@@ -400,28 +398,28 @@ describe('right angles', () => {
     expect(b.kind).toBe('on')
   })
 
-  it.skip('builds triangle-to-rectangle from the triangle', () => {
+  it('builds triangle-to-rectangle from the triangle', () => {
     const cp = plan(buildModel(factsOf('triangle-to-rectangle a b c e f g'), ['a', 'b', 'c', 'e', 'f', 'g']))
     expect(cp.steps.slice(0, 3).map(s => [s.point, s.kind])).toEqual([['a', 'free'], ['b', 'free'], ['c', 'free']])
   })
 })
 
 describe('dragging after the construction is reversed', () => {
-  // The square is drawn again in step 4 (right angles).
-  it.skip('keeps the branches as drawn: the square from c, then d₁ pressed, stays where it was', () => {
-    // Pressing c (determined) re-plans with c free, so b is where two loci meet; the parameters do not
-    // say which of the two, the drawing does.
+  it('keeps the branches as drawn: the square from d, then a pressed, stays where it was', () => {
+    // Pressing d (determined) re-plans with d free, so b is where two loci meet (the perpendicular at
+    // a, the circle about a through d); the parameters do not say which of the two, the drawing does.
     const model = buildModel(factsOf('square a b c d'), ['a', 'b', 'c', 'd'])
     const first = realise(plan(model))
-    const alt = plan(model, { free: ['c'] })
+    const alt = plan(model, { free: ['d'] })
+    expect(alt.steps.find(s => s.point === 'b')?.kind).toBe('meet')
     const r = realise(alt, { previous: first.drawing.coords })
     const drawn = execute(alt, r.params, { previous: r.drawing.coords }).coords
-    for (const p of ['a', 'b', 'c']) {
+    for (const p of ['a', 'b', 'c', 'd']) {
       const [x, y] = drawn.get(p)!
       expect(Math.hypot(x - first.drawing.coords.get(p)![0], y - first.drawing.coords.get(p)![1])).toBeLessThan(1e-9)
     }
-    const at = drawn.get('d#1')!
-    const after = execute(alt, drag(alt, r.params, 'd#1', at, drawn), { previous: drawn }).coords.get('d#1')!
+    const at = drawn.get('a')!
+    const after = execute(alt, drag(alt, r.params, 'a', at, drawn), { previous: drawn }).coords.get('a')!
     expect(Math.hypot(after[0] - at[0], after[1] - at[1])).toBeLessThan(1e-9)
   })
 })

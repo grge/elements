@@ -89,7 +89,7 @@ const TABLE: Depiction[] = [
   // knows lines to be parallel, they carry arrows.
   { name: 'parallel', classMark: { as: 'arrows', sign: '∥' }, draw: ([a, b, c, e], pen) => { pen.segment(a, b, [a, b]); pen.segment(c, e, [c, e]) } },
   // Drawn as Byrne draws it, a small square at the vertex, and its definition beneath.
-  { name: 'right', drawsBody: true, draw: ([a, b, c], pen) => pen.angle(a, b, c, 'square'), mark: true, propertyOf: 'eq-angle' },
+  { name: 'right', arity: 3, drawsBody: true, draw: ([a, b, c], pen) => pen.angle(a, b, c, 'square'), mark: true, propertyOf: 'eq-angle' },
   // Draws nothing of its own (its mark is undecided).
   { name: 'eq-ratio' },
   // Drawn as the circle through its points.

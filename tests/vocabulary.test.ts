@@ -24,8 +24,8 @@ describe('the vocabulary', () => {
     expect(row('eq-length')).toMatchObject({ plane: true, defined: false, constructs: { source: 'itself' }, marks: { source: 'itself', detail: ['ticks'] }, discovered: ['equivalence'] })
     expect(row('eq-point').discovered).toEqual(['the equality'])
     expect(row('distinct').convention).toBe(true)
-    // right is drawn and measured itself, but the planner reads its definition
-    expect(row('right')).toMatchObject({ defined: true, draws: { source: 'itself' }, measured: { source: 'itself' } })
+    // right is drawn itself, but measured and placed by its definition (decision register, question 37)
+    expect(row('right')).toMatchObject({ defined: true, draws: { source: 'itself' }, measured: { source: 'definition' } })
     expect(row('right').constructs).toMatchObject({ source: 'definition' })
     expect(row('right').constructs.detail).toContain('supplementary')
     // a vesica has nothing of its own: it is drawn and placed as its equal lengths and which side each

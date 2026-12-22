@@ -106,17 +106,15 @@
   },
   "right-angles": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "10/16"
+   "known": "sampled"
   },
   "one-perpendicular": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/14"
+   "known": "sampled"
   },
   "saccheri-quadrilateral": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "curved-planes": {
    "verdict": "fails",
@@ -148,44 +146,40 @@
   "right-angles-as-turns": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "2/4"
+   "figures": "3/4"
   },
   "angles-in-a-circle": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "10/14"
+   "figures": "13/14"
   },
   "rectangles-and-squares": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "chords-and-means": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/6"
+   "known": "sampled"
   },
   "centres-of-a-triangle": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/4"
+   "known": "sampled"
   },
   "pythagoras": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "regular-figures": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/5"
+   "known": "sampled"
   },
   "squaring": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "sums-of-squares": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "11/13"
+   "known": "sampled"
   },
   "lines-of-three-points": {
    "verdict": "fails",
@@ -428,17 +422,15 @@
   },
   "right-angles": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "10/16"
+   "known": "sampled"
   },
   "one-perpendicular": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/14"
+   "known": "sampled"
   },
   "saccheri-quadrilateral": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "curved-planes": {
    "verdict": "holds",
@@ -475,8 +467,8 @@
    ]
   },
   "rectangles-and-squares": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "chords-and-means": {
    "verdict": "meaningless",
@@ -487,20 +479,19 @@
   "centres-of-a-triangle": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "1/4"
+   "figures": "3/4"
   },
   "pythagoras": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "regular-figures": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/5"
+   "known": "sampled"
   },
   "squaring": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled"
   },
   "sums-of-squares": {
    "verdict": "fails",
@@ -509,7 +500,7 @@
     "sum-of-squares b a b c a c: right a b c",
     "supplementary a b c a b c: sum-of-squares b a b c a c, distinct a b, distinct b c"
    ],
-   "figures": "10/13"
+   "figures": "12/13"
   },
   "lines-of-three-points": {
    "verdict": "fails",

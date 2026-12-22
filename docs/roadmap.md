@@ -241,8 +241,11 @@ order, if wanted then.
 Under way (December 2026). The decision register settled it, and its order of work is followed:
 the engine changes, then `needs`, chapters, plane files and discovery (both on main), then the new
 library (branch `new-library`): about sixty modules with their needs, ten chapters, each lemma proved
-from its module's scope. What the planner cannot draw yet is listed (`library/drawability.json`),
-right angles first; drawing them is the next step.
+from its module's scope. What the planner cannot draw yet is listed (`library/drawability.json`).
+Then the planner (question 37): a right angle is placed from its definition, an angle equal to its own
+supplement (the perpendicular at the vertex, or the circle on its arms), which takes the undrawn lemmas
+from 98 to 45, none of them right angles; the square's equal sides moved to its right-angled corner,
+so that its own facts place it. Next, the affine and projective planes (question 35).
 
 The ledger ([consolidation.md](consolidation.md)) is worked through with the matrix and every
 lemma's standing in hand:

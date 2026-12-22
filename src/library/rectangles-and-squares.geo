@@ -20,12 +20,12 @@ rectangle a b c d:
 ? parallel a b d c: saccheri a b c d
 ? right a d c: saccheri a b c d
 
-# A square is a rectangle with two sides from a corner equal.
+# A square is a rectangle with the two sides from its right-angled corner equal.
 square a b c d:
     rectangle a b c d
-    eq-length a b b c
+    eq-length d a a b
 
-? eq-length b c c d: square a b c d
+? eq-length a b b c: square a b c d
 ? eq-length c d d a: square a b c d
 
 # Its diagonals cross at right angles.

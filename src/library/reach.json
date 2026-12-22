@@ -1061,7 +1061,7 @@
   "right-angles",
   "exterior-angle"
  ],
- "eq-length b c c d: square a b c d": [
+ "eq-length a b b c: square a b c d": [
   "lines",
   "points",
   "length",
@@ -1233,6 +1233,7 @@
   "one-parallel",
   "parallels-and-angles",
   "area",
+  "congruent-triangles",
   "right-angles",
   "exterior-angle"
  ],
@@ -1259,6 +1260,7 @@
   "one-parallel",
   "parallels-and-angles",
   "area",
+  "congruent-triangles",
   "right-angles",
   "exterior-angle",
   "triangles-between-parallels"

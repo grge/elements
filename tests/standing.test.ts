@@ -113,9 +113,9 @@ describe('a plane\'s theory, for now', () => {
     const euclidean = planeTheory(PLANES.euclidean, kb)!
     expect(euclidean.has('one-parallel')).toBe(true)
     expect(euclidean.has('limiting-parallels')).toBe(false)
-    expect(euclidean.size).toBe(46)
+    expect(euclidean.size).toBe(51)
     const disk = planeTheory(PLANES.hyperbolic, kb)!
-    expect([...disk].filter(m => !neutral.includes(m))).toEqual(['limiting-parallels'])
+    expect([...disk].filter(m => !neutral.includes(m))).toEqual(['curved-planes', 'limiting-parallels'])
     for (const m of neutral) expect(disk.has(m)).toBe(true)
     expect(disk.has('one-parallel')).toBe(false)
     expect(disk.has('parallelograms')).toBe(false)
@@ -194,12 +194,12 @@ describe('discovery: each module\'s verdict in each plane', () => {
     expect(found.hyperbolic['one-parallel'].failing).toEqual(['parallel a b e f: parallel a b c d, parallel c d e f'])
   })
 
-  it('flags a module some of whose statements have no figure: right angles, which the planner draws again in step 4', () => {
-    expect(found.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled', figures: '10/16' })
+  it('flags a module some of whose statements have no figure: points on a circle, off-circle having no locus', () => {
+    expect(found.euclidean['points-on-a-circle']).toEqual({ verdict: 'holds', known: 'sampled', figures: '4/10' })
+    expect(found.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
   })
 
-  it('finds a module empty when none of its statements has a figure: rectangles and squares, until step 4', () => {
-    expect(found.euclidean['rectangles-and-squares']).toEqual({ verdict: 'empty', known: 'no figure' })
-    expect(found.hyperbolic['rectangles-and-squares']).toEqual({ verdict: 'empty', known: 'no figure' })
+  it('finds a module empty when none of its statements has a figure: circles at right angles, orthogonal having no locus', () => {
+    expect(found.euclidean['circles-at-right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
   })
 })

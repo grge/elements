@@ -50,9 +50,7 @@ describe('parsing a written proof', () => {
 })
 
 describe('checking a written proof', () => {
-  // Its hypotheses are right angles, which the planner draws again in step 4 (decision register,
-  // question 50): until then its construction cannot be checked on a figure.
-  it.skip("proves Thales' converse: the rectangle's fourth corner, constructed", () => {
+  it("proves Thales' converse: the rectangle's fourth corner, constructed", () => {
     const r = check(THALES)
     expect(r.steps[0]).toMatchObject({ result: 'constructed', newPoints: ['d'], construction: { ok: true, apart: true, determined: true, existence: 'unconditional' } })
     expect(r.steps.slice(1).map(s => s.result)).toEqual(Array(5).fill('follows'))
@@ -145,9 +143,7 @@ describe('checking a written proof', () => {
 })
 
 describe('the points-apart convention (decision register, questions 29 and 54)', () => {
-  // III.32's hypotheses have a right angle, drawn again in step 4: until then its construction cannot be
-  // checked on a figure.
-  it.skip('covers a lemma\'s own names, never a point its proof constructs', () => {
+  it('covers a lemma\'s own names, never a point its proof constructs', () => {
     // III.32 draws the diameter's far end e; with the chord a diameter, e is b. Every sampled figure
     // shows e apart, but the convention does not say so: the lemma needs the chord not a diameter.
     const tangentChord = (extra: string) => `? eq-turn a t a b c a c b:\n    circle o a b\n    circle o a c\n    right o a t\n${extra}    ? double a o e\n`
