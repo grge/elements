@@ -1,8 +1,7 @@
 /**
  * The affine and projective planes (decision register, question 35): Euclidean figures read with fewer
  * words. Their readings (planes/affine, planes/projective; figure/words.ts), and the theories discovery
- * finds for them, pinned: they are the proposal's lists, but for isosceles triangles, which is empty in
- * the affine plane (question 34).
+ * finds for them, pinned: they are the proposal's lists.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -12,6 +11,8 @@ import { PLANES } from '../src/planes'
 import type { Point } from '../src/planes/plane'
 import { planeTheory } from '../src/standing/theory'
 import { DISCOVERY } from '../src/standing/theory'
+import { extract } from '../src/figure/extraction'
+import { buildModel, configurations, plan } from '../src/figure/planner'
 import { numericEvidence } from '../src/standing/evidence'
 import { parseLemmas } from '../src/language/parser'
 import { allRules } from './library'
@@ -44,6 +45,38 @@ describe('the affine plane reads equal as a slide, or a slide and a half turn', 
   })
 })
 
+describe('the affine plane draws equal segments by sliding them', () => {
+  const kb = new KnowledgeBase(allRules)
+  const drawn = (hypotheses: string) => {
+    const model = buildModel(extract(kb, parseLemmas(`? distinct a b: ${hypotheses}`)[0].hypotheses).constraints)
+    const cp = plan(model, { plane: affine })
+    return { cp, figures: configurations(cp, 8) }
+  }
+
+  it('to a new end, either way', () => {
+    const { cp, figures } = drawn('eq-length a b c d')
+    expect(cp.dof).toBe(6)                    // a, b and c anywhere, and d fixed
+    expect(cp.equations).toBe(cp.used)
+    const ways = figures.map(f => {
+      const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(p => f.get(p)!)
+      const [x, y] = [(d[0] - c[0]) / (b[0] - a[0]), (d[1] - c[1]) / (b[1] - a[1])]
+      expect(x).toBeCloseTo(y, 6)
+      return Math.round(x)
+    })
+    expect(new Set(ways)).toEqual(new Set([1, -1]))
+  })
+
+  it('to the point halfway, and on past it', () => {
+    for (const [word, mid] of [['midpoint m a b', 'm'], ['double a m b', 'm']] as const) {
+      const { cp, figures } = drawn(word)
+      expect(cp.dof, word).toBe(4)
+      expect(cp.equations, word).toBe(cp.used)
+      for (const f of figures) for (const i of [0, 1]) expect(f.get(mid)![i], word).toBeCloseTo((f.get('a')![i] + f.get('b')![i]) / 2, 6)
+      expect(figures.length, word).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('the projective plane has no order, parallels, lengths or areas', () => {
   it('reads lines, cross-ratios, separation and conics only', () => {
     for (const k of ['along', 'length', 'angle', 'area', 'crossing', 'slide'] as const) expect(projective.measures[k], k).toBeUndefined()
@@ -60,15 +93,17 @@ describe('the projective plane has no order, parallels, lengths or areas', () =>
 describe('their theories, discovered', () => {
   const kb = new KnowledgeBase(allRules)
 
-  it('in the affine plane: parallels before length, and no circles, right angles or isosceles triangles', () => {
+  it('in the affine plane: parallels before length, and no circles or right angles', () => {
     expect([...planeTheory(affine, kb)!]).toEqual([
       'points', 'lines', 'parallel-lines', 'two-lines-meet-once', 'one-parallel', 'one-line', 'between', 'sides-of-a-line',
-      'lines-go-on-for-ever', 'length', 'angle', 'midpoints', 'congruent-triangles', 'ratio', 'area', 'exterior-angle',
+      'lines-go-on-for-ever', 'length', 'angle', 'midpoints', 'congruent-triangles', 'isosceles-triangles', 'ratio', 'area', 'exterior-angle',
       'parallels-and-angles', 'turns', 'parallelograms', 'similar-triangles', 'parallels-and-proportion',
       'triangles-between-parallels', 'four-points', 'cross-ratio', 'diagonal-triangle', 'pappus', 'seen-from-a-point',
       'conics', 'harmonic-points', 'desargues', 'desargues-among-parallels', 'pappus-among-parallels', 'separation',
     ])
-    expect(DISCOVERY.affine['isosceles-triangles']).toEqual({ verdict: 'empty', known: 'no figure' })
+    // Partly empty (question 34): base angles holds of a flat triangle, a halfway between b and c, and
+    // nothing else it says has a figure.
+    expect(DISCOVERY.affine['isosceles-triangles']).toEqual({ verdict: 'holds', known: 'sampled', figures: '1/9' })
     expect(DISCOVERY.affine['right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
     expect(DISCOVERY.affine.circles).toMatchObject({ verdict: 'meaningless' })
     expect(DISCOVERY.affine['curved-planes'].verdict).toBe('fails')

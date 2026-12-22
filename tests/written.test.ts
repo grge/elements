@@ -7,6 +7,7 @@ import { KnowledgeBase } from '../src/logic/inference'
 import { checkWrittenProof, citedLemma } from '../src/logic/checker'
 import { checkConstruction } from '../src/figure/constructionStep'
 import { writtenVerdicts } from '../src/standing/verdict'
+import { checkPage, KeptProofs, type PageMark } from '../src/standing/pageCheck'
 import { parseLemmas, parseRules, parseSource } from '../src/language/parser'
 import { libraryRules, scopedKb } from './library'
 
@@ -77,7 +78,7 @@ describe('checking a written proof', () => {
     expect(r.head.result).toBe('verified')
   }, 60_000)
 
-  it("refuses the centroid's construction: the point is g in every figure", () => {
+  it("takes the centroid's construction with a note: the point is g in every figure (register, question 29)", () => {
     const r = check(`? collinear c g f:
     triangle a b c
     midpoint d b c
@@ -87,9 +88,33 @@ describe('checking a written proof', () => {
     between b g e
     ? meet h c f a d
 `)
-    expect(r.steps[0].result).toBe('refused')
-    expect(r.steps[0].construction!.why).toMatch(/h is g in every figure/)
-    expect(writtenVerdicts(r, null).steps[0].type).toBe('false')
+    expect(r.steps[0]).toMatchObject({ result: 'constructed', construction: { ok: true, apart: false, is: { point: 'h', named: 'g' } } })
+    expect(writtenVerdicts(r, null).steps[0]).toMatchObject({ type: 'verified', note: true, message: 'constructs h: it is g in every figure' })
+  }, 60_000)
+
+  it('draws what comes after such a point with it in the named point\'s place, and refuses a step no point satisfies', () => {
+    const above = `? collinear c g f:
+    triangle a b c
+    midpoint d b c
+    midpoint e c a
+    midpoint f a b
+    between a g d
+    between b g e
+    ? meet h c f a d
+`
+    const next = check(`${above}    ? double c h p\n`)
+    expect(next.steps[1]).toMatchObject({ result: 'constructed', newPoints: ['p'], construction: { determined: true } })
+    // The midline is parallel to its base: they never meet.
+    const none = check(`? collinear c g f:
+    triangle a b c
+    midpoint d b c
+    midpoint e c a
+    midpoint f a b
+    between a g d
+    between b g e
+    ? meet h b c e f
+`)
+    expect(none.steps[0].result).toBe('refused')
   }, 60_000)
 
   it('a step that does not follow is taken as given below, and the lemma is not ✓', () => {
@@ -231,5 +256,22 @@ tri a b c d:
     ? sum-of-squares p a c d e f
 `)
     expect(r.steps[0]).toMatchObject({ result: 'constructed', construction: { existence: 'witnessed' } })
+  }, 60_000)
+})
+
+describe('a construction the page draws', () => {
+  it('witnesses the hypotheses with a point that is a named one drawn as that one', () => {
+    const text = `? collinear c g f:
+    triangle a b c
+    midpoint d b c
+    midpoint e c a
+    midpoint f a b
+    between a g d
+    between b g e
+    ? meet h c f a d
+`
+    const marks: PageMark[] = []
+    checkPage({ text, rules: kb.allRules(), plane: 'euclidean', ownRules: true }, new KeptProofs(), m => marks.push(m))
+    expect(marks.map(m => [m.line, m.type])).toEqual([[7, 'verified'], [0, 'verified']])
   }, 60_000)
 })

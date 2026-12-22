@@ -15,6 +15,9 @@
  *             (the compass carries a length: Euclid I.2 shows this is no stronger than the collapsing compass)
  *   bisector  perpendicular bisector of two placed points the new point is equidistant from
  *
+ * in a plane where equal segments are slides (the affine plane), instead of circles, a segment's other
+ * end where it slides to, or the point halfway between two;
+ *
  * and from angles, parallels and areas (architecture.md, *From facts to a figure*), among them a right
  * angle's: the perpendicular at its vertex, and the circle on its arms (Thales).
  *
@@ -151,6 +154,9 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   const isPlaced = new Set(placed)
   const rank = (q: string) => placed.indexOf(q)
   const out: Locus[] = []
+  // Where equal segments are slides, one places its end outright: both its loci come first, so that a
+  // line through the same point does not take the parallel's place unless it says the same.
+  if (plane.tools.gives.has('slid')) out.push(...slides(model, p, isPlaced, rank))
   for (const line of model.lines) {
     if (!line.includes(p)) continue
     const on = line.filter(q => q !== p && isPlaced.has(q)).sort((x, y) => rank(x) - rank(y))
@@ -202,6 +208,22 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   return kept
 }
 
+/**
+ * What equal segments give p where they are slides or half turns: the end of a placed segment carried to
+ * a placed point (the parallel through it, and how far along), or the point halfway between two.
+ */
+function slides(model: ConstructionModel, p: string, isPlaced: ReadonlySet<string>, rank: (q: string) => number): Locus[] {
+  const out: Locus[] = []
+  for (const cls of model.lengths) {
+    const complete = cls.find(([a, b]) => isPlaced.has(a) && isPlaced.has(b))
+    const others = cls.filter(([a, b]) => (a === p) !== (b === p)).map(([a, b]) => a === p ? b : a)
+      .filter(q => isPlaced.has(q)).sort((x, y) => rank(x) - rank(y))
+    if (complete) for (const from of others) out.push({ kind: 'parallel', through: from, to: complete }, { kind: 'slid', from, by: complete })
+    else if (others.length > 1) out.push({ kind: 'line', through: [others[0], others[1]] }, { kind: 'halfway', of: [others[0], others[1]] })
+  }
+  return out
+}
+
 const lociKey = (p: string, l: Locus) => `${p} ${JSON.stringify(l)}`
 
 function sameLocus(a: Locus, b: Locus): boolean {
@@ -244,7 +266,7 @@ export function centre(l: Locus): string | null {
 export function locusAlwaysExists(l: Locus): boolean {
   switch (l.kind) {
     case 'line': case 'parallel': case 'perpendicular': case 'bisector': case 'angle': case 'angle-bisector':
-    case 'drop': case 'turned': case 'area': return true
+    case 'drop': case 'turned': case 'area': case 'slid': case 'halfway': return true
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
@@ -253,8 +275,14 @@ export function locusAlwaysExists(l: Locus): boolean {
   }
 }
 
-function countEquations(model: ConstructionModel): number {
-  return model.lines.reduce((s, l) => s + l.length - 2, 0) + model.lengths.reduce((s, c) => s + c.length - 1, 0)
+function countEquations(model: ConstructionModel, plane: Plane): number {
+  // An equal segment is one equation, a length; where it is a slide, two, a direction and how far, or
+  // one when a line of the figure already gives the direction.
+  const slid = plane.tools.gives.has('slid')
+  const equal = (first: [string, string], s: [string, string]) =>
+    !slid || model.lines.some(l => [...first, ...s].every(q => l.includes(q))) ? 1 : 2
+  return model.lines.reduce((s, l) => s + l.length - 2, 0)
+    + model.lengths.reduce((s, c) => s + c.slice(1).reduce((n, seg) => n + equal(c[0], seg), 0), 0)
     + model.measures.filter(m => WORDS.get(m.name)?.equation).length
 }
 
@@ -393,7 +421,7 @@ function planOnce(model: ConstructionModel, options: PlanOptions, banned: Readon
   const stepOf = (p: string) => order.indexOf(p)
   const checks = model.facts.map(fact => ({ step: Math.max(...fact.args.map(stepOf)), fact }))
   const dof = steps.reduce((s, st) => s + (st.kind === 'free' ? 2 : st.kind === 'on' ? 1 : 0), 0)
-  const equations = countEquations(model)
+  const equations = countEquations(model, plane)
   return { steps, checks, dof, equations, used: 2 * n - dof, plane }
 }
 
@@ -504,6 +532,8 @@ export function describeLocus(l: Locus): string {
       if (t.sign === u.sign) return `the points whose quadrances to ${n([t.to])} and ${n([u.to])} make ${known}: a circle about the midpoint of ${n([t.to, u.to])}`
       return `the points whose quadrance to ${n([t.to])} exceeds that to ${n([u.to])} by ${known}: a line across ${n([t.to, u.to])}`
     }
+    case 'slid': return `the length of ${n(l.by)} on from ${n([l.from])}, either way`
+    case 'halfway': return `halfway along ${n(l.of)}`
     case 'turned': return `the line through ${n([l.through])} turned ${l.sign > 0 ? 'from' : 'back from'} ${n(l.base)} as ${n(l.turn.slice(0, 2))} turns to ${n(l.turn.slice(2))}`
     case 'seen': return `the circle through ${n(l.ends)} on which ${n(l.ends)} is seen as ${n(l.turn.slice(0, 2))} turns to ${n(l.turn.slice(2))}`
   }

@@ -11,7 +11,6 @@
  */
 
 import { inModule } from '../logic/modules'
-import { extraModules } from '../language/library'
 import { book } from '../language/book'
 import { ref, computed } from 'vue'
 import { parseRules, parseSource, parseGeoFile, validateConsistentArities, type Lemma, type Rule, type TopLevel, type SourceRef } from '../language/parser'
@@ -58,17 +57,7 @@ export interface ClauseItem {
   module?: string
 }
 
-/**
- * Modules outside the library's order (`extra/`: the stress test). Their pages are pages like any
- * other, and their lemmas are checked on them, but never taken as proven for the figure's marks, since
- * they need not be ✓.
- */
-const extraSources = import.meta.glob('../library/extra/*.geo', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-
-const loaded = [
-  ...book.modules.map(m => ({ ...m, extra: false, items: parseGeoFile(m.source, m.file) })),
-  ...extraModules(extraSources).map(m => ({ ...m, extra: true, items: parseGeoFile(m.source, m.file) })),
-]
+const loaded = book.modules.map(m => ({ ...m, items: parseGeoFile(m.source, m.file) }))
 validateConsistentArities(loaded.map(c => ({ sourceName: c.file, items: c.items })))
 
 export const chapters: Chapter[] = loaded.map(({ id, title }) => ({ id, title }))
@@ -106,7 +95,7 @@ export function pageLemmas(name: string): Lemma[] {
 }
 
 /** The library's lemmas. All are ✓ (the tests require it), so the figure takes their marks as proven. */
-export const libraryLemmas: Lemma[] = loaded.filter(c => !c.extra).flatMap(c => c.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []))
+export const libraryLemmas: Lemma[] = loaded.flatMap(c => c.items.flatMap(i => i.kind === 'lemma' ? [i.lemma] : []))
 // Each module's rules marked with it (logic/modules.ts).
 const libraryRules: Rule[] = loaded.flatMap(c => inModule(parseRules(c.source), c.id))
 

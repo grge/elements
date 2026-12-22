@@ -20,8 +20,10 @@
  *      does the checker's convention (different names, different points) cover it;
  *   4. exists: always, or only as the figures witness it (`locusAlwaysExists`, and the line through a
  *      centre).
- * A figure with no sample at all usually means a new point falls on a named one (the planner refuses
- * a meeting point that lands on another point); the point it falls on is named where it can be.
+ * The planner refuses to draw a meeting point that lands on another point. Where the step holds with its
+ * new point read as a named one, in every figure of what is above, such a point exists: it is that one
+ * (the centroid, met again). The step is accepted and says so; that the two are one point is for the
+ * proof to show (decision register, question 29).
  */
 
 import type { GroundPredicate, KnowledgeBase } from '../logic/inference'
@@ -90,7 +92,11 @@ export function checkConstruction(
   // No figure of the lines above (the planner cannot draw them yet: library/drawability.json): the
   // construction cannot be checked, which says nothing of where it puts its points.
   if (!figures.length && !configurations(plan0, 4).length) return refuse('the lines above have no figure yet, so the construction cannot be checked')
-  if (!figures.length) return refuse(coincidence(kb, step, above, newPoints, plan0) ?? `no figure has ${names(newPoints)} where this step puts ${newPoints.length === 1 ? 'it' : 'them'}`)
+  if (!figures.length) {
+    const is = coincidence(kb, step, newPoints, plan0)
+    if (is) return { ok: true, apart: false, determined, existence: 'witnessed', is }
+    return refuse(`no figure has ${names(newPoints)} where this step puts ${newPoints.length === 1 ? 'it' : 'them'}`)
+  }
 
   // 3. Apart from every other point, in every figure.
   for (const coords of figures) {
@@ -113,9 +119,9 @@ export function checkConstruction(
  * renamed, holds in all of them (the centroid: where c-f meets a-d is g). Only for steps whose
  * figure has no points of its own.
  */
-function coincidence(kb: KnowledgeBase, step: Predicate, above: readonly Predicate[], newPoints: readonly string[], plan0: ReturnType<typeof plan>): string | null {
+function coincidence(kb: KnowledgeBase, step: Predicate, newPoints: readonly string[], plan0: ReturnType<typeof plan>): { point: string; named: string } | null {
   if (newPoints.length !== 1) return null
-  const figures = configurations(plan0, 8)
+  const figures = configurations(plan0, SAMPLES)
   if (!figures.length) return null
   const p = newPoints[0]
   for (const q of plan0.steps.map(s => s.point)) {
@@ -124,7 +130,7 @@ function coincidence(kb: KnowledgeBase, step: Predicate, above: readonly Predica
     const facts = extract(kb, [ground(renamed)], { fresh: new FreshNames() }).constraints
     if (!facts.length || facts.some(f => f.args.some(a => !figures[0].has(a)))) continue
     if (figures.every(coords => facts.every(f => holds(f, coords, plan0.plane.measures)))) {
-      return `${displayName(p)} is ${displayName(q)} in every figure: say so (eq-point), or use ${displayName(q)}`
+      return { point: p, named: q }
     }
   }
   return null

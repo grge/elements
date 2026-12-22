@@ -60,6 +60,7 @@ function stepVerdict(s: StepResult): StepVerdict {
       return { line: s.line, type: 'false', message: `cannot construct ${pts}: ${s.construction?.why ?? 'no figure'}` }
     case 'constructed': {
       const c = s.construction!
+      if (c.is) return { line: s.line, type: 'verified', note: true, message: `constructs ${pts}: it is ${displayName(c.is.named)} in every figure` }
       const how = c.determined ? 'determined' : 'freely chosen'
       const exists = c.existence === 'unconditional' ? 'always exists' : 'exists in every sampled figure'
       const apart = c.apart ? '' : `; not apart from the other points (${c.why ?? 'in some figure'}), so not taken as different from them`

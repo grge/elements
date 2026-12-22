@@ -5,10 +5,7 @@
  * A chapter is a text file naming its modules (chapters.ts). The order a reader meets them in is worked
  * out from the needs (decision register, question 9), never written.
  *
- * Modules in `library/extra/` are outside the order: read like any other, never part of a theory.
- * None now: the stress test (*Beyond the book*) was written in the old library's words, and left with
- * it (scripts/stress.ts). Theories are not listed here: they are worked out from the planes
- * (standing/theory.ts).
+ * Theories are not listed here: they are worked out from the planes (standing/theory.ts).
  *
  * Callers read the files their own way (Vite's glob in the app, book.ts; the file system in Node) and
  * pass the sources here by file name, so that there is one reading of the library.
@@ -69,10 +66,6 @@ export function bookOf(moduleSources: Record<string, string>, chapterSources: Re
   const order = ordered.flatMap(c => c.modules)
   return { modules: libraryModules(moduleSources, order), chapters: ordered, order }
 }
-
-/** The modules in `extra/`, outside the order, by file name. */
-export const extraModules = (sources: Record<string, string>): ModuleFile[] =>
-  Object.entries(sources).sort(([a], [b]) => a.localeCompare(b)).map(([path, source]) => fileOf(path, source))
 
 /** The modules' rules, each marked with its module. */
 export const rulesOf = (modules: readonly ModuleFile[]): Rule[] => modules.flatMap(m => inModule(parseRules(m.source), m.id))

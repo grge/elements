@@ -15,7 +15,7 @@ import { buildScene } from '../src/figure/scene'
 import { turn, type Point } from '../src/planes/euclidean/measure'
 import { holds } from '../src/figure/words'
 import { analyseStructure } from '../src/logic/structure'
-import { extra, libraryRules } from './library'
+import { libraryRules } from './library'
 import { checkLemma } from '../src/logic/checker'
 import { parseLemmas, parseRules } from '../src/language/parser'
 

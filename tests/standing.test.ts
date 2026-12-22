@@ -1,8 +1,8 @@
 /**
  * Standing (docs/map.md, *How they meet*): satisfaction, every axiom sampled in each plane, pinned here
  * so that a module that starts or stops holding somewhere fails the suite until someone looks at it;
- * the modules a ✓ rests on; each plane's theory; and the discovery record the page reads. Each book
- * lemma's reach is held to library/reach.json by lemmas.test.ts, as it proves the lemma.
+ * the modules a ✓ rests on; and each plane's theory. Discovery's record is held by discovery.test.ts,
+ * and each book lemma's reach to library/reach.json by lemmas.test.ts, as it proves the lemma.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -14,7 +14,6 @@ import { showRule } from '../src/logic/rules'
 import { parseLemmas, parseRules } from '../src/language/parser'
 import { lemmasOf } from '../src/language/library'
 import { DISCOVERY, lemmaKey, lemmasIn, namedTheories, planeTheory } from '../src/standing/theory'
-import { discover } from '../src/standing/discovery'
 import { extract, inPlane } from '../src/figure/extraction'
 import { PLANES } from '../src/planes'
 import { axiomsOf, satisfaction, satisfies } from '../src/standing/satisfaction'
@@ -174,32 +173,5 @@ describe('satisfaction in the disk (pinned)', () => {
     const playfair = axioms.find(a => showRule(a.rule) === 'parallel a b e f: parallel a b c d, parallel c d e f')!
     expect(playfair.verdict.kind).toBe('fails')
     if (playfair.verdict.kind === 'fails') for (const p of playfair.verdict.coords.values()) expect(Math.hypot(...p)).toBeLessThan(1)
-  })
-})
-
-describe('discovery: each module\'s verdict in each plane', () => {
-  const lemmas = library.map(m => ({ id: m.id, lemmas: parseLemmas(m.source) }))
-  const found = Object.fromEntries(Object.values(PLANES).map(p => [p.id, discover(kb, p, lemmas)]))
-
-  it('is the record the page reads, library/discovery.json (regenerate with scripts/standing.ts --write)', () => {
-    for (const plane of Object.values(PLANES)) expect(DISCOVERY[plane.id], plane.id).toEqual(found[plane.id])
-  })
-
-  it('makes a module that uses a word the plane cannot read meaningless there, not failing: turns, in the disk', () => {
-    expect(found.hyperbolic.turns).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
-    expect(found.hyperbolic['angles-in-a-circle']).toEqual({ verdict: 'meaningless', unread: ['eq-turn'] })
-  })
-
-  it('names the axioms that fail', () => {
-    expect(found.hyperbolic['one-parallel'].failing).toEqual(['parallel a b e f: parallel a b c d, parallel c d e f'])
-  })
-
-  it('flags a module some of whose statements have no figure: points on a circle, off-circle having no locus', () => {
-    expect(found.euclidean['points-on-a-circle']).toEqual({ verdict: 'holds', known: 'sampled', figures: '5/10' })
-    expect(found.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
-  })
-
-  it('finds a module empty when none of its statements has a figure: circles at right angles, orthogonal having no locus', () => {
-    expect(found.euclidean['circles-at-right-angles']).toEqual({ verdict: 'empty', known: 'no figure' })
   })
 })

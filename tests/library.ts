@@ -6,7 +6,7 @@ import { parseLemmas, parseRules, type Lemma } from '../src/language/parser'
 import { KnowledgeBase } from '../src/logic/inference'
 import { firstPlane } from '../src/standing/drawability'
 import type { Plane } from '../src/planes/plane'
-import { bookOf, extraModules, inScope, lemmasOf, rulesOf, scopeOf } from '../src/language/library'
+import { bookOf, inScope, lemmasOf, rulesOf, scopeOf } from '../src/language/library'
 import { DISCOVERY } from '../src/standing/theory'
 
 const read = (dir: string, ext = '.geo') => existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter(f => f.endsWith(ext)).map(f => [f, readFileSync(resolve(dir, f), 'utf8')])) : {}
@@ -16,8 +16,6 @@ const libraryDir = resolve(__dirname, '../src/library')
 export const book = bookOf(read(libraryDir), read(resolve(libraryDir, 'chapters'), '.md'))
 /** The library's modules, in the book's order. */
 export const library = book.modules
-/** The modules outside the order (`library/extra/`, none now: the stress test left with the old library). */
-export const extra = extraModules(read(resolve(libraryDir, 'extra')))
 export const moduleFiles = library.map(m => m.file)
 export const moduleSource = (file: string) => library.find(m => m.file === file)!.source
 /** Every rule of the library, each marked with its module (logic/modules.ts): every plane's modules together. */

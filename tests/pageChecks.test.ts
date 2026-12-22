@@ -38,11 +38,14 @@ const reading = (ns: string) => ({
   plane: settings.plane, module: ns, ownRules: ws.theory.value === null || ws.theory.value.has(ns),
   ...(ws.mode.value === 'predicate' ? { modules: ws.pageModules.value } : {}),
 })
+// Proofs kept from page to page and replayed, as the app keeps them: each lemma of the book is on its
+// module's page and on its word's.
+const kept = new KeptProofs(1000)
 const marked = () => {
   const text = ws.text.value
   const rules = ws.checkingKb.value.allRules()
   const marks: PageMark[] = []
-  checkPage({ text, rules, ...reading(ws.selectedNamespace.value) }, new KeptProofs(), m => marks.push(m))
+  checkPage({ text, rules, ...reading(ws.selectedNamespace.value) }, kept, m => marks.push(m))
   const lines = text.split('\n')
   const at = (line: string) => {
     const i = lines.findIndex(l => l.startsWith(line))
@@ -193,7 +196,7 @@ describe('a page read in the disk', () => {
       const ns = ws.selectedNamespace.value
       const ownRules = ws.theory.value === null || ws.theory.value.has(ns)
       const marks: PageMark[] = []
-      checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic', ownRules }, new KeptProofs(), m => marks.push(m))
+      checkPage({ text: ws.text.value, rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic', ownRules }, kept, m => marks.push(m))
       const lines = ws.text.value.split('\n')
       return { ownRules, at: (line: string) => marks.find(m => m.line === lines.findIndex(l => l.startsWith(line))) }
     } finally { settings.plane = 'euclidean' }
@@ -211,21 +214,22 @@ describe('a page read in the disk', () => {
     settings.plane = 'hyperbolic'
     try {
       const marks: PageMark[] = []
-      checkPage({ text: '? eq-length a b d c: triangle a b c, parallel a b d c, parallel a d b c', rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic' }, new KeptProofs(), m => marks.push(m))
+      checkPage({ text: '? eq-length a b d c: triangle a b c, parallel a b d c, parallel a d b c', rules: ws.checkingKb.value.allRules(), plane: 'hyperbolic' }, kept, m => marks.push(m))
       expect(marks[0]?.type).toBe('false')
     } finally { settings.plane = 'euclidean' }
   })
 })
 
 describe('a page in the affine plane (decision register, question 35)', () => {
-  it('proves I.34 in it, and reads isosceles triangles as outside its theory, being empty there', () => {
+  it('proves I.34 in it, and reads isosceles triangles, partly empty, in its theory, and right angles, empty, outside it', () => {
     settings.plane = 'affine'
     try {
       const { at } = asWritten('parallelograms')
       expect(reading('parallelograms').ownRules).toBe(true)
       expect(at('? eq-length a b d c: parallelogram a b c d')?.type).toBe('verified')
-      asWritten('isosceles-triangles')
-      expect(reading('isosceles-triangles').ownRules).toBe(false)
+      expect(reading('isosceles-triangles').ownRules).toBe(true)
+      expect(asWritten('isosceles-triangles').at('? eq-angle a b c a c b: eq-length a b a c')?.type).toBe('verified')
+      expect(reading('right-angles').ownRules).toBe(false)
     } finally { settings.plane = 'euclidean' }
   })
 })

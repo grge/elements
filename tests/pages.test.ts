@@ -9,9 +9,9 @@
 
 import { describe, it, expect } from 'vitest'
 import { parseGeoFile, type Lemma } from '../src/language/parser'
-import { extra, library } from './library'
+import { library } from './library'
 
-const loaded = [...library, ...extra].map(m => ({ id: m.id, source: m.source, items: parseGeoFile(m.source, m.file) }))
+const loaded = library.map(m => ({ id: m.id, source: m.source, items: parseGeoFile(m.source, m.file) }))
 
 // As useKB.ts: where each word is first defined, and the page that is its home.
 const definedAt = new Map<string, number>(), homeOf = new Map<string, string>()

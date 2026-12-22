@@ -134,7 +134,9 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
           strict: true, distinctNames: true,
           construct: (step, above, newPoints) => {
             const c = checkConstruction(kb, step, above, newPoints, undefined, plane)
-            if (c.ok) built.push(step)
+            // A new point that is a named one in every figure is drawn as that one.
+            const is = c.is
+            if (c.ok) built.push(is ? { ...step, args: step.args.map(a => a === is.point ? is.named : a) } : step)
             return c
           },
           lemmas: citableFor(lemma),

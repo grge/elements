@@ -71,7 +71,8 @@ How to decide what to build, and how:
 ```bash
 npm install
 npm run dev       # http://localhost:5173
-npm test          # vitest, about 2½ minutes, most of it the book's lemmas
+npm test          # vitest, under two minutes, most of it the book's lemmas
+npm run test:full # and discovery worked out again in every plane: before a release
 npm run build     # type-check and build to dist/
 ```
 
@@ -120,7 +121,7 @@ by the forward closure. See [docs/architecture.md](docs/architecture.md).
 ```
 src/
   library/      the library: one module per .geo file, each with its needs; chapters/, the chapters
-                that gather them; the records the page reads (discovery, reach, drawability)
+                that gather them; the records the page reads (discovery, reach, what is drawn)
   language/     lexer, parser, and the library's loader
   logic/        inference: definitions, recognised structure, forward closure, checking, modules
   figure/       from facts to figures: the word table and depiction, extraction, the construction planner, the

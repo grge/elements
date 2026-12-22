@@ -142,6 +142,14 @@ export type Locus =
    * the turn `turn` (from line turn[0..1] to turn[2..3]): directed, it is the whole circle (III.21).
    */
   | { kind: 'seen'; ends: [string, string]; turn: [string, string, string, string] }
+  /**
+   * Where equal segments are slides or half turns (the affine plane), one fixes its other end: `from`
+   * and the segment `by` on, either way. That takes two loci: the parallel to `by` through `from` (or a
+   * line it is already on), and this, how far along: the two lines across `by`, one each way.
+   */
+  | { kind: 'slid'; from: string; by: [string, string] }
+  /** There too, the point equally far from two placed ones is halfway: a line across `of`, met by the line `of`. */
+  | { kind: 'halfway'; of: [string, string] }
 
 /** A plane's ruler and compass: which loci it gives, as curves (two rays for an angle, one curve otherwise; none if degenerate). */
 export interface Tools {

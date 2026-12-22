@@ -1,6 +1,7 @@
 /**
  * The Euclidean plane's ruler and compass (planes/plane.ts, `Tools`): each locus the planner can ask
- * for, as curves of the substrate, given the points it depends on. The plane gives every kind.
+ * for, as curves of the substrate, given the points it depends on. The plane gives every kind but the
+ * affine plane's own (`slid`, `halfway`), whose curves are here too, since it shares this picture.
  */
 
 import type { Locus, Point, Tools } from '../plane'
@@ -31,6 +32,12 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
     return h === 0 ? [{ kind: 'line', p: u, d }]
       : [{ kind: 'line', p: [u[0] + n[0], u[1] + n[1]], d }, { kind: 'line', p: [u[0] - n[0], u[1] - n[1]], d }]
   }
+  if (locus.kind === 'slid') {
+    const c = g(locus.from), [a, b] = locus.by.map(g), d = sub(b, a)
+    if (Math.hypot(...d) < 1e-12) return []
+    const across: Point = [-d[1], d[0]]
+    return [{ kind: 'line', p: [c[0] + d[0], c[1] + d[1]], d: across }, { kind: 'line', p: [c[0] - d[0], c[1] - d[1]], d: across }]
+  }
   if (locus.kind === 'angle-bisector') {
     const v = g(locus.vertex), [a, b] = locus.arms.map(g)
     if (dist(a, v) < 1e-12 || dist(b, v) < 1e-12) return []
@@ -51,7 +58,7 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
 function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
   const g = (q: string) => at.get(q)!
   switch (locus.kind) {
-    case 'angle': case 'angle-bisector': case 'area': return curvesOf(locus, at)[0] ?? null
+    case 'angle': case 'angle-bisector': case 'area': case 'slid': return curvesOf(locus, at)[0] ?? null
     case 'line': {
       const [a, b] = locus.through.map(g)
       return dist(a, b) < 1e-12 ? null : { kind: 'line', p: a, d: sub(b, a) }
@@ -60,7 +67,8 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
       const [a, b] = locus.to.map(g)
       return dist(a, b) < 1e-12 ? null : { kind: 'line', p: g(locus.through), d: sub(b, a) }
     }
-    case 'bisector': {
+    // The same line in the picture; the affine plane asks only where it meets the line `of`.
+    case 'bisector': case 'halfway': {
       const [a, b] = locus.of.map(g)
       if (dist(a, b) < 1e-12) return null
       const d = sub(b, a)

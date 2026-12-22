@@ -16,8 +16,9 @@
  * it says); a claim that two points are one is tried with them one (satisfaction.ts). A module some of
  * whose statements have figures, but not all, still holds; the record says how many have, for review.
  *
- * The result is a record (library/discovery.json, written by scripts/standing.ts --write), which a test
- * holds to the library, so that a module that starts or stops holding somewhere shows as a diff.
+ * The result is a record (library/discovery.json, written by scripts/standing.ts --write), so that a
+ * module that starts or stops holding somewhere shows as a diff. Checking it again is slow, so that is
+ * done on demand and before a release (`npm run test:full`, tests/discovery.test.ts; question 32).
  */
 import type { KnowledgeBase } from '../logic/inference'
 import { showRule } from '../logic/rules'
@@ -71,7 +72,7 @@ function axiomFigure(v: AxiomVerdict, head: string): boolean | null {
 /**
  * Has a lemma a figure in the plane: its hypotheses drawn, the head holding or not? Null: not counted.
  * Drawn by the planner, or else by the numeric solver, as a plane is first read (question 36): the
- * affine plane's ruler has no locus for its equal lengths yet.
+ * affine plane's ruler has no locus for its equal angles yet (checklist.ts lists such words).
  */
 function lemmaFigure(l: Lemma, kb: KnowledgeBase, plane: Plane, samples?: number): boolean | null {
   if (l.head.name === 'false') return null

@@ -231,9 +231,10 @@ The second plane, and the test of the map.
 Done with the reorganisation's step 4 (December 2026), and the projective plane with it: both are the
 Euclidean picture read with fewer words (`planes/affine`, `planes/projective`). Lengths, angles, order
 and area are measures only some planes have; the affine plane reads equal lengths and angles as slides
-and half turns. Its ruler has no locus for equal segments yet, so discovery draws with the solver
-where the planner cannot (question 36). The theories discovered are the proposal's lists, but for
-isosceles triangles, empty in the affine plane. The plan as it was:
+and half turns. Its planner slides a segment to a new end, or halves it. Its equal angles, turns and
+ratios have no locus yet; discovery draws those with the solver (question 36), and the drawing
+checklist (`library/drawing.json`) lists them. The theories discovered are the proposal's lists. The
+plan as it was:
 - words with no meaning there, said so on the module;
 - the parallel ruler as a tool;
 - ordered affine modules, written so that parallelograms and midpoints no longer lean on length.
@@ -246,7 +247,8 @@ order, if wanted then.
 Under way (December 2026). The decision register settled it, and its order of work is followed:
 the engine changes, then `needs`, chapters, plane files and discovery (both on main), then the new
 library (branch `new-library`): about sixty modules with their needs, ten chapters, each lemma proved
-from its module's scope. What the planner cannot draw yet is listed (`library/drawability.json`).
+from its module's scope. What the planner cannot draw yet is listed (`library/drawability.json`; by plane and word,
+`library/drawing.json`).
 Then the planner (question 37): a right angle is placed from its definition, an angle equal to its own
 supplement (the perpendicular at the vertex, or the circle on its arms), which takes the undrawn lemmas
 from 98 to 45, none of them right angles; the square's equal sides moved to its right-angled corner,
@@ -322,6 +324,13 @@ After the five phases, in no order:
   past its budget.
 - **A quarter turn as a locus**: `eq-turn b a b c b c b a` is not placed, so the rule that takes it to
   `sum-of-squares` has no figure for numeric evidence. Planner work, for turns.
+- **Words no plane draws yet** (the drawing checklist): `off-circle`, `touch`, `eq-cross-ratio`,
+  `harmonic`, `separate` and `conic` everywhere they are read, and the disk's `limiting` and `horocycle`.
+  They are measured, so claims about them are checked, but nothing places a point by them.
+- **Proofs not explained yet**: six book lemmas are proved whose proof the engine cannot write out,
+  or writes with a step read through the equality being proved. `proof.test.ts` lists them.
+- **Hypotheses not shown consistent**: Pascal's and Pappus's lemmas (`hexagon-crossings`) are proved, but
+  no figure of them is drawn and the search for a contradiction runs out of its budget.
 - **Marks.**
   - One interface for marks, once there are enough cases: each level adding or restyling after its
     body has drawn, never deleting.

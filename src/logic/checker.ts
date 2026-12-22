@@ -330,6 +330,11 @@ export interface ConstructionCheck {
   existence: 'unconditional' | 'witnessed'
   /** Why not, when not ok. */
   why?: string
+  /**
+   * The step's one new point, and the named point it is in every figure (the centroid, met again). The
+   * figures draw it as that point; the proof still has to show the two are one.
+   */
+  is?: { point: string; named: string }
 }
 
 /** Check a construction: the step, what is drawn above it (hypotheses and earlier constructions), its new points. */
@@ -385,6 +390,9 @@ export function checkWrittenProof(
   let known = dedupeFacts(unfoldAll(lemma.hypotheses))
   const above = new Set(hypotheses.flatMap(h => h.args))
   const drawn: Predicate[] = [...lemma.hypotheses]
+  // A constructed point that is a named one in every figure is drawn as that point below.
+  const drawnAs = new Map<string, string>()
+  const asDrawn = (p: Predicate): Predicate => drawnAs.size ? { ...p, args: p.args.map(a => drawnAs.get(a) ?? a) } : p
   const notApart = new Set<string>()
   const stepWork = options.stepWork ?? STEP_WORK
   const cited = citable(options.lemmas ?? [], kb)
@@ -420,7 +428,7 @@ export function checkWrittenProof(
       const inClaim = newPoints.filter(a => lemma.head.args.includes(a))
       let construction: ConstructionCheck = inClaim.length
         ? refusal(`${inClaim.join(', ')} ${inClaim.length === 1 ? 'is' : 'are'} in the claim: a construction cannot choose ${inClaim.length === 1 ? 'it' : 'them'}`)
-        : options.construct?.(pred, drawn, newPoints) ?? refusal('constructions are checked on figures, and there are none here')
+        : options.construct?.(asDrawn(pred), drawn, newPoints) ?? refusal('constructions are checked on figures, and there are none here')
       if (construction.ok) {
         const unshown = unfoldAll([pred]).filter(f => f.args.every(a => above.has(a))).find(f => !show(f))
         if (unshown) construction = refusal(`it says ${unshown.name} ${unshown.args.join(' ')} of the points above, which is not shown from them`)
@@ -429,7 +437,11 @@ export function checkWrittenProof(
       // The convention is about the lemma's own names; a point the proof builds gets none of it, even
       // where every sampled figure shows it apart: a case no sample hits may put it on another point
       // (decision register, question 29). What the proof needs of it, it shows.
-      if (construction.ok) { drawn.push(pred); addFacts(pred, true) }
+      if (construction.ok) {
+        if (construction.is) drawnAs.set(construction.is.point, construction.is.named)
+        drawn.push(asDrawn(pred))
+        addFacts(pred, true)
+      }
       else for (const a of newPoints) { above.add(a); notApart.add(a) }
       continue
     }

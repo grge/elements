@@ -658,8 +658,7 @@
   },
   "length": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "12/13"
+   "known": "sampled"
   },
   "angle": {
    "verdict": "holds",
@@ -668,16 +667,16 @@
   },
   "midpoints": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "4/8"
+   "known": "sampled"
   },
   "congruent-triangles": {
    "verdict": "holds",
    "known": "sampled"
   },
   "isosceles-triangles": {
-   "verdict": "empty",
-   "known": "no figure"
+   "verdict": "holds",
+   "known": "sampled",
+   "figures": "1/9"
   },
   "ratio": {
    "verdict": "holds",
@@ -705,8 +704,7 @@
   },
   "parallelograms": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "7/9"
+   "known": "sampled"
   },
   "similar-triangles": {
    "verdict": "holds",
@@ -716,12 +714,11 @@
   "parallels-and-proportion": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "8/13"
+   "figures": "12/13"
   },
   "triangles-between-parallels": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "7/9"
+   "known": "sampled"
   },
   "points-on-a-circle": {
    "verdict": "meaningless",

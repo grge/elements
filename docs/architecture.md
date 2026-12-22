@@ -24,7 +24,7 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 
 | Path | What it is |
 |------|------------|
-| `src/library/` | The library: one module per `.geo` file, each saying what it needs; `chapters/`, the chapters that gather them; the records the page reads, written by `scripts/standing.ts`: `discovery.json` (each module's verdict in each plane), `reach.json` (the modules each ✓ rests on), `drawability.json` (the lemmas the planner cannot draw yet); `extra/`, modules outside the order (none now) |
+| `src/library/` | The library: one module per `.geo` file, each saying what it needs; `chapters/`, the chapters that gather them; the records the page reads, written by `scripts/standing.ts`: `discovery.json` (each module's verdict in each plane), `reach.json` (the modules each ✓ rests on), `drawability.json` (the lemmas the planner cannot draw yet), `drawing.json` (the drawing checklist) |
 | `src/language/` | Lexer and parser; `library.ts`, the one reader of the library (the book from its modules and chapters, in the order worked out from their needs; scopes); `book.ts`, the book as the app loads it; `needs.ts` and `chapters.ts`; `libraryLemmas.ts`, the library's lemmas for the checking worker |
 | `src/logic/inference.ts` | `KnowledgeBase`, `unfoldTree` and `unfold`, and `forwardClosure` (the plain reference engine) |
 | `src/logic/definitions.ts` | Recognises which clause, if any, defines each predicate |
@@ -58,6 +58,8 @@ the target layout, which the roadmap's first phase moves to, is in [map.md](map.
 | `src/standing/evidence.ts` | Numeric evidence: a lemma's head sampled in figures of its hypotheses, in a plane |
 | `src/standing/theory.ts`, `src/library/reach.json` | A plane's theory (for now: the disk's is the neutral list and the modules of definitions only), and the library lemmas' reaches, which say which ✓ hold in a plane by their proofs |
 | `src/standing/satisfaction.ts` | Satisfaction: every axiom of the library sampled in a plane, and each module's state there (pinned in `tests/standing.test.ts`) |
+| `src/standing/discovery.ts`, `src/library/discovery.json` | Discovery: each module's verdict in each plane, from its axioms and lemmas on figures there |
+| `src/standing/drawability.ts`, `checklist.ts` | What the planner cannot draw yet: each lemma in its module's first plane; each word in each plane, and the modules it leaves not wholly drawn |
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
@@ -259,7 +261,7 @@ It is skipped for heads that are defined or answered by a solver.
   (`figure/constructionStep.ts`): the step is planned after the figure above it, that figure's
   steps kept (`after`), and checked for four things: conservative (every equation it adds places a
   new point); determined or freely chosen; apart from every other point (only then covered by the
-  convention); existing always (`locusAlwaysExists`) or only as witnessed. A figure with no sample names the point the new one falls on, where it can.
+  convention); existing always (`locusAlwaysExists`) or only as witnessed. A new point that is a named one in every figure (the centroid, met again) is allowed with a note, and drawn as that one; that the two are one point is for the proof to show.
   `writtenVerdicts` (verdict.ts) turns the result into marks: one per step (a construction's says
   what it constructs, under its ✓), and the lemma's, unproven while any step is not shown.
   A step may cite lemmas (`lemmas`: the book's, `language/libraryLemmas.ts`, and the page's ✓ lemmas
@@ -589,6 +591,11 @@ beside the construction and the numbers; see the [roadmap](roadmap.md#the-workbe
 
 ## Tests
 
+`npm test` runs everything but the discovery check, in under two minutes. `npm run test:full` works
+discovery out again in every plane and holds its record to it: run it after a change to the library, a
+plane or the planner, and before a release. `npx vite-node scripts/standing.ts --write` writes the
+records again (twice, since the theories are read from the discovery already written).
+
 | File | Covers |
 |------|--------|
 | `parser.test.ts` | lexer and parser |
@@ -603,4 +610,8 @@ beside the construction and the numbers; see the [roadmap](roadmap.md#the-workbe
 | `geometry.test.ts` | the figure (each relation's drawing) and the numerical solver |
 | `marks.test.ts`, `provenance.test.ts` | marks from statements and proofs, equality chains, merging by the closure, right angles; where an element came from |
 | `emphasis.test.ts`, `thumbnails.test.ts` | bringing forward what a hovered fact draws; the contents' miniatures |
+| `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
+| `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
+| `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `hyperbolic.test.ts`, `affineProjective.test.ts` | the other planes: their measures, what they draw, their theories |
 | `useKB.test.ts` | source references for bundled clauses |

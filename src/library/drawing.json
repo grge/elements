@@ -1,0 +1,441 @@
+{
+ "euclidean": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools",
+   "between": "tools",
+   "same-side": "tools",
+   "other-side": "tools",
+   "inside": "tools",
+   "eq-length": "tools",
+   "eq-angle": "tools",
+   "supplementary": "tools",
+   "midpoint": "tools",
+   "double": "tools",
+   "equal-steps": "tools",
+   "copy-angle": "tools",
+   "bisect-angle": "tools",
+   "vesica": "tools",
+   "bisect": "tools",
+   "reflect": "tools",
+   "eq-ratio": "tools",
+   "eq-area": "tools",
+   "parallel-through": "tools",
+   "angle-sum": "tools",
+   "eq-turn": "tools",
+   "midline": "tools",
+   "varignon": "tools",
+   "trisect": "tools",
+   "fourth-proportional": "tools",
+   "complements": "tools",
+   "drop-corner": "tools",
+   "concyclic": "tools",
+   "off-circle": "measured",
+   "circle": "tools",
+   "equilateral": "tools",
+   "transfer": "tools",
+   "cut": "tools",
+   "right": "tools",
+   "perpendicular": "tools",
+   "drop-perpendicular": "tools",
+   "tangent-from": "tools",
+   "tangents": "tools",
+   "incentre": "tools",
+   "saccheri": "tools",
+   "saccheri-middle": "tools",
+   "rectangle": "tools",
+   "square": "tools",
+   "mean": "tools",
+   "circumcentre": "tools",
+   "orthocentre": "tools",
+   "windmill": "tools",
+   "inscribed-square": "tools",
+   "hexagon": "tools",
+   "golden-section": "tools",
+   "triangle-to-rectangle": "tools",
+   "rectangle-to-square": "tools",
+   "sum-of-squares": "tools",
+   "touch": "measured",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "measured",
+   "projected": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "harmonic": "measured",
+   "perspective": "tools",
+   "separate": "measured"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-parallel": [],
+   "one-line": [],
+   "between": [],
+   "sides-of-a-line": [],
+   "lines-go-on-for-ever": [],
+   "length": [],
+   "angle": [],
+   "midpoints": [],
+   "congruent-triangles": [],
+   "isosceles-triangles": [],
+   "ratio": [],
+   "area": [],
+   "exterior-angle": [],
+   "parallels-and-angles": [],
+   "turns": [],
+   "parallelograms": [],
+   "similar-triangles": [],
+   "parallels-and-proportion": [],
+   "triangles-between-parallels": [],
+   "points-on-a-circle": [
+    "off-circle"
+   ],
+   "circles": [],
+   "right-angles": [],
+   "one-perpendicular": [],
+   "saccheri-quadrilateral": [],
+   "right-angles-as-turns": [],
+   "angles-in-a-circle": [],
+   "rectangles-and-squares": [],
+   "chords-and-means": [],
+   "centres-of-a-triangle": [],
+   "pythagoras": [],
+   "regular-figures": [],
+   "squaring": [],
+   "sums-of-squares": [],
+   "circles-that-touch": [
+    "touch"
+   ],
+   "miquel-theorem": [],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "eq-cross-ratio"
+   ],
+   "conics": [
+    "conic"
+   ],
+   "harmonic-points": [
+    "harmonic",
+    "eq-cross-ratio"
+   ],
+   "circles-are-conics": [
+    "conic"
+   ],
+   "desargues": [],
+   "desargues-among-parallels": [],
+   "pappus-among-parallels": [],
+   "separation": [
+    "separate",
+    "eq-cross-ratio",
+    "harmonic"
+   ]
+  }
+ },
+ "hyperbolic": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "between": "tools",
+   "same-side": "tools",
+   "other-side": "tools",
+   "inside": "tools",
+   "eq-length": "tools",
+   "eq-angle": "tools",
+   "supplementary": "tools",
+   "midpoint": "tools",
+   "double": "tools",
+   "equal-steps": "tools",
+   "copy-angle": "tools",
+   "bisect-angle": "tools",
+   "vesica": "tools",
+   "bisect": "tools",
+   "reflect": "tools",
+   "eq-ratio": "solver",
+   "eq-area": "solver",
+   "parallel-through": "tools",
+   "concyclic": "solver",
+   "off-circle": "measured",
+   "circle": "tools",
+   "equilateral": "tools",
+   "transfer": "tools",
+   "cut": "tools",
+   "right": "tools",
+   "perpendicular": "tools",
+   "drop-perpendicular": "tools",
+   "tangent-from": "tools",
+   "tangents": "tools",
+   "incentre": "tools",
+   "saccheri": "tools",
+   "saccheri-middle": "tools",
+   "limiting": "measured",
+   "horocycle": "measured",
+   "touch": "measured",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "measured",
+   "projected": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "harmonic": "measured",
+   "perspective": "tools",
+   "separate": "measured"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "between": [],
+   "sides-of-a-line": [],
+   "lines-go-on-for-ever": [],
+   "length": [],
+   "angle": [],
+   "midpoints": [],
+   "congruent-triangles": [],
+   "isosceles-triangles": [],
+   "ratio": [
+    "eq-ratio"
+   ],
+   "area": [
+    "eq-area"
+   ],
+   "exterior-angle": [],
+   "points-on-a-circle": [
+    "concyclic",
+    "off-circle"
+   ],
+   "circles": [
+    "concyclic"
+   ],
+   "right-angles": [],
+   "one-perpendicular": [],
+   "saccheri-quadrilateral": [],
+   "curved-planes": [
+    "eq-area"
+   ],
+   "limiting-parallels": [
+    "limiting",
+    "horocycle"
+   ],
+   "circles-that-touch": [
+    "touch",
+    "concyclic"
+   ],
+   "miquel-theorem": [
+    "concyclic"
+   ],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "eq-cross-ratio"
+   ],
+   "conics": [
+    "conic"
+   ],
+   "harmonic-points": [
+    "harmonic",
+    "eq-cross-ratio"
+   ],
+   "circles-are-conics": [
+    "conic",
+    "concyclic"
+   ],
+   "desargues": [],
+   "separation": [
+    "separate",
+    "eq-cross-ratio",
+    "harmonic"
+   ]
+  }
+ },
+ "affine": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "parallel": "tools",
+   "parallelogram": "tools",
+   "between": "tools",
+   "same-side": "tools",
+   "other-side": "tools",
+   "inside": "tools",
+   "eq-length": "tools",
+   "eq-angle": "solver",
+   "supplementary": "solver",
+   "midpoint": "tools",
+   "double": "tools",
+   "equal-steps": "tools",
+   "copy-angle": "tools",
+   "bisect-angle": "no figure",
+   "vesica": "no figure",
+   "bisect": "no figure",
+   "reflect": "no figure",
+   "eq-ratio": "solver",
+   "eq-area": "tools",
+   "parallel-through": "tools",
+   "angle-sum": "tools",
+   "eq-turn": "solver",
+   "midline": "tools",
+   "varignon": "tools",
+   "trisect": "tools",
+   "fourth-proportional": "tools",
+   "complements": "tools",
+   "drop-corner": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "measured",
+   "projected": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "harmonic": "measured",
+   "perspective": "tools",
+   "separate": "measured"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "parallel-lines": [],
+   "two-lines-meet-once": [],
+   "one-parallel": [],
+   "one-line": [],
+   "between": [],
+   "sides-of-a-line": [],
+   "lines-go-on-for-ever": [],
+   "length": [],
+   "angle": [
+    "eq-angle",
+    "supplementary"
+   ],
+   "midpoints": [],
+   "congruent-triangles": [
+    "eq-angle"
+   ],
+   "isosceles-triangles": [
+    "bisect-angle",
+    "vesica",
+    "bisect",
+    "reflect",
+    "eq-angle"
+   ],
+   "ratio": [
+    "eq-ratio"
+   ],
+   "area": [
+    "eq-angle"
+   ],
+   "exterior-angle": [
+    "eq-angle",
+    "supplementary"
+   ],
+   "parallels-and-angles": [
+    "eq-angle",
+    "supplementary"
+   ],
+   "turns": [
+    "eq-turn"
+   ],
+   "parallelograms": [
+    "eq-angle"
+   ],
+   "similar-triangles": [
+    "eq-ratio",
+    "eq-turn",
+    "eq-angle"
+   ],
+   "parallels-and-proportion": [
+    "eq-ratio"
+   ],
+   "triangles-between-parallels": [],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "eq-cross-ratio"
+   ],
+   "conics": [
+    "conic"
+   ],
+   "harmonic-points": [
+    "harmonic",
+    "eq-cross-ratio"
+   ],
+   "desargues": [],
+   "desargues-among-parallels": [],
+   "pappus-among-parallels": [],
+   "separation": [
+    "separate",
+    "eq-cross-ratio",
+    "harmonic"
+   ]
+  }
+ },
+ "projective": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "measured",
+   "projected": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "harmonic": "measured",
+   "perspective": "tools",
+   "separate": "measured"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "eq-cross-ratio"
+   ],
+   "conics": [
+    "conic"
+   ],
+   "harmonic-points": [
+    "harmonic",
+    "eq-cross-ratio"
+   ],
+   "desargues": [],
+   "separation": [
+    "separate",
+    "eq-cross-ratio",
+    "harmonic"
+   ]
+  }
+ }
+}
