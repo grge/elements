@@ -11,7 +11,8 @@
  * so the two are parallel (I.27).
  *
  * Not a proof any more. In December 2026 constructed points stopped being taken as apart from the others
- * (decision register, question 29), and this one needs it: 57 of its 75 steps hold in the new library.
+ * (decision register, question 29), and this one needs it: 57 of its 75 steps hold in the new library (69 with ten times the work for a step,
+ * which takes two minutes and fits in memory since the engine's limits of December 2026).
  * The foot p lands on d or e when the angle there is right, a case the proof never treats. Closing it
  * needs cases.
  *

@@ -348,7 +348,7 @@ without strata. Kept searches are keyed by their first level as well.
 
 **Searches are shared and resumable** (November 2026). A run that stops inside a round keeps its
 place: the rule it was at, and that rule's matches not yet asserted. `saturate` keeps the last
-few searches, keyed by their rules (the relevant cut, which depends on the goal's predicate),
+few searches (*Memory*, below), keyed by their rules (the relevant cut, which depends on the goal's predicate),
 their seeds and their budgets. A lemma with the same hypotheses and a goal of the same predicate
 (the windmill's two) carries the last search on towards its own goal (`Saturation.resume`).
 - It first re-asks the check the search stopped at, then runs on under the same budgets, counted
@@ -365,6 +365,20 @@ Join steps are fixed by a rule's join order alone, so an engine that joins in th
 the same (since November 2026; before, index scans counted too). Derivations alone stopped
 measuring anything once the cheap derivations of defined facts were gone: the same budget bought three
 times the search.
+
+**Memory** (December 2026). What a search holds is its stored facts and one rule's matches waiting to be
+asserted, about 300 bytes each and 500 with provenance; the book's largest search holds 492,000. Two limits
+keep a process small, both counted, not measured, so that no verdict depends on the machine:
+- **a search** stops undecided at a million (`MAX_HELD`), as one out of work does. It is checked while a
+  rule's matches are gathered too, since one rule can have millions.
+- **the searches kept** are the last eight of all the knowledge bases together, and fewer when they hold
+  more than half a million between them (`keep`). There used to be eight for every cut of the rules,
+  and each module's scope makes cuts of its own: a test file ended with 535 searches in memory.
+
+A fact's provenance is its rule and its match; the premises are worked out when a proof is written, not
+kept. How many searches are kept can change which proof is found (a search carried on knows more than a
+fresh one), and so the modules a lemma rests on: after a change to any of this, run
+`scripts/standing.ts --write`.
 
 The search ends with the goal derived, with the hypotheses contradictory (they derive the reserved
 `false`, which takes precedence), with the closure complete and no goal, or out of its budget of
@@ -682,7 +696,7 @@ beside the construction and the numbers; see the [roadmap](roadmap.md#the-workbe
 
 ## Tests
 
-`npm test` runs everything but the discovery check, in under two minutes. `npm run test:full` works
+`npm test` runs everything but the discovery check, in two to three minutes, at most four files at once. `npm run test:full` works
 discovery out again in every plane and holds its record to it: run it after a change to the library, a
 plane or the planner, and before a release. `npx vite-node scripts/standing.ts --write` writes the
 records again (twice, since the theories are read from the discovery already written).
@@ -704,5 +718,6 @@ records again (twice, since the theories are read from the discovery already wri
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `limits.test.ts` | what the engine holds in memory: a search's limit, and the searches kept |
 | `hyperbolic.test.ts`, `affineProjective.test.ts` | the other planes: their measures, what they draw, their theories |
 | `useKB.test.ts` | source references for bundled clauses |

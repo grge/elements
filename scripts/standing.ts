@@ -204,11 +204,11 @@ if (recheck) {
 }
 
 // ── 5. What each plane's theory proves that the reaches do not show ──
-const proved: Record<string, string[]> = {}
+const provedIn: Record<string, string[]> = {}
 console.log('\nproved in a plane beyond the reaches on record')
 for (const plane of Object.values(PLANES)) {
-  proved[plane.id] = provedBeyondReach(plane, everything, library)
-  for (const k of proved[plane.id]) console.log(`  ${plane.id}: ${k}`)
+  provedIn[plane.id] = provedBeyondReach(plane, everything, library)
+  for (const k of provedIn[plane.id]) console.log(`  ${plane.id}: ${k}`)
 }
 console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`)
 if (write) {
@@ -217,6 +217,6 @@ if (write) {
   writeFileSync(resolve(__dirname, '../src/library/drawability.json'), JSON.stringify(drawable, null, 1) + '\n')
   writeFileSync(resolve(__dirname, '../src/library/drawing.json'), JSON.stringify(drawing, null, 1) + '\n')
   // From the record just written, as the page will read it: run again after a change.
-  writeFileSync(resolve(__dirname, '../src/library/proved.json'), JSON.stringify(proved, null, 1) + '\n')
+  writeFileSync(resolve(__dirname, '../src/library/proved.json'), JSON.stringify(provedIn, null, 1) + '\n')
   console.log(`wrote discovery in ${Object.keys(columns).length} planes to src/library/discovery.json, and ${Object.keys(reaches).length} reaches to src/library/reach.json`)
 }

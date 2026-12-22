@@ -26,7 +26,7 @@ import { Lattice, type Vector } from './lattice'
 import { ruleSymmetries, type SymmetryBreak } from './symmetry'
 import { Lru, showRule } from './rules'
 import type { Proof } from './proof'
-import { explain, GIVEN, type Cause, type ExplainStore, type Recorded, type SolverCause } from './explain'
+import { explain, GIVEN, NOT_SOLVED, type Cause, type ExplainStore, type Recorded, type SolverCause } from './explain'
 import { Core, CoreRefused } from './core'
 import { analyseModules, needs, type ModuleAnalysis } from './modules'
 
@@ -42,6 +42,14 @@ const SEP = '\u0001'
  * million, the one that runs out has passed 3.1 million, so the verdicts are those of the old unit.
  */
 export const MAX_WORK = 3_000_000
+
+/**
+ * The default limit on what a search holds (`SaturateOptions.maxHeld`), in facts stored and matches
+ * waiting: about 300 bytes each, 500 with provenance, so half a gigabyte at most. The largest search of
+ * the book holds 492,000 (December 2026), so no verdict of its rests on this. It is there for a search
+ * nobody foresaw, which would otherwise fill the heap long before it ran out of work.
+ */
+export const MAX_HELD = 1_000_000
 
 interface Binding { v: string; flex: boolean }
 
@@ -63,6 +71,12 @@ export interface SaturateOptions {
    * of defined facts no longer use up a budget of derivations, so it would buy far more search.
    */
   maxWork?: number
+  /**
+   * Limit on what the search holds in memory: the facts it has stored and a rule's matches waiting to
+   * be asserted. A search that reaches it stops undecided (`exhausted`), as one out of work does. It is
+   * counted, not measured, so that a verdict does not depend on the machine.
+   */
+  maxHeld?: number
   /**
    * Read definitions as abbreviations (the default): a defined predicate's facts are never stored;
    * asking whether one holds asks whether its definition does (`Prepared.defined`). False keeps every
@@ -563,6 +577,7 @@ export class Saturation {
    */
   private certified(cause: Cause): Cause {
     if (cause.kind !== 'rule' || cause.solved) return cause
+    if (!cause.rule.body.some(b => this.st.differences.has(b.name))) { cause.solved = NOT_SOLVED; return cause }
     const solved = new Map<number, SolverCause>()
     const premises = cause.premises()
     cause.rule.body.forEach((b, i) => {
@@ -576,7 +591,7 @@ export class Saturation {
       const cert = cached.lattice.certificate(v)
       if (cert) solved.set(i, this.solverCause(b.name, cert, cached.atoms, [], { name: b.name, args }))
     })
-    cause.solved = solved
+    cause.solved = solved.size ? solved : NOT_SOLVED
     return cause
   }
 
@@ -1164,9 +1179,14 @@ export class Saturation {
     this.lastCheckFull = full
     const goal = this.opts.goal
     if (goal && (full || !this.prep.defined.has(goal.name)) && this.holds(goal)) return true
-    if (this.derivations >= (this.opts.maxDerivations ?? 200_000) || this.work >= (this.opts.maxWork ?? MAX_WORK)) { this.exhausted = true; return true }
+    if (this.full || this.derivations >= (this.opts.maxDerivations ?? 200_000) || this.work >= (this.opts.maxWork ?? MAX_WORK) || this.held >= (this.opts.maxHeld ?? MAX_HELD)) { this.exhausted = true; return true }
     return false
   }
+
+  /** A rule had more matches than there was room for: the search can go no further. */
+  private full = false
+  /** What the search holds (`SaturateOptions.maxHeld`). */
+  get held(): number { return this.facts.size + (this.round ? this.round.matches.length - this.round.m : 0) }
 
   /**
    * Where a run stopped inside a round: the rule it was at, and the matches of that rule not yet
@@ -1205,9 +1225,12 @@ export class Saturation {
           this.lastRun.set(rule, this.version)
           // Materialise first: asserting mutates the structures being matched against.
           this.head = this.headCheckable(rule)
-          r.matches = [...this.join(rule.body, new Map(), this.prep.breaks.get(rule))]
-          this.matches += r.matches.length
+          const room = (this.opts.maxHeld ?? MAX_HELD) - this.facts.size, found: Subst[] = []
+          for (const s of this.join(rule.body, new Map(), this.prep.breaks.get(rule))) if (found.push(s) >= room) break
+          this.matches += found.length
           this.head = null
+          if (found.length >= room) { this.full = true; this.done(); return }
+          r.matches = found
           r.rule = rule
           r.m = 0
         }
@@ -1337,9 +1360,35 @@ export function relevant(prep: Prepared, names: readonly string[]): Prepared {
  * Recent searches, by their rules (the relevant cut, which depends on the goal's predicate), their
  * seeds and their budgets: lemmas with the same hypotheses and a goal of the same predicate (the
  * windmill's two) share one search, each carrying it on from where the last stopped (`resume`).
+ *
+ * Only the last few are kept, of all the cuts together (each module's scope and each goal's predicate
+ * has a cut of its own), and fewer when they are large: a search can hold hundreds of megabytes. A
+ * search shared knows more than a fresh one, so how many are kept can change which proof is found, never
+ * whether there is one.
  */
-const searches = new WeakMap<Prepared, Map<string, Search>>()
+const searches = new Map<string, Search>()
 const SEARCHES_KEPT = 8
+/** What the kept searches may hold between them (`Search.held`); the last one is kept whatever its size. */
+const HELD_KEPT = 500_000
+
+function keep(key: string, search: Search): Search {
+  searches.delete(key); searches.set(key, search)   // most recent last
+  let held = 0
+  for (const s of searches.values()) held += s.held
+  for (const [k, s] of searches) {
+    if (searches.size === 1 || (searches.size <= SEARCHES_KEPT && held <= HELD_KEPT)) break
+    searches.delete(k)
+    held -= s.held
+  }
+  return search
+}
+const cutIds = new WeakMap<Prepared, number>()
+let cuts = 0
+const cutId = (prep: Prepared): number => {
+  let id = cutIds.get(prep)
+  if (id === undefined) cutIds.set(prep, id = cuts++)
+  return id
+}
 
 /**
  * The modules of a knowledge base's rules (modules.ts): of the rules as written, every one, by their
@@ -1398,19 +1447,13 @@ export function saturate(
     const prep = relevant(full, [opts.goal.name])
     const engine = opts.engine === 'saturation' ? 'saturation' : opts.provenance ? 'core with provenance' : 'core'
     // Searches with different first levels are different searches.
-    const key = [engine, opts.maxDerivations ?? '', opts.maxWork ?? '', levels?.first ?? '', ...seeds.map(f => f.name + ' ' + f.args.join(' '))].join('\n')
-    let byKey = searches.get(prep)
-    if (!byKey) searches.set(prep, byKey = new Map())
-    const kept = byKey.get(key)
+    const key = [cutId(prep), engine, opts.maxDerivations ?? '', opts.maxWork ?? '', opts.maxHeld ?? '', levels?.first ?? '', ...seeds.map(f => f.name + ' ' + f.args.join(' '))].join('\n')
+    const kept = searches.get(key)
     if (kept) {
-      byKey.delete(key); byKey.set(key, kept)   // most recent last
       kept.resume(opts.goal)
-      return kept
+      return keep(key, kept)
     }
-    const sat = search(prep, seeds, opts)
-    byKey.set(key, sat)
-    if (byKey.size > SEARCHES_KEPT) byKey.delete(byKey.keys().next().value!)
-    return sat
+    return keep(key, search(prep, seeds, opts))
   }
   const names = opts.relevant ?? (opts.goal ? [opts.goal.name] : null)
   return search(names ? relevant(full, names) : full, seeds, opts)

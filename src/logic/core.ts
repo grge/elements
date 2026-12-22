@@ -20,8 +20,8 @@
 import type { Predicate, Rule } from '../language/parser'
 import type { GroundPredicate } from './inference'
 import { Lattice, type Vector } from './lattice'
-import { expandDefined, MAX_WORK, type Prepared, type SaturateOptions } from './saturate'
-import { explain, GIVEN, type Cause, type ExplainStore, type Recorded, type SolverCause } from './explain'
+import { expandDefined, MAX_HELD, MAX_WORK, type Prepared, type SaturateOptions } from './saturate'
+import { explain, GIVEN, NOT_SOLVED, type Cause, type ExplainStore, type Recorded, type SolverCause } from './explain'
 import type { Proof } from './proof'
 import type { Difference, Sum } from './structure'
 
@@ -52,7 +52,7 @@ function unpackOf(k: Key, n: number): Int32Array {
 }
 const keyLess = (a: Key, b: Key) => typeof a === 'number' && typeof b === 'number' ? a < b : String(a) < String(b)
 
-/** Too many points for the core: `saturate()` falls back to `Saturation`. */
+/** Too many points for the core: `saturate()` falls back to `Saturation`, at several times the memory. */
 export class CoreRefused extends Error {}
 
 interface Classes {
@@ -103,6 +103,8 @@ interface Atom { rel: Rel; slots: Int32Array; name: string; diff: boolean }
 interface Compiled {
   rule: Rule | null
   atoms: Atom[]
+  /** While it is being joined: the atoms already matched. */
+  joined: Uint8Array
   nvars: number
   head: Atom | null
   headVars: number[]
@@ -228,6 +230,7 @@ export class Core {
     for (const r of this.rels.values()) {
       if (r.kind !== 'stored') continue
       const old = r.facts, oldReasons = r.reasons
+      this.stored -= r.images.length
       r.keys = new Set(); r.facts = []; r.images = []; r.index = new Map(); r.reasons = new Map()
       for (const f of old) {
         const t = this.canon(r, f)
@@ -328,6 +331,7 @@ export class Core {
       seen.add(k)
       const img = r.group.length === 1 ? t : Int32Array.from(perm, i => t[i])
       r.images.push(img)
+      this.stored++
       for (let i = 0; i < img.length; i++) {
         const ix = i * NB + img[i]
         let l = r.index.get(ix)
@@ -496,6 +500,8 @@ export class Core {
    */
   private certified(cause: Cause): void {
     if (cause.kind !== 'rule' || cause.solved) return
+    // Most rules ask no solver: their premises are left unworked, which is most of what a record would hold.
+    if (!cause.rule.body.some(b => this.rel(b.name, b.args.length).difference)) { cause.solved = NOT_SOLVED; return }
     const solved = new Map<number, SolverCause>()
     const premises = cause.premises()
     cause.rule.body.forEach((b, i) => {
@@ -510,7 +516,7 @@ export class Core {
       const cert = cached.lattice.certificate(v)
       if (cert) solved.set(i, this.solverCause(r, cert, cached.atoms, [], premises[i]))
     })
-    cause.solved = solved
+    cause.solved = solved.size ? solved : NOT_SOLVED
   }
 
   holds(f: GroundPredicate): boolean {
@@ -556,7 +562,7 @@ export class Core {
       if (f.args.includes(n)) this.bind(s, this.ids.get(n)!, 1)
     }
     let found = false
-    this.join(c, (1 << c.atoms.length) - 1, () => { found = true; return true })
+    this.join(c, c.atoms.length, () => { found = true; return true })
     this.undo(mark)
     return found
   }
@@ -808,13 +814,12 @@ export class Core {
     const h = head ? { rel: this.rel(head.name, head.args.length), slots: Int32Array.from(head.args, s), name: head.name, diff: false } : null
     const headVars = h ? [...new Set(h.slots)] : []
     const headLiteral = headVars.map(v => h!.slots.some((x, i) => x === v && !h!.rel.mask[i]))
-    if (atoms.length > 30) throw new CoreRefused('a body of more than 30 atoms')
     const inBody = new Set(body.flatMap(b => b.args))
     const st = this.prep.structure
     const checkable = !!head && head.args.every(a => inBody.has(a)) && head.name !== OBJECT && !this.prep.defined.has(head.name)
       && !st.differences.has(head.name) && !st.sums.has(head.name)
     return {
-      rule, atoms, nvars: slot.size, head: h, headVars, headLiteral,
+      rule, atoms, joined: new Uint8Array(atoms.length), nvars: slot.size, head: h, headVars, headLiteral,
       headPos: h ? Int32Array.from(h.slots, x => headVars.indexOf(x)) : new Int32Array(0),
       checkable,
       brkOrder: brk ? Int32Array.from(brk.order.filter(v => slot.has(v)), v => slot.get(v)!) : null,
@@ -874,15 +879,17 @@ export class Core {
   }
 
   private headVals = new Int32Array(16)
-  /** Join the atoms in the bit mask `todo`; `emit` returns true to stop. Returns true if stopped. */
+  /** Join the atoms not yet `joined`, `todo` of them; `emit` returns true to stop. Returns true if stopped. */
   private join(c: Compiled, todo: number, emit: () => boolean): boolean {
     this.work++
     if (c.brkOrder && !this.leastSoFar(c)) return false
     if (todo === 0) return emit()
     if (c.checkable && this.headHolds(c)) return false
+    const joined = c.joined
     let best = -1, bestScore = -Infinity
-    for (let j = 0, m = todo; m; j++, m >>>= 1) {
-      if (!(m & 1)) continue
+    for (let j = 0, left = todo; left; j++) {
+      if (joined[j]) continue
+      left--
       const a = c.atoms[j], sl = a.slots
       let b = 0
       for (let i = 0; i < sl.length; i++) if (this.bound[sl[i]]) b++
@@ -890,7 +897,14 @@ export class Core {
       if (a.diff && b < sl.length) score -= 1
       if (score > bestScore) { best = j; bestScore = score }
     }
-    const a = c.atoms[best], rest = todo & ~(1 << best)
+    joined[best] = 1
+    const stopped = this.match(c, c.atoms[best], todo - 1, emit)
+    joined[best] = 0
+    return stopped
+  }
+
+  /** Match one atom against the store, and join the `rest` that are left for each way it matches. */
+  private match(c: Compiled, a: Atom, rest: number, emit: () => boolean): boolean {
     const kind = a.rel.kind
     if (kind === 'eq') return this.matchEq(c, a, rest, emit)
     if (kind === 'equiv') {
@@ -1073,12 +1087,19 @@ export class Core {
     this.lastCheckFull = full
     const goal = this.opts.goal
     if (goal && (full || !this.prep.defined.has(goal.name)) && this.holds(goal)) return true
-    if (this.derivations >= (this.opts.maxDerivations ?? 200_000) || this.work >= (this.opts.maxWork ?? MAX_WORK)) { this.exhausted = true; return true }
+    if (this.full || this.derivations >= (this.opts.maxDerivations ?? 200_000) || this.work >= (this.opts.maxWork ?? MAX_WORK) || this.held >= (this.opts.maxHeld ?? MAX_HELD)) { this.exhausted = true; return true }
     return false
   }
 
+  /** Stored facts, each way their relation's symmetries read them. */
+  private stored = 0
+  /** A rule had more matches than there was room for: the search can go no further. */
+  private full = false
+  /** What the search holds (`SaturateOptions.maxHeld`). */
+  get held(): number { return this.stored + (this.round ? this.round.count - this.round.m : 0) }
+
   /** Where a run stopped inside a round, as saturate.ts keeps it, so `resume` carries on from there. */
-  private round: { i: number; before: number; c: Compiled | null; snaps: number[]; full: Int32Array[]; count: number; m: number } | null = null
+  private round: { i: number; before: number; c: Compiled | null; snaps: number[]; full: number[]; count: number; m: number } | null = null
 
   /** The compiled rules of each level, cumulative (saturate.ts, `levelOf`). */
   private levels: Compiled[][] | null = null
@@ -1110,19 +1131,21 @@ export class Core {
           this.lastRun.set(c, this.version)
           // Materialise the matches first: asserting changes what is matched against.
           this.ensure(c.nvars)
-          const hv = c.headVars, snaps: number[] = [], full: Int32Array[] = []
+          const hv = c.headVars, snaps: number[] = [], full: number[] = []
+          const room = (this.opts.maxHeld ?? MAX_HELD) - this.stored
           let count = 0
-          this.join(c, (1 << c.atoms.length) - 1, () => {
+          const cut = this.join(c, c.atoms.length, () => {
             count++
             for (const x of hv) snaps.push(this.bound[x] ? this.val[x] : -1, this.flex[x])
-            if (this.recording) full.push(this.val.slice(0, c.nvars))
-            return false
+            if (this.recording) for (let x = 0; x < c.nvars; x++) full.push(this.val[x])
+            return count >= room
           })
           this.matches += count
+          if (cut) { this.full = true; this.done(); return }
           r.c = c; r.snaps = snaps; r.full = full; r.count = count; r.m = 0
         }
         while (r.m < r.count) {
-          if (this.recording) this.cause = this.ruleCause(c, r.full[r.m])
+          if (this.recording) this.cause = this.ruleCause(c, r.full.slice(r.m * c.nvars, (r.m + 1) * c.nvars))
           this.assertMatch(c, r.snaps, r.m++)
           this.cause = GIVEN
           if (this.done(false)) return
@@ -1179,12 +1202,11 @@ export class Core {
 
   // ───────────────────────── provenance and explanation ─────────────────────────
 
-  /** A match's cause: its rule, and its premises (worked out only if a fact is recorded). */
-  private ruleCause(c: Compiled, vals: Int32Array): Cause {
-    let premises: GroundPredicate[] | null = null
+  /** A match's cause: its rule, and its premises, worked out each time they are asked for and never kept. */
+  private ruleCause(c: Compiled, vals: number[]): Cause {
     return {
       kind: 'rule', rule: c.rule!,
-      premises: () => premises ??= c.atoms.map(a => ({ name: a.name, args: Array.from(a.slots, x => this.names[vals[x]]) })),
+      premises: () => c.atoms.map(a => ({ name: a.name, args: Array.from(a.slots, x => this.names[vals[x]]) })),
     }
   }
 
@@ -1239,7 +1261,7 @@ export class Core {
         const mark = this.trail.length
         for (let s = 0; s < c.nvars; s++) if (f.args.includes(c.names[s])) this.bind(s, this.id(c.names[s]), 1)
         let out: GroundPredicate[] | null = null
-        this.join(c, (1 << c.atoms.length) - 1, () => {
+        this.join(c, c.atoms.length, () => {
           out = c.atoms.map(a => ({ name: a.name, args: Array.from(a.slots, x => this.names[this.val[x]]) }))
           return true
         })

@@ -28,6 +28,8 @@ export type Cause =
   | SolverCause
 export interface Recorded { atom: GroundPredicate; cause: Cause; t: number }
 export const GIVEN: Cause = { kind: 'given' }
+/** No premise of the rule was answered by a solver: one map, for every record that says so. */
+export const NOT_SOLVED: Map<number, SolverCause> = new Map()
 
 /** What explaining asks of an engine's store. */
 export interface ExplainStore {

@@ -47,24 +47,6 @@ It also takes up:
   - citing the book's lemmas in a found proof, and "equals for equals" where a step rests on it;
   - the proof and the figure together, each step lighting what it is about.
 
-### Memory in the tests and scripts
-
-Found on 22 December 2026, to be done as part of the reorganisation. That day single Node processes hit
-their heap limit (about 4 GB) in test runs, and the midline spike did even with 7 GB. The suite passes
-as it stands, but `lemmas`, `pageChecks` and `written` each reach 1.5 to 1.8 GB run alone, much of it
-still held at the end. In order:
-
-1. **Limit kept searches across the engine.** `saturate` keeps up to 8 finished searches for each cut of
-   the rules (`SEARCHES_KEPT`), with no limit on the number of cuts, and checking each module from its
-   own scope makes many. This is the main suspect, not yet confirmed: count the searches still held at
-   the end of a test file, then compare 8 for each cut with 8 in all, for memory and for time.
-2. **Run three or four test files at once,** not nearly one a core, so that the suite leaves the
-   machine usable.
-3. **Give each search a memory limit,** so that one too large stops undecided instead of crashing. The
-   midline spike finished once its allowance for a step went from 3 million join steps to 300,000.
-
-Raising Node's heap limit only hides it.
-
 ## Later
 
 In no order:
