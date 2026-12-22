@@ -27,6 +27,8 @@ export const PLANE_LOOKS: readonly PlaneLook[] = [
     icon: `${ring(12, 12, 9)}M4.2 7.5Q12 11 14.5 3.3M4.2 16.5Q12 13 14.5 20.7` },
   { id: 'sphere', name: say('plane.sphere'), paper: '#4b1f6f', ink: '#f8effc', accent: '#ffb84a', soft: '#d6c3e2',
     icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12M12 3A3.6 9 0 0 0 12 21` },
+  { id: 'elliptic', name: say('plane.elliptic'), paper: '#593a10', ink: '#fbf1de', accent: '#ffc24d', soft: '#dbc8a8',
+    icon: `${ring(12, 12, 9)}M5.6 5.6Q8 16 18.4 18.4M18.4 5.6Q8 8 5.6 18.4` },
 ]
 
 /** The planes that can be drawn two ways: the setting each choice is kept in, and the models by their ids. */

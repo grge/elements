@@ -156,7 +156,7 @@ const several = computed(() => readings.value.length > 1)
 const pageColours = computed(() => several.value ? { ...coloursOf(NEUTRAL), '--accent-on-ink': '#ffc21f' }
   : { ...PLANE_COLOURS[ws.plane.value.id], '--accent-on-ink': ON_INK[ws.plane.value.id] })
 /** The accent on a block of ink, where the page's own is too light to read. */
-const ON_INK: Readonly<Record<string, string>> = { projective: '#8a5a00', affine: '#8a5200', euclidean: '#0a3fd0', hyperbolic: '#b01c12', sphere: '#6a2a9e' }
+const ON_INK: Readonly<Record<string, string>> = { projective: '#8a5a00', affine: '#8a5200', euclidean: '#0a3fd0', hyperbolic: '#b01c12', sphere: '#6a2a9e', elliptic: '#8a5200' }
 
 // ── what is open, by the address (useRoute.ts) ──
 

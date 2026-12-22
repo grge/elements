@@ -10,16 +10,18 @@ plan and ledger.
 
 ## Next
 
-The map in the code, the hyperbolic plane, the affine and projective planes, and the sphere with its
-globe are done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
+The map in the code, the hyperbolic plane, the affine and projective planes, the sphere with its
+globe, and the elliptic plane are done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
 files and discovery, the new library, and the planner's work for it.
 
 ### The planes to come
 
 In this order (decided, 22 December 2026), each read first by discovery, then drawn:
-1. **The elliptic plane:** the sphere with opposite points made one; no sides, no order but separation.
-2. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
-3. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
+1. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
+2. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
+
+The projective plane could be shown in the elliptic plane's disk too, which shows that it is closed; it is
+still drawn flat, its line at infinity left out.
 
 ### The interface redesign
 

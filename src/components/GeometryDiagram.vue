@@ -47,6 +47,7 @@
 
       <!-- The rim of a plane that has one (the Poincaré disk): the edge of the plane, never reached. -->
       <circle v-if="scene.rim" class="rim" :cx="scene.rim[0]" :cy="scene.rim[1]" :r="scene.rim[2]" />
+      <path v-if="scene.joins" class="joins" :d="scene.joins" />
       <template v-if="scene.edge">
         <path class="rim-side" :d="scene.edge.side" />
         <line class="rim" :x1="scene.edge.line[0]" :y1="scene.edge.line[1]" :x2="scene.edge.line[2]" :y2="scene.edge.line[3]" />
@@ -709,6 +710,9 @@ watch([baseWitness, viewportWidth, viewportHeight, veilAt, () => props.floor, ()
   stroke: var(--dg-ink, #fff); stroke-width: 1.2; stroke-opacity: 0.35;
   pointer-events: none;
 }
+
+/* A rim whose opposite points are one: an arrow on each half, both running the way they are joined. */
+.joins { fill: none; stroke: var(--dg-soft, #888); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 
 /* Triangles of one area: hatched in the ink, light enough that lines read over them. */
 .crisp .fill { stroke: none; transition: opacity 0.15s; }

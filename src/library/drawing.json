@@ -527,5 +527,54 @@
    ],
    "desargues": []
   }
+ },
+ "elliptic": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "quarter-apart": "tools",
+   "pole": "tools",
+   "polar-triangle": "tools",
+   "quadrangle": "tools",
+   "eq-cross-ratio": "measured",
+   "projected": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "harmonic": "measured",
+   "perspective": "tools",
+   "separate": "measured"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "two-lines-meet-once": [],
+   "one-line": [],
+   "poles": [],
+   "four-points": [],
+   "cross-ratio": [
+    "eq-cross-ratio"
+   ],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "seen-from-a-point": [
+    "eq-cross-ratio"
+   ],
+   "conics": [
+    "conic"
+   ],
+   "harmonic-points": [
+    "harmonic",
+    "eq-cross-ratio"
+   ],
+   "desargues": [],
+   "separation": [
+    "separate",
+    "eq-cross-ratio",
+    "harmonic"
+   ]
+  }
  }
 }

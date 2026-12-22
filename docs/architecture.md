@@ -44,6 +44,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
 | `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
 | `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
+| `src/planes/elliptic/` | The elliptic plane, the sphere with opposite points made one, in a disk: `index.ts` (the sphere's measures and tools that survive that, and `home`, which brings a place outside the rim in) |
 | `src/planes/energy.ts` | The solver's energies for a plane with a curved metric, over its measures |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
@@ -703,7 +704,7 @@ beside the construction and the numbers; see the [roadmap](roadmap.md#the-workbe
 `npm test` runs everything but the discovery check, in two to three minutes, at most four files at once. `npm run test:full` works
 discovery out again in every plane and holds its record to it: run it after a change to the library, a
 plane or the planner, and before a release. `npx vite-node scripts/standing.ts --write` writes the
-records again (twice, since the theories are read from the discovery already written).
+records again.
 
 | File | Covers |
 |------|--------|
@@ -722,6 +723,7 @@ records again (twice, since the theories are read from the discovery already wri
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `elliptic.test.ts` | the elliptic plane's readings, points through the rim, its theory |
 | `globe.test.ts` | what the globe shows where, turning and dragging, the scene drawn on it |
 | `sphere.test.ts` | the sphere's readings, its tools against its measures, opposite points, its theory |
 | `limits.test.ts` | what the engine holds in memory: a search's limit, and the searches kept |

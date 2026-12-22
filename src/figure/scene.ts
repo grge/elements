@@ -39,6 +39,8 @@ export interface Scene {
   lines: number[][]
   /** The rim of a plane that has one, as its model shows it, a circle (the disk): [cx, cy, r]. */
   rim?: number[]
+  /** On a rim whose opposite points are one, two arrows across from each other, the way each half is joined to the other: SVG path data. */
+  joins?: string
   /**
    * The rim as a model shows it when it is a line (the half-plane): the line across the viewport, and
    * the viewport's part on the plane's side of it, as SVG path data, for its wash.
@@ -667,11 +669,15 @@ export function buildScene(
   return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown() }
 
   /** The rim as the model shows it: a circle, or a line with the plane's side of the viewport. */
-  function rimShown(): Pick<Scene, 'rim' | 'edge'> {
+  function rimShown(): Pick<Scene, 'rim' | 'joins' | 'edge'> {
     if (rim === undefined) return {}
     const shown = mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
     if (!shown) return {}
-    if (shown.kind === 'circle') return { rim: [tx(shown.c[0]), ty(shown.c[1]), shown.r * t.scale] }
+    if (shown.kind === 'circle') {
+      const [x, y, r] = [tx(shown.c[0]), ty(shown.c[1]), shown.r * t.scale], s = tick * 0.6
+      const arrow = (way: 1 | -1) => `M ${x + way * (r - s)} ${y - way * s} L ${x + way * r} ${y + way * s * 0.4} L ${x + way * (r + s)} ${y - way * s}`
+      return { rim: [x, y, r], ...(plane.domain.home ? { joins: `${arrow(1)} ${arrow(-1)}` } : {}) }
+    }
     const [ax, ay] = [tx(shown.p[0]), ty(shown.p[1])], len = Math.hypot(...shown.d)
     const [ux, uy] = [shown.d[0] / len, shown.d[1] / len]
     const inner = M([0, 0]), [ix, iy] = [tx(inner[0]), ty(inner[1])]

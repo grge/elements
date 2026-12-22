@@ -31,6 +31,8 @@ missing here, and on an entry nothing uses.
 
 ## Planes
 
+- `plane.elliptic`: elliptic
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.sphere`: sphere
   The plane's name, in the bar at the foot and in sentences.
 - `plane.euclidean`: Euclidean

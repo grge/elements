@@ -26,7 +26,7 @@
  * the lemmas not drawn yet to src/library/drawability.json, the checklist to src/library/drawing.json,
  * every lemma's reach to src/library/reach.json, and what the reaches leave out to src/library/proved.json: the page reads them to know each plane's theory and
  * the ✓ that hold in it by their proofs (standing/theory.ts), and the tests hold them to the library. The
- * named theory is read from the discovery already written: after a change, write, then run again.
+ * theories are read from what this run has just discovered.
  */
 import { KnowledgeBase } from '../src/logic/inference'
 import { checkLemma } from '../src/logic/checker'
@@ -45,7 +45,7 @@ import { provedBeyondReach } from '../src/standing/proved'
 import type { Plane } from '../src/planes/plane'
 import { numericEvidence } from '../src/standing/evidence'
 import { PLANES as planes } from '../src/planes'
-import { lemmaKey, namedTheories, planeTheory, theoryModules } from '../src/standing/theory'
+import { DISCOVERY, lemmaKey, namedTheories, planeTheory, theoryModules } from '../src/standing/theory'
 import { writeFileSync } from 'fs'
 import { resolve } from 'path'
 import { allRules, libraryRules as all, library } from '../tests/library'
@@ -77,6 +77,9 @@ for (const plane of Object.values(PLANES)) {
     if (v.kind === 'unread') console.log(`  ? ${x.module}: ${showRule(x.rule)}  (${v.why})`)
   }
 }
+
+// The theories below are of what was just found, not of the record of the run before.
+Object.assign(DISCOVERY, columns)
 
 // ── The theory, and the construction modules it can read ──
 const named = namedTheories(everything)[theory]
@@ -119,7 +122,7 @@ for (const m of library) {
 console.log(`\ndrawability: ${Object.keys(drawable).length} lemmas not drawn yet`)
 for (const [k, why] of Object.entries(drawable)) console.log(`  ${k}  (${why})`)
 
-// Each plane's words and modules, over the theory in the record already written.
+// Each plane's words and modules, over its theory.
 const drawing: Record<string, PlaneChecklist> = {}
 console.log('\ndrawing: words not drawn by the plane\'s tools')
 for (const plane of Object.values(PLANES)) {

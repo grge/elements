@@ -144,7 +144,8 @@ h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; l
 @media (max-width: 420px) {
   .name:has(+ .models), .bar:has(.models) .all { display: none; }
   .plane-row { flex: 0 1 auto; min-width: 0; gap: 0.4rem; overflow-x: auto; }
-  .plane { width: 36px; flex: none; }
+  .plane { width: 28px; flex: none; }
+  .plane svg { width: 22px; }
   .columns, .models { flex: none; }
   .close { flex: none; }
 }

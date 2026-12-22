@@ -180,6 +180,11 @@ export interface Tools {
 export interface Domain {
   /** A plane whose points lie within a circle about the origin of its planning model (the disk): its radius. */
   rim?: number
+  /**
+   * Where opposite points of the rim are one (the elliptic plane): the point a place outside it shows,
+   * inside. A point dragged out through the rim comes in across from there.
+   */
+  home?(p: Point): Point
   /** The other point that defines no line with p, where there is one (the sphere's opposite point). */
   twin?(p: Point): Point
   /** A free point at random, from a seeded generator: where a sampled figure starts. */

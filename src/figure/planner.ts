@@ -989,12 +989,24 @@ export function realise(cp: ConstructionPlan, options: { previous?: Map<string, 
     if (good(d) && params.length === total && spread(d.coords, cp.plane) >= MIN_SPREAD) return { params, drawing: d, valid: true }
   }
 
+  // Where figures are drawn near a middle (the sphere's front), a point sliding on a line starts at the
+  // line's nearest to a place there: a line runs all the way round.
+  const plane = cp.plane ?? DEFAULT_PLANE, { sampleToDraw } = plane.domain
+  const aim = rng(hash(JSON.stringify(cp.steps)) + 4), sliding = cp.steps.filter(s => s.kind === 'on').map(s => s.point)
+  const start = (): number[] => {
+    const params = sample()
+    if (!sampleToDraw || !sliding.length) return params
+    let aimed = params
+    const d = execute(cp, params, { targets: new Map(sliding.map(p => [p, sampleToDraw(aim)])), onParams: p => { aimed = p } })
+    return !d.failure && aimed.length === total ? aimed : params
+  }
+
   let best: Realisation | null = null
   let bestScore = -Infinity, found = 0
   // Of drawings that fail, the best is one carried out to the end that misses the fewest facts: the
   // solver starts from it (useWorkspace's solution), so it should place every point it can.
   for (let i = 0; i < (options.attempts ?? 400) && found < 30; i++) {
-    const { drawing, params } = search(cp, sample())
+    const { drawing, params } = search(cp, start())
     if (!good(drawing)) {
       if (!best || (!best.valid && miss(drawing) < miss(best.drawing))) best = { params, drawing, valid: false }
       continue
@@ -1053,7 +1065,8 @@ export function drag(cp: ConstructionPlan, params: readonly number[], point: str
   // Re-run the construction with the dragged point aimed at `world`; everything placed before it is
   // unchanged, so its parameter is the projection of `world` onto its locus within its allowed range.
   let next: number[] = []
-  const targets = new Map<string, Point>([[point, world]])
+  const { home } = (cp.plane ?? DEFAULT_PLANE).domain
+  const targets = new Map<string, Point>([[point, home ? home(world) : world]])
   const offset = cp.steps.slice(0, k).reduce((s, st) => s + paramCount(st), 0)
   execute(cp, params, { targets, previous, onParams: p => { next = p } })
   const out = [...params]

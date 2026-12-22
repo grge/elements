@@ -217,11 +217,11 @@ plane asks of the map that no plane before it does.
 | Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
 | Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
 | Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
-| *Elliptic* | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
+| Elliptic | whether points are on a line, cross-ratios, a quarter turn | the projective plane's, and `quarter-apart` | a disk whose opposite rim points are one | a line that does not divide the plane; a rim that is walked through |
 | *Inversive* | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
 | *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
 
-The last three, in italics, are not built. Each built plane says what it is, and what each word it reads
+The last two, in italics, are not built. Each built plane says what it is, and what each word it reads
 means there, in its own `plane.md` (`src/planes/`).
 
 **Euclidean.**
@@ -263,7 +263,13 @@ Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, D
   still tried on figures of every size.
 
 **Elliptic plane.**
-- **The elliptic plane** identifies antipodes, and there a line no longer divides the plane.
+- **It identifies antipodes,** and there a line no longer divides the plane. Its theory is the projective
+  plane's and Poles: 14 modules, all incidence and what a projection keeps.
+- **Nothing is read of lengths, angles or sides.** Two points have two finite lines between them, one
+  each way round, and no word says which is meant.
+- **Its picture is the lower half of the sphere's canvas,** so its lines are the sphere's, cut at the rim.
+  A place outside the rim is the opposite one inside (`Domain.home`): a point dragged out comes in across
+  from there. Two arrows on the rim say how it is joined.
 
 **Affine.** The Euclidean plane without distance or angle.
 - **`eq-length` and `eq-angle` mean less:** a slide, or a slide and a half turn, carries one onto the
