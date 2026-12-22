@@ -1,11 +1,11 @@
 <template>
   <div class="graph-view">
     <p class="legend">
-      <span>Each word points to the words its definition uses.</span>
-      <span><i class="key leaf" /> open: rests on nothing</span>
-      <span><i class="key defined" /> defined</span>
-      <span><i class="key plane" /> a word of the plane</span>
-      <span class="hint">Arrows between pages show on hover. Hover a word to trace what it rests on <i class="swatch down" /> and what rests on it <i class="swatch up" /></span>
+      <span>{{ say('graph.key-edges') }}</span>
+      <span><i class="key leaf" /> {{ say('graph.key-open') }}</span>
+      <span><i class="key defined" /> {{ say('graph.key-defined') }}</span>
+      <span><i class="key plane" /> {{ say('graph.key-plane') }}</span>
+      <span class="hint">{{ say('graph.hint') }} <i class="swatch down" /> {{ say('graph.hint-up') }} <i class="swatch up" /></span>
     </p>
 
     <div class="scroller">
@@ -55,6 +55,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
+import { say } from '../text'
 import FigureThumb from './FigureThumb.vue'
 import type { Thumbnail } from '../composables/useThumbnails'
 import { layoutWordGraph, SIZES, type PlacedEdge } from './wordGraphLayout'
@@ -73,7 +74,7 @@ const emit = defineEmits<{ open: [name: string, ns: Namespace] }>()
 const uid = `graph-${useId()}`
 
 const laneOf = (r: IndexRow) => r.page ?? (r.used ? 'none' : 'unused')
-const laneTitle = (id: string) => props.lanes.find(l => l[0] === id)?.[1] ?? (id === 'unused' ? 'Not used' : 'Without clauses')
+const laneTitle = (id: string) => props.lanes.find(l => l[0] === id)?.[1] ?? (id === 'unused' ? say('graph.unused') : say('graph.no-clauses'))
 
 const layout = computed(() => layoutWordGraph(
   props.rows.map(r => ({ id: r.name, lane: laneOf(r), order: r.rank, dependsOn: r.dependsOn })),

@@ -63,6 +63,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/view.ts`, `scene.ts` | Fitting a figure to the screen; the figure in screen coordinates (shared by the diagram and the thumbnails) |
 | `src/standing/verdict.ts` | A `?` line's verdict: the search's result weighed against numeric evidence |
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker and the tests |
+| `src/text.md`, `src/text.ts` | The interface's own text, every entry named, with where it goes; the code shows one by its name (`say`), and a test holds the file to the code (`tests/text.test.ts`) |
 | `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (page state), `useVerification` (talks to the checking worker), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
 | `src/components/` | `CodeEditor` (CodeMirror), `GeometryDiagram` (the figure), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
 | `src/views/PageView.vue` | The page: masthead, source, figure, contents, themes |

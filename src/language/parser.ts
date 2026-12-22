@@ -12,6 +12,7 @@
  */
 
 import { ParseError, tokenize, TokenType } from './lexer'
+import { say } from '../text'
 export { ParseError }
 import type { Token } from './lexer'
 
@@ -110,12 +111,12 @@ class Parser {
         this.advance()
         item = this.parseQuestioned()
       } else if (this.current.type === TokenType.IDENTIFIER && this.current.value === NEEDS) {
-        if (result.length) throw new ParseError(`a module's \`${NEEDS}\` line comes first, and only once`, this.current.line)
+        if (result.length) throw new ParseError(say('syntax.needs-first'), this.current.line)
         item = this.parseNeeds()
       } else if (this.current.type === TokenType.IDENTIFIER) {
         item = this.parseRuleOrGoal()
       } else {
-        throw new ParseError(`unexpected ${this.describe()}`, this.current.line)
+        throw new ParseError(say('syntax.unexpected', { found: this.describe() }), this.current.line)
       }
 
       if (item) {
@@ -164,15 +165,15 @@ class Parser {
     const t = this.current
     return {
       IDENTIFIER: `'${t.value}'`, COLON: "':'", DASH: "'-'", COMMA: "','", QUESTION: "'?'",
-      NEWLINE: 'the end of the line', EOF: 'the end of the text', INDENT: 'an indented line', DEDENT: 'the end of a body',
-    }[t.type as string] ?? 'something else'
+      NEWLINE: say('syntax.end-of-line'), EOF: say('syntax.end-of-text'), INDENT: say('syntax.indented-line'), DEDENT: say('syntax.end-of-body'),
+    }[t.type as string] ?? say('syntax.something-else')
   }
 
   /** Nothing but a comment may follow on this line. */
   private expectLineEnd(): void {
     const t = this.current.type
     if (t !== TokenType.NEWLINE && t !== TokenType.COMMENT && t !== TokenType.EOF) {
-      throw new ParseError(`unexpected ${this.describe()}`, this.current.line)
+      throw new ParseError(say('syntax.unexpected', { found: this.describe() }), this.current.line)
     }
   }
 
@@ -182,7 +183,7 @@ class Parser {
     this.advance()
     const modules: string[] = []
     while (this.current.type === TokenType.IDENTIFIER) { modules.push(this.current.value); this.advance() }
-    if (!modules.length) throw new ParseError(`\`${NEEDS}\` names the modules this one uses`, line)
+    if (!modules.length) throw new ParseError(say('syntax.needs-names'), line)
     this.expectLineEnd()
     return { kind: 'needs', modules }
   }
@@ -218,12 +219,12 @@ class Parser {
       const line = this.current.line
       this.consume(TokenType.NEWLINE, TokenType.COMMENT)
       if ((this.current.type as TokenType) !== TokenType.INDENT) {
-        throw new ParseError("expected a body after ':': indented lines below, or - for none", line)
+        throw new ParseError(say('syntax.no-body'), line)
       }
       return this.parseMultiLineBody(steps)
     }
 
-    throw new ParseError(`expected a body after ':', found ${this.describe()}`, this.current.line)
+    throw new ParseError(say('syntax.expected-body', { found: this.describe() }), this.current.line)
   }
 
   private parseSingleLineBody(): Predicate[] {
@@ -243,19 +244,19 @@ class Parser {
       this.consume(TokenType.INDENT)
       if (this.current.type === TokenType.QUESTION) {
         const at = this.current.line
-        if (!steps) throw new ParseError("a ? line in a body belongs to a lemma's proof, not to a clause", at)
+        if (!steps) throw new ParseError(say('syntax.step-in-clause'), at)
         this.advance()
         steps.push({ pred: this.parsePredicate(), line: at })
-        if ((this.current.type as TokenType) === TokenType.COMMA) throw new ParseError('a proof has one step per line', this.current.line)
+        if ((this.current.type as TokenType) === TokenType.COMMA) throw new ParseError(say('syntax.step-per-line'), this.current.line)
         if ((this.current.type as TokenType) === TokenType.COMMENT) this.advance()
         continue
       }
       if (this.current.type !== TokenType.IDENTIFIER) break
-      if (steps?.length) throw new ParseError("a hypothesis after the proof's steps: hypotheses come first", this.current.line)
+      if (steps?.length) throw new ParseError(say('syntax.hypothesis-late'), this.current.line)
       body.push(this.parsePredicate())
       const current = this.current
       if (current.type === TokenType.COMMA) {
-        throw new ParseError('Indented bodies must have exactly one predicate per line', current.line)
+        throw new ParseError(say('syntax.one-per-line'), current.line)
       }
       if (current.type === TokenType.COMMENT) this.advance()
     }
@@ -265,7 +266,7 @@ class Parser {
 
   private parsePredicate(): Predicate {
     if (this.current.type !== TokenType.IDENTIFIER) {
-      throw new ParseError(`expected a predicate name, found ${this.describe()}`, this.current.line)
+      throw new ParseError(say('syntax.expected-word', { found: this.describe() }), this.current.line)
     }
     const nameToken = this.advance()
     const name = nameToken.value
@@ -279,7 +280,7 @@ class Parser {
     const known = this.predicateArities.get(name)
     if (known !== undefined && known !== arity) {
       throw new ParseError(
-        `${name} has ${arity} argument${arity === 1 ? '' : 's'} here but ${known} where it is first used`,
+        arity === 1 ? say('syntax.arguments-one', { word: name, before: known }) : say('syntax.arguments', { word: name, here: arity, before: known }),
         nameToken.line,
       )
     }

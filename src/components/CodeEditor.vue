@@ -26,6 +26,7 @@ import { autocompletion, snippetCompletion, type Completion, type CompletionCont
 import { Compartment } from '@codemirror/state'
 import type { VerdictType } from '../standing/verdict'
 import { NEEDS } from '../language/parser'
+import { say } from '../text'
 
 export interface EditorMark {
   /** 0-based line of the `?`. */
@@ -219,7 +220,7 @@ const deco = {
   hidden: Decoration.replace({}),
 }
 const unknownMark = (name: string) =>
-  Decoration.mark({ class: 'tok-pred tok-nowrap tok-unknown', attributes: { title: `nothing defines or uses ${name}` } })
+  Decoration.mark({ class: 'tok-pred tok-nowrap tok-unknown', attributes: { title: say('editor.unknown-word', { word: name }) } })
 
 interface Token { from: number; to: number; text: string; pred: boolean; keyword?: boolean; plain?: boolean }
 
@@ -398,7 +399,7 @@ const signatureTooltip = hoverTooltip((view, pos) => {
       const part = (cls: string, text: string) => { const el = document.createElement('div'); el.className = cls; el.textContent = text; dom.append(el) }
       part('cm-signature-head', [p.name, ...p.args].join(' '))
       if (p.doc) part('cm-signature-doc', p.doc)
-      part('cm-signature-hint', `${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'}-click to open`)
+      part('cm-signature-hint', say('editor.open', { key: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl' }))
       return { dom }
     },
   }

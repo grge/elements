@@ -10,6 +10,7 @@
 
 import type { CheckResponse, StepResult, WrittenCheck } from '../logic/checker'
 import { displayName } from '../logic/names'
+import { say } from '../text'
 import type { Evidence } from './evidence'
 
 /**
@@ -24,24 +25,22 @@ export interface Verdict { type: VerdictType; message: string }
 /** The verdict on a lemma, from its proof search and (if there is any) its numeric evidence. */
 export function verdict(check: CheckResponse, evidence: Evidence | null): Verdict {
   const ev = evidence
-  const gaveUp = check.result === 'out-of-budget' ? 'the search ran out of its budget' : 'not derived'
+  const unproven = check.result === 'out-of-budget' ? say('mark.out-of-budget') : say('mark.not-derived')
   switch (check.result) {
     case 'vacuous':
-      return { type: 'vacuous', message: check.message
-        ? `holds only vacuously: ${check.message}`
-        : 'holds only vacuously: the hypotheses contradict each other' }
+      return { type: 'vacuous', message: check.message ? say('mark.vacuous-why', { why: check.message }) : say('mark.vacuous') }
     case 'invalid-query':
-      return { type: 'false', message: check.message ?? 'not a question about this page' }
+      return { type: 'false', message: check.message ?? say('mark.not-a-question') }
     case 'unshown':
-      return { type: 'unproven', message: 'follows, but the hypotheses could not be shown consistent: no figure of them was found, and the search for a contradiction ran out of its budget' }
+      return { type: 'unproven', message: say('mark.unshown') }
     case 'verified':
       return ev?.kind === 'fails'
-        ? { type: 'alarm', message: `proven, yet ${ev.failing} fails in a sampled figure: an axiom may be false` }
-        : { type: 'verified', message: check.apart ? 'follows, for figures whose points are all apart' : 'follows' }
+        ? { type: 'alarm', message: say('mark.alarm', { fact: ev.failing }) }
+        : { type: 'verified', message: check.apart ? say('mark.follows-apart') : say('mark.follows') }
     default:
-      if (ev?.kind === 'fails') return { type: 'false', message: `false: ${ev.failing} fails in a figure that satisfies the hypotheses` }
-      if (ev?.kind === 'holds') return { type: 'unproven', message: `${gaveUp}, but it holds in all ${ev.samples} sampled figures` }
-      return { type: 'unproven', message: `${gaveUp}${ev?.kind === 'none' ? ` (no figures to test: ${ev.why})` : ''}` }
+      if (ev?.kind === 'fails') return { type: 'false', message: say('mark.false', { fact: ev.failing }) }
+      if (ev?.kind === 'holds') return { type: 'unproven', message: say('mark.but-holds', { unproven, samples: ev.samples }) }
+      return { type: 'unproven', message: ev?.kind === 'none' ? say('mark.no-figures', { unproven, why: ev.why }) : unproven }
   }
 }
 
@@ -50,21 +49,22 @@ export function verdict(check: CheckResponse, evidence: Evidence | null): Verdic
 export interface StepVerdict extends Verdict { line: number; note?: boolean }
 
 function stepVerdict(s: StepResult): StepVerdict {
-  const pts = (s.newPoints ?? []).map(displayName).join(', ')
+  const points = (s.newPoints ?? []).map(displayName).join(', ')
   switch (s.result) {
     case 'follows':
-      return { line: s.line, type: 'verified', message: s.apart ? 'follows from the lines above, for figures whose points are all apart' : 'follows from the lines above' }
+      return { line: s.line, type: 'verified', message: s.apart ? say('proof.follows-apart') : say('proof.follows') }
     case 'not-shown':
-      return { line: s.line, type: 'unproven', message: 'not shown from the lines above by a short search; taken as given below' }
+      return { line: s.line, type: 'unproven', message: say('proof.not-shown') }
     case 'refused':
-      return { line: s.line, type: 'false', message: `cannot construct ${pts}: ${s.construction?.why ?? 'no figure'}` }
+      return { line: s.line, type: 'false', message: s.construction?.why ? say('proof.cannot-construct', { points, why: s.construction.why }) : say('proof.cannot-construct-figure', { points }) }
     case 'constructed': {
       const c = s.construction!
-      if (c.is) return { line: s.line, type: 'verified', note: true, message: `constructs ${pts}: it is ${displayName(c.is.named)} in every figure` }
-      const how = c.determined ? 'determined' : 'freely chosen'
-      const exists = c.existence === 'unconditional' ? 'always exists' : 'exists in every sampled figure'
-      const apart = c.apart ? '' : `; not apart from the other points (${c.why ?? 'in some figure'}), so not taken as different from them`
-      return { line: s.line, type: 'verified', note: true, message: `constructs ${pts}: ${how}, ${exists}${apart}` }
+      if (c.is) return { line: s.line, type: 'verified', note: true, message: say('proof.is', { points, point: displayName(c.is.named) }) }
+      const how = c.determined ? say('proof.determined') : say('proof.chosen')
+      const exists = c.existence === 'unconditional' ? say('proof.always-exists') : say('proof.sampled-exists')
+      return { line: s.line, type: 'verified', note: true, message: c.apart
+        ? say('proof.constructs', { points, how, exists })
+        : say('proof.constructs-not-apart', { points, how, exists, why: c.why ?? say('proof.some-figure') }) }
     }
   }
 }
@@ -79,12 +79,15 @@ export function writtenVerdicts(check: WrittenCheck, evidence: Evidence | null):
   const head = verdict(check.head, evidence)
   const gap = check.steps.find(s => s.result === 'not-shown' || s.result === 'refused')
   if (gap && (head.type === 'verified' || head.type === 'unproven')) {
-    const what = gap.result === 'refused' ? 'its construction' : 'its step'
-    return { steps, head: { type: 'unproven', message: `${head.type === 'verified' ? 'follows from its steps, but' : 'not shown, and'} ${what} on line ${gap.line} is not shown` } }
+    const line = gap.line, construction = gap.result === 'refused'
+    const message = head.type === 'verified'
+      ? construction ? say('proof.gap-construction', { line }) : say('proof.gap-step', { line })
+      : construction ? say('proof.unshown-construction', { line }) : say('proof.unshown-step', { line })
+    return { steps, head: { type: 'unproven', message } }
   }
   const witnessed = check.steps.find(s => s.result === 'constructed' && s.construction?.existence === 'witnessed')
   if (head.type === 'verified' && witnessed) {
-    return { steps, head: { ...head, message: `${head.message}, given its construction (line ${witnessed.line})` } }
+    return { steps, head: { ...head, message: say('mark.follows-given', { follows: head.message, line: witnessed.line }) } }
   }
   return { steps, head }
 }

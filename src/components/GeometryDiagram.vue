@@ -118,7 +118,7 @@
       </g>
     </svg>
     <div v-else class="empty-diagram">
-      <slot name="empty">No geometry to display</slot>
+      <slot name="empty">{{ say('figure.empty') }}</slot>
     </div>
   </div>
 </template>
@@ -141,6 +141,7 @@ import { DEFAULT_PLANE } from '../planes'
 import { apply, inverse, isIdentity } from '../planes/mobius'
 import { displayName, isAuxiliary } from '../logic/names'
 import { asteriskFor } from './asterisks'
+import { say } from '../text'
 import type { ConstructionState, Solution } from '../composables/useWorkspace'
 
 const props = defineProps<{
@@ -270,11 +271,11 @@ function kindOf(point: string): PointKind {
 }
 
 const TITLES: Record<PointKind, string> = {
-  free: 'drag to move',
-  slide: 'drag along its line or circle',
-  fixed: 'determined by the construction; dragging reverses it',
-  locked: 'determined by the construction',
-  solved: 'found by solving: the construction does not place it',
+  free: say('figure.free'),
+  slide: say('figure.slide'),
+  fixed: say('figure.fixed'),
+  locked: say('figure.locked'),
+  solved: say('figure.solved'),
 }
 
 // ── the scene in screen coordinates ──
@@ -429,7 +430,7 @@ const scene = computed(() => {
   const base = buildScene(props.figure, coords, t, viewportWidth.value, viewportHeight.value, TICK, helpers, local.value?.plan.plane, shownModel.value)
   const points = base.points.map(p => {
     const kind = kindOf(p.name)
-    return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: `${displayName(p.name)}: ${TITLES[kind]}` }
+    return { ...p, kind, aux: isAuxiliary(p.name), label: displayName(p.name), title: say('figure.point', { point: displayName(p.name), how: TITLES[kind] }) }
   })
   return { ...base, points }
 })

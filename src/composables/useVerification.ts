@@ -2,6 +2,7 @@ import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { parseSource, type Rule } from '../language/parser'
 import type { KnowledgeBase } from '../logic/inference'
 import type { EditorMark } from '../components/CodeEditor.vue'
+import { say } from '../text'
 
 type WorkerMessage =
   | { requestId: number; kind: 'mark'; mark: EditorMark }
@@ -43,7 +44,7 @@ export function useVerification(text: () => string, kb: () => KnowledgeBase | nu
       .map((l, i) => ({ i, isQuery: l.trimStart().startsWith('?') }))
       .filter(x => x.isQuery)
       // A line keeps its last verdict while it is re-checked, so the page does not jump as you type.
-      .map(x => verificationMarksState.value.find(m => m.line === x.i) ?? { line: x.i, type: 'unknown' as const, message: 'checking…' })
+      .map(x => verificationMarksState.value.find(m => m.line === x.i) ?? { line: x.i, type: 'unknown' as const, message: say('mark.checking') })
   }
 
   watch([text, kb, () => JSON.stringify(reading())], ([textContent, currentKb]) => {

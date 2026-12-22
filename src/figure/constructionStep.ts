@@ -34,6 +34,7 @@ import { buildModel, centre, configurations, locusAlwaysExists, paramCount, pivo
 import { extract, inPlane } from './extraction'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
+import { say } from '../text'
 import { holds } from './words'
 import { MARGIN } from './words'
 
@@ -71,8 +72,8 @@ export function checkConstruction(
   // The same fresh names for the facts above, before and after, so the two figures share their points.
   const before = inPlane(extract(kb, above.map(ground), { fresh: new FreshNames() }), plane)
   const after = inPlane(extract(kb, [...above, step].map(ground), { fresh: new FreshNames() }), plane)
-  if (before.unread.length) return refuse(`${before.unread[0].name} cannot be drawn, so the construction cannot be checked`)
-  if (after.unread.length) return refuse(`${step.name} cannot be drawn: a construction must be a figure`)
+  if (before.unread.length) return refuse(say('proof.cannot-draw-above', { word: before.unread[0].name }))
+  if (after.unread.length) return refuse(say('proof.cannot-draw-step', { word: step.name }))
 
   // The figure of what is above, then the step's points after it, that figure's steps kept as they are.
   const plan0 = plan(buildModel(before.constraints), { plane })
@@ -83,7 +84,7 @@ export function checkConstruction(
   // 1. Conservative: the equations the step adds, each used to place a new point.
   const used = placing.reduce((n, s) => n + 2 - paramCount(s), 0)
   const added = plan1.equations - plan0.equations
-  if (added > used) return refuse(`it says more than where ${names(newPoints)} ${newPoints.length === 1 ? 'is' : 'are'}: it would put a condition on the points above`)
+  if (added > used) return refuse(newPoints.length === 1 ? say('proof.condition', { points: names(newPoints) }) : say('proof.condition-many', { points: names(newPoints) }))
 
   // 2. Determined, or freely chosen.
   const determined = placing.every(s => paramCount(s) === 0)
@@ -91,11 +92,11 @@ export function checkConstruction(
   const figures = configurations(plan1, samples)
   // No figure of the lines above (the planner cannot draw them yet: library/drawability.json): the
   // construction cannot be checked, which says nothing of where it puts its points.
-  if (!figures.length && !configurations(plan0, 4).length) return refuse('the lines above have no figure yet, so the construction cannot be checked')
+  if (!figures.length && !configurations(plan0, 4).length) return refuse(say('proof.no-figure-above'))
   if (!figures.length) {
     const is = coincidence(kb, step, newPoints, plan0)
     if (is) return { ok: true, apart: false, determined, existence: 'witnessed', is }
-    return refuse(`no figure has ${names(newPoints)} where this step puts ${newPoints.length === 1 ? 'it' : 'them'}`)
+    return refuse(newPoints.length === 1 ? say('proof.nowhere', { points: names(newPoints) }) : say('proof.nowhere-many', { points: names(newPoints) }))
   }
 
   // 3. Apart from every other point, in every figure.
@@ -105,7 +106,7 @@ export function checkConstruction(
       if (q === p) continue
       const here = coords.get(p)!
       if (Math.hypot(here[0] - at[0], here[1] - at[1]) < MARGIN * scale) {
-        return { ok: true, apart: false, determined, existence: 'witnessed', why: `${displayName(p)} meets ${displayName(q)} in a figure` }
+        return { ok: true, apart: false, determined, existence: 'witnessed', why: say('proof.meets', { point: displayName(p), other: displayName(q) }) }
       }
     }
   }

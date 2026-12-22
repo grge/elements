@@ -1,11 +1,9 @@
 <template>
   <div class="page" :class="{ short }" :style="[themeStyle, heightStyle]" @keydown.esc="contentsOpen = false; settingsOpen = false">
     <header class="masthead">
-      <button class="wordmark" @click="contentsOpen = !contentsOpen" :aria-expanded="contentsOpen">
-        Elements
-      </button>
+      <button class="wordmark" @click="contentsOpen = !contentsOpen" :aria-expanded="contentsOpen">{{ say('masthead.name') }}</button>
       <h1 class="title" @click="contentsOpen = true">
-        <template v-if="ws.mode.value === 'scratchpad'">Scratch</template>
+        <template v-if="ws.mode.value === 'scratchpad'">{{ say('masthead.scratch') }}</template>
         <template v-else-if="ws.mode.value === 'page'">{{ pageTitle }}</template>
         <template v-else>
           {{ ws.selectedPred.value }}
@@ -13,12 +11,12 @@
         </template>
       </h1>
       <span v-if="ws.mode.value === 'predicate'" class="ns">{{ namespaceLabel }}</span>
-      <span v-else-if="ws.mode.value === 'page'" class="ns">the page as written</span>
-      <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="ws.deleteSelected()">delete</button>
+      <span v-else-if="ws.mode.value === 'page'" class="ns">{{ say('masthead.as-written') }}</span>
+      <button v-if="ws.selectedNamespace.value === 'user'" class="quiet" @click="ws.deleteSelected()">{{ say('masthead.delete') }}</button>
 
-      <div class="themes" role="group" aria-label="Colour theme">
+      <div class="themes" role="group" :aria-label="say('theme.all')">
         <button
-          v-for="(t, i) in THEMES" :key="t.name"
+          v-for="(t, i) in THEMES" :key="t.id"
           class="swatch" :class="{ current: i === themeIndex }"
           :style="{ background: t.paper, color: t.accent, borderColor: t.ink }"
           :title="t.name" :aria-label="t.name" :aria-pressed="i === themeIndex"
@@ -26,33 +24,33 @@
         ><span /></button>
         <button
           class="quiet shuffle" :class="{ on: shuffle }" :aria-pressed="shuffle"
-          title="Change theme whenever something is opened from the contents"
+          :title="say('theme.shuffle-help')"
           @click="toggleShuffle"
-        >shuffle</button>
+        >{{ say('theme.shuffle') }}</button>
       </div>
       <button
         class="quiet settings-toggle" :class="{ on: settingsOpen }" :aria-expanded="settingsOpen"
-        title="Working settings: choices the design has not settled"
+        :title="say('masthead.settings-help')"
         @click="settingsOpen = !settingsOpen"
-      >settings</button>
+      >{{ say('masthead.settings') }}</button>
       <!-- Phones: one dot, the current theme, that steps to the next. -->
       <button
         class="swatch cycle"
         :style="{ background: THEMES[themeIndex].paper, color: THEMES[themeIndex].accent, borderColor: THEMES[themeIndex].ink }"
-        :title="`${THEMES[themeIndex].name}: tap for the next theme`"
-        :aria-label="`Colour theme ${THEMES[themeIndex].name}; next theme`"
+        :title="say('theme.next', { theme: THEMES[themeIndex].name })"
+        :aria-label="say('theme.next-label', { theme: THEMES[themeIndex].name })"
         @click="setTheme((themeIndex + 1) % THEMES.length)"
       ><span /></button>
     </header>
 
     <template v-if="settingsOpen">
       <div class="settings-backdrop" @click="settingsOpen = false" />
-      <section class="settings" role="dialog" aria-label="Settings">
+      <section class="settings" role="dialog" :aria-label="say('settings.title')">
         <header class="settings-head">
-          <h2>Settings</h2>
-          <button class="quiet" @click="settingsOpen = false">close</button>
+          <h2>{{ say('settings.title') }}</h2>
+          <button class="quiet" @click="settingsOpen = false">{{ say('settings.close') }}</button>
         </header>
-        <p class="settings-note">Choices still being settled. Remembered in this browser.</p>
+        <p class="settings-note">{{ say('settings.note') }}</p>
         <div v-for="c in SETTING_CHOICES" :key="c.key" class="setting">
           <div class="setting-label">{{ c.label }}</div>
           <div class="setting-options" role="radiogroup" :aria-label="c.label">
@@ -85,7 +83,7 @@
         @hover-point="p => (pointHover = p)"
         @hover-element="e => (elementHover = e)"
       >
-        <template #empty><span class="empty">nothing to draw yet</span></template>
+        <template #empty><span class="empty">{{ say('figure.empty') }}</span></template>
       </GeometryDiagram>
 
       <section ref="textRef" class="text">
@@ -99,7 +97,7 @@
             :error="ws.parseError.value"
             :highlight="codeHighlight"
             :highlight-lines="sourceLines"
-            placeholder="circle a b c"
+            :placeholder="say('editor.placeholder')"
             @hover="h => (editorHover = h)"
             @open="openByName"
             @reading="line => ws.setReadingLine(line)"
@@ -110,7 +108,7 @@
             v-for="(s, i) in planSteps" :key="i"
             :class="{ failed: failure?.step === i, touched: stepHover === s.name, solved: s.solved }"
             @pointerenter="stepHover = s.name" @pointerleave="stepHover = null"
-          ><PointKey :name="s.name" :kind="s.kind" /><b>{{ s.point }}</b><span>{{ s.how }}<template v-if="s.solved">, then found by solving</template></span></li>
+          ><PointKey :name="s.name" :kind="s.kind" /><b>{{ s.point }}</b><span>{{ s.how }}</span></li>
           <li
             v-for="(u, i) in unconstructedFacts" :key="`u${i}`" class="unconstructed" :class="{ touched: factHover === i, unmet: !u.holds }"
             @pointerenter="factHover = i" @pointerleave="factHover = null"
@@ -132,11 +130,11 @@
       <nav v-if="contentsOpen" class="contents" @click.self="contentsOpen = false">
         <div class="contents-inner" :class="{ wide: browse === 'graph' }">
           <div class="contents-head">
-            <button class="entry scratch" @click="go(() => ws.openScratchpad())">Scratch</button>
-            <div class="views" role="radiogroup" aria-label="Browse by">
-              <button role="radio" :class="{ current: browse === 'chapters' }" :aria-checked="browse === 'chapters'" @click="setBrowse('chapters')">pages</button>
-              <button role="radio" :class="{ current: browse === 'index' }" :aria-checked="browse === 'index'" @click="setBrowse('index')">index</button>
-              <button role="radio" :class="{ current: browse === 'graph' }" :aria-checked="browse === 'graph'" @click="setBrowse('graph')">graph</button>
+            <button class="entry scratch" @click="go(() => ws.openScratchpad())">{{ say('masthead.scratch') }}</button>
+            <div class="views" role="radiogroup" :aria-label="say('contents.browse')">
+              <button role="radio" :class="{ current: browse === 'chapters' }" :aria-checked="browse === 'chapters'" @click="setBrowse('chapters')">{{ say('contents.pages') }}</button>
+              <button role="radio" :class="{ current: browse === 'index' }" :aria-checked="browse === 'index'" @click="setBrowse('index')">{{ say('contents.index') }}</button>
+              <button role="radio" :class="{ current: browse === 'graph' }" :aria-checked="browse === 'graph'" @click="setBrowse('graph')">{{ say('contents.graph') }}</button>
             </div>
           </div>
           <WordIndex
@@ -152,7 +150,7 @@
             @open="(name, ns) => go(() => ws.openPredicate(name, ns))"
           />
           <template v-else>
-          <div class="chapters" role="tablist" aria-label="Chapters">
+          <div class="chapters" role="tablist" :aria-label="say('contents.chapters')">
             <button
               v-for="g in groups" :key="g.ns" role="tab" class="chapter-tab"
               :class="{ current: g.ns === shownGroup?.ns }" :aria-selected="g.ns === shownGroup?.ns"
@@ -166,8 +164,8 @@
               @click="go(() => ws.openPage(shownGroup!.ns))"
             >
               <FigureThumb :thumbnail="pageAbout(shownGroup.ns) ? thumbnails.get(pageAbout(shownGroup.ns)!) : undefined" fallback="" />
-              <span class="card-name">the page as written</span>
-              <span class="card-args">{{ shownGroup.items.length ? 'read it through: the figure follows the text' : `it owns no words of its own: its axioms are about ${pageAbout(shownGroup.ns) ?? 'others'}` }}</span>
+              <span class="card-name">{{ say('masthead.as-written') }}</span>
+              <span class="card-args">{{ pageHelp(shownGroup) }}</span>
             </button>
             <button
               v-for="p in shownGroup.items" :key="p.name" class="card"
@@ -178,7 +176,7 @@
               <span class="card-name">{{ p.name }}</span>
               <span class="card-args">{{ p.args.join(' ') }}</span>
             </button>
-            <button v-if="shownGroup.ns === 'user'" class="card add" @click="addUser">+ new predicate</button>
+            <button v-if="shownGroup.ns === 'user'" class="card add" @click="addUser">{{ say('contents.new') }}</button>
           </div>
           </template>
         </div>
@@ -188,7 +186,8 @@
 </template>
 
 <script setup lang="ts">
-import { choose, settings, SETTING_CHOICES } from '../composables/useSettings'
+import { choose, planeName, settings, SETTING_CHOICES } from '../composables/useSettings'
+import { listed, say } from '../text'
 import { DISCOVERY, within } from '../standing/theory'
 import { order } from '../language/book'
 import type { Lemma } from '../language/parser'
@@ -217,14 +216,15 @@ const settingsOpen = ref(false)
 
 // ── colour themes (contrast checked: ink and accent ≥ 4.5:1 on paper, soft ≥ 4.5:1) ──
 
-interface Theme { name: string; paper: string; ink: string; accent: string; soft: string }
+/** `id` is what the browser remembers it by. */
+interface Theme { id: string; name: string; paper: string; ink: string; accent: string; soft: string }
 const THEMES: Theme[] = [
-  { name: 'Byrne blue', paper: '#0a3fd0', ink: '#ffffff', accent: '#ffc21a', soft: '#bfcdf3' },
-  { name: 'Vermilion', paper: '#b01c12', ink: '#fff4e2', accent: '#ffe066', soft: '#f2d1c1' },
-  { name: 'Ochre', paper: '#f0b400', ink: '#141210', accent: '#8a1208', soft: '#4d3c0c' },
-  { name: 'Vellum', paper: '#f3ecdc', ink: '#1d1b17', accent: '#b8221a', soft: '#55514a' },
-  { name: 'Night', paper: '#121419', ink: '#ece7dc', accent: '#f2b705', soft: '#b3b0a9' },
-  { name: 'Verdigris', paper: '#0a4f46', ink: '#f3ecdc', accent: '#ffc845', soft: '#b6c3b5' },
+  { id: 'Byrne blue', name: say('theme.byrne-blue'), paper: '#0a3fd0', ink: '#ffffff', accent: '#ffc21a', soft: '#bfcdf3' },
+  { id: 'Vermilion', name: say('theme.vermilion'), paper: '#b01c12', ink: '#fff4e2', accent: '#ffe066', soft: '#f2d1c1' },
+  { id: 'Ochre', name: say('theme.ochre'), paper: '#f0b400', ink: '#141210', accent: '#8a1208', soft: '#4d3c0c' },
+  { id: 'Vellum', name: say('theme.vellum'), paper: '#f3ecdc', ink: '#1d1b17', accent: '#b8221a', soft: '#55514a' },
+  { id: 'Night', name: say('theme.night'), paper: '#121419', ink: '#ece7dc', accent: '#f2b705', soft: '#b3b0a9' },
+  { id: 'Verdigris', name: say('theme.verdigris'), paper: '#0a4f46', ink: '#f3ecdc', accent: '#ffc845', soft: '#b6c3b5' },
 ]
 
 function stored(key: string): string | null {
@@ -234,7 +234,7 @@ function store(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* private window etc.: not remembered */ }
 }
 
-const themeIndex = ref(Math.max(0, THEMES.findIndex(t => t.name === stored('elements.theme'))))
+const themeIndex = ref(Math.max(0, THEMES.findIndex(t => t.id === stored('elements.theme'))))
 const shuffle = ref(stored('elements.shuffle') !== 'off')
 const themeStyle = computed(() => {
   const t = THEMES[themeIndex.value]
@@ -242,7 +242,7 @@ const themeStyle = computed(() => {
 })
 function setTheme(i: number) {
   themeIndex.value = i
-  store('elements.theme', THEMES[i].name)
+  store('elements.theme', THEMES[i].id)
 }
 function toggleShuffle() {
   shuffle.value = !shuffle.value
@@ -316,8 +316,8 @@ const marks = computed(() => verificationMarks.value.map(m => {
   if (m.type !== 'verified' || within(m.reach, ws.theory.value)) return m
   const outside = m.reach?.filter(x => !ws.theory.value?.has(x)) ?? []
   return { ...m, beyond: true, note: true, message: outside.length
-    ? `✓ in the Euclidean plane. Its proof rests on ${outside.join(', ')}, which the ${ws.plane.value.id} plane is not known to have.`
-    : `✓ in the Euclidean plane. Its proof is not one the ${ws.plane.value.id} plane can be read into.` }
+    ? say('mark.other-modules', { modules: listed(outside), plane: planeName(ws.plane.value.id) })
+    : say('mark.other-proof', { plane: planeName(ws.plane.value.id) }) }
 }))
 // A lemma that checks, in the plane, lends its marks to the figure.
 watch(marks, ms => ws.setVerified(ms.filter(m => m.type === 'verified' && !m.beyond).map(m => m.line)), { immediate: true })
@@ -336,7 +336,7 @@ const headArgs = computed(() => ws.signature.value ?? [])
 // The book's chapters in order, then the user's own predicates.
 const groups = computed(() => [
   ...ws.chapters.map(c => ({ ns: c.id as Namespace, title: c.title, items: ws.predicates.value.filter(p => p.namespace === c.id) })),
-  { ns: 'user' as Namespace, title: 'Your predicates', items: ws.predicates.value.filter(p => p.namespace === 'user') },
+  { ns: 'user' as Namespace, title: say('contents.yours'), items: ws.predicates.value.filter(p => p.namespace === 'user') },
 ])
 // The contents show one chapter at a time, as cards with a thumbnail of each figure.
 const shownChapter = ref<Namespace>('')
@@ -352,20 +352,20 @@ watch(contentsOpen, open => {
 type Browse = 'chapters' | 'index' | 'graph'
 const savedBrowse = stored('elements.browse')
 const browse = ref<Browse>(savedBrowse === 'index' || savedBrowse === 'graph' ? savedBrowse : 'chapters')
-const graphLanes = computed<[string, string][]>(() => [...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', 'Your predicates']])
+const graphLanes = computed<[string, string][]>(() => [...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', say('contents.yours')]])
 function setBrowse(b: Browse) {
   browse.value = b
   store('elements.browse', b)
 }
 const indexRows = computed<IndexRow[]>(() => {
   const preds = ws.predicates.value
-  const title = new Map<string, string>([...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', 'Your predicates']])
+  const title = new Map<string, string>([...ws.chapters.map(c => [c.id, c.title] as [string, string]), ['user', say('contents.yours')]])
   return vocabulary(ws.kb.value).map(w => {
     const i = preds.findIndex(p => p.name === w.name)
     const p = preds[i]
     return {
       ...w, page: p?.namespace, doc: p?.doc,
-      chapter: p ? title.get(p.namespace) ?? p.namespace : w.used ? 'no clauses' : 'unused',
+      chapter: p ? title.get(p.namespace) ?? p.namespace : w.used ? say('index.no-clauses') : say('index.unused'),
       rank: i >= 0 ? i : preds.length + 1,
     }
   }).sort((a, b) => a.rank - b.rank)
@@ -382,10 +382,16 @@ watch([contentsOpen, browse, shownGroup, () => ws.kb.value], () => {
 
 /** For a page that owns no words, the word it is about (its first rule's head), whose figure it draws. */
 const pageAbout = (ns: Namespace) => modulePage(ns)?.about
+/** What a module's card says under its name: to read it through, or, if it defines no word, what it is about. */
+function pageHelp(g: { ns: Namespace; items: readonly unknown[] }): string {
+  const about = pageAbout(g.ns)
+  return g.items.length ? say('contents.page-help')
+    : about ? say('contents.page-about', { word: about }) : say('contents.page-about-others')
+}
 const pageTitle = computed(() => modulePage(ws.selectedNamespace.value)?.title ?? '')
 
 const namespaceLabel = computed(() =>
-  ws.chapters.find(c => c.id === ws.selectedNamespace.value)?.title ?? 'your predicate')
+  ws.chapters.find(c => c.id === ws.selectedNamespace.value)?.title ?? say('masthead.your-word'))
 
 function go(fn: () => void) {
   fn()
@@ -393,7 +399,7 @@ function go(fn: () => void) {
   if (shuffle.value) shuffleTheme()
 }
 function addUser() {
-  const name = window.prompt('Name of the new predicate')
+  const name = window.prompt(say('contents.new-name'))
   if (name && ws.newUserPredicate(name)) contentsOpen.value = false
 }
 
@@ -564,14 +570,15 @@ function openByName(name: string) {
 
 function describe(s: Step): string {
   switch (s.kind) {
-    case 'free': return 'anywhere'
-    case 'on': return `on ${describeLocus(s.locus)}`
-    case 'meet': return `where ${describeLocus(s.loci[0])} meets ${describeLocus(s.loci[1])}`
+    case 'free': return say('steps.anywhere')
+    case 'on': return say('steps.on', { locus: describeLocus(s.locus) })
+    case 'meet': return say('steps.meet', { first: describeLocus(s.loci[0]), second: describeLocus(s.loci[1]) })
   }
 }
 const planSteps = computed(() =>
   (ws.construction.value?.plan.steps ?? []).map(s => ({
-    name: s.point, point: displayName(s.point), how: describe(s), solved: !!ws.solution.value?.points.has(s.point),
+    name: s.point, point: displayName(s.point), solved: !!ws.solution.value?.points.has(s.point),
+    how: ws.solution.value?.points.has(s.point) ? say('steps.then-solved', { how: describe(s) }) : describe(s),
     kind: ws.solution.value?.points.has(s.point) ? 'solved' as const
       : s.kind === 'free' ? 'free' as const : s.kind === 'on' ? 'slide' as const : 'fixed' as const,
   })))
@@ -587,10 +594,10 @@ const unconstructedFacts = computed(() => {
   const written = rt.configuration.allFacts()
   return sol.facts.map(u => {
     const from = u.fact.depth > 0 && u.fact.origin !== undefined ? written[u.fact.origin] : undefined
-    const fact = describeFact(u.fact) + (from ? `, from ${describeFact(from)}` : '')
+    const fact = from ? say('steps.from', { fact: describeFact(u.fact), written: describeFact(from) }) : describeFact(u.fact)
     const text = u.holds
-      ? `Not constructed: ${fact}. The solver places ${displayName(u.point)} so that it holds.`
-      : `Not constructed: ${fact}. The solver did not find a figure where it holds.`
+      ? say('steps.not-constructed', { fact, point: displayName(u.point) })
+      : say('steps.not-met', { fact })
     return { ...u, text, line: from ? lineOf(from) : lineOf(u.fact) }
   })
 })
@@ -603,7 +610,7 @@ const failure = computed(() => usingConstruction.value ? ws.drawing.value?.failu
 const unreadNote = computed(() => {
   if (ws.parseError.value) return ''
   const names = [...new Set(ws.extraction.value.unread.map(f => f.name))]
-  return names.length ? `Not drawn: ${names.join(', ')} (the figure has no reading for ${names.length > 1 ? 'them' : 'it'}).` : ''
+  return names.length > 1 ? say('figure.not-drawn-many', { words: listed(names) }) : names.length ? say('figure.not-drawn', { word: names[0] }) : ''
 })
 /**
  * How the figure was drawn, when that needs saying: solved numerically (mild), or a figure that does
@@ -614,17 +621,16 @@ const notice = computed<{ level: 'solved' | 'error' | 'plane'; tag: string; text
   const sol = ws.solution.value
   if (sol) {
     const points = [...sol.points].map(displayName)
-    const list = points.length > 1 ? `${points.slice(0, -1).join(', ')} and ${points.at(-1)}` : points[0]
     if (sol.facts.some(u => !u.holds) || (!sol.facts.length && sol.witness.energy > 1e-4)) {
-      return { level: 'error', tag: 'Not met', text: 'The solver found no figure that meets every fact. This is its closest try.' }
+      return { level: 'error', tag: say('notice.not-met'), text: say('notice.not-met-solver') }
     }
-    if (!sol.facts.length) return { level: 'solved', tag: 'Solved', text: 'No configuration of this construction meets every fact, so the figure is solved numerically.' }
-    return { level: 'solved', tag: 'Solved', text: `${points.length > 1 ? 'Points' : 'Point'} ${list} placed by the numerical solver.` }
+    if (!sol.facts.length) return { level: 'solved', tag: say('notice.solved'), text: say('notice.solved-whole') }
+    return { level: 'solved', tag: say('notice.solved'), text: points.length > 1 ? say('notice.solved-points', { points: listed(points) }) : say('notice.solved-point', { point: points[0] }) }
   }
   const d = ws.drawing.value
   if (!usingConstruction.value || !d) return null
-  if (d.failure) return { level: 'error', tag: 'Stuck', text: `${displayName(d.failure.point)}: ${d.failure.reason}` }
-  if (d.violations.length) return { level: 'error', tag: 'Not met', text: `Does not hold here: ${d.violations.map(v => v.what).join('; ')}` }
+  if (d.failure) return { level: 'error', tag: say('notice.stuck'), text: say('notice.stuck-at', { point: displayName(d.failure.point), why: d.failure.reason }) }
+  if (d.violations.length) return { level: 'error', tag: say('notice.not-met'), text: say('notice.not-met-here', { facts: d.violations.map(v => v.what).join('; ') }) }
   return planeNotice.value
 })
 /** A page whose module does not hold in the plane it is read in, said: its axioms are not assumed, and its lemmas are read without them. */
@@ -632,11 +638,12 @@ const planeNotice = computed<{ level: 'plane'; tag: string; text: string } | nul
   const m = moduleOutside.value
   if (!m) return null
   const state = DISCOVERY[ws.plane.value.id]?.[m]?.verdict
-  const why = state === 'fails' ? 'some of its axioms fail there'
-    : state === 'meaningless' ? 'its words have no meaning there'
-    : state === 'empty' ? 'nothing it says applies there'
-    : 'it rests on modules that do not'
-  return { level: 'plane', tag: 'Not here', text: `This page does not hold in the ${ws.plane.value.id} plane: ${why}. Its lemmas are checked without it.` }
+  const plane = planeName(ws.plane.value.id)
+  const text = state === 'fails' ? say('notice.not-here-fails', { plane })
+    : state === 'meaningless' ? say('notice.not-here-meaningless', { plane })
+    : state === 'empty' ? say('notice.not-here-empty', { plane })
+    : say('notice.not-here-needs', { plane })
+  return { level: 'plane', tag: say('notice.not-here'), text }
 })
 watch(notice, async n => {
   await nextTick()

@@ -2,17 +2,17 @@
   <div class="index">
     <div class="tools">
       <label class="search">
-        <span class="visually-hidden">Search words</span>
-        <input v-model="query" type="search" placeholder="search words" spellcheck="false" autocomplete="off" />
+        <span class="visually-hidden">{{ say('index.search-label') }}</span>
+        <input v-model="query" type="search" :placeholder="say('index.search')" spellcheck="false" autocomplete="off" />
       </label>
-      <span class="count">{{ shown.length }} of {{ rows.length }}</span>
-      <button v-if="filtering" class="quiet" @click="clearFilters">clear filters</button>
+      <span class="count">{{ say('index.count', { shown: shown.length, all: rows.length }) }}</span>
+      <button v-if="filtering" class="quiet" @click="clearFilters">{{ say('index.clear') }}</button>
     </div>
 
     <p class="legend">
-      <span><i class="dot own" /> the plane knows it itself</span>
-      <span><i class="dot via" /> through its definition</span>
-      <span><i class="dot rules" /> proved from its rules</span>
+      <span><i class="dot own" /> {{ say('index.key-itself') }}</span>
+      <span><i class="dot via" /> {{ say('index.key-definition') }}</span>
+      <span><i class="dot rules" /> {{ say('index.key-rules') }}</span>
     </p>
 
     <div class="scroller">
@@ -25,10 +25,10 @@
               </button>
               <select
                 v-if="c.filter" v-model="filters[c.key]" class="filter" :class="{ on: filters[c.key] !== '' }"
-                :aria-label="`Filter by ${c.label}`"
+                :aria-label="say('index.filter', { column: c.label })"
               >
-                <option value="">all</option>
-                <option v-for="v in valuesOf(c.key)" :key="v" :value="v">{{ c.key === 'chapter' ? shortChapter(v) : v }}</option>
+                <option value="">{{ say('index.all') }}</option>
+                <option v-for="v in valuesOf(c.key)" :key="v" :value="v">{{ c.key === 'chapter' ? shortChapter(v) : VALUES[v] ?? v }}</option>
               </select>
             </th>
           </tr>
@@ -52,7 +52,7 @@
               </div>
             </th>
             <td class="chapter">{{ shortChapter(r.chapter) }}</td>
-            <td class="defined"><span :class="r.defined ? 'tag' : 'plain'">{{ r.defined ? 'defined' : 'open' }}</span></td>
+            <td class="defined"><span :class="r.defined ? 'tag' : 'plain'">{{ r.defined ? VALUES.defined : VALUES.open }}</span></td>
             <td v-for="k in CAPS" :key="k" :class="k">
               <span class="cap" :class="r[k].source">
                 <i class="dot" :class="r[k].source === 'itself' ? 'own' : r[k].source === 'none' ? '' : 'via'" />
@@ -68,7 +68,7 @@
             </td>
             <td class="convention">
               <span class="cap" :class="r.convention ? 'itself' : 'none'">
-                <i class="dot" :class="{ own: r.convention }" /><span>{{ r.convention ? 'names apart' : '–' }}</span>
+                <i class="dot" :class="{ own: r.convention }" /><span>{{ r.convention ? say('index.names-apart') : '–' }}</span>
               </span>
             </td>
             <td class="discovered">
@@ -77,7 +77,7 @@
               </span>
             </td>
           </tr>
-          <tr v-if="!shown.length" class="nothing"><td :colspan="COLUMNS.length">No word matches.</td></tr>
+          <tr v-if="!shown.length" class="nothing"><td :colspan="COLUMNS.length">{{ say('index.nothing') }}</td></tr>
         </tbody>
       </table>
     </div>
@@ -86,6 +86,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { say } from '../text'
 import FigureThumb from './FigureThumb.vue'
 import type { Thumbnail } from '../composables/useThumbnails'
 import type { Capability, WordRow } from '../figure/vocabulary'
@@ -114,32 +115,35 @@ const CAPS: CapKey[] = ['constructs', 'draws', 'marks']
 type Key = 'name' | 'chapter' | 'defined' | CapKey | 'measured' | 'convention' | 'discovered'
 
 const COLUMNS: { key: Key; label: string; help: string; filter: boolean }[] = [
-  { key: 'name', label: 'Word', help: 'The word, with its arguments', filter: false },
-  { key: 'chapter', label: 'Page', help: 'The page that first defines it', filter: true },
-  { key: 'defined', label: 'Defined', help: 'Defined: the book gives it a definition the engine may unfold. Open: only rules about it.', filter: true },
-  { key: 'constructs', label: 'Constructs', help: 'The planner reads it when placing points', filter: true },
-  { key: 'draws', label: 'Draws', help: 'The figure draws ink for it', filter: true },
-  { key: 'marks', label: 'Marks', help: 'Equalities shown on the figure: ticks, arcs, arrows, hatching, the square of a right angle', filter: true },
-  { key: 'measured', label: 'Measured', help: 'Whether a claim of it can be checked against a figure’s positions', filter: true },
-  { key: 'convention', label: 'Convention', help: 'Held by the checker’s convention that different names are different points', filter: true },
-  { key: 'discovered', label: 'Discovered', help: 'Structure the engine proves from the rules: the equality, equivalences, symmetries', filter: true },
+  { key: 'name', label: say('index.word'), help: say('index.word-help'), filter: false },
+  { key: 'chapter', label: say('index.page'), help: say('index.page-help'), filter: true },
+  { key: 'defined', label: say('index.defined'), help: say('index.defined-help'), filter: true },
+  { key: 'constructs', label: say('index.constructs'), help: say('index.constructs-help'), filter: true },
+  { key: 'draws', label: say('index.draws'), help: say('index.draws-help'), filter: true },
+  { key: 'marks', label: say('index.marks'), help: say('index.marks-help'), filter: true },
+  { key: 'measured', label: say('index.measured'), help: say('index.measured-help'), filter: true },
+  { key: 'convention', label: say('index.convention'), help: say('index.convention-help'), filter: true },
+  { key: 'discovered', label: say('index.discovered'), help: say('index.discovered-help'), filter: true },
 ]
 
-const SOURCE_LABEL = { itself: 'itself', definition: 'via definition', none: 'no' } as const
-const MEASURE_LABEL = { itself: 'itself', definition: 'via definition', hypothesis: 'hypothesis only', none: 'no' } as const
+/** What a column's values are called, where it filters by them. */
+const VALUES: Record<string, string> = {
+  itself: say('index.itself'), definition: say('index.via-definition'), hypothesis: say('index.hypothesis-only'), none: say('index.no'),
+  yes: say('index.yes'), no: say('index.no'), defined: say('index.is-defined'), open: say('index.is-open'), nothing: say('index.none-found'),
+}
 
 /** "Chapter 1 — Length" as "1 Length": the column is narrow. */
 const shortChapter = (t: string) => t.replace(/^Chapter\s+(\S+)\s*[—–-]\s*/, '$1 ')
 
 function capText(k: CapKey, c: Capability): string {
   if (c.source === 'none') return '–'
-  if (c.source === 'itself') return k === 'marks' ? c.detail.join(', ') : 'itself'
+  if (c.source === 'itself') return k === 'marks' ? c.detail.join(', ') : VALUES.itself
   return c.detail.join(' ')
 }
 function measureText(m: WordRow['measured']): string {
-  if (m.source === 'none') return m.detail.length ? `no: ${m.detail.join(', ')}` : '–'
-  if (m.source === 'hypothesis') return 'as a hypothesis'
-  return m.source === 'itself' ? 'itself' : 'via definition'
+  if (m.source === 'none') return m.detail.length ? say('index.no-for', { words: m.detail.join(', ') }) : '–'
+  if (m.source === 'hypothesis') return say('index.as-hypothesis')
+  return VALUES[m.source]
 }
 
 /** The value a column filters and sorts by. */
@@ -148,13 +152,13 @@ function valueOf(r: IndexRow, k: Key): string {
     case 'name': return r.name
     case 'chapter': return r.chapter
     case 'defined': return r.defined ? 'defined' : 'open'
-    case 'constructs': case 'draws': case 'marks': return SOURCE_LABEL[r[k].source]
-    case 'measured': return MEASURE_LABEL[r.measured.source]
+    case 'constructs': case 'draws': case 'marks': return r[k].source
+    case 'measured': return r.measured.source
     case 'convention': return r.convention ? 'yes' : 'no'
     case 'discovered': return r.discovered.join(', ') || 'nothing'
   }
 }
-const ORDER: Record<string, number> = { itself: 0, 'via definition': 1, 'hypothesis only': 2, no: 3, yes: 0, defined: 0, open: 1, nothing: 9 }
+const ORDER: Record<string, number> = { itself: 0, definition: 1, hypothesis: 2, none: 3, no: 3, yes: 0, defined: 0, open: 1, nothing: 9 }
 
 function valuesOf(k: Key): string[] {
   const vs = [...new Set(props.rows.map(r => valueOf(r, k)))]

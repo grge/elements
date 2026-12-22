@@ -6,6 +6,7 @@ import { FreshNames, displayName } from './names'
 import { replay, type Proof } from './proof'
 import { showRule } from './rules'
 import { Saturation, prepare } from './saturate'
+import { say } from '../text'
 
 /**
  * verified: the goal follows. vacuous: the hypotheses (or the configuration) are contradictory, i.e.
@@ -95,7 +96,7 @@ function forcedTogether(facts: readonly GroundPredicate[], assumed: readonly Gro
     (apart.has(f.args.join(' ')) || apart.has([...f.args].reverse().join(' '))))
   if (!f) return undefined
   const [a, b] = f.args.map(displayName)
-  return `the hypotheses make ${a} and ${b} one point, so they cannot be taken as different points`
+  return say('mark.one-point', { first: a, second: b })
 }
 
 function toGroundPredicate(pred: Predicate): GroundPredicate {
@@ -217,7 +218,7 @@ export function checkGroundQuery(
     return {
       result: 'invalid-query',
       facts: configuration.allFacts(),
-      message: `mentions ${missing.join(', ')}, which no fact on this page introduces`,
+      message: say('mark.not-introduced', { points: missing.join(', ') }),
     }
   }
   return runCheckPipeline(toGroundPredicate(pred), configuration.allFacts(), kb, maxDerivations)
@@ -427,11 +428,11 @@ export function checkWrittenProof(
       // name only those must be shown, and the figures check the rest (constructionStep.ts).
       const inClaim = newPoints.filter(a => lemma.head.args.includes(a))
       let construction: ConstructionCheck = inClaim.length
-        ? refusal(`${inClaim.join(', ')} ${inClaim.length === 1 ? 'is' : 'are'} in the claim: a construction cannot choose ${inClaim.length === 1 ? 'it' : 'them'}`)
-        : options.construct?.(asDrawn(pred), drawn, newPoints) ?? refusal('constructions are checked on figures, and there are none here')
+        ? refusal(inClaim.length === 1 ? say('proof.in-claim', { point: inClaim[0] }) : say('proof.in-claim-many', { points: inClaim.join(', ') }))
+        : options.construct?.(asDrawn(pred), drawn, newPoints) ?? refusal(say('proof.no-figures'))
       if (construction.ok) {
         const unshown = unfoldAll([pred]).filter(f => f.args.every(a => above.has(a))).find(f => !show(f))
-        if (unshown) construction = refusal(`it says ${unshown.name} ${unshown.args.join(' ')} of the points above, which is not shown from them`)
+        if (unshown) construction = refusal(say('proof.not-from-above', { fact: `${unshown.name} ${unshown.args.join(' ')}` }))
       }
       steps.push({ line, step: pred, result: construction.ok ? 'constructed' : 'refused', newPoints, construction })
       // The convention is about the lemma's own names; a point the proof builds gets none of it, even

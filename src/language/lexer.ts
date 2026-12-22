@@ -2,6 +2,8 @@
  * Lexer: turns .geo source text into tokens (identifiers, punctuation, indentation, comments).
  */
 
+import { say } from '../text'
+
 export type TokenType =
   | 'IDENTIFIER'
   | 'COLON'
@@ -68,7 +70,7 @@ export function tokenize(text: string): Token[] {
         tokens.push({ type: TokenType.DEDENT, value: '', line: lineNum })
       }
       if (indentStack[indentStack.length - 1] !== indentLevel) {
-        throw new ParseError('this line is indented to a depth no line above it has', lineNum)
+        throw new ParseError(say('syntax.indent'), lineNum)
       }
     }
 
@@ -104,7 +106,7 @@ function tokenizeLine(content: string, lineNum: number, out: Token[]): void {
       continue
     }
     const code = `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`
-    throw new ParseError(/\p{L}|\p{N}|\p{P}|\p{S}/u.test(ch) ? `unexpected character '${ch}'` : `unexpected invisible character ${code}`, lineNum)
+    throw new ParseError(/\p{L}|\p{N}|\p{P}|\p{S}/u.test(ch) ? say('syntax.character', { character: ch }) : say('syntax.invisible', { code }), lineNum)
   }
 }
 

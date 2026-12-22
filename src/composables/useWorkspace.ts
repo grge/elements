@@ -1,5 +1,6 @@
 import { ref, computed, shallowRef, watch } from 'vue'
 import { settings } from './useSettings'
+import { say } from '../text'
 import { ParseError, parseSource, type Lemma, type TopLevel } from '../language/parser'
 import { buildRuntimeState, type RuntimeState } from '../logic/runtime'
 import { KnowledgeBase, type GroundPredicate } from '../logic/inference'
@@ -124,7 +125,7 @@ export function useWorkspace() {
   function newUserPredicate(name: string): boolean {
     if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(name)) return false
     // A clause that parses and draws, to be rewritten: an empty body is a syntax error now.
-    kbApi.addUserClause(`# What ${name} means.\n${name} a b c:\n    circle a b c`)
+    kbApi.addUserClause(`# ${say('contents.new-comment', { word: name })}\n${name} a b c:\n    circle a b c`)
     openPredicate(name, 'user')
     return true
   }

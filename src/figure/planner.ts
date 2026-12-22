@@ -47,6 +47,7 @@ import type { Locus, Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { angleBetween, circumcircle, clipToRim, insideRim, pullInside, distance as dist, intersect, offCurve, onRay, paramOf, pointAt, toLine, toSegment, type Curve } from '../planes/substrate'
 import { UnionFind, mergeLines, segmentKey, segmentEnds } from './classes'
+import { listed, say } from '../text'
 
 export type { Locus, Point, Curve }
 
@@ -508,19 +509,25 @@ export interface Drawing {
 export function describeLocus(l: Locus): string {
   const n = (ps: readonly string[]) => ps.map(displayName).join('')
   switch (l.kind) {
-    case 'line': return `line ${n(l.through)}`
-    case 'circle': return `circle about ${displayName(l.center)} with radius ${n(l.radius)}`
-    case 'bisector': return `the perpendicular bisector of ${n(l.of)}`
-    case 'parallel': return `the parallel to ${n(l.to)} through ${n([l.through])}`
-    case 'angle': return `the arm from ${displayName(l.vertex)} at ${l.supplement ? 'the supplement of ' : ''}angle ${n(l.angle)} to ${n([l.vertex, l.from])}`
-    case 'angle-bisector': return `the ${l.outer ? 'outer ' : ''}bisector of angle ${n([l.arms[0], l.vertex, l.arms[1]])}`
-    case 'area': return `a parallel to ${n(l.base)} at the height that gives the area of ${n(l.area)}`
-    case 'thales': return `the circle on ${n(l.ends)}`
-    case 'drop': return `the perpendicular from ${n([l.from])} to ${n(l.onto)}`
-    case 'perpendicular': return `the perpendicular to ${n([l.at, l.to])} at ${n([l.at])}`
-    case 'through': return `the circle through ${n(l.points)}`
-    case 'proportional': return `the circle about ${n([l.center])} with radius the fourth proportional to ${n(l.over)}, ${n(l.times[0])} and ${n(l.times[1])}`
-    case 'apollonius': return `the points whose distances to ${n([l.from])} and ${n([l.to])} are as ${n(l.ratio[0])} to ${n(l.ratio[1])}`
+    case 'line': return say('locus.line', { line: n(l.through) })
+    case 'circle': return say('locus.circle', { centre: displayName(l.center), radius: n(l.radius) })
+    case 'bisector': return say('locus.bisector', { segment: n(l.of) })
+    case 'parallel': return say('locus.parallel', { line: n(l.to), point: n([l.through]) })
+    case 'angle': {
+      const v = { vertex: displayName(l.vertex), angle: n(l.angle), arm: n([l.vertex, l.from]) }
+      return l.supplement ? say('locus.arm-supplement', v) : say('locus.arm', v)
+    }
+    case 'angle-bisector': {
+      const v = { angle: n([l.arms[0], l.vertex, l.arms[1]]) }
+      return l.outer ? say('locus.outer-bisector', v) : say('locus.angle-bisector', v)
+    }
+    case 'area': return say('locus.area', { base: n(l.base), area: n(l.area) })
+    case 'thales': return say('locus.thales', { diameter: n(l.ends) })
+    case 'drop': return say('locus.drop', { point: n([l.from]), line: n(l.onto) })
+    case 'perpendicular': return say('locus.perpendicular', { line: n([l.at, l.to]), point: n([l.at]) })
+    case 'through': return say('locus.through', { points: n(l.points) })
+    case 'proportional': return say('locus.proportional', { centre: n([l.center]), first: n(l.over), second: n(l.times[0]), third: n(l.times[1]) })
+    case 'apollonius': return say('locus.apollonius', { from: n([l.from]), to: n([l.to]), first: n(l.ratio[0]), second: n(l.ratio[1]) })
     case 'quadrance': {
       // Read with the point's side positive: Σ s·Q(p, t) = known.
       const flip = l.terms.reduce((a, t) => a + t.sign, 0) < 0 || (l.terms.length === 2 && l.terms[0].sign < 0)
@@ -528,14 +535,17 @@ export function describeLocus(l: Locus): string {
       const [plus, minus] = flip ? [l.minus, l.plus] : [l.plus, l.minus]
       const known = [...plus.map((s, i) => `${i ? ' + ' : ''}Q(${n(s)})`), ...minus.map((s, i) => `${i || plus.length ? ' − ' : '−'}Q(${n(s)})`)].join('') || '0'
       const [t, u] = terms
-      if (terms.length === 1) return `the circle about ${n([t.to])} whose quadrance is ${known}`
-      if (t.sign === u.sign) return `the points whose quadrances to ${n([t.to])} and ${n([u.to])} make ${known}: a circle about the midpoint of ${n([t.to, u.to])}`
-      return `the points whose quadrance to ${n([t.to])} exceeds that to ${n([u.to])} by ${known}: a line across ${n([t.to, u.to])}`
+      if (terms.length === 1) return say('locus.quadrance', { centre: n([t.to]), quadrance: known })
+      if (t.sign === u.sign) return say('locus.quadrance-sum', { from: n([t.to]), to: n([u.to]), quadrance: known, segment: n([t.to, u.to]) })
+      return say('locus.quadrance-difference', { from: n([t.to]), to: n([u.to]), quadrance: known, segment: n([t.to, u.to]) })
     }
-    case 'slid': return `the length of ${n(l.by)} on from ${n([l.from])}, either way`
-    case 'halfway': return `halfway along ${n(l.of)}`
-    case 'turned': return `the line through ${n([l.through])} turned ${l.sign > 0 ? 'from' : 'back from'} ${n(l.base)} as ${n(l.turn.slice(0, 2))} turns to ${n(l.turn.slice(2))}`
-    case 'seen': return `the circle through ${n(l.ends)} on which ${n(l.ends)} is seen as ${n(l.turn.slice(0, 2))} turns to ${n(l.turn.slice(2))}`
+    case 'slid': return say('locus.slid', { segment: n(l.by), point: n([l.from]) })
+    case 'halfway': return say('locus.halfway', { segment: n(l.of) })
+    case 'turned': {
+      const v = { point: n([l.through]), line: n(l.base), first: n(l.turn.slice(0, 2)), second: n(l.turn.slice(2)) }
+      return l.sign > 0 ? say('locus.turned', v) : say('locus.turned-back', v)
+    }
+    case 'seen': return say('locus.seen', { segment: n(l.ends), first: n(l.turn.slice(0, 2)), second: n(l.turn.slice(2)) })
   }
 }
 
@@ -601,7 +611,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       // that put it outside make no figure.
       const rim = plane.domain.rim
       if (rim !== undefined && !insideRim(pos, rim)) {
-        if (!target) return fail(`${displayName(x)} is outside the plane`)
+        if (!target) return fail(say('stuck.outside', { point: displayName(x) }))
         pos = pullInside(pos, rim)
       }
       used.push(pos[0], pos[1]); pi += 2
@@ -609,14 +619,14 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       // A locus of two rays (an angle) takes the one nearest where the point is wanted or was; a fresh
       // figure takes the first.
       const curves = plane.tools.curvesOf(step.locus, at)
-      if (!curves.length) return fail(`${describeLocus(step.locus)} is degenerate`)
+      if (!curves.length) return fail(say('stuck.degenerate', { locus: describeLocus(step.locus) }))
       const near = target ?? options.previous?.get(x)
       const chosen = curves.length === 1 ? curves[0]
         : near ? curves.reduce((best, c) => offCurve(near, c) < offCurve(near, best) ? c : best)
         : curves[decide(k, curves.length)]
       // In a plane with a rim (the disk), the part of the curve inside it, between its parameters there.
       const clipped = plane.domain.rim === undefined ? { curve: chosen, bounds: null } : clipToRim(chosen, plane.domain.rim)
-      if (!clipped) return fail(`${describeLocus(step.locus)} lies outside the plane`)
+      if (!clipped) return fail(say('stuck.locus-outside', { locus: describeLocus(step.locus) }))
       const { curve, bounds } = clipped
       if (curve.kind === 'line' || bounds) {
         const found = lineDomain(x, curve, orders, at, tol())
@@ -626,7 +636,7 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
         let domain: [number, number] = ray ? [Math.max(RAY_START, found.domain[0]), found.domain[1]] : found.domain
         if (bounds) domain = [Math.max(domain[0], bounds[0]), Math.min(domain[1], bounds[1])]
         const applied = found.applied
-        if (domain[0] > domain[1] + 1e-12) return fail(`no point of ${describeLocus(step.locus)} satisfies its order`)
+        if (domain[0] > domain[1] + 1e-12) return fail(say('stuck.order', { locus: describeLocus(step.locus) }))
         decided = applied
         // On a line unbounded both ways, a slider may run either way from its defining point; which
         // is a choice like a branch, unless a position decides it.
@@ -644,8 +654,9 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       pi += 1
     } else {
       const [us, vs] = step.loci.map(l => plane.tools.curvesOf(l, at))
+      const loci = () => listed(step.loci.map(describeLocus))
       const rim = plane.domain.rim
-      if (!us.length || !vs.length) return fail(`a locus of ${displayName(x)} is degenerate`)
+      if (!us.length || !vs.length) return fail(say('stuck.point-degenerate', { point: displayName(x) }))
       // Every pair of curves (an angle's locus is two rays); a point on a ray must be on its half.
       const found: Point[] = []
       let same = 0
@@ -654,27 +665,27 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
         if (f === 'same') { same++; continue }
         found.push(...f.filter(c => onRay(c, u, tol()) && onRay(c, v, tol()) && (rim === undefined || insideRim(c, rim))))
       }
-      if (same === us.length * vs.length) return fail(`${step.loci.map(describeLocus).join(' and ')} coincide`, true)
-      if (found.length === 0) return fail(`${step.loci.map(describeLocus).join(' and ')} do not meet`)
+      if (same === us.length * vs.length) return fail(say('stuck.coincide', { loci: loci() }), true)
+      if (found.length === 0) return fail(say('stuck.no-meeting', { loci: loci() }))
       const ok = found.filter(c => {
         at.set(x, c)
         const good = orders.every(({ fact }) => holdsAt(fact, at, plane, tol()))
         at.delete(x)
         return good
       })
-      if (ok.length === 0) return fail(`neither meeting point of ${step.loci.map(describeLocus).join(' and ')} satisfies ${orders.map(o => describeFact(o.fact)).join(', ')}`)
+      if (ok.length === 0) return fail(say('stuck.meeting-order', { loci: loci(), facts: orders.map(o => describeFact(o.fact)).join(', ') }))
       decided = new Set(orders)
       // "The other intersection": a meeting point on a point x must differ from is ruled out.
       const coincides = (c: Point, q: string) => dist(c, at.get(q)!) <= tol()
       const apart = here.filter(c => wordOf(c.fact)?.chooses === 'apart' && c.fact.args.includes(x))
         .map(({ fact: { args: [p, q] } }) => p === x ? q : p).filter(q => q !== x)
       const allowed = ok.filter(c => apart.every(q => !coincides(c, q)))
-      if (allowed.length === 0) return fail(`where ${step.loci.map(describeLocus).join(' and ')} meet is ${apart.map(displayName).join(', ')}, which ${displayName(x)} must differ from`)
+      if (allowed.length === 0) return fail(say('stuck.meeting-apart', { loci: loci(), points: apart.map(displayName).join(', '), point: displayName(x) }))
       // The drawing takes distinct names for distinct points: a meeting point already used is not one.
       const choices = allowed.filter(c => ![...at.keys()].some(q => coincides(c, q)))
       if (choices.length === 0) {
         const taken = [...at.keys()].filter(q => allowed.some(c => coincides(c, q)))
-        return fail(`${step.loci.map(describeLocus).join(' and ')} meet only at ${taken.map(displayName).join(', ')}, which ${displayName(x)} must differ from`)
+        return fail(say('stuck.meeting-taken', { loci: loci(), points: taken.map(displayName).join(', '), point: displayName(x) }))
       }
       const near = target ?? options.previous?.get(x)
       pos = near ? choices.reduce((best, c) => dist(c, near) < dist(best, near) ? c : best)

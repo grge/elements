@@ -5,6 +5,7 @@
  */
 
 import { reactive, watch } from 'vue'
+import { say } from '../text'
 
 export interface Settings {
   /**
@@ -29,24 +30,30 @@ interface Choice<K extends keyof Settings> {
   options: { value: Settings[K]; label: string }[]
 }
 
+const PLANE_NAMES: Record<string, string> = {
+  euclidean: say('plane.euclidean'), hyperbolic: say('plane.hyperbolic'), affine: say('plane.affine'), projective: say('plane.projective'),
+}
+/** A plane's name, as it is said in a sentence (`the hyperbolic plane`). */
+export const planeName = (id: string): string => PLANE_NAMES[id] ?? id
+
 export const SETTING_CHOICES: Choice<keyof Settings>[] = [
   {
     key: 'marksAside',
-    label: 'Marks from elsewhere',
-    help: "Equalities a page's lemmas don't speak of, though they hold of its figure: the area of a parallelogram's halves, on the parallelogram's page.",
-    options: [{ value: 'off', label: 'off' }, { value: 'faint', label: 'faint' }],
+    label: say('settings.marks'),
+    help: say('settings.marks-help'),
+    options: [{ value: 'off', label: say('settings.marks-off') }, { value: 'faint', label: say('settings.marks-faint') }],
   },
   {
     key: 'plane',
-    label: 'Plane',
-    help: "Read the page in the Euclidean plane, or in the hyperbolic plane, drawn in the Poincaré disk. In the disk, words that need lines' directions (turns, spreads) have no meaning, a parallel is a line that never meets, and a ✓ whose proof rests on more than the disk is known to have is grey. The affine plane has no lengths or angles; the projective plane has no order or parallels either.",
-    options: [{ value: 'euclidean', label: 'Euclidean' }, { value: 'hyperbolic', label: 'hyperbolic' }, { value: 'affine', label: 'affine' }, { value: 'projective', label: 'projective' }],
+    label: say('settings.plane'),
+    help: say('settings.plane-help'),
+    options: (['euclidean', 'hyperbolic', 'affine', 'projective'] as const).map(value => ({ value, label: planeName(value) })),
   },
   {
     key: 'model',
-    label: 'Model',
-    help: 'How the hyperbolic plane is shown: in the Poincaré disk, or in the half-plane above a line. One plane, drawn two ways, by a map that keeps circles circles and angles as they are. The figure is planned in the disk either way.',
-    options: [{ value: 'disk', label: 'disk' }, { value: 'half-plane', label: 'half-plane' }],
+    label: say('settings.model'),
+    help: say('settings.model-help'),
+    options: [{ value: 'disk', label: say('settings.model-disk') }, { value: 'half-plane', label: say('settings.model-half-plane') }],
   },
 ]
 

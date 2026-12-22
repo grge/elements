@@ -13,6 +13,7 @@ import type { DrawableFact } from './extraction'
 import type { Figure } from './figure'
 import type { MarkClass, MarkSource } from './marks'
 import { DEPICTION } from './depiction'
+import { listed, say } from '../text'
 
 /** An element of the figure as the diagram reports it: the facts that made it, and its mark if any. */
 export interface ElementRef { facts: string[]; mark: { mark: number; member: number } | null }
@@ -24,8 +25,6 @@ export interface Provenance {
 }
 
 const show = (f: { name: string; args: readonly string[] }) => `${f.name} ${f.args.map(displayName).join(' ')}`
-const LEVELS = ['', 'one level down', 'two levels down', 'three levels down']
-const down = (depth: number) => LEVELS[depth] ?? `${depth} levels down`
 
 /**
  * Describe an element. `written` are the page's facts (extraction's input, in order) and `lineOf`
@@ -43,9 +42,10 @@ export function provenance(
     origins.add(f.origin)
     const w = written[f.origin]
     const line = w ? lineOf(w) : null
-    const at = line ? `line ${line}` : 'this page'
-    if (f.depth === 0 || !w) return `${show(f)} (${at})`
-    return `${show(f)}, in ${show(w)} (${at}), ${down(f.depth)}`
+    const at = line ? say('origin.line', { line }) : say('origin.page')
+    if (f.depth === 0 || !w) return say('origin.written', { fact: show(f), where: at })
+    return f.depth === 1 ? say('origin.unfolded', { fact: show(f), written: show(w), where: at })
+      : say('origin.unfolded-deep', { fact: show(f), written: show(w), where: at, levels: f.depth })
   }
   const facts = (keys: readonly string[]) => keys.flatMap(k => { const f = figure.sources.get(k); return f ? [f] : [] })
 
@@ -55,15 +55,15 @@ export function provenance(
   }
   const said = (f: DrawableFact) => {
     const by = figure.provenBy.get(`${f.name}(${f.args.join(',')})`)
-    return by ? `${show(f)} (proven, of ${by.map(where).join(' and ')})` : where(f)
+    return by ? say('origin.proven-fact', { fact: show(f), facts: listed(by.map(where)) }) : where(f)
   }
   return { text: facts(el.facts).map(said).join('; '), origins: [...origins] }
 }
 
 function reason(s: MarkSource, where: (f: DrawableFact) => string): string {
-  if (s.kind === 'stated') return `stated: ${where(s.fact)}`
-  if (s.kind === 'derived') return 'follows from the figure\'s facts'
-  return `proven, of ${s.facts.map(where).join(' and ')}`
+  if (s.kind === 'stated') return say('origin.stated', { fact: where(s.fact) })
+  if (s.kind === 'derived') return say('origin.derived')
+  return say('origin.proven', { facts: listed(s.facts.map(where)) })
 }
 
 /** A member of a class as it is shown: a segment `ab`, an angle `∠abc`, a triangle `△abc`. */
@@ -84,7 +84,7 @@ export function explainChain(cls: MarkClass, from: number, why: (s: MarkSource) 
       if (next < 0 || seen.has(next)) continue
       seen.add(next)
       queue.push(next)
-      parts.push(`${member(cls, next)} (${why(e.source)})`)
+      parts.push(say('origin.because', { member: member(cls, next), why: why(e.source) }))
     }
   }
   return parts.join(` ${DEPICTION.get(cls.name)?.classMark?.sign ?? '='} `)

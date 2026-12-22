@@ -33,6 +33,7 @@ import { inScope, scopeOf } from '../language/library'
 import { checkConstruction } from '../figure/constructionStep'
 import { numericEvidence, type Evidence } from './evidence'
 import { DEFAULT_PLANE, PLANES } from '../planes'
+import { say } from '../text'
 import { verdict, writtenVerdicts, type Verdict } from './verdict'
 
 export interface PageCheckRequest {
@@ -164,7 +165,7 @@ export function checkPage(request: PageCheckRequest, kept: KeptProofs, emit: (ma
       if (v.type === 'verified' && !bookPlace.has(lemmaKey(lemma))) pageCitable.push(lemma)
       emit({ line, endLine, ...v, ...(v.type === 'verified' && proof ? { proof, reach: reachOf(proof) } : {}) })
     } catch (error) {
-      emit({ line, endLine, type: 'unproven', message: `could not be checked: ${error}` })
+      emit({ line, endLine, type: 'unproven', message: say('mark.uncheckable', { error: `${error}` }) })
     }
   }
 }
