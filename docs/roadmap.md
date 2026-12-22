@@ -323,6 +323,11 @@ After the five phases, in no order:
   - Labels placed in the widest gap at their point.
   - Disconnected parts of a figure placed so they do not overlap.
 - **The interface**: givens the reader chooses, Byrne's fills, overlapping figures.
+- ***Beyond the book*'s cases, adapted** (George, December 2026): the stress test left with the
+  earlier book's words (it is in git at b34fa66, `src/library/extra/beyond.geo`). Its lemmas are to
+  come back in the new words, as a regression set or in the modules they belong to.
+- **An extra clause on a defined word takes about 2 s**: the knowledge base proves it follows from
+  the definition, with the whole library. To look into (George).
 - **Speed, if pages need it**: lazy theories (bridges in only on demand); one closure for lemmas with
   the same hypotheses; fewer, less overlapping rules (the book's business).
 
