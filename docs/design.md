@@ -57,7 +57,7 @@ drawn stand at the foot of the column. A table and a running text were drawn up 
 
 | Mark | Says | Choosing it |
 |------|------|-------------|
-| `✓` | proved | *proved* |
+| `✓` | proved; or, in a finite plane, true on every figure there is | *proved*, or *every figure* |
 | `?` | true on every figure tried, or there is no figure to try | how many figures, or *no figure* |
 | `✗` | false | *fails*, and the figure where it does |
 
@@ -72,11 +72,13 @@ scrolling on, puts it away.
 **The bar at the foot** starts as a tab in the corner. Opened, it has the planes: a tile each, in the
 plane's own colours, with its icon. Picking one narrows the contents to what that plane can say, in its
 order, and re-draws everything in it. The hyperbolic plane can be drawn in a disk or above a line.
+The projective and affine planes have an order as well, in a row beside the tiles: `ℝ`, or 2, 3, 4 or 5
+for a finite plane, whose icon is its number.
 Beside the tiles, a button of columns turns the choice of one into a choice of several.
 
 **Several planes side by side.** The text keeps a neutral paper, with a band of marks for each plane, in
 its colours, under its icon, and a figure for each, in its colours too: the same statement, true in one
-and failing in the next.
+and failing in the next. Five figures or more go in rows of three, their points' names smaller.
 
 ![Playfair's axiom in two planes: one parallel in Euclid's, more in the hyperbolic](images/planes.png)
 
@@ -129,6 +131,8 @@ text at least 4.5:1 on the paper). The page takes the palette of the plane it is
 | affine | `#0a4f46` | `#f3ecdc` | `#ffc845` |
 | projective | `#121419` | `#ece7dc` | `#f2b705` |
 | several | `#f3ecdc` | `#1d1b17` | `#b8221a` |
+
+A finite plane takes the colours of its kind, projective or affine: its order tells it apart.
 
 The colours are registered CSS properties, so a change of plane cross-fades everything, figure included.
 They began as themes the reader picked, or shuffled.
@@ -264,6 +268,27 @@ but a point outside its head is part of what it says, so it is drawn. `right` dr
 too (`drawsBody` in depiction), a level deeper and so fainter: the extension point d on a-b
 continued past b, and the angle c-b-d squared as well, which is the definition (an angle equal to its
 own supplement) made visible. A test holds every page of the book to it.
+
+### A finite plane: drawn whole
+
+A finite plane has no distance or straightness to be true to, so its picture can only be regular: the
+points are put where the lines come out as few shapes, each smooth, none passing near a point it does not
+go through (`src/planes/finite/layout.ts`; a test holds them to it). The picture is the same whatever the
+figure.
+
+| Order | Projective | Affine |
+|---|---|---|
+| 2 | the Fano plane's triangle, with its middles, its centre and the circle | a square grid |
+| 3, 5 | a square grid in a round rim, the line at infinity; opposite places on the rim are one point | the grid, in a square whose opposite edges are joined |
+| 4 | rings of five about a centre, in a rim of five places: a grid shows nothing of this arithmetic | the same without the rim's points |
+
+- **The whole plane is there**, faint: every line, and every point a dot. In the contents' small pictures
+  the lines are left out from order 4 up.
+- **The figure is drawn on it.** Each of its lines is drawn whole, along every strand, as there is no part
+  between two points to draw. A point on the rim is drawn and named at both its places.
+- **Parallels have arrows**, as in the affine plane. The joined square is dashed, with arrows on its edges
+  saying which are one.
+- **Where there is no figure**, every one has been tried, and the page says *no such figure*.
 
 ### The planner's route: shown on touch
 
@@ -491,9 +516,8 @@ From the original brief, in rough order of importance:
 
 How the index and the graph should sit beside the contents; how a point the solver places should be
 explained in a word or two (the plate and the steps still use sentences); how much of the technical
-underside to expose and where; how a reader reaches the modules that hold in none of the four planes
-(the sphere's, and the finite planes'); and how the composition should adapt to very long or very large
-content.
+underside to expose and where; how a reader in one plane learns of the modules that hold only in others;
+and how the composition should adapt to very long or very large content.
 
 The full original brief and style notes are in the repository history:
 `git show a16fe3c:notes/ui-design/UI_OVERHAUL_DESIGN.md` and
