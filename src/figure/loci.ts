@@ -45,6 +45,10 @@ export const parallelLoci: LociOf = (args, { p, placed, rank, lines }) => {
   return out
 }
 
+/** Two points a quarter of a line's way round apart: p on the line the other is the pole of. */
+export const quarterLoci: LociOf = ([a, b], { p, placed }) =>
+  [[a, b], [b, a]].flatMap(([mine, from]) => mine === p && from !== p && placed(from) ? [{ kind: 'quarter' as const, from }] : [])
+
 /** Two triangles of one area: p a corner of one, the rest placed; it is on a parallel to the side opposite it, at the height that makes the area. */
 export const areaLoci: LociOf = (args, { p, placed }) => {
   if (!args.every(q => q === p || placed(q)) || args.filter(q => q === p).length !== 1) return []

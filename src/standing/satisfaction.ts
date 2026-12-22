@@ -28,7 +28,8 @@ import type { Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { extract, inPlane } from '../figure/extraction'
 import { buildModel } from '../figure/planner'
-import { meaningOf, wordOf, MARGIN } from '../figure/words'
+import { exactFigure } from '../figure/newton'
+import { meaningOf, wordOf } from '../figure/words'
 import { numericEvidence, solvedFigure, uniquenessMerged, SOLVED_TOL } from './evidence'
 
 /** What sampling found of one axiom in a plane. */
@@ -73,8 +74,57 @@ function solvedBody(body: readonly GroundPredicate[], kb: KnowledgeBase, plane: 
   return coords ? { coords, facts: given.constraints } : null
 }
 
+/**
+ * An axiom with two of its points opposite, where different points can define no line (`Domain.twin`: the
+ * sphere). The planner keeps names apart as points that do define one, so it never draws such a figure,
+ * and an axiom false only there would pass (decision register, question 51). Each pair is tried, on
+ * figures exact to rounding (figure/newton.ts); the first on which the axiom fails is its counterexample.
+ */
+function failsOnTwins(rule: Rule, kb: KnowledgeBase, plane: Plane): AxiomVerdict | null {
+  if (!plane.domain.twin) return null
+  const m = plane.measures
+  const names = [...new Set(rule.body.flatMap(b => b.args))].sort()
+  const fresh = new FreshNames()
+  // Measured, not drawn: every word the plane reads will do, whether or not the planner can place it.
+  const facts = ({ constraints, unread }: { constraints: readonly GroundPredicate[]; unread: readonly GroundPredicate[] }) => [...constraints, ...unread]
+  const measurable = (f: GroundPredicate) => { const w = wordOf(f); return !!w && !!meaningOf(w, m) }
+  const body = facts(extract(kb, rule.body.map(b => ({ name: b.name, args: b.args })), { fresh }))
+  // For `false`, any figure of the body is a counterexample.
+  const goal = rule.head.name === 'false' ? [] : facts(extract(kb, [{ name: rule.head.name, args: rule.head.args }], { fresh }))
+  if (!body.every(measurable) || !goal.every(f => measurable(f) && f.args.every(q => body.some(b => b.args.includes(q))))) return null
+  const random = seeded(names.length)
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const coords = exactFigure(body, plane, random, { twins: [names[i], names[j]] })
+    if (!coords) continue
+    const failing = rule.head.name === 'false' ? { name: 'false', args: [] }
+      : goal.find(f => !meaningOf(wordOf(f)!, m)!.holds(m, f.args.map(q => coords.get(q)!), EXACT_TOL))
+    if (failing) return { kind: 'fails', coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}`.trim() }
+  }
+  return null
+}
+
+/** What a claim is held to on a figure exact to rounding: looser than the figure, for points close together. */
+const EXACT_TOL = 1e-5
+const seeded = (seed: number) => { let a = seed + 1; return () => (a = (a * 16807) % 2147483647) / 2147483647 }
+
+/** The first of these facts a solved figure does not meet, to the page's tolerance. */
+function failingOn(goal: readonly GroundPredicate[], coords: ReadonlyMap<string, Point>, plane: Plane): GroundPredicate | undefined {
+  const ps = [...coords.values()]
+  const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
+  return goal.find(f => {
+    const w = meaningOf(wordOf(f)!, plane.measures)!, at = f.args.map(q => coords.get(q)!)
+    return w.residual ? w.residual(plane.measures, at) > SOLVED_TOL : !w.holds(plane.measures, at, SOLVED_TOL * size)
+  })
+}
+
 /** One axiom in a plane. */
 export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT_PLANE, samples?: number): AxiomVerdict {
+  const verdict = onFigures(axiom, kb, plane, samples)
+  return verdict.kind === 'fails' || (verdict.kind === 'holds' && verdict.logic) ? verdict : failsOnTwins(merged(axiom), kb, plane) ?? verdict
+}
+
+/** One axiom, on figures with every two of its points apart. */
+function onFigures(axiom: Rule, kb: KnowledgeBase, plane: Plane, samples?: number): AxiomVerdict {
   const rule = merged(axiom)
   const [x, y] = rule.head.args
   if (rule.head.name === 'eq-point' && x === y) return { kind: 'holds', samples: 0, logic: true }
@@ -111,12 +161,7 @@ export function satisfies(axiom: Rule, kb: KnowledgeBase, plane: Plane = DEFAULT
   const claim = extract(kb, [{ name: rule.head.name, args: rule.head.args }], { fresh })
   const goal = [...claim.constraints, ...claim.unread]
   if (goal.some(f => !wordOf(f) || !meaningOf(wordOf(f)!, plane.measures) || f.args.some(q => !solved.coords.has(q)))) return { kind: 'unread', why: 'its head cannot be measured on the solver\'s figure' }
-  const ps = [...solved.coords.values()]
-  const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
-  const failing = goal.find(f => {
-    const w = meaningOf(wordOf(f)!, plane.measures)!, at = f.args.map(q => solved.coords.get(q)!)
-    return w.residual ? w.residual(plane.measures, at) > SOLVED_TOL : !w.holds(plane.measures, at, SOLVED_TOL * size)
-  })
+  const failing = failingOn(goal, solved.coords, plane)
   return failing ? { kind: 'fails', coords: solved.coords, failing: `${failing.name} ${failing.args.map(displayName).join(' ')}` }
     : { kind: 'holds', samples: 1, solved: true }
 }

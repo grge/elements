@@ -92,6 +92,8 @@ const TABLE: Depiction[] = [
   { name: 'right', arity: 3, drawsBody: true, draw: ([a, b, c], pen) => pen.angle(a, b, c, 'square'), mark: true, propertyOf: 'eq-angle' },
   // Draws nothing of its own (its mark is undecided).
   { name: 'eq-ratio' },
+  // Drawn as the finite line between its points, unmarked: on the sphere, a quarter of its line.
+  { name: 'quarter-apart', draw: ([a, b], pen) => pen.segment(a, b, [a, b]) },
   // Drawn as the circle through its points.
   { name: 'concyclic', draw: (args, pen) => pen.circleThrough(args) },
   // Drawn as its three segments, unmarked (how to show a quadrance is a candidate: roadmap).

@@ -10,9 +10,19 @@ plan and ledger.
 
 ## Next
 
-The map in the code, the hyperbolic plane, and the affine and projective planes are done (December
-2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
+The map in the code, the hyperbolic plane, the affine and projective planes, and the sphere's theory are
+done (December 2026). So is the reorganisation, but for its last step: the engine changes, needs, chapters, plane
 files and discovery, the new library, and the planner's work for it.
+
+### The planes to come
+
+In this order (decided, 22 December 2026), each read first by discovery, then drawn:
+1. **The sphere's globe.** Its theory and its flat picture are done, but the flat picture is hard to
+   read. The globe shows the ball from outside, turned by dragging, the far side fainter. Its curves are
+   ellipses, which the scene has no element for yet. Two lemmas of three right angles are not drawn.
+2. **The elliptic plane:** the sphere with opposite points made one; no sides, no order but separation.
+3. **The inversive plane:** ∞ a point, `concyclic` a primitive, no lines.
+4. **The finite planes:** every figure tried, on a fixed diagram; their modules are written.
 
 ### The interface redesign
 
@@ -56,11 +66,7 @@ In no order:
 - **Existence**: the first of the three to build. It would prove angle-side-angle, and let the
   hyperbolic plane's two parallels through a point be said directly.
 - **Further planes**:
-  - the sphere and the elliptic plane, with separation;
-  - the inversive plane, with ∞ and `concyclic` as a primitive;
-  - lines as objects, for the projective plane's duality;
-  - the finite planes, whose modules are written, checked by enumeration (map.md, *The planes one by
-    one*).
+  - lines as objects, for the projective plane's duality.
 - **Conic pens**: for Klein's disk, the globe and conics generally (below).
 - **Motions as objects, and ideal points**: the modular group in the half-plane.
 - **The algebraic lens**: measures read as polynomials.
@@ -262,8 +268,7 @@ three ways:
   into polynomials, run Wu and Gröbner offline (sympy), and compare their conditions with the book's
   `distinct` hypotheses. JavaScript has no mature Gröbner library; giac has a WebAssembly build.
 
-**Further subjects.** The sphere's modules are written (`poles`, `triangles-on-a-sphere`) and wait for the
-plane. **Rational trigonometry** would sit beside the algebraic lens.
+**Further subjects.** **Rational trigonometry** would sit beside the algebraic lens.
 
 ## Logic
 

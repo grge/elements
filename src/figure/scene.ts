@@ -132,6 +132,7 @@ export function buildScene(
 
   const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
   const lines: number[][] = []
+  const circles: number[][] = []
   const rim = plane.domain.rim
   for (const line of figure.lines) {
     const pts = line.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
@@ -159,7 +160,15 @@ export function buildScene(
       meta.keys.lines.push(`line ${line.points.join(' ')}`)
       continue
     }
-    if (curve.kind !== 'line') continue
+    if (curve.kind !== 'line') {
+      // A line that closes up (the sphere's): a whole circle of the canvas.
+      const shown = circleShown(curve)
+      if (!shown) continue
+      circles.push([tx(shown.c[0]), ty(shown.c[1]), shown.r * t.scale, level(line.depth) + (line.faint ? FAINT : 0)])
+      meta.circles.push(line.facts)
+      meta.keys.circles.push(`line ${line.points.join(' ')}`)
+      continue
+    }
     const [ax, ay] = [tx(curve.p[0]), ty(curve.p[1])], [dx, dy] = [curve.d[0] * t.scale, curve.d[1] * t.scale]
     const len = Math.hypot(dx, dy)
     if (len < 1e-9) continue
@@ -169,7 +178,6 @@ export function buildScene(
     meta.keys.lines.push(`line ${line.points.join(' ')}`)
   }
 
-  const circles: number[][] = []
   for (const circle of figure.circles) {
     const planned = circleAt(circle, coords, plane)
     const at = planned && circleShown(planned)

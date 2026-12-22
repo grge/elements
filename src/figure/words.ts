@@ -42,7 +42,7 @@
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
+  areaLoci, concyclicLoci, equalAngleLoci, parallelLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -72,6 +72,11 @@ export interface Word {
   residual?(m: Measures, ps: readonly Point[]): number
   uses?: OptionalMeasure[]
   otherwise?: Meaning[]
+  /**
+   * For a word whose equation the figure's structure takes (points on a line, equal lengths), or that is
+   * several at once: how far each is from holding (`gapsOf`).
+   */
+  gaps?(m: Measures, ps: readonly Point[]): number[]
 }
 
 /** A meaning of a word: whether it holds, and for an equation how far it is from holding, over measures. */
@@ -79,10 +84,21 @@ export interface Meaning {
   uses?: OptionalMeasure[]
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
+  gaps?(m: Measures, ps: readonly Point[]): number[]
 }
 
 /** Two points closer than this are one point: nothing to measure. */
 const same = (m: Measures, p: Point, q: Point) => m.distance(p, q) < 1e-12
+
+/**
+ * How far two points are from defining no line: from being one point, or, on the sphere, opposite ones.
+ * A lemma's names are kept this apart (decision register, question 54).
+ */
+export const lineGap = (m: Measures, p: Point, q: Point) =>
+  m.opposite ? Math.min(m.distance(p, q), m.opposite(p, q)) : m.distance(p, q)
+
+/** An angle with an arm to its vertex's opposite point has no value, for nothing sets out that way: no equation holds of it. */
+const armless = (m: Measures, a: Point, b: Point, c: Point) => !!m.opposite && (m.opposite(a, b) < 1e-9 || m.opposite(c, b) < 1e-9)
 
 /** Distinct points this far apart, as a share of the figure's size, and triangles this much area: apart, not degenerate. */
 export const MARGIN = 1e-3
@@ -98,7 +114,7 @@ const measured = (residual: (m: Measures, ps: readonly Point[]) => number): Pick
 
 function farthestPair(m: Measures, ps: readonly Point[]): [Point, Point] {
   let best: [Point, Point] = [ps[0], ps[0]], len = -1
-  for (const p of ps) for (const q of ps) if (m.distance(p, q) > len) { len = m.distance(p, q); best = [p, q] }
+  for (const p of ps) for (const q of ps) if (lineGap(m, p, q) > len) { len = lineGap(m, p, q); best = [p, q] }
   return best
 }
 
@@ -128,6 +144,9 @@ function crossRatio([a, b, c, d]: H3[]): [number, number] {
   const w = unit3(n), br = (x: H3, y: H3) => det3(x, y, w)
   return [br(a, c) * br(b, d), br(a, d) * br(b, c)]
 }
+
+/** How far four points, and four more, are from being each on a line. */
+const offTwoLines = (q: readonly H3[]) => [q.slice(0, 4), q.slice(4, 8)].flatMap(([a, b, c, d]) => [det3(a, b, c), det3(a, b, d)])
 
 /** A square matrix's determinant, by elimination with the largest pivot. */
 function determinant(rows: number[][]): number {
@@ -167,14 +186,16 @@ const TABLE: Word[] = [
   {
     name: 'collinear', arity: { min: 3 },
     read: (args, r) => r.collinear(args),
+    gaps: (m, ps) => { const [p, q] = farthestPair(m, ps); return ps.filter(r => r !== p && r !== q).map(r => m.offLine(r, p, q)) },
     holds: (m, ps, tol) => {
       const [p, q] = farthestPair(m, ps)
-      return m.distance(p, q) <= tol || ps.every(r => Math.abs(m.offLine(r, p, q)) <= tol)
+      return lineGap(m, p, q) <= tol || ps.every(r => Math.abs(m.offLine(r, p, q)) <= tol)
     },
   },
   {
     name: 'between', arity: 3, chooses: 'order',
     read: ([a, b, c], r) => { r.collinear([a, b, c]); r.between(a, b, c) },
+    gaps: (m, [a, b, c]) => [m.offLine(b, a, c)],
     uses: ['along'],
     holds: (m, [a, b, c], tol) => {
       const ac = m.distance(a, c)
@@ -187,6 +208,7 @@ const TABLE: Word[] = [
     name: 'eq-length', arity: 4,
     read: ([a, b, c, e], r) => r.equal(a, b, c, e),
     uses: ['length'],
+    gaps: (m, [a, b, c, e]) => [m.length!(a, b) - m.length!(c, e)],
     holds: (m, [a, b, c, e], tol) => Math.abs(m.length!(a, b) - m.length!(c, e)) <= tol,
     // In the affine plane: a slide, or a slide and a half turn, carries a-b onto c-d (or d-c).
     otherwise: [{ uses: ['slide'], holds: (m, [a, b, c, e], tol) => slideGap(m, a, b, c, e) <= tol, residual: (m, [a, b, c, e]) => slideGap(m, a, b, c, e) }],
@@ -236,6 +258,7 @@ const TABLE: Word[] = [
     ...measured((m, P) => {
       const degenerate = (a: Point, b: Point, c: Point) => same(m, a, b) || same(m, c, b)
       if (degenerate(P[0], P[1], P[2]) || degenerate(P[3], P[4], P[5])) return NaN
+      if (armless(m, P[0], P[1], P[2]) || armless(m, P[3], P[4], P[5])) return 1
       return Math.abs(m.angle!(P[0], P[1], P[2]) - m.angle!(P[3], P[4], P[5]))
     }),
     // In the affine plane: a slide, or a slide and a half turn, carries one angle onto the other, so
@@ -250,6 +273,7 @@ const TABLE: Word[] = [
     uses: ['angle'],
     ...measured((m, P) => {
       if (same(m, P[0], P[1]) || same(m, P[2], P[1]) || same(m, P[3], P[4]) || same(m, P[5], P[4])) return NaN
+      if (armless(m, P[0], P[1], P[2]) || armless(m, P[3], P[4], P[5])) return 1
       return Math.abs(m.angle!(P[0], P[1], P[2]) + m.angle!(P[3], P[4], P[5]) - Math.PI)
     }),
     // In the affine plane: a-b-c is carried onto the angle beside d-e-f, its arm e-d turned about e.
@@ -291,6 +315,8 @@ const TABLE: Word[] = [
     read: (args, r) => r.measure('eq-area', args),
     uses: ['area'],
     ...measured((m, P) => {
+      // Two corners opposite: no side joins them, so there is no triangle to have an area.
+      if (m.opposite && [0, 3].some(i => [[0, 1], [1, 2], [0, 2]].some(([j, k]) => m.opposite!(P[i + j], P[i + k]) < 1e-9))) return 1
       const s = Math.abs(m.area!(P[0], P[1], P[2])), t = Math.abs(m.area!(P[3], P[4], P[5]))
       return s + t === 0 ? NaN : Math.abs(s - t) / (s + t)
     }),
@@ -360,10 +386,19 @@ const TABLE: Word[] = [
     // two different points have one line, so it reads as `distinct` there; on the sphere opposite points
     // are different but have many lines (decision register, question 54).
     name: 'defines-a-line', arity: 2, chooses: 'apart',
-    apart: (m, [a, b], size) => m.distance(a, b) >= MARGIN * size,
+    apart: (m, [a, b], size) => lineGap(m, a, b) >= MARGIN * size,
     read: ([a, b], r) => r.distinct(a, b),
     byNames: ([a, b]) => a !== b,
-    holds: (m, [a, b], tol) => m.distance(a, b) > tol,
+    holds: (m, [a, b], tol) => lineGap(m, a, b) > tol,
+  },
+  {
+    // a and b are a quarter of a line's way round from each other: only where lines close up (the
+    // sphere). Each is on the line the other is the pole of.
+    name: 'quarter-apart', arity: 2, equation: true,
+    loci: [{ order: 1, of: quarterLoci }],
+    read: (args, r) => r.measure('quarter-apart', args),
+    uses: ['quarter'],
+    ...measured((m, [a, b]) => m.quarter!(a, b)),
   },
   {
     // Four points not on one circle, three of them different (with fewer, nothing to measure, and it
@@ -374,15 +409,15 @@ const TABLE: Word[] = [
   },
   {
     // The circle through a, b, c crosses the circle through d, e, f at right angles: the squared
-    // distance of their centres is the sum of the squared radii. Measured, as a share of that sum, in a
-    // picture that keeps angles (`cycle`). No circle (three points on a line): it fails.
+    // distance of their centres is the sum of the squared radii. Measured as the cosine of the angle they
+    // cross at, which no motion or inversion changes, in a picture that keeps angles (`cycle`). No circle (three points on a line): it fails.
     name: 'orthogonal', arity: 6,
     uses: ['cycle'],
     ...measured((m, P) => {
       const k = m.cycle!(P[0], P[1], P[2]), l = m.cycle!(P[3], P[4], P[5])
       if (!k || !l) return 1
       const d2 = (k.c[0] - l.c[0]) ** 2 + (k.c[1] - l.c[1]) ** 2
-      return Math.abs(d2 - k.r * k.r - l.r * l.r) / (k.r * k.r + l.r * l.r)
+      return Math.abs(d2 - k.r * k.r - l.r * l.r) / (2 * k.r * l.r)
     }),
   },
   {
@@ -401,8 +436,8 @@ const TABLE: Word[] = [
     // q is the inverse of p in the circle through a, b, c. Only where inversion is a map of the plane.
     name: 'inverse', arity: 5,
     uses: ['invert'],
-    holds: (m, [p, q, a, b, c], tol) => { const x = m.invert!(p, a, b, c); return !!x && Math.hypot(x[0] - q[0], x[1] - q[1]) <= tol },
-    residual: (m, [p, q, a, b, c]) => { const x = m.invert!(p, a, b, c); return x ? Math.hypot(x[0] - q[0], x[1] - q[1]) : 1 },
+    holds: (m, [p, q, a, b, c], tol) => { const x = m.invert!(p, a, b, c); return !!x && m.distance(x, q) <= tol },
+    residual: (m, [p, q, a, b, c]) => { const x = m.invert!(p, a, b, c); return x ? m.distance(x, q) : 1 },
   },
   {
     // a, b, c, d on one line, and e, f, g, h on one, with equal cross-ratios (a, b; c, d) and
@@ -414,9 +449,13 @@ const TABLE: Word[] = [
       const [n1, d1] = crossRatio(q.slice(0, 4)), [n2, d2] = crossRatio(q.slice(4, 8))
       const scale = Math.hypot(n1, d1) * Math.hypot(n2, d2)
       if (scale < 1e-18) return 1
-      const lines = [q.slice(0, 4), q.slice(4, 8)].flatMap(([a, b, c, d]) => [det3(a, b, c), det3(a, b, d)].map(Math.abs))
-      return Math.max(Math.abs(n1 * d2 - n2 * d1) / scale, ...lines)
+      return Math.max(Math.abs(n1 * d2 - n2 * d1) / scale, ...offTwoLines(q).map(Math.abs))
     }),
+    gaps: (m, P) => {
+      const q = P.map(p => unit3(m.projective!(p)))
+      const [n1, d1] = crossRatio(q.slice(0, 4)), [n2, d2] = crossRatio(q.slice(4, 8))
+      return [(n1 * d2 - n2 * d1) / (Math.hypot(n1, d1) * Math.hypot(n2, d2) + 1e-18), ...offTwoLines(q)]
+    },
   },
   {
     // a, b, c, d on one line, a and b separating c and d: to go from c to d along the line, closed
@@ -483,6 +522,12 @@ export function holds(f: { name: string; args: readonly string[] }, coords: Read
   const meaning = w && meaningOf(w, m)
   const ps = f.args.map(a => coords.get(a))
   if (!meaning || ps.some(p => !p)) return true   // nothing to measure
-  const size = Math.max(1, ...[...coords.values()].flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]))
+  const size = m.size ?? Math.max(1, ...[...coords.values()].flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]))
   return meaning.holds(m, ps as Point[], 1e-7 * size)
+}
+
+/** How far a fact is from holding, for each equation it is (none for a condition), in a plane where it has a meaning. */
+export function gapsOf(f: { name: string; args: readonly string[] }, m: Measures, ps: readonly Point[]): number[] {
+  const w = wordOf(f), meaning = w && meaningOf(w, m)
+  return meaning?.gaps?.(m, ps) ?? (meaning?.residual ? [meaning.residual(m, ps)] : [])
 }

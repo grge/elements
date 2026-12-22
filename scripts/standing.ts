@@ -36,7 +36,7 @@ import { showRule } from '../src/logic/rules'
 import { parseLemmas, type Lemma } from '../src/language/parser'
 import { inScope, rulesOf, scopeOf } from '../src/language/library'
 import { PLANES } from '../src/planes'
-import { satisfaction } from '../src/standing/satisfaction'
+import type { AxiomSatisfaction } from '../src/standing/satisfaction'
 import { discover, type ModuleDiscovery } from '../src/standing/discovery'
 import { firstPlane, undrawable } from '../src/standing/drawability'
 import { checklist, type PlaneChecklist } from '../src/standing/checklist'
@@ -66,8 +66,8 @@ const t0 = performance.now()
 // ── 1. Discovery ──
 const lemmasByModule = library.map(m => ({ id: m.id, lemmas: parseLemmas(m.source) }))
 for (const plane of Object.values(PLANES)) {
-  columns[plane.id] = discover(everything, plane, lemmasByModule)
-  const { axioms } = satisfaction(everything, plane)
+  const axioms: AxiomSatisfaction[] = []
+  columns[plane.id] = discover(everything, plane, lemmasByModule, undefined, x => axioms.push(x))
   console.log(`discovery in the ${plane.id} plane: ${axioms.length} axioms`)
   for (const [m, d] of Object.entries(columns[plane.id]))
     console.log(`  ${m.padEnd(20)} ${d.verdict}${d.figures ? `  (figures for ${d.figures} statements)` : ''}${d.unread ? `  (unread: ${d.unread.join(', ')})` : ''}`)

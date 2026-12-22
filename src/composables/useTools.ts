@@ -21,6 +21,7 @@ export const TOOL_LOOKS: Record<ToolId, Glyph> = {
   'angle-bisector': { name: say('tool.angle-bisector'), thin: 'M6 35H37M6 35L18 6', bold: 'M6 35L36 15.6', dots: spots([6, 35]) },
   parallel: { name: say('tool.parallel'), thin: 'M3 32L37 24', bold: 'M3 17L37 9', dots: spots([10, 30.3], [30, 25.7], [20, 13]) },
   slide: { name: say('tool.slide'), thin: 'M5 32L21 28', bold: 'M17 15L33 11M27 8l6 3l-4.5 5.5', dots: spots([5, 32], [21, 28], [17, 15]) },
+  quarter: { name: say('tool.quarter'), thin: 'M20 5V20', bold: 'M5 20A15 6 0 0 0 35 20', dots: spots([20, 5]) },
   thales: { name: say('tool.thales'), thin: 'M5 20H35L26.8 6.6L5 20', bold: ring(20, 20, 15), dots: spots([5, 20], [35, 20]) },
   circumcircle: { name: say('tool.circumcircle'), bold: ring(20, 20, 15), dots: spots([7, 12.5], [34.5, 16], [17, 34.7]) },
   area: { name: say('tool.area'), thin: 'M7 34H33L14 11Z', bold: 'M3 11H37', dots: spots([7, 34], [33, 34]) },

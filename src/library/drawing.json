@@ -437,5 +437,95 @@
     "harmonic"
    ]
   }
+ },
+ "sphere": {
+  "words": {
+   "defines-a-line": "tools",
+   "collinear": "tools",
+   "triangle": "tools",
+   "meet": "tools",
+   "four-points": "tools",
+   "between": "tools",
+   "same-side": "tools",
+   "other-side": "tools",
+   "inside": "tools",
+   "eq-length": "tools",
+   "eq-angle": "tools",
+   "supplementary": "tools",
+   "midpoint": "tools",
+   "double": "tools",
+   "equal-steps": "tools",
+   "copy-angle": "tools",
+   "bisect-angle": "tools",
+   "vesica": "tools",
+   "bisect": "tools",
+   "reflect": "tools",
+   "eq-ratio": "solver",
+   "eq-area": "solver",
+   "concyclic": "tools",
+   "off-circle": "measured",
+   "circle": "tools",
+   "equilateral": "tools",
+   "transfer": "tools",
+   "cut": "tools",
+   "right": "tools",
+   "perpendicular": "tools",
+   "drop-perpendicular": "tools",
+   "tangent-from": "tools",
+   "saccheri": "tools",
+   "saccheri-middle": "tools",
+   "quarter-apart": "tools",
+   "pole": "tools",
+   "polar-triangle": "tools",
+   "touch": "measured",
+   "quadrangle": "tools",
+   "conic": "measured",
+   "hexagon-crossings": "tools",
+   "perspective": "tools"
+  },
+  "modules": {
+   "points": [],
+   "lines": [],
+   "between": [],
+   "sides-of-a-line": [],
+   "length": [],
+   "angle": [],
+   "midpoints": [],
+   "congruent-triangles": [],
+   "isosceles-triangles": [],
+   "ratio": [
+    "eq-ratio"
+   ],
+   "area": [
+    "eq-area"
+   ],
+   "points-on-a-circle": [
+    "off-circle"
+   ],
+   "circles": [],
+   "right-angles": [],
+   "saccheri-quadrilateral": [],
+   "curved-planes": [
+    "eq-area"
+   ],
+   "poles": [],
+   "triangles-on-a-sphere": [
+    "eq-area"
+   ],
+   "circles-that-touch": [
+    "touch"
+   ],
+   "miquel-theorem": [],
+   "four-points": [],
+   "diagonal-triangle": [],
+   "pappus": [],
+   "conics": [
+    "conic"
+   ],
+   "circles-are-conics": [
+    "conic"
+   ],
+   "desargues": []
+  }
  }
 }

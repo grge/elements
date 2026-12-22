@@ -158,6 +158,8 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
       }
       return null
     }
+    // Its lines do not close up.
+    case 'quarter': return null
   }
 }
 

@@ -267,7 +267,7 @@ export function centre(l: Locus): string | null {
 export function locusAlwaysExists(l: Locus): boolean {
   switch (l.kind) {
     case 'line': case 'parallel': case 'perpendicular': case 'bisector': case 'angle': case 'angle-bisector':
-    case 'drop': case 'turned': case 'area': case 'slid': case 'halfway': return true
+    case 'drop': case 'turned': case 'area': case 'slid': case 'halfway': case 'quarter': return true
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
@@ -479,6 +479,9 @@ function tFromS(s: number, [lo, hi]: [number, number]): number {
   return s
 }
 
+/** Where lines close up, a slider's value is a way round, 0 to 2π, whatever its line's part: as a share of the whole. */
+const share = (turn: number) => ((turn / (2 * Math.PI)) % 1 + 1) % 1
+
 /** How far short of a bounding point a slider stops: of the interval, or of the line's defining length. */
 const ORDER_MARGIN = 0.02
 
@@ -541,6 +544,7 @@ export function describeLocus(l: Locus): string {
     }
     case 'slid': return say('locus.slid', { segment: n(l.by), point: n([l.from]) })
     case 'halfway': return say('locus.halfway', { segment: n(l.of) })
+    case 'quarter': return say('locus.quarter', { point: n([l.from]) })
     case 'turned': {
       const v = { point: n([l.through]), line: n(l.base), first: n(l.turn.slice(0, 2)), second: n(l.turn.slice(2)) }
       return l.sign > 0 ? say('locus.turned', v) : say('locus.turned-back', v)
@@ -621,11 +625,23 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       const curves = plane.tools.curvesOf(step.locus, at)
       if (!curves.length) return fail(say('stuck.degenerate', { locus: describeLocus(step.locus) }))
       const near = target ?? options.previous?.get(x)
-      const chosen = curves.length === 1 ? curves[0]
+      let chosen = curves.length === 1 ? curves[0]
         : near ? curves.reduce((best, c) => offCurve(near, c) < offCurve(near, best) ? c : best)
         : curves[decide(k, curves.length)]
       // In a plane with a rim (the disk), the part of the curve inside it, between its parameters there.
-      const clipped = plane.domain.rim === undefined ? { curve: chosen, bounds: null } : clipToRim(chosen, plane.domain.rim)
+      // Where lines close up (the sphere), an order says which part of the line the point is on.
+      const closed = plane.tools.part
+      if (closed && chosen.kind === 'circle' && !chosen.arc) {
+        for (const { fact } of orders) {
+          const others = fact.args.filter(q => q !== x)
+          if (!others.every(q => at.has(q) && offCurve(at.get(q)!, chosen) <= tol())) continue
+          const [a, b, c] = fact.args.map(q => q === x ? null : at.get(q)!)
+          const stretch = closed(a, b, c)
+          if (stretch) { chosen = stretch; break }
+        }
+      }
+      const whole: [number, number] | null = chosen.kind === 'circle' && chosen.arc ? [0, Math.abs(chosen.arc.sweep)] : null
+      const clipped = plane.domain.rim === undefined ? { curve: chosen, bounds: whole } : clipToRim(chosen, plane.domain.rim)
       if (!clipped) return fail(say('stuck.locus-outside', { locus: describeLocus(step.locus) }))
       const { curve, bounds } = clipped
       if (curve.kind === 'line' || bounds) {
@@ -642,10 +658,10 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
         // is a choice like a branch, unless a position decides it.
         const either = !isFinite(domain[0]) && !isFinite(domain[1]) && !target && !options.previous?.get(x)
         const s = target ? sFromT(paramOf(curve, target), domain)
-          : either && decide(k, 2) === 1 ? -params[pi] : params[pi]
+          : either && decide(k, 2) === 1 ? -params[pi] : closed ? share(params[pi]) : params[pi]
         const t = tFromS(s, domain)
         pos = pointAt(curve, t)
-        used.push(s)
+        used.push(closed ? s * 2 * Math.PI : s)
       } else {
         const theta = target ? paramOf(curve, target) : params[pi]
         pos = pointAt(curve, theta)
@@ -676,7 +692,8 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       if (ok.length === 0) return fail(say('stuck.meeting-order', { loci: loci(), facts: orders.map(o => describeFact(o.fact)).join(', ') }))
       decided = new Set(orders)
       // "The other intersection": a meeting point on a point x must differ from is ruled out.
-      const coincides = (c: Point, q: string) => dist(c, at.get(q)!) <= tol()
+      // Or, on the sphere, opposite it: such points define no line, and names are kept apart as points that do.
+      const coincides = (c: Point, q: string) => dist(c, at.get(q)!) <= tol() || (plane.measures.opposite?.(c, at.get(q)!) ?? 1) <= 1e-7
       const apart = here.filter(c => wordOf(c.fact)?.chooses === 'apart' && c.fact.args.includes(x))
         .map(({ fact: { args: [p, q] } }) => p === x ? q : p).filter(q => q !== x)
       const allowed = ok.filter(c => apart.every(q => !coincides(c, q)))
@@ -769,9 +786,11 @@ function hash(s: string): number {
 const MIN_SPREAD = 0.02
 
 /** How well spread a drawing is: smallest distance between points relative to its size. */
-function spread(coords: Map<string, Point>): number {
+function spread(coords: Map<string, Point>, plane: Plane = DEFAULT_PLANE): number {
   const ps = [...coords.values()]
   if (ps.length < 2) return 1
+  const { opposite } = plane.measures
+  if (opposite && ps.some((p, i) => ps.some((q, j) => j > i && opposite(p, q) < MIN_SPREAD))) return 0
   let min = Infinity, diam = 0
   for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
     const d = dist(ps[i], ps[j]); min = Math.min(min, d); diam = Math.max(diam, d)
@@ -897,7 +916,7 @@ function sampler(cp: ConstructionPlan, seed = 0): () => number[] {
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
         const k = step.locus.kind
-        out.push(k === 'circle' || k === 'thales' ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
+        out.push(plane.tools.part || k === 'circle' || k === 'thales' ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
       }
     }
     return out
@@ -950,7 +969,7 @@ export function configurations(cp: ConstructionPlan, n: number, attempts = 40 * 
   for (let i = 0; i < attempts && out.length < n; i++) {
     const starts: number[] = []
     const { drawing } = search(cp, sample(), k => { while (starts.length <= k) starts.push(random()); return starts[k] })
-    if (good(drawing) && spread(drawing.coords) >= MIN_SPREAD) out.push(drawing.coords)
+    if (good(drawing) && spread(drawing.coords, cp.plane) >= MIN_SPREAD) out.push(drawing.coords)
   }
   return out
 }
@@ -965,7 +984,7 @@ export function realise(cp: ConstructionPlan, options: { previous?: Map<string, 
     const fill = sample()
     const d = execute(cp, fill, { targets: options.previous, onParams: p => { params = p } })
     // Old positions can make new points coincide (e.g. an old point where a new auxiliary point lands).
-    if (good(d) && params.length === total && spread(d.coords) >= MIN_SPREAD) return { params, drawing: d, valid: true }
+    if (good(d) && params.length === total && spread(d.coords, cp.plane) >= MIN_SPREAD) return { params, drawing: d, valid: true }
   }
 
   let best: Realisation | null = null

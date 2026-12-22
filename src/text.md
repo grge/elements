@@ -31,6 +31,8 @@ missing here, and on an entry nothing uses.
 
 ## Planes
 
+- `plane.sphere`: sphere
+  The plane's name, in the bar at the foot and in sentences.
 - `plane.euclidean`: Euclidean
   The plane's name, in the bar at the foot and in sentences.
 - `plane.hyperbolic`: hyperbolic
@@ -192,6 +194,8 @@ missing here, and on an entry nothing uses.
   The parallel through a point.
 - `tool.slide`: slide
   A segment moved without turning (the affine plane).
+- `tool.quarter`: quarter
+  The line a point is the pole of (the sphere).
 - `tool.thales`: Thales circle
   The circle on a diameter.
 - `tool.circumcircle`: circumcircle
@@ -310,6 +314,8 @@ missing here, and on an entry nothing uses.
   Where a point lies.
 - `locus.thales`: the circle on {diameter}
   Where a point lies.
+- `locus.quarter`: the points a quarter from {point}
+  Where a point lies (the sphere).
 - `locus.drop`: the perpendicular from {point} to {line}
   Where a point lies.
 - `locus.perpendicular`: the perpendicular to {line} at {point}

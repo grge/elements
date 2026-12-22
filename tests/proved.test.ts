@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 120_000 })
 const kb = new KnowledgeBase(allRules)
 
 describe('the lemmas a plane proves beyond the reaches on record', () => {
-  it.each(['euclidean', 'hyperbolic', 'affine', 'projective'])('in the %s plane', id => {
+  it.each(['euclidean', 'hyperbolic', 'affine', 'projective', 'sphere'])('in the %s plane', id => {
     expect(provedBeyondReach(PLANES[id], kb, library), 'regenerate library/proved.json (scripts/standing.ts --write)').toEqual(PROVED[id])
   })
 })

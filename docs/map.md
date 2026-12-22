@@ -216,12 +216,12 @@ plane asks of the map that no plane before it does.
 | Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
 | Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
 | Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
-| *Sphere* | distance, angle, side, where lines meet, area as excess; separation for order | the same as the hyperbolic, without `between`; `quarter-apart` | stereographic (plans); the globe later | order as a module that can be replaced |
+| Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe next | two different points that define no line; lines that close up |
 | *Elliptic* | as the sphere, without sides | as the sphere, without the sides | a hemisphere, with opposite points of its rim identified | a line that does not divide the plane |
 | *Inversive* | on a circle, angle between circles | `concyclic`, but not `collinear` | the plane with ∞; the Riemann sphere | ∞ as a point; `concyclic` as a primitive |
 | *Finite* | incidence only | `collinear` | a fixed diagram | a plane without continuity |
 
-The last four, in italics, are not built. Each built plane says what it is, and what each word it reads
+The last three, in italics, are not built. Each built plane says what it is, and what each word it reads
 means there, in its own `plane.md` (`src/planes/`).
 
 **Euclidean.**
@@ -247,20 +247,20 @@ parallels.
 - **Its tools are fewer:** the disk has no parallel tool, no Thales circle and no area lines.
 - **Its models** are the disk, which plans, and the half-plane, reached by the Cayley transform.
 
-**Sphere and elliptic plane.**
-- **Lines behave differently on the sphere:**
-  - two points do not always make one line, since antipodes lie on many;
-  - lines are closed;
-  - every two lines meet.
-- **Order becomes separation.** `between` loses its meaning, and order becomes separation, a
-  relation on four points. A line still divides the sphere, so the sides keep their meaning.
-- **Some congruence holds and some fails:**
-  - angle-side-angle and side-angle-side hold;
-  - angle-angle-side fails for large triangles;
-  - similar triangles are congruent.
+**Sphere.** Its theory is 26 modules: Euclid's way as far as the exterior angle, then area as excess,
+Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, Desargues and conics.
+- **Two different points may define no line.** Opposite ones lie on many. So `distinct` and
+  `defines-a-line` differ here alone, One line fails, and a lemma's points are kept from being opposite.
+- **An axiom is tried with every two of its points opposite** (`Domain.twin`), since the planner never
+  draws such a figure. That is how Two lines meet once is found false, and the cross-ratio's uniqueness.
+  These figures are exact (`figure/newton.ts`): a near miss would refute what is true.
+- **Lines close up,** so the part of a line an order leaves a point is the plane's to say
+  (`Tools.part`). `between` is the short way round, and nothing is between opposite points.
+- **Angle-angle-side fails,** and the exterior angle with it; the other criteria hold, and triangles with
+  equal angles are equal.
+- **Its models:** it plans by stereographic projection, where its lines are circles.
 
-  The angle module would split along that line.
-- **Models:** the planning model is stereographic projection.
+**Elliptic plane.**
 - **The elliptic plane** identifies antipodes, and there a line no longer divides the plane.
 
 **Affine.** The Euclidean plane without distance or angle.
@@ -306,8 +306,9 @@ axiom that fails. Where the planes part:
   along parallels, areas between parallels, and sums of squares.
 - **The affine plane** loses circles, as words, and right angles, as anything to talk about.
 - **The projective plane** keeps incidence, the cross-ratio, separation and conics.
-- **The sphere**, when it comes, should lose Lines (two opposite points lie on many), Between (its lines
-  are closed) and the angle criteria for large triangles, and keep the sides of a line.
+- **The sphere** loses One line and Two lines meet once (two opposite points lie on many), Lines go on for
+  ever, the exterior angle and with it angle-angle-side, One perpendicular (all of a line's pass through
+  its poles), every parallel, and the cross-ratio (a point and its opposite have the same one).
 
 ## A lemma's standing
 

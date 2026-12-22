@@ -25,7 +25,7 @@ import { showRule } from '../logic/rules'
 import type { Lemma } from '../language/parser'
 import type { Plane } from '../planes/plane'
 import { WORDS, meaningOf } from '../figure/words'
-import { axiomsOf, satisfies, type AxiomVerdict } from './satisfaction'
+import { axiomsOf, satisfies, type AxiomSatisfaction, type AxiomVerdict } from './satisfaction'
 import { numericEvidence, uniquenessMerged } from './evidence'
 
 export type DiscoveryVerdict = 'holds' | 'fails' | 'meaningless' | 'empty'
@@ -84,9 +84,9 @@ function lemmaFigure(l: Lemma, kb: KnowledgeBase, plane: Plane, samples?: number
 
 /**
  * Every module of `modules` in the plane. `lemmas` gives each module's lemmas; the axioms are the kb's
- * (satisfaction.ts, `axiomsOf`).
+ * (satisfaction.ts, `axiomsOf`), and `tell` is told what was found of each.
  */
-export function discover(kb: KnowledgeBase, plane: Plane, modules: readonly { id: string; lemmas: readonly Lemma[] }[], samples?: number): Record<string, ModuleDiscovery> {
+export function discover(kb: KnowledgeBase, plane: Plane, modules: readonly { id: string; lemmas: readonly Lemma[] }[], samples?: number, tell?: (axiom: AxiomSatisfaction) => void): Record<string, ModuleDiscovery> {
   const axioms = axiomsOf(kb)
   const rulesOf = new Map<string, typeof axioms>()
   for (const r of kb.allRules()) if (r.module) rulesOf.set(r.module, [...rulesOf.get(r.module) ?? [], r as typeof axioms[number]])
@@ -98,6 +98,7 @@ export function discover(kb: KnowledgeBase, plane: Plane, modules: readonly { id
     if (unread.length) { out[id] = { verdict: 'meaningless', unread }; continue }
 
     const tried = axioms.filter(a => a.module === id).map(rule => ({ rule, verdict: satisfies(rule, kb, plane, samples) }))
+    if (tell) for (const t of tried) tell({ ...t, module: id })
     const failing = tried.filter(t => t.verdict.kind === 'fails').map(t => showRule(t.rule))
     const figures = [
       ...tried.map(t => axiomFigure(t.verdict, t.rule.head.name)),

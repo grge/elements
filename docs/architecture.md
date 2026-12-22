@@ -43,6 +43,8 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk and the half-plane: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
 | `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
 | `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
+| `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
+| `src/planes/energy.ts` | The solver's energies for a plane with a curved metric, over its measures |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |
 | `src/figure/extraction.ts` | From facts to constraints, what is drawn and what is unread |
@@ -51,6 +53,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/provenance.ts` | Where an element of the figure came from, in words; a mark's chain |
 | `src/figure/planner.ts` | The ruler-and-compass planner, executor and dragging, in a plane; it names no word and computes no geometry of its own |
 | `src/figure/loci.ts` | The loci a fact gives a point, by the shape of fact (the word table says which word has which shape) |
+| `src/figure/newton.ts` | Figures exact to rounding, from random points, for checking what is true of a plane, not for drawing: an axiom with two of its points opposite |
 | `src/figure/solver.ts` | Numerical fallback for figures with no construction, on the planner's model: the plane's energies and the word table's residuals |
 | `src/figure/closure.ts` | Answers against a figure's forward closure (merging marks), assuming distinct names are distinct points |
 | `src/figure/classes.ts` | Equal segments (union-find) and merged lines, shared by the model and the figure |
@@ -718,6 +721,7 @@ records again (twice, since the theories are read from the discovery already wri
 | `standing.test.ts`, `discovery.test.ts` | satisfaction pinned in the Euclidean plane and the disk, theories, reach; the discovery record and the drawing checklist |
 | `written.test.ts`, `proof.test.ts` | written proofs, their steps and constructions; every book lemma's proof replays |
 | `core.test.ts` | the matching core against its oracle, lemma by lemma |
+| `sphere.test.ts` | the sphere's readings, its tools against its measures, opposite points, its theory |
 | `limits.test.ts` | what the engine holds in memory: a search's limit, and the searches kept |
 | `hyperbolic.test.ts`, `affineProjective.test.ts` | the other planes: their measures, what they draw, their theories |
 | `useKB.test.ts` | source references for bundled clauses |

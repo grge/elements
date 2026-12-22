@@ -22,7 +22,7 @@ const PLAIN = ['index', 'graph', 'scratch'] as const
 const NAMED = ['chapter', 'module', 'word', 'yours'] as const
 
 /** The planes the book can be read in, in the picker's order. */
-const PLANE_ORDER = ['projective', 'affine', 'euclidean', 'hyperbolic'] as const
+const PLANE_ORDER = ['projective', 'affine', 'euclidean', 'hyperbolic', 'sphere'] as const
 export type PlaneId = typeof PLANE_ORDER[number]
 /** What the book is read in until the reader chooses: the Euclidean plane. */
 const FIRST: readonly PlaneId[] = [DEFAULT_PLANE.id as PlaneId]

@@ -9,13 +9,11 @@ import { KnowledgeBase } from '../src/logic/inference'
 import { unreadWords } from '../src/standing/unread'
 import { allRules } from './library'
 
-/** The book's own: the sphere's quarter-apart, which no plane of the app reads until the sphere is one. */
-const BOOK = ['quarter-apart']
-const withBook = (rules: string) => unreadWords(new KnowledgeBase([...allRules, ...parseRules(rules)])).filter(w => !BOOK.includes(w))
+const withBook = (rules: string) => unreadWords(new KnowledgeBase([...allRules, ...parseRules(rules)]))
 
 describe('words taken as given that no plane reads', () => {
-  it('are the sphere\'s alone in the book', () => {
-    expect(unreadWords(new KnowledgeBase(allRules))).toEqual(BOOK)
+  it('are none of the book\'s', () => {
+    expect(unreadWords(new KnowledgeBase(allRules))).toEqual([])
   })
 
   it('include a definition given a second rule', () => {

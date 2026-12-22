@@ -42,6 +42,18 @@ export interface Measures {
   distance(a: Point, b: Point): number
   /** How far p is from the line through a and b, signed by its side where lines have sides (NaN when a and b are one point). */
   offLine(p: Point, a: Point, b: Point): number
+  /**
+   * How far a and b are from being opposite, where two different points can fail to define a line (the
+   * sphere's two ends of a diameter: every line through one passes through the other).
+   */
+  opposite?(a: Point, b: Point): number
+  /** How far a and b are from being a quarter of a line's way round from each other: only where lines close up. */
+  quarter?(a: Point, b: Point): number
+  /**
+   * The plane's own size, for tolerances, where it has one. The planning model draws the sphere's far
+   * side as far out as you like, so there the figure's extent on the canvas says nothing of its size.
+   */
+  size?: number
   /** The length of a-b, where the plane has lengths: its distance. */
   length?(a: Point, b: Point): number
   /** Where the foot of p falls on a-b, as a share of a-b: 0 at a, 1 at b. Only where lines have order. */
@@ -85,7 +97,7 @@ export interface Measures {
 }
 
 /** The measures only some planes have. */
-export type OptionalMeasure = 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
+export type OptionalMeasure = 'opposite' | 'quarter' | 'length' | 'along' | 'angle' | 'area' | 'slide' | 'offCircle' | 'crossing' | 'meet' | 'turn' | 'turnGap' | 'spread' | 'projective' | 'cycle' | 'invert' | 'end'
 
 /**
  * What the planner can ask a plane's ruler and compass for: a locus for a point, given points already
@@ -150,17 +162,26 @@ export type Locus =
   | { kind: 'slid'; from: string; by: [string, string] }
   /** There too, the point equally far from two placed ones is halfway: a line across `of`, met by the line `of`. */
   | { kind: 'halfway'; of: [string, string] }
+  /** The points a quarter of a line's way round from `from`: the line it is the pole of (the sphere). */
+  | { kind: 'quarter'; from: string }
 
 /** A plane's ruler and compass: which loci it gives, as curves (two rays for an angle, one curve otherwise; none if degenerate). */
 export interface Tools {
   gives: ReadonlySet<Locus['kind']>
   curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[]
+  /**
+   * Where lines close up, the part of its line one of three points can be on, the second between the
+   * other two: the one not given (null). Such a plane's lines have no ends for an order to count from.
+   */
+  part?(a: Point | null, b: Point | null, c: Point | null): Curve | null
 }
 
 /** Where points can be, and how to sample them. */
 export interface Domain {
   /** A plane whose points lie within a circle about the origin of its planning model (the disk): its radius. */
   rim?: number
+  /** The other point that defines no line with p, where there is one (the sphere's opposite point). */
+  twin?(p: Point): Point
   /** A free point at random, from a seeded generator: where a sampled figure starts. */
   sample(random: () => number): Point
   /**

@@ -17,5 +17,9 @@
  "projective": [
   "eq-point x y: triangle a b c, meet x a b c d, meet y a b c d",
   "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
+ ],
+ "sphere": [
+  "eq-length o m o n: circle o a b, circle o a c, circle o a d, eq-length a b c d, midpoint m a b, midpoint n c d",
+  "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r"
  ]
 }

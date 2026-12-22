@@ -24,6 +24,7 @@ export const TOOLS = {
   quadrance: ['quadrance'],
   turn: ['turned'],
   inscribed: ['seen'],
+  quarter: ['quarter'],
 } as const satisfies Record<string, readonly Locus['kind'][]>
 
 export type ToolId = keyof typeof TOOLS

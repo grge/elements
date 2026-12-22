@@ -25,6 +25,8 @@ export const PLANE_LOOKS: readonly PlaneLook[] = [
     icon: `M4.5 4.5H19.5V19.5H4.5Z${ring(12, 12, 7.5)}` },
   { id: 'hyperbolic', name: say('plane.hyperbolic'), paper: '#b01c12', ink: '#fff4e2', accent: '#ffe066', soft: '#f2d1c1',
     icon: `${ring(12, 12, 9)}M4.2 7.5Q12 11 14.5 3.3M4.2 16.5Q12 13 14.5 20.7` },
+  { id: 'sphere', name: say('plane.sphere'), paper: '#4b1f6f', ink: '#f8effc', accent: '#ffb84a', soft: '#d6c3e2',
+    icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12M12 3A3.6 9 0 0 0 12 21` },
 ]
 
 /** The hyperbolic plane's models, by their ids (planes/hyperbolic): the disk, or the half-plane. */

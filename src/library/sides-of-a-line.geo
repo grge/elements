@@ -20,9 +20,9 @@ triangle a b p: same-side p q a b
 triangle a b p: other-side p q a b
 same-side p p a b: triangle a b p
 
-# Any two points of the line name it.
-same-side p q a c: same-side p q a b, collinear a b c, distinct a c
-other-side p q a c: other-side p q a b, collinear a b c, distinct a c
+# Any two points of the line that define one name it.
+same-side p q a c: same-side p q a b, collinear a b c, defines-a-line a c
+other-side p q a c: other-side p q a b, collinear a b c, defines-a-line a c
 
 # There are just two sides.
 same-side p r a b: same-side p q a b, same-side q r a b

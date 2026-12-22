@@ -17,7 +17,7 @@ import type { Lemma } from '../language/parser'
 import { buildModel, configurations, plan, type ConstructionModel, type Point } from '../figure/planner'
 import { solve } from '../figure/solver'
 import { extract, inPlane } from '../figure/extraction'
-import { holds, meaningOf, wordOf, MARGIN } from '../figure/words'
+import { holds, lineGap, meaningOf, wordOf, MARGIN } from '../figure/words'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import { say } from '../text'
@@ -48,7 +48,7 @@ export function isWitness(facts: readonly GroundPredicate[], coords: ReadonlyMap
   const ps = [...coords.values()]
   if (!ps.length) return false
   const xs = ps.map(p => p[0]), ys = ps.map(p => p[1])
-  const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+  const size = plane.measures.size ?? Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
   if (!(size > 0)) return false
   const at = (q: string) => coords.get(q)
   return facts.every(f => {
@@ -87,7 +87,7 @@ export function solvedFigure(model: ConstructionModel, facts: readonly GroundPre
   if (!(energy < 1e-4)) return null
   const ps = [...coords.values()]
   const size = Math.max(1e-12, ...ps.flatMap(p => ps.map(q => plane.measures.distance(p, q))))
-  if (ps.some((p, i) => ps.some((q, j) => j > i && plane.measures.distance(p, q) < MARGIN * size))) return null
+  if (ps.some((p, i) => ps.some((q, j) => j > i && lineGap(plane.measures, p, q) < MARGIN * size))) return null
   const ok = facts.every(f => {
     const w = wordOf(f), at = f.args.map(q => coords.get(q)!)
     const meaning = w && meaningOf(w, plane.measures)
