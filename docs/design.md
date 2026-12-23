@@ -245,6 +245,10 @@ the planner moves onto it (roadmap, phase 1.3).
 | `touch a b c d e` | the circles a-b-c and a-d-e, which touch at a, unmarked |
 | `orthogonal a b c d e f` | the circles a-b-c and d-e-f, unmarked |
 | `inverse p q a b c` | the circle a-b-c, unmarked, and the two points |
+| `conic a b c d e f` | the conic through the six points, a curve of its own, unmarked |
+| `eq-cross-ratio a b c d e f g h`, `separate a b c d` | the lines the points are on, unmarked for now |
+| `limiting a b c d` | the rays from a through b and from c through d, drawn to the rim, where they meet |
+| `horocycle a b c d` | the circle through a and c that touches the rim, and the two rays to where it does |
 | `eq-turn a b c d e f g h` | nothing of its own; its marks are turning arrows where each pair of lines meets (*Marks*) |
 | `right a b c` | Byrne's small square at the vertex, and beneath it, fainter, its definition: a-b continued past b to its extension point, the right angle beside it squared too |
 | `parallel a b c d` | the segments a–b and c–d, their lines continuing faint, with arrows where the figure knows them parallel |
