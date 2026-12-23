@@ -143,6 +143,9 @@ The rules for the library:
     leaves out length and circles.
   - One order still serves every plane, as long as each plane's view folds away what does not hold
     there.
+  - A chapter's introduction is the same in every plane, so it says only what is true in each that shows
+    it. What sets a plane apart is said on its front page. Euclid's page, and the chapters read there,
+    name no other plane: a reader starts there, and does not yet know of them.
 - **A module has one of four states in a plane:**
   - it holds;
   - it fails, with a counterexample;

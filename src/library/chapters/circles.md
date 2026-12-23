@@ -1,7 +1,7 @@
 # Circles
 
-Points at one distance from a centre, and the right angle, which a circle gives. Saccheri's
-quadrilateral asks what the angles of a figure with equal sides and two right angles can be, and the
-answer tells the planes apart.
+Points on one circle, said first with no centre named. Once there is a centre there is one distance
+all the way round, and a right angle; and Saccheri's question, what the other two angles are in a
+figure with two right angles and two equal sides.
 
 contains points-on-a-circle circles right-angles saccheri-quadrilateral one-perpendicular

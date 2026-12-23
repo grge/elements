@@ -12,6 +12,8 @@ import { parseSource } from '../src/language/parser'
 import { extract, inPlane } from '../src/figure/extraction'
 import { buildModel, plan, realise } from '../src/figure/planner'
 import { drawFigure } from '../src/figure/figure'
+import { planeTheory } from '../src/standing/theory'
+import { book } from '../src/language/book'
 import { allRules } from './library'
 
 const kb = new KnowledgeBase(allRules), defined = kb.definitions()
@@ -77,6 +79,14 @@ describe('each plane\'s file', () => {
       })
     })
   }
+
+  it('tells a reader who starts in the Euclidean plane of no other', () => {
+    const { prose, figure, models } = PLANE_FILES.euclidean, theory = planeTheory(PLANES.euclidean, kb)
+    const read = book.chapters.filter(c => c.modules.some(m => !theory || theory.has(m))).map(c => c.chapter.prose)
+    expect(read.length).toBeGreaterThan(5)
+    for (const text of [prose, figure.text, ...models.map(m => m.text), ...read])
+      expect(text).not.toMatch(/hyperbolic|sphere|elliptic|projective|affine|inversive|curved|finite plane|other planes/i)
+  })
 
   it('has no file for a plane the code does not have', () => {
     expect(Object.keys(PLANE_FILES).sort()).toEqual(Object.keys(PLANES).sort())

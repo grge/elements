@@ -1,6 +1,6 @@
 # Order
 
-Which point lies between two others, which side of a line a point is on, and that lines go on for
-ever. None of this means anything in a projective plane, where a line closes up like a circle.
+When a point lies between two others, and which side of a line a point is on. Euclid reads both off
+the figure; here they are said.
 
 contains between sides-of-a-line lines-go-on-for-ever

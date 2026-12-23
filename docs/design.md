@@ -41,7 +41,8 @@ chapter), and the settings. On the contents it has the three ways to browse them
 card for each word a module is the first to define, with a miniature of its figure (computed in idle
 time and cached), its name and its arguments. A module with no words of its own shows its first figure.
 Down the side, the chapters, the one being read opened to its modules. The order is the plane's own:
-what it can say first, worked out from what each module needs.
+what it can say first, worked out from what each module needs. Read in one geometry, the contents open
+with its front page: its title and introduction, beside a figure of its own.
 
 **A module's page** is its source, set as a page, on the left, with the figure of the clause being read
 filling the page behind it. Scrolling moves from one figure to the next. The figure's points are fitted
