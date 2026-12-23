@@ -19,6 +19,8 @@ export interface LociContext {
   lines: readonly (readonly string[])[]
   /** The figure's orders: b between a and c. */
   between: readonly (readonly [string, string, string])[]
+  /** The figure's rays a-b and c-d that run to one end. */
+  together: readonly (readonly [string, string, string, string])[]
 }
 
 export type LociOf = (args: readonly string[], ctx: LociContext) => Locus[]
@@ -290,4 +292,27 @@ export const conicLoci: LociOf = (args, { p, placed }) => {
   const others = args.filter(q => q !== p)
   return others.length === 5 && new Set(others).size === 5 && others.every(q => placed(q))
     ? [{ kind: 'through-five', points: others as [string, string, string, string, string] }] : []
+}
+
+/** Rays a-b and c-d that run to one end: p along its ray from the point it starts at, or behind the point the ray goes through. */
+export const limitingLoci: LociOf = ([a, b, c, d], { p, placed }) => {
+  if ([a, b, c, d].filter(q => q === p).length !== 1) return []
+  return ([[a, b, c, d], [c, d, a, b]] as const).flatMap(([from, to, x, y]) => {
+    const partner = p === from ? to : p === to ? from : null
+    if (!partner || partner === x && p === from || !placed(partner) || !placed(x) || !placed(y) || x === y) return []
+    return [{ kind: 'limiting' as const, from: partner, like: [x, y] as [string, string], ...(p === from ? { away: true } : {}) }]
+  })
+}
+
+/**
+ * Angles x-a-c and y-c-a equal, where the rays a-x and c-y run to one end: a and c are on one horocycle
+ * about it, so either is on the horocycle through the other.
+ */
+export const horocycleLoci: LociOf = (args, { p, placed, together }) => {
+  const t1 = args.slice(0, 3), [a, c] = [args[1], args[4]]
+  const other = (t: string[], q: string) => t[0] === q ? t[2] : t[2] === q ? t[0] : null
+  const x = other(t1, c), y = other(args.slice(3), a)
+  if (!x || !y || a === c || !together.some(([e, f, g, h]) => (e === a && f === x && g === c && h === y) || (e === c && f === y && g === a && h === x))) return []
+  return [[c, a, x], [a, c, y]].flatMap(([mine, q, to]) =>
+    mine === p && to !== p && placed(q) && placed(to) ? [{ kind: 'horocycle' as const, through: q, about: [q, to] as [string, string] }] : [])
 }

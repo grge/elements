@@ -43,7 +43,7 @@ import type { GroundPredicate } from '../logic/inference'
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, conicLoci, crossRatioLoci, equalAngleLoci, inverseLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
+  areaLoci, concyclicLoci, conicLoci, crossRatioLoci, equalAngleLoci, horocycleLoci, inverseLoci, limitingLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -54,6 +54,8 @@ export interface ModelReader {
   collinear(points: readonly string[]): void
   equal(a: string, b: string, c: string, d: string): void
   between(a: string, b: string, c: string): void
+  /** The rays a-b and c-d run to one end. */
+  together(a: string, b: string, c: string, d: string): void
   distinct(a: string, b: string): void
   /** An equality of angles or spreads, or a supplement: placed by loci where it can be, else checked. */
   measure(name: string, args: readonly string[]): void
@@ -263,7 +265,7 @@ const TABLE: Word[] = [
   {
     // Angle a-b-c (vertex b, unsigned, 0 to π) equals angle d-e-f.
     name: 'eq-angle', arity: 6, equation: true,
-    loci: [{ order: 3, of: rightAngleLoci }, { order: 4, of: equalAngleLoci }],
+    loci: [{ order: 0, of: horocycleLoci }, { order: 3, of: rightAngleLoci }, { order: 4, of: equalAngleLoci }],
     read: (args, r) => r.measure('eq-angle', args),
     uses: ['angle'],
     ...measured((m, P) => {
@@ -521,7 +523,9 @@ const TABLE: Word[] = [
   },
   {
     // The rays a-b and c-d run to one ideal point: only where rays have ends (the hyperbolic plane).
-    name: 'limiting', arity: 4,
+    name: 'limiting', arity: 4, equation: true,
+    loci: [{ order: 0, of: limitingLoci }],
+    read: ([a, b, c, d], r) => { r.distinct(a, b); r.distinct(c, d); r.together(a, b, c, d); r.measure('limiting', [a, b, c, d]) },
     uses: ['end'],
     ...measured((m, [a, b, c, d]) => {
       if (same(m, a, b) || same(m, c, d)) return 1

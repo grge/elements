@@ -143,4 +143,13 @@ export function end(a: Point, b: Point): Point {
   return apply(inverse(f), [1, 0])
 }
 
+/**
+ * The horocycle through p about an end x of the plane: a circle of the canvas touching the rim there, its
+ * centre as far towards x as leaves p as near it as x is.
+ */
+export function horocycle(p: Point, x: Point): Extract<Circline, { kind: 'circle' }> {
+  const k = (1 - abs2(p)) / (2 * (1 - p[0] * x[0] - p[1] * x[1]))
+  return { kind: 'circle', c: [k * x[0], k * x[1]], r: 1 - k }
+}
+
 export const measures: Measures = { distance, length: distance, offLine, along, angle, area, meet, projective, placed, cycle, offCircle, end }

@@ -31,13 +31,14 @@ export interface Figure {
    * straight lines lie on it (`between`): the line is their continuation, drawn faint.
    */
   lines: ({ points: string[]; faint: boolean } & Made)[]
-  /** Finite straight lines, drawn at full strength. */
-  strokes: ({ ends: [string, string] } & Made)[]
+  /** Finite straight lines, drawn at full strength; a `ray`, from its first end through its second to where it runs to. */
+  strokes: ({ ends: [string, string]; ray?: boolean } & Made)[]
   /**
    * Circles about a centre through their points; circles with the same centre and radius are one. A
-   * circle with no centre (`null`) is the circle through its points (`cyclic`).
+   * circle with no centre (`null`) is the circle through its points (`cyclic`), or, with `about`, the
+   * horocycle through them about the end those rays run to.
    */
-  circles: ({ center: string | null; points: string[] } & Made)[]
+  circles: ({ center: string | null; points: string[]; about?: [string, string][] } & Made)[]
   /** Conics through their points; two through five of the same points are one. */
   conics: ({ points: string[] } & Made)[]
   /** Angles drawn as themselves (not as marks of equality): a right angle's square. */
@@ -111,7 +112,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
   const strokes: Figure['strokes'] = []
   const angles: Figure['angles'] = []
   const onCircles: { center: string | null; through: readonly string[]; depth: number; key: string }[] = []
-  const conics: Figure['conics'] = []
+  const conics: Figure['conics'] = [], horocycles: Figure['circles'] = []
   const radii = new UnionFind()
   for (const f of facts) {
     const key = factKey(f)
@@ -125,6 +126,20 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
       },
       circle: (center, through) => onCircles.push({ center, through, depth, key }),
       circleThrough: points => onCircles.push({ center: null, through: points, depth, key }),
+      ray: (a, b) => {
+        const known = strokes.find(s => s.ray && s.ends[0] === a && s.ends[1] === b)
+        if (known) { known.depth = Math.min(known.depth, depth); known.facts.push(key); return }
+        strokes.push({ ends: [a, b], ray: true, depth, facts: [key] })
+        groups.push({ points: new Set([a, b]), faint: true, depth, facts: [key] })
+      },
+      horocycle: (...rays) => {
+        // One with any other about the same end through one of the same points.
+        const known = horocycles.find(h => h.about!.some(([p, q]) => rays.some(([r, s]) => p === r && q === s)))
+        if (!known) { horocycles.push({ center: null, points: rays.map(([p]) => p), about: rays, depth, facts: [key] }); return }
+        for (const [p, q] of rays) if (!known.points.includes(p)) { known.points.push(p); known.about!.push([p, q]) }
+        known.depth = Math.min(known.depth, depth)
+        known.facts.push(key)
+      },
       conic: points => {
         const known = conics.find(k => new Set(points.filter(p => k.points.includes(p))).size >= 5)
         if (!known) { conics.push({ points: [...new Set(points)], depth, facts: [key] }); return }
@@ -157,7 +172,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
     byKey.set(key, circle)
   }
 
-  return { points, lines, strokes, circles: [...byKey.values()], conics, angles, marks, sources, provenBy: new Map() }
+  return { points, lines, strokes, circles: [...byKey.values(), ...horocycles], conics, angles, marks, sources, provenBy: new Map() }
 }
 
 /**
@@ -165,11 +180,15 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
  * as its points are on average; through its points alone, the circle through three of them not on one
  * line. Null if there is none.
  */
-export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): Circline | null {
+export function circleAt(circle: Pick<Figure['circles'][number], 'center' | 'points' | 'about'>, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): Circline | null {
   const pts = circle.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
   if (circle.center !== null) {
     const c = coords.get(circle.center)
     return c ? plane.pens.circle(c, pts) : null
+  }
+  if (circle.about) {
+    const [a, b] = circle.about[0].map(p => coords.get(p))
+    return a && b ? plane.pens.horocycle?.(a, a, b) ?? null : null
   }
   return plane.pens.circleThrough(pts)
 }

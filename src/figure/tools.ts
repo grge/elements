@@ -27,6 +27,8 @@ export const TOOLS = {
   quarter: ['quarter'],
   touching: ['touching'],
   across: ['across'],
+  limiting: ['limiting'],
+  horocycle: ['horocycle'],
   'cross-ratio': ['cross-ratio'],
   conic: ['through-five'],
 } as const satisfies Record<string, readonly Locus['kind'][]>

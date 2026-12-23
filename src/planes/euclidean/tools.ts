@@ -159,8 +159,8 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline | null 
       }
       return null
     }
-    // Its lines do not close up; and what a cross-ratio gives is every plane's (conics.ts).
-    case 'quarter': case 'cross-ratio': case 'through-five': return null
+    // Its lines do not close up, and its rays have no ends; and what a cross-ratio gives is every plane's (conics.ts).
+    case 'quarter': case 'limiting': case 'horocycle': case 'cross-ratio': case 'through-five': return null
     case 'touching': case 'across': return circlesOf(locus, at)?.[0] ?? null
   }
 }

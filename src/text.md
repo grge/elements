@@ -216,6 +216,10 @@ missing here, and on an entry nothing uses.
   The circle that touches another at a point of it.
 - `tool.across`: crossing circle
   The circle that crosses another at right angles.
+- `tool.limiting`: limiting ray
+  The ray to the end of another (the hyperbolic plane).
+- `tool.horocycle`: horocycle
+  The circle about the end of a ray (the hyperbolic plane).
 - `tool.cross-ratio`: cross-ratio
   The fourth point of a cross-ratio, on a line with three.
 - `tool.conic`: conic
@@ -352,6 +356,12 @@ missing here, and on an entry nothing uses.
   Where a point lies.
 - `locus.across`: the circle through {points} at right angles to the circle {circle}
   Where a point lies.
+- `locus.limiting`: the ray from {point} to the end of {ray}
+  Where a point lies (the hyperbolic plane).
+- `locus.limiting-back`: the ray from {point} away from the end of {ray}
+  Where a point lies (the hyperbolic plane).
+- `locus.horocycle`: the horocycle through {point} about the end of {ray}
+  Where a point lies (the hyperbolic plane).
 - `locus.cross-ratio`: the point with {three} at the cross-ratio of {four}
   Where a point lies.
 - `locus.harmonic`: the point harmonic with {three}

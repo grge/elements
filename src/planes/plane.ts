@@ -191,6 +191,10 @@ export type Locus =
    * `like`, or without them the harmonic one: a line across that line, met by it.
    */
   | { kind: 'cross-ratio'; on: [string, string, string]; like?: [string, string, string, string] }
+  /** The ray from a point that runs to the end of the ray `like`, or away from it (the hyperbolic plane). */
+  | { kind: 'limiting'; from: string; like: [string, string]; away?: boolean }
+  /** The horocycle through a point about the end of the ray `about`: a circle whose centre is there. */
+  | { kind: 'horocycle'; through: string; about: [string, string] }
   /** The conic through five points. */
   | { kind: 'through-five'; points: [string, string, string, string, string] }
 
@@ -278,6 +282,9 @@ export interface Pens {
   circle(center: Point, through: readonly Point[]): Extract<Circline, { kind: 'circle' }> | null
   /** The circle through points, its centre none of them: through the first three that make one. Straight, through infinity, where that is a point. */
   circleThrough(points: readonly Point[]): Circline | null
+  /** The ray from a through b, to its end, in a plane where rays have ends; and the horocycle through p about that end. */
+  ray?(a: Point, b: Point): Arc | null
+  horocycle?(p: Point, a: Point, b: Point): Circline | null
   /** The conic through points, where the plane has them (conics.ts): none if they fix none, or it is two lines. */
   conic?(points: readonly Point[]): Curve[]
 }

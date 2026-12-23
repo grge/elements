@@ -362,9 +362,8 @@ export function buildScene(
   }
 
   /** How far the plane's finite line between two places stands off the straight one between them, on screen; null if there is no one line. */
-  const bend = (a: Point | undefined, b: Point | undefined): number | null => {
-    const arc = a && b ? plane.pens.segment(a, b) : null
-    if (!arc) return null
+  const bend = (a: Point | undefined, b: Point | undefined): number | null => { const arc = a && b ? plane.pens.segment(a, b) : null; return arc && bendOf(arc) }
+  const bendOf = (arc: Arc): number => {
     if (straight || (!mapped && arc.curve.kind === 'line')) return 0
     const middle = arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point
     return (mapped ? bulgeThrough(M(arc.from), M(arc.to), M(middle)) : bulge(arc.from, arc.to, middle)) * t.scale
@@ -392,7 +391,16 @@ export function buildScene(
     segmentAt.set(k, segments.length - 1)
     return segments.length - 1
   }
-  for (const s of figure.strokes) addSegment(s.ends[0], s.ends[1], level(s.depth), s.facts)
+  /** A ray, from its first point to its end on the rim. */
+  const addRay = ([a, b]: readonly [string, string], lv: number, facts: readonly string[]) => {
+    const [p, q] = [coords.get(a), coords.get(b)], arc = p && q ? plane.pens.ray?.(p, q) : null
+    if (!arc) return
+    const [x, y] = M(arc.to), off = bendOf(arc), [x0, y0] = at(a)!
+    segments.push([x0, y0, tx(x), ty(y), lv, ...(off ? [off] : [])])
+    meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
+    meta.keys.segments.push(`ray ${a} ${b}`)
+  }
+  for (const s of figure.strokes) if (s.ray) addRay(s.ends, level(s.depth), s.facts); else addSegment(s.ends[0], s.ends[1], level(s.depth), s.facts)
 
   const arcs: Scene['arcs'] = []
   /**
@@ -558,7 +566,7 @@ export function buildScene(
         const facts = [...new Set(cls.edges.filter(e => e.from === mi || e.to === mi).flatMap(e => factsOf(e.source)))]
         as.draw(member.points, {
           angle: (a, b, c, kind) => angleAt(a, b, c, 1, kind, level(member.depth), facts, { mark: ci, member: mi }),
-          line: () => {}, segment: () => {}, circle: () => {}, circleThrough: () => {}, conic: () => {}, arms: () => {}, sameLength: () => {},
+          line: () => {}, segment: () => {}, circle: () => {}, circleThrough: () => {}, conic: () => {}, ray: () => {}, horocycle: () => {}, arms: () => {}, sameLength: () => {},
         })
       }
       return

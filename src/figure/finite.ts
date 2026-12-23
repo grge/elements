@@ -84,7 +84,7 @@ function trial(facts: readonly GroundPredicate[], names: readonly string[], plan
     return (at: Places) => mine.every(({ of, ask }) => ask(of.map(k => at[k])))
   })
   const groups: (readonly string[])[] = [], none = () => {}
-  for (const { fact } of all) wordOf(fact)?.read?.(fact.args, { collinear: ps => { groups.push(ps) }, equal: none, between: none, distinct: none, measure: none })
+  for (const { fact } of all) wordOf(fact)?.read?.(fact.args, { collinear: ps => { groups.push(ps) }, equal: none, between: none, together: none, distinct: none, measure: none })
   const on = order.map((p, i): [number, number] | null => {
     for (const g of groups) if (g.includes(p)) { const before = g.map(q => turn.get(q)!).filter(k => k < i); if (before.length > 1) return [before[0], before[1]] }
     return null
@@ -181,7 +181,7 @@ function drawnLines(facts: readonly GroundPredicate[]): string[][] {
   const out: string[][] = [], line = (...ps: string[]) => { if (new Set(ps).size > 1) out.push(ps) }, none = () => {}
   for (const f of facts) depictionOf(f)?.draw?.(f.args, {
     line: ps => line(...ps), segment: (a, b) => line(a, b), angle: (a, b, c) => { line(b, a); line(b, c) }, arms: (a, b, c) => { line(b, a); line(b, c) },
-    circle: none, circleThrough: none, conic: none, sameLength: none,
+    circle: none, circleThrough: none, conic: none, ray: none, horocycle: none, sameLength: none,
   })
   return out
 }

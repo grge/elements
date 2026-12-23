@@ -6,7 +6,8 @@
  *
  * The disk gives no parallel ruler (through a point there are many lines not meeting a line), no
  * Thales circle (the angle in a semicircle is less than right), and no area, ratio or turn
- * loci: those words have no meaning here, or no construction yet. Its circle tools are every plane's
+ * loci: those words have no meaning here, or no construction yet. It has two of its own: the ray to the end of
+ * another, and the circle about that end. Its circle tools are every plane's
  * (circles.ts), for its circles are the canvas's.
  */
 
@@ -14,7 +15,7 @@ import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
 import type { Circline } from '../substrate'
 import { abs, abs2, apply, compose, image, inverse, rotation, toOrigin, type Mobius } from '../mobius'
-import { angle, distance, geodesic } from './measure'
+import { angle, distance, end, geodesic, horocycle } from './measure'
 
 /** The motion taking a to the centre and b onto the positive real axis. */
 function frame(a: Point, b: Point): Mobius {
@@ -100,8 +101,19 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
       }
       return one(lineAt(v, dir))
     }
+    case 'limiting': {
+      const v = g(locus.from), [a, b] = locus.like.map(g)
+      if (!(distance(a, b) > 1e-12)) return []
+      // With v at the centre, the diameter to the end.
+      const m = toOrigin(v), x = apply(m, end(a, b)), s = locus.away ? -0.5 : 0.5
+      return one(rayFrom(v, apply(inverse(m), [s * x[0], s * x[1]])))
+    }
+    case 'horocycle': {
+      const [a, b] = locus.about.map(g)
+      return distance(a, b) > 1e-12 ? [horocycle(g(locus.through), end(a, b))] : []
+    }
     default: return circlesOf(locus, at) ?? []
   }
 }
 
-export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector', 'through', 'touching', 'across']), curvesOf }
+export const tools: Tools = { gives: new Set(['line', 'circle', 'bisector', 'perpendicular', 'drop', 'angle', 'angle-bisector', 'through', 'touching', 'across', 'limiting', 'horocycle']), curvesOf }

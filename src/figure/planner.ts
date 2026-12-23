@@ -66,6 +66,8 @@ export interface ConstructionModel {
   /** Classes of segments of equal length, each with at least two segments. */
   lengths: [string, string][][]
   between: [string, string, string][]
+  /** Rays a-b and c-d that run to one end. */
+  together: [string, string, string, string][]
   /** Pairs of points that must not coincide. */
   distinct: [string, string][]
   /** Measure facts (equal angles, turns, areas, ratios, …): some place a point by a locus (words.ts, `loci`); all are checked. */
@@ -88,6 +90,7 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
   const groups: { points: Set<string>; depth: number }[] = []
   const segments = new UnionFind()
   const between: [string, string, string][] = []
+  const together: ConstructionModel['together'] = []
   const distinct: [string, string][] = []
   const measures: { name: string; args: string[] }[] = []
 
@@ -99,6 +102,7 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
     collinear: pts => { const set = new Set(pts); if (set.size >= 3) groups.push({ points: set, depth: 0 }) },
     equal,
     between: (a, b, c) => { if (new Set([a, b, c]).size === 3) between.push([a, b, c]) },
+    together: (a, b, c, d) => { together.push([a, b, c, d]) },
     distinct: (a, b) => { if (a !== b) distinct.push([a, b]) },
     measure: (name, args) => measures.push({ name, args: [...args] }),
   }
@@ -121,6 +125,7 @@ export function buildModel(facts: readonly GroundPredicate[], written: readonly 
     lines: mergeLines(groups).map(g => order(g.points)),
     lengths: segments.classes().filter(c => c.length >= 2).map(c => c.map(segmentEnds)),
     between,
+    together,
     distinct,
     measures,
     facts: read,
@@ -170,7 +175,7 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
     if (on.length >= 2) out.push({ kind: 'line', through: [on[0], on[1]] })
   }
   // What each measure fact gives p, by the word table, in its words' order.
-  const ctx: LociContext = { p, placed: q => isPlaced.has(q), rank, lines: model.lines, between: model.between }
+  const ctx: LociContext = { p, placed: q => isPlaced.has(q), rank, lines: model.lines, between: model.between, together: model.together }
   for (const order of LOCI_ORDERS) {
     for (const m of model.measures) {
       for (const l of WORDS.get(m.name)?.loci ?? []) if (l.order === order) out.push(...l.of(m.args, ctx))
@@ -250,7 +255,7 @@ export function pivots(l: Locus): string[] {
     case 'parallel': return [l.through]
     case 'angle': case 'angle-bisector': return [l.vertex]
     case 'perpendicular': return [l.at]
-    case 'drop': return [l.from]
+    case 'drop': case 'limiting': return [l.from]
     case 'turned': return [l.through]
     default: return []
   }
@@ -300,7 +305,7 @@ export function locusAlwaysExists(l: Locus): boolean {
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
-    case 'touching': case 'across': return true
+    case 'touching': case 'across': case 'limiting': case 'horocycle': return true
     // The point of a cross-ratio can be at infinity, and five points can be on two lines.
     case 'through': case 'cross-ratio': case 'through-five': return false
     default: { const unknown: never = l; return unknown }
@@ -563,6 +568,8 @@ export function describeLocus(l: Locus): string {
     case 'through': return say('locus.through', { points: n(l.points) })
     case 'touching': return say('locus.touching', { point: n([l.through]), circle: n(l.circle), at: n([l.circle[0]]) })
     case 'across': return say('locus.across', { points: n(l.through), circle: n(l.circle) })
+    case 'limiting': return l.away ? say('locus.limiting-back', { point: n([l.from]), ray: n(l.like) }) : say('locus.limiting', { point: n([l.from]), ray: n(l.like) })
+    case 'horocycle': return say('locus.horocycle', { point: n([l.through]), ray: n(l.about) })
     case 'cross-ratio': return l.like ? say('locus.cross-ratio', { three: n(l.on), four: n(l.like) }) : say('locus.harmonic', { three: n(l.on) })
     case 'through-five': return say('locus.conic', { points: n(l.points) })
     case 'proportional': return say('locus.proportional', { centre: n([l.center]), first: n(l.over), second: n(l.times[0]), third: n(l.times[1]) })
@@ -871,6 +878,8 @@ function drawnBy(cp: ConstructionPlan): Drawn {
     segment: (a, c) => { out.segments.push([a, c]) },
     circle: (o, ps) => { out.circles.push({ center: o, through: [...ps] }) },
     circleThrough: ps => { out.circles.push({ center: null, through: [...ps] }) },
+    ray: (a, b) => { out.lines.push([a, b]) },
+    horocycle: () => {},
     conic: ps => { out.conics.push([...ps]) },
     angle: (a, b, c) => { out.segments.push([b, a], [b, c]) },
     arms: (a, b, c) => { out.segments.push([b, a], [b, c]) },
@@ -994,7 +1003,7 @@ function sampler(cp: ConstructionPlan, seed = 0, toDraw = false): () => number[]
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
         const k = step.locus.kind
-        out.push(plane.tools.part || k === 'circle' || k === 'thales' || k === 'touching' || k === 'across' || k === 'through-five' || (plane.domain.infinity && k === 'through') ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
+        out.push(plane.tools.part || k === 'circle' || k === 'thales' || k === 'touching' || k === 'across' || k === 'horocycle' || k === 'through-five' || (plane.domain.infinity && k === 'through') ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
       }
     }
     return out

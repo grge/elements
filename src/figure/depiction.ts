@@ -43,6 +43,10 @@ export interface Pen {
   circle(center: string, through: readonly string[]): void
   /** The circle through the points, its centre no point of the figure. */
   circleThrough(points: readonly string[]): void
+  /** The ray from a through b to where it runs, at full strength; its line continues faint. */
+  ray(a: string, b: string): void
+  /** The horocycle about the end these rays run to, through the points they start at. */
+  horocycle(...rays: [string, string][]): void
   /** The conic through the points. */
   conic(points: readonly string[]): void
   /** The angle a-b-c with its arms: Byrne's square for a right angle. */
@@ -95,6 +99,10 @@ const TABLE: Depiction[] = [
   // Drawn as the lines their points are on, unmarked.
   { name: 'eq-cross-ratio', draw: (args, pen) => { pen.line(args.slice(0, 4)); pen.line(args.slice(4)) } },
   { name: 'separate', draw: (args, pen) => pen.line(args) },
+  // Drawn as its two rays, to the end they share.
+  { name: 'limiting', draw: ([a, b, c, d], pen) => { pen.ray(a, b); pen.ray(c, d) } },
+  // Defined in the library (rays to one end at equal angles), so the planner reads those; drawn as the curve and the rays.
+  { name: 'horocycle', arity: 4, draw: ([a, b, c, d], pen) => { pen.horocycle([a, b], [c, d]); pen.ray(a, b); pen.ray(c, d) } },
   // Drawn as the curve.
   { name: 'conic', draw: (args, pen) => pen.conic(args) },
   // Draws nothing of its own (its mark is undecided).
