@@ -16,6 +16,7 @@ export const TOOLS = {
   'angle-bisector': ['angle-bisector'],
   parallel: ['parallel'],
   slide: ['slid'],
+  scale: ['scaled'],
   thales: ['thales'],
   circumcircle: ['through'],
   area: ['area'],

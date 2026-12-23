@@ -43,7 +43,7 @@ import type { GroundPredicate } from '../logic/inference'
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, conicLoci, crossRatioLoci, equalAngleLoci, horocycleLoci, inverseLoci, limitingLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
+  AFFINE, areaLoci, concyclicLoci, conicLoci, crossRatioLoci, equalAngleLoci, horocycleLoci, inverseLoci, limitingLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -88,6 +88,9 @@ export interface Meaning {
   holds(m: Measures, ps: readonly Point[], tol: number): boolean
   residual?(m: Measures, ps: readonly Point[]): number
   gaps?(m: Measures, ps: readonly Point[]): number[]
+  /** What it gives a point, and how many equations it is on a figure with these lines, where that is not the word's own. */
+  loci?: { order: number; of: LociOf }[]
+  equations?(args: readonly string[], lines: readonly (readonly string[])[]): number
   /**
    * What it says of fewer of its points than all: a search that places points one at a time gives up
    * on a figure as soon as one of these fails (figure/finite.ts).
@@ -276,7 +279,7 @@ const TABLE: Word[] = [
     }),
     // In the affine plane: a slide, or a slide and a half turn, carries one angle onto the other, so
     // their arms run the same ways (or both the opposite ways).
-    otherwise: [{ uses: ['slide'], ...measured((m, P) => affineAngleGap(m, P)) }],
+    otherwise: [{ uses: ['slide'], loci: [{ order: 4, of: AFFINE.angle.loci }], equations: AFFINE.angle.equations, ...measured((m, P) => affineAngleGap(m, P)) }],
   },
   {
     // Angles a-b-c and d-e-f together make a straight angle: a-b-c equals the angle beside d-e-f.
@@ -290,7 +293,7 @@ const TABLE: Word[] = [
       return Math.abs(m.angle!(P[0], P[1], P[2]) + m.angle!(P[3], P[4], P[5]) - Math.PI)
     }),
     // In the affine plane: a-b-c is carried onto the angle beside d-e-f, its arm e-d turned about e.
-    otherwise: [{ uses: ['slide'], ...measured((m, P) => {
+    otherwise: [{ uses: ['slide'], loci: [{ order: 4, of: AFFINE.angle.loci }], equations: AFFINE.angle.equations, ...measured((m, P) => {
       const [d, e] = [P[3], P[4]], s = m.slide!(d, e)
       return affineAngleGap(m, [P[0], P[1], P[2], [e[0] + s[0], e[1] + s[1]], e, P[5]])
     }) }],
@@ -306,7 +309,7 @@ const TABLE: Word[] = [
     ...measured((m, P) => m.turnGap!(m.turn!(P[0], P[1], P[2], P[3]), m.turn!(P[4], P[5], P[6], P[7]))),
     // In the affine plane, with no turns to measure, equal only as a slide and a half turn keep them:
     // each line of one pair parallel to its partner in the other, or each pair's two lines parallel.
-    otherwise: [{ uses: ['slide', 'crossing'], ...measured((m, P) => {
+    otherwise: [{ uses: ['slide', 'crossing'], loci: [{ order: 5, of: AFFINE.turn.loci }], equations: AFFINE.turn.equations, ...measured((m, P) => {
       if ([0, 2, 4, 6].some(i => same(m, P[i], P[i + 1]))) return NaN
       const cr = (i: number, j: number) => Math.abs(m.crossing!(P[i], P[i + 1], P[j], P[j + 1]))
       return Math.min(Math.max(cr(0, 2), cr(4, 6)), Math.max(cr(0, 4), cr(2, 6)))
@@ -339,7 +342,8 @@ const TABLE: Word[] = [
     // the parallel through a placed one. Measured as the sine of the angle between the lines.
     name: 'parallel', arity: 4, equation: true,
     loci: [{ order: 1, of: parallelLoci }],
-    read: (args, r) => r.measure('parallel', args),
+    // Two that share a point are one line.
+    read: (args, r) => { const ps = [...new Set(args)]; if (ps.length === 3 && args[0] !== args[1] && args[2] !== args[3]) r.collinear(ps); else r.measure('parallel', args) },
     uses: ['crossing'],
     ...measured((m, [a, b, c, e]) => same(m, a, b) || same(m, c, e) ? NaN : m.crossing!(a, b, c, e)),
     // Where lines have no direction (the disk): the lines do not meet, or are one line. A condition,
@@ -365,7 +369,7 @@ const TABLE: Word[] = [
     }),
     // In the affine plane, segments have a ratio only along one direction: a-b to c-d as e-f to g-h,
     // a-b parallel to c-d and e-f to g-h (or a-b to e-f and c-d to g-h), measured on the picture.
-    otherwise: [{ uses: ['slide', 'crossing'], ...measured((m, P) => {
+    otherwise: [{ uses: ['slide', 'crossing'], loci: [{ order: 6, of: AFFINE.ratio.loci }], equations: AFFINE.ratio.equations, ...measured((m, P) => {
       const L = [0, 2, 4, 6].map(i => m.distance(P[i], P[i + 1]))
       if (L.some(x => x < 1e-12)) return NaN
       const cr = (i: number, j: number) => Math.abs(m.crossing!(P[i], P[i + 1], P[j], P[j + 1]))

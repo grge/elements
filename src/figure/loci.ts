@@ -34,18 +34,78 @@ export const parallelLoci: LociOf = (args, { p, placed, rank, lines }) => {
   const out: Locus[] = []
   const pairs: [string, string][] = [[args[0], args[1]], [args[2], args[3]]]
   for (const [mine, other] of [[pairs[0], pairs[1]], [pairs[1], pairs[0]]]) {
-    if (!mine.includes(p) || other.includes(p)) continue
+    if (!mine.includes(p)) continue
     const partner = mine[0] === p ? mine[1] : mine[0]
+    if (other.includes(p)) {
+      // Two lines of one direction from p are one line.
+      const beyond = other[0] === p ? other[1] : other[0]
+      if (beyond !== partner && beyond !== p && partner !== p && placed(partner) && placed(beyond)) out.push({ kind: 'line', through: [partner, beyond] })
+      continue
+    }
     const group = lines.find(l => l.includes(mine[0]) && l.includes(mine[1]))
     const through = placed(partner) ? partner
       : group?.filter(q => q !== p && placed(q)).sort((x, y) => rank(x) - rank(y))[0] ?? partner
     if (through === p || !placed(through) || !other.every(q => placed(q)) || other[0] === other[1]) continue
-    // Through a point of the other line, the parallel is that line: placed already as a line locus.
-    if (other.includes(through)) continue
+    // Through a point of the other line, the parallel is that line.
+    if (other.includes(through) || lines.some(l => l.includes(through) && other.every(q => l.includes(q)))) { out.push({ kind: 'line', through: [other[0], other[1]] }); continue }
     out.push({ kind: 'parallel', through, to: [other[0], other[1]] })
   }
   return out
 }
+
+type Pair = readonly [string, string]
+type Pairs = readonly (readonly [Pair, Pair])[]
+
+/**
+ * In the affine plane an equality of angles, turns or ratios says that lines are parallel, two and two, in
+ * one of two ways. The way it is constructed in: the first in which the fewest pairs have one point in
+ * common without being one line of the figure, for those would be made one.
+ */
+function pairedUp([one, two]: readonly [Pairs, Pairs], lines: LociContext['lines']): Pairs {
+  const folds = (pairs: Pairs) => pairs.filter(([s, t]) => new Set([...s, ...t]).size === 3 && !lines.some(l => [...s, ...t].every(q => l.includes(q)))).length
+  return folds(two) < folds(one) ? two : one
+}
+const pair = (args: readonly string[], i: number, j = i + 1): Pair => [args[i], args[j]]
+/** Angles a-b-c and d-e-f (or the angle beside it): b-a along e-d and b-c along e-f, or the other way over. */
+const angleArms = (args: readonly string[], lines: LociContext['lines']) => pairedUp([
+  [[pair(args, 1, 0), pair(args, 4, 3)], [pair(args, 1, 2), pair(args, 4, 5)]],
+  [[pair(args, 1, 0), pair(args, 4, 5)], [pair(args, 1, 2), pair(args, 4, 3)]],
+], lines)
+/** Turns: each line along its partner; or each turn none. */
+const turnLines = (args: readonly string[], lines: LociContext['lines']) => pairedUp([
+  [[pair(args, 0), pair(args, 4)], [pair(args, 2), pair(args, 6)]],
+  [[pair(args, 0), pair(args, 2)], [pair(args, 4), pair(args, 6)]],
+], lines)
+/** Ratios: a-b along c-d and e-f along g-h, or the middle two changed over. */
+const ratioLines = (args: readonly string[], lines: LociContext['lines']) => pairedUp([
+  [[pair(args, 0), pair(args, 2)], [pair(args, 4), pair(args, 6)]],
+  [[pair(args, 0), pair(args, 4)], [pair(args, 2), pair(args, 6)]],
+], lines)
+
+/** How many conditions pairs of parallels are: none for a pair on one line of the figure. */
+const conditions = (pairs: Pairs, lines: LociContext['lines']) =>
+  pairs.filter(([s, t]) => new Set([...s, ...t]).size > 2 && !lines.some(l => [...s, ...t].every(q => l.includes(q)))).length
+const parallels = (pairs: Pairs, ctx: LociContext) => pairs.flatMap(([s, t]) => parallelLoci([...s, ...t], ctx))
+
+/** Equal angles, turns and ratios where only parallels compare them (the affine plane): what they give a point, and how many conditions each is. */
+export const AFFINE = {
+  angle: { loci: (args, ctx) => parallels(angleArms(args, ctx.lines), ctx), equations: (args, lines) => conditions(angleArms(args, lines), lines) },
+  turn: { loci: (args, ctx) => parallels(turnLines(args, ctx.lines), ctx), equations: (args, lines) => conditions(turnLines(args, lines), lines) },
+  ratio: {
+    loci: (args, ctx) => {
+      const { p, placed } = ctx, out = parallels(ratioLines(args, ctx.lines), ctx), L = [0, 2, 4, 6].map(i => pair(args, i))
+      if (args.filter(q => q === p).length !== 1 || !args.every(q => q === p || placed(q)) || L.some(s => s[0] === s[1])) return out
+      // p's segment is as many times the one along it as the other two are of each other.
+      const i = L.findIndex(s => s.includes(p)), from = L[i][0] === p ? L[i][1] : L[i][0]
+      const mine = ratioLines(args, ctx.lines).find(([s, t]) => s.includes(p) || t.includes(p))!, by = mine[0].includes(p) ? mine[1] : mine[0]
+      // With a-b : c-d = e-f : g-h, a segment's partner along it is beside it or two on; the others stand the same way round.
+      const j = L.findIndex(s => s !== L[i] && s[0] === by[0] && s[1] === by[1]), [k, l] = [0, 1, 2, 3].filter(x => x !== i && x !== j)
+      const [over, under] = (i < j) === (k < l) ? [k, l] : [l, k]
+      return [...out, { kind: 'scaled', from, by: [by[0], by[1]], times: [[...L[over]], [...L[under]]] }]
+    },
+    equations: (args, lines) => 1 + conditions(ratioLines(args, lines), lines),
+  },
+} satisfies Record<string, { loci: LociOf; equations(args: readonly string[], lines: LociContext['lines']): number }>
 
 /** Two points a quarter of a line's way round apart: p on the line the other is the pole of. */
 export const quarterLoci: LociOf = ([a, b], { p, placed }) =>

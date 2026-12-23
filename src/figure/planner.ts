@@ -159,7 +159,10 @@ export interface ConstructionPlan {
 }
 
 /** The words whose facts give loci, by the order their loci come in (words.ts, `loci`). */
-const LOCI_ORDERS = [...new Set([...WORDS.values()].flatMap(w => w.loci?.map(l => l.order) ?? []))].sort((x, y) => x - y)
+const LOCI_ORDERS = [...new Set([...WORDS.values()].flatMap(w => [w, ...(w.otherwise ?? [])].flatMap(m => m.loci?.map(l => l.order) ?? [])))].sort((x, y) => x - y)
+
+/** The loci a word's facts give in a plane: those of its meaning there, if that has its own. */
+const lociOf = (name: string, plane: Plane) => { const w = WORDS.get(name); return (w && meaningOf(w, plane.measures)?.loci) ?? w?.loci ?? [] }
 
 /** Loci available to point p once the points in `placed` (in this order) are placed, among those the plane's tools give. */
 function lociFor(model: ConstructionModel, p: string, placed: readonly string[], plane: Plane, banned?: ReadonlySet<string>, euclid = false): Locus[] {
@@ -178,7 +181,7 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   const ctx: LociContext = { p, placed: q => isPlaced.has(q), rank, lines: model.lines, between: model.between, together: model.together }
   for (const order of LOCI_ORDERS) {
     for (const m of model.measures) {
-      for (const l of WORDS.get(m.name)?.loci ?? []) if (l.order === order) out.push(...l.of(m.args, ctx))
+      for (const l of lociOf(m.name, plane)) if (l.order === order) out.push(...l.of(m.args, ctx))
     }
   }
   for (const cls of model.lengths) {
@@ -202,7 +205,8 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
   // The same locus twice (a perpendicular bisector from equal lengths and from equal base angles)
   // is one condition too.
   // Two parallels to one line, through two placed points, never meet (or are one line): they are one
-  // condition between the points, not two on p (Playfair).
+  // condition between the points, not two on p (Playfair). So are a line and a parallel to it, and the
+  // heights two equal areas give over one base.
   // Likewise two circles about one placed centre never meet (or are one circle): one condition
   // between their radii.
   // And two circles through the same two placed points meet nowhere else, nor two that touch each
@@ -219,7 +223,8 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
     const round = onCircle(l)
     if (round.length && kept.some(k => onCircle(k).filter(q => round.includes(q)).length >= 2 || tangent(k, l))) continue
     if (kept.some(k => sameLocus(k, l))) continue
-    if (l.kind === 'parallel' && kept.some(k => k.kind === 'parallel' && new Set([...k.to, ...l.to]).size === 2)) continue
+    const way = direction(l)
+    if (way && kept.some(k => { const d = direction(k); return d && one([...d, ...way], model.lines) })) continue
     kept.push(l)
   }
   return kept
@@ -261,6 +266,13 @@ export function pivots(l: Locus): string[] {
   }
 }
 
+/** The placed line a straight locus runs along: itself, or the one it is parallel to. */
+function direction(l: Locus): readonly [string, string] | null {
+  return l.kind === 'line' ? l.through : l.kind === 'parallel' ? l.to : l.kind === 'area' ? l.base : null
+}
+/** Are these points of one line of the figure? */
+const one = (ps: readonly string[], lines: readonly (readonly string[])[]) => new Set(ps).size === 2 || lines.some(l => ps.every(p => l.includes(p)))
+
 /** The placed points a circle not about a point always passes through (none for any other locus). */
 function onCircle(l: Locus): readonly string[] {
   return l.kind === 'through' ? l.points : l.kind === 'across' ? l.through : l.kind === 'touching' ? [l.circle[0], l.through] : []
@@ -268,9 +280,9 @@ function onCircle(l: Locus): readonly string[] {
 
 /** Two circles that touch each other where they pass through one placed point: both touch one circle there, or both cross one at right angles there. */
 function tangent(k: Locus, l: Locus): boolean {
-  const one = (x: readonly string[], y: readonly string[]) => x.every(q => y.includes(q))
-  if (k.kind === 'touching' && l.kind === 'touching') return k.circle[0] === l.circle[0] && one(k.circle, l.circle)
-  return k.kind === 'across' && l.kind === 'across' && one(k.circle, l.circle) && k.through.some(q => l.through.includes(q) && l.circle.includes(q))
+  const same = (x: readonly string[], y: readonly string[]) => x.every(q => y.includes(q))
+  if (k.kind === 'touching' && l.kind === 'touching') return k.circle[0] === l.circle[0] && same(k.circle, l.circle)
+  return k.kind === 'across' && l.kind === 'across' && same(k.circle, l.circle) && k.through.some(q => l.through.includes(q) && l.circle.includes(q))
 }
 
 /** A conic, and a line through two of its points or a conic through four of them: they meet nowhere else. */
@@ -301,7 +313,7 @@ export function centre(l: Locus): string | null {
 export function locusAlwaysExists(l: Locus): boolean {
   switch (l.kind) {
     case 'line': case 'parallel': case 'perpendicular': case 'bisector': case 'angle': case 'angle-bisector':
-    case 'drop': case 'turned': case 'area': case 'slid': case 'halfway': case 'quarter': return true
+    case 'drop': case 'turned': case 'area': case 'slid': case 'scaled': case 'halfway': case 'quarter': return true
     case 'circle': case 'thales': case 'proportional': case 'apollonius': case 'seen': return true
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
@@ -320,7 +332,7 @@ function countEquations(model: ConstructionModel, plane: Plane): number {
     !slid || model.lines.some(l => [...first, ...s].every(q => l.includes(q))) ? 1 : 2
   return model.lines.reduce((s, l) => s + l.length - 2, 0)
     + model.lengths.reduce((s, c) => s + c.slice(1).reduce((n, seg) => n + equal(c[0], seg), 0), 0)
-    + model.measures.reduce((s, m) => s + Number(WORDS.get(m.name)?.equation ?? 0), 0)
+    + model.measures.reduce((s, m) => { const w = WORDS.get(m.name); return s + ((w && meaningOf(w, plane.measures)?.equations?.(m.args, model.lines)) ?? Number(w?.equation ?? 0)) }, 0)
 }
 
 const DP_LIMIT = 18
@@ -585,6 +597,7 @@ export function describeLocus(l: Locus): string {
       if (t.sign === u.sign) return say('locus.quadrance-sum', { from: n([t.to]), to: n([u.to]), quadrance: known, segment: n([t.to, u.to]) })
       return say('locus.quadrance-difference', { from: n([t.to]), to: n([u.to]), quadrance: known, segment: n([t.to, u.to]) })
     }
+    case 'scaled': return say('locus.scaled', { segment: n(l.by), point: n([l.from]), first: n(l.times[0]), second: n(l.times[1]) })
     case 'slid': return say('locus.slid', { segment: n(l.by), point: n([l.from]) })
     case 'halfway': return say('locus.halfway', { segment: n(l.of) })
     case 'quarter': return say('locus.quarter', { point: n([l.from]) })

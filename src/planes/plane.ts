@@ -178,6 +178,8 @@ export type Locus =
    * line it is already on), and this, how far along: the two lines across `by`, one each way.
    */
   | { kind: 'slid'; from: string; by: [string, string] }
+  /** As `slid`, the segment taken as many times as `times[0]` is of `times[1]`. */
+  | { kind: 'scaled'; from: string; by: [string, string]; times: [[string, string], [string, string]] }
   /** There too, the point equally far from two placed ones is halfway: a line across `of`, met by the line `of`. */
   | { kind: 'halfway'; of: [string, string] }
   /** The points a quarter of a line's way round from `from`: the line it is the pole of (the sphere). */

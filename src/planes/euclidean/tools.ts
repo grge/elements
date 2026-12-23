@@ -33,8 +33,10 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
     return h === 0 ? [{ kind: 'line', p: u, d }]
       : [{ kind: 'line', p: [u[0] + n[0], u[1] + n[1]], d }, { kind: 'line', p: [u[0] - n[0], u[1] - n[1]], d }]
   }
-  if (locus.kind === 'slid') {
-    const c = g(locus.from), [a, b] = locus.by.map(g), d = sub(b, a)
+  if (locus.kind === 'slid' || locus.kind === 'scaled') {
+    const c = g(locus.from), [a, b] = locus.by.map(g)
+    const [over, under] = locus.kind === 'scaled' ? locus.times.map(([x, y]) => dist(g(x), g(y))) : [1, 1]
+    const d: Point = under < 1e-12 ? [0, 0] : [(b[0] - a[0]) * over / under, (b[1] - a[1]) * over / under]
     if (Math.hypot(...d) < 1e-12) return []
     const across: Point = [-d[1], d[0]]
     return [{ kind: 'line', p: [c[0] + d[0], c[1] + d[1]], d: across }, { kind: 'line', p: [c[0] - d[0], c[1] - d[1]], d: across }]
@@ -59,7 +61,7 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
 function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline | null {
   const g = (q: string) => at.get(q)!
   switch (locus.kind) {
-    case 'angle': case 'angle-bisector': case 'area': case 'slid': return curvesOf(locus, at)[0] ?? null
+    case 'angle': case 'angle-bisector': case 'area': case 'slid': case 'scaled': return curvesOf(locus, at)[0] ?? null
     case 'line': {
       const [a, b] = locus.through.map(g)
       return dist(a, b) < 1e-12 ? null : { kind: 'line', p: a, d: sub(b, a) }

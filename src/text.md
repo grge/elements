@@ -210,6 +210,8 @@ missing here, and on an entry nothing uses.
   The parallel through a point.
 - `tool.slide`: slide
   A segment moved without turning (the affine plane).
+- `tool.scale`: scale
+  A segment moved without turning, and taken in a ratio (the affine plane).
 - `tool.quarter`: quarter
   The line a point is the pole of (the sphere).
 - `tool.touching`: touching circle
@@ -377,6 +379,8 @@ missing here, and on an entry nothing uses.
 - `locus.quadrance-sum`: the points whose quadrances to {from} and {to} make {quadrance}: a circle about the midpoint of {segment}
   Where a point lies.
 - `locus.quadrance-difference`: the points whose quadrance to {from} exceeds that to {to} by {quadrance}: a line across {segment}
+  Where a point lies.
+- `locus.scaled`: the length of {segment} on from {point}, either way, taken as {first} is of {second}
   Where a point lies.
 - `locus.slid`: the length of {segment} on from {point}, either way
   Where a point lies.

@@ -123,6 +123,32 @@ describe('the projective plane\'s pictures', () => {
   })
 })
 
+describe('the affine plane\'s equal angles, turns and ratios', () => {
+  const kb = new KnowledgeBase(allRules)
+  const facts = (s: string) => s.split(', ').map(fact)
+  it.each([
+    'eq-angle a b c d e f', 'supplementary a b c d e f', 'supplementary a b c c b d, other-side a d b c', 'eq-angle a e f d f e, other-side a d e f',
+    'inside x a b c, inside y d e f, eq-angle a b x d e y, eq-angle x b c y e f',
+    'eq-turn a b c d e f g h', 'eq-turn b a b c e d e f, eq-turn c b c a f e f d, triangle a b c, triangle d e f',
+    'eq-ratio a b c d e f g h', 'triangle a b c, between a d b, between a e c, eq-ratio a d a b a e a c',
+    'between a b c, between d e f, eq-ratio a c b c d f e f',
+  ])('are parallels and scaled segments: %s is constructed, and holds', text => {
+    const x = extract(kb, facts(text)), figures = configurations(plan(buildModel(x.constraints), { plane: affine }), 4)
+    expect(figures.length).toBeGreaterThan(0)
+    for (const at of figures) for (const c of x.constraints) expect(holds(c, at, affine.measures), `${c.name} ${c.args}`).toBe(true)
+  })
+  it('are as many conditions as they fix directions and lengths', () => {
+    const equations = (s: string) => plan(buildModel(extract(kb, facts(s)).constraints), { plane: affine }).equations
+    expect(equations('eq-angle a b c d e f')).toBe(2)
+    expect(equations('eq-angle a b c a b d')).toBe(1)
+    expect(equations('eq-ratio a b c d e f g h')).toBe(3)
+    expect(equations('between a d b, between a e c, eq-ratio a d a b a e a c')).toBe(3)   // two lines and a ratio
+  })
+  it('make no isosceles triangle', () => {
+    expect(configurations(plan(buildModel(extract(kb, facts('triangle a b c, eq-angle a b c a c b')).constraints), { plane: affine }), 1)).toEqual([])
+  })
+})
+
 describe('their theories, discovered', () => {
   const kb = new KnowledgeBase(allRules)
 
