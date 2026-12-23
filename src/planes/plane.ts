@@ -21,7 +21,7 @@
  * Motions (a plane's group, to move a figure without changing it) are the disk's so far (mobius.ts).
  */
 
-import type { Arc, Curve } from './substrate'
+import type { Arc, Circline, Curve } from './substrate'
 import type { Mobius } from './mobius'
 import type { Incidence } from './finite/incidence'
 import type { Layout } from './finite/layout'
@@ -89,6 +89,8 @@ export interface Measures {
    * are measured in them (the plane itself, for Euclid's; the Klein model, for the hyperbolic).
    */
   projective?(p: Point): [number, number, number]
+  /** The points with these coordinates: none, one, or on the sphere two, opposite each other. */
+  placed?(v: [number, number, number]): Point[]
   /**
    * The circle through a, b and c in a picture of the plane that keeps angles (the plane itself; the
    * disk), on the canvas: null when they are on one line of the plane, or two are one point.
@@ -184,6 +186,13 @@ export type Locus =
   | { kind: 'touching'; circle: [string, string, string]; through: string }
   /** The circle through both of `through` that crosses the circle through `circle` at right angles. */
   | { kind: 'across'; through: [string, string]; circle: [string, string, string] }
+  /**
+   * The point p of the line of `on` with the cross-ratio (on[0], on[1]; on[2], p) that of the four points
+   * `like`, or without them the harmonic one: a line across that line, met by it.
+   */
+  | { kind: 'cross-ratio'; on: [string, string, string]; like?: [string, string, string, string] }
+  /** The conic through five points. */
+  | { kind: 'through-five'; points: [string, string, string, string, string] }
 
 /** A plane's ruler and compass: which loci it gives, as curves (two rays for an angle, one curve otherwise; none if degenerate). */
 export interface Tools {
@@ -262,13 +271,15 @@ export interface Energies {
  */
 export interface Pens {
   /** The whole line through a and b. */
-  line(a: Point, b: Point): Curve | null
+  line(a: Point, b: Point): Circline | null
   /** The finite line from a to b. */
   segment(a: Point, b: Point): Arc | null
   /** The circle about a centre through points meant to be on it: as far out as they are on average. */
-  circle(center: Point, through: readonly Point[]): Extract<Curve, { kind: 'circle' }> | null
+  circle(center: Point, through: readonly Point[]): Extract<Circline, { kind: 'circle' }> | null
   /** The circle through points, its centre none of them: through the first three that make one. Straight, through infinity, where that is a point. */
-  circleThrough(points: readonly Point[]): Curve | null
+  circleThrough(points: readonly Point[]): Circline | null
+  /** The conic through points, where the plane has them (conics.ts): none if they fix none, or it is two lines. */
+  conic?(points: readonly Point[]): Curve[]
 }
 
 /**

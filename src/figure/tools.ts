@@ -27,6 +27,8 @@ export const TOOLS = {
   quarter: ['quarter'],
   touching: ['touching'],
   across: ['across'],
+  'cross-ratio': ['cross-ratio'],
+  conic: ['through-five'],
 } as const satisfies Record<string, readonly Locus['kind'][]>
 
 export type ToolId = keyof typeof TOOLS

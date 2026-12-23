@@ -20,7 +20,7 @@ import { LABEL_OFFSET, type RenderTransform } from './view'
 import type { GroundPredicate } from '../logic/inference'
 import type { Plane } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import { atInfinity, circumcircle, clipToRim, pointAt, startDirection, type Arc, type Curve } from '../planes/substrate'
+import { atInfinity, circumcircle, clipToRim, pointAt, startDirection, type Arc, type Circline, type Path } from '../planes/substrate'
 import { apply, derivative, image, isIdentity, mul } from '../planes/mobius'
 import type { Model } from '../planes/plane'
 import { cross, dot, times, unit, up, type V } from '../planes/sphere/space'
@@ -30,10 +30,10 @@ type Point = [number, number]
 
 /**
  * What is drawn as a path whatever its kind, on a globe or in a finite plane's diagram: a line, circle or
- * segment, a tick or a mark; and a circle where a model that straightens lines makes something else of it.
+ * segment, a tick or a mark; and, anywhere, a conic, and a circle that a model makes something else of.
  * On a globe it is in two parts (globe.ts); elsewhere all of it is `near`.
  */
-export interface Stroke extends Seen { kind: 'lines' | 'circles' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
+export interface Stroke extends Seen { kind: 'lines' | 'circles' | 'conics' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
 
 /** A finite plane, whole, behind its figure (finiteScene.ts). */
 export interface Diagram {
@@ -71,7 +71,8 @@ export interface Scene {
   diagram?: Diagram
   /**
    * On either, everything drawn but points and hatchings: `lines`, `circles`, `segments`, `ticks` and
-   * `arcs` are then empty, and a stroke's `kind` and `i` are where its `meta` is.
+   * `arcs` are then empty. Elsewhere, only what is none of those. A stroke's `kind` and `i` are where its
+   * `meta` is.
    */
   strokes?: Stroke[]
   /** Circles: [cx, cy, r, level]. */
@@ -101,6 +102,7 @@ export interface Scene {
   meta: {
     lines: string[][]
     circles: string[][]
+    conics: string[][]
     segments: { ends: [string, string]; facts: string[]; mark: { mark: number; member: number } | null }[]
     arcs: { facts: string[]; mark: { mark: number; member: number } | null }[]
     fills: { facts: string[]; mark: { mark: number; member: number } }[]
@@ -111,7 +113,7 @@ export interface Scene {
      * keeps its name as points move and marks arrive, so a renderer can tell what is new (the pen,
      * GeometryDiagram.vue).
      */
-    keys: { lines: string[]; circles: string[]; segments: string[] }
+    keys: { lines: string[]; circles: string[]; conics: string[]; segments: string[] }
   }
 }
 
@@ -122,6 +124,7 @@ export interface Scene {
 export type Helper =
   | { point: string; kind: 'line'; p: Point; d: Point; ray?: boolean }
   | { point: string; kind: 'circle'; c: Point; r: number }
+  | { point: string; kind: 'path'; path: Path }
 
 /** The facts behind a known equality: the stated fact, or the facts a lemma matched. */
 const factsOf = (s: MarkSource): string[] => s.kind === 'stated' ? [factKey(s.fact)] : s.kind === 'proven' ? s.facts.map(factKey) : []
@@ -166,7 +169,7 @@ export function buildScene(
   const globe = model.globe ? ball(turn ?? facing(coords.values()), t) : null
   const lifted = new Map<string, V>()
   const on = (p: string): V => { let v = lifted.get(p); if (!v) lifted.set(p, v = up(coords.get(p)!)); return v }
-  const places = { circles: [] as V[][], segments: [] as V[][] }
+  const places = { circles: [] as V[][], conics: [] as V[][], segments: [] as V[][] }
   const strokes: Stroke[] = []
   // Points on screen only: the far end of an arm continued past its vertex, for marking the angle
   // beside an angle (a flipped member of a class of angles, marks.ts).
@@ -178,26 +181,50 @@ export function buildScene(
 
   // Depths: the shallowest element is level 0.
   const top = Math.min(
-    ...[...figure.lines, ...figure.circles, ...figure.strokes, ...figure.angles].map(e => e.depth),
+    ...[...figure.lines, ...figure.circles, ...figure.conics, ...figure.strokes, ...figure.angles].map(e => e.depth),
     ...figure.marks.flatMap(m => m.members.map(x => x.depth)), Infinity)
   const base = Number.isFinite(top) ? top : 0
   const level = (d: number) => Math.max(0, d - base)
   /** How much fainter a line drawn only as the continuation of finite straight lines is. */
   const FAINT = 2
 
-  const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
+  const meta: Scene['meta'] = { lines: [], circles: [], conics: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], conics: [], segments: [] } }
   const lines: number[][] = []
   const circles: number[][] = []
   const rim = plane.domain.rim
   /** Is the rim out of sight, at infinity? */
   const boundless = !!straight && rim !== undefined && !(Math.hypot(...M([rim, 0])) < 1e6)
   /** The places on screen along a curve, where the model makes something else of it than a line or a circle. */
-  const trace = (curve: Curve): Point[] => {
+  const trace = (curve: Circline): Point[] => {
     const inside = rim === undefined ? { curve, bounds: null } : clipToRim(curve, rim)
     if (!inside) return []
     let [lo, hi] = inside.bounds ?? [0, 2 * Math.PI]
     if (boundless && inside.bounds) [lo, hi] = [lo + 0.005 * (hi - lo), hi - 0.005 * (hi - lo)]
     return Array.from({ length: TRACED + 1 }, (_, i): Point => { const p = M(pointAt(inside.curve, lo + (hi - lo) * i / TRACED)); return [tx(p[0]), ty(p[1])] })
+  }
+  /** A path's places on screen, in pieces: broken where it leaves the canvas, or goes out through a rim to come in across from there. */
+  const pieces = (path: Path): Point[][] => {
+    const place = (t: number): Point | null => {
+      const [x, y] = M(path.at(t))
+      return Math.hypot(x, y) < 1e6 ? [tx(x), ty(y)] : null
+    }
+    const near = (p: Point | null) => !!p && p[0] > -width && p[0] < 2 * width && p[1] > -height && p[1] < 2 * height
+    const out: Point[][] = [[]]
+    const go = (s: number, p: Point | null, t: number, q: Point | null, more: number): void => {
+      if (p && q && Math.hypot(q[0] - p[0], q[1] - p[1]) < 5) { out[out.length - 1].push(q); return }
+      if (more && (near(p) || near(q) || more > 8)) {
+        const m = (s + t) / 2, r = place(m)
+        go(s, p, m, r, more - 1); go(m, r, t, q, more - 1)
+      } else out.push(q ? [q] : [])
+    }
+    for (let i = 0; i < TRACED; i++) { const [s, t] = [i, i + 1].map(k => 2 * Math.PI * k / TRACED), p = place(s); if (!i && p) out[0].push(p); go(s, p, t, place(t), 12) }
+    return out.filter(ps => ps.length > 1)
+  }
+  const pathOnBall = (path: Path): V[] => Array.from({ length: 2 * TRACED + 1 }, (_, i) => up(path.at(Math.PI * i / TRACED)))
+  const drawnPath = (path: Path): Seen => {
+    if (globe) return globe.path(pathOnBall(path))
+    const ps = pieces(path).map(drawn)
+    return { near: ps.map(p => p.near).join(' '), far: '', nearLength: Math.max(0, ...ps.map(p => p.nearLength)), farLength: 0 }
   }
   /** What is drawn through sampled places, for the labels to keep clear of. */
   const traced: Point[][] = []
@@ -296,10 +323,22 @@ export function buildScene(
     meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
   }
 
+  for (const conic of figure.conics) {
+    const at = conic.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
+    for (const path of plane.pens.conic?.(at) ?? []) {
+      if (path.kind !== 'path') continue
+      strokes.push({ kind: 'conics', i: meta.conics.length, level: level(conic.depth), ...drawnPath(path) })
+      if (globe) places.conics.push(pathOnBall(path)); else traced.push(...pieces(path))
+      meta.conics.push(conic.facts)
+      meta.keys.conics.push(`conic ${conic.points.join(' ')}`)
+    }
+  }
+
   // The route: loci the construction used to place the touched point. Not part of the figure; drawn
   // apart, only while a point is touched (design.md, "The planner's route: shown on touch").
   const route: Scene['route'] = []
   for (const planned of helpers) {
+    if (planned.kind === 'path') { route.push({ kind: 'seen', ...drawnPath(planned.path) }); continue }
     if (globe) {
       route.push({ kind: 'seen', ...globe.path(round(planned.kind === 'circle' ? { kind: 'circle', c: planned.c, r: planned.r } : { kind: 'line', p: planned.p, d: planned.d })) })
       continue
@@ -519,7 +558,7 @@ export function buildScene(
         const facts = [...new Set(cls.edges.filter(e => e.from === mi || e.to === mi).flatMap(e => factsOf(e.source)))]
         as.draw(member.points, {
           angle: (a, b, c, kind) => angleAt(a, b, c, 1, kind, level(member.depth), facts, { mark: ci, member: mi }),
-          line: () => {}, segment: () => {}, circle: () => {}, circleThrough: () => {}, arms: () => {}, sameLength: () => {},
+          line: () => {}, segment: () => {}, circle: () => {}, circleThrough: () => {}, conic: () => {}, arms: () => {}, sameLength: () => {},
         })
       }
       return
@@ -720,7 +759,7 @@ export function buildScene(
     ]
     strokes.unshift(...around)
     // Which ways what is drawn leaves each point: the places along it a little way off, on its side of the ball.
-    for (const ps of [...places.circles, ...places.segments]) {
+    for (const ps of [...places.circles, ...places.conics, ...places.segments]) {
       const seen = ps.map(globe.see)
       for (const p of placed) for (const { at: [x, y], far } of seen) {
         const d = Math.hypot(x - p.x, y - p.y)
@@ -792,8 +831,8 @@ export function buildScene(
   }
 
   /** A route's curve, planned in the planning model, as the model shows it. */
-  function shownHelper(h: Helper): Helper | null {
-    const curve: Curve = h.kind === 'circle' ? { kind: 'circle', c: h.c, r: h.r } : { kind: 'line', p: h.p, d: h.d }
+  function shownHelper(h: Exclude<Helper, { kind: 'path' }>): Exclude<Helper, { kind: 'path' }> | null {
+    const curve: Circline = h.kind === 'circle' ? { kind: 'circle', c: h.c, r: h.r } : { kind: 'line', p: h.p, d: h.d }
     const shown = image(model.map, curve)
     if (!shown) return null
     return shown.kind === 'circle' ? { point: h.point, kind: 'circle', c: shown.c, r: shown.r } : { point: h.point, kind: 'line', p: shown.p, d: shown.d }
@@ -825,7 +864,7 @@ function bulgeThrough(p: Point, q: Point, m: Point): number {
 
 /** The middle of an arc on a circle, the way it runs. */
 function arcMiddle(arc: Arc): Point {
-  const curve = arc.curve as Extract<Curve, { kind: 'circle' }>
+  const curve = arc.curve as Extract<Circline, { kind: 'circle' }>
   const ta = Math.atan2(arc.from[1] - curve.c[1], arc.from[0] - curve.c[0]), tb = Math.atan2(arc.to[1] - curve.c[1], arc.to[0] - curve.c[0])
   const way = ((tb - ta) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
   const mid = arc.clockwise ? ta - (2 * Math.PI - way) / 2 : ta + way / 2
@@ -881,7 +920,7 @@ function labelDirection(dirs: readonly number[]): [number, number] {
   return [Math.cos(best), Math.sin(best)]
 }
 
-export interface Emphasis { lines: Set<number>; circles: Set<number>; segments: Set<number>; arcs: Set<number>; fills: Set<number>; points: Set<string> }
+export interface Emphasis { lines: Set<number>; circles: Set<number>; conics: Set<number>; segments: Set<number>; arcs: Set<number>; fills: Set<number>; points: Set<string> }
 
 /**
  * What a focus brings forward: elements made by these facts, and marks of these members (keys
@@ -897,6 +936,7 @@ export function emphasise(scene: Scene, facts: readonly GroundPredicate[], point
   return {
     lines: which(scene.meta.lines),
     circles: which(scene.meta.circles),
+    conics: which(scene.meta.conics),
     segments: either(scene.meta.segments),
     arcs: either(scene.meta.arcs),
     fills: either(scene.meta.fills),

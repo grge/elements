@@ -92,4 +92,5 @@ export const measures: Measures = {
   size: 1, distance, length: distance, opposite, quarter, offLine, along, angle, area, meet, offCircle, cycle, invert,
   // From the middle of the sphere, a line is a plane: opposite points are one direction there.
   projective: up,
+  placed: v => { const p = unit(v); return [down(p), down(times(p, -1))] },
 }

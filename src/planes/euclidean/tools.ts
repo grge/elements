@@ -6,14 +6,14 @@
 
 import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
-import type { Curve } from '../substrate'
+import type { Circline } from '../substrate'
 import { angle as angleAt, area as areaOf, circumcircle, turn as turnOf } from './measure'
 
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 /** A locus as curves (two rays for an angle, one curve otherwise); empty if degenerate. */
-function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
+function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
   const g = (q: string) => at.get(q)!
   if (locus.kind === 'angle') {
     const v = g(locus.vertex), y = g(locus.from)
@@ -56,7 +56,7 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
   return c ? [c] : []
 }
 
-function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
+function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline | null {
   const g = (q: string) => at.get(q)!
   switch (locus.kind) {
     case 'angle': case 'angle-bisector': case 'area': case 'slid': return curvesOf(locus, at)[0] ?? null
@@ -159,8 +159,8 @@ function curveOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve | null {
       }
       return null
     }
-    // Its lines do not close up.
-    case 'quarter': return null
+    // Its lines do not close up; and what a cross-ratio gives is every plane's (conics.ts).
+    case 'quarter': case 'cross-ratio': case 'through-five': return null
     case 'touching': case 'across': return circlesOf(locus, at)?.[0] ?? null
   }
 }

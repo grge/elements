@@ -181,7 +181,7 @@ function drawnLines(facts: readonly GroundPredicate[]): string[][] {
   const out: string[][] = [], line = (...ps: string[]) => { if (new Set(ps).size > 1) out.push(ps) }, none = () => {}
   for (const f of facts) depictionOf(f)?.draw?.(f.args, {
     line: ps => line(...ps), segment: (a, b) => line(a, b), angle: (a, b, c) => { line(b, a); line(b, c) }, arms: (a, b, c) => { line(b, a); line(b, c) },
-    circle: none, circleThrough: none, sameLength: none,
+    circle: none, circleThrough: none, conic: none, sameLength: none,
   })
   return out
 }

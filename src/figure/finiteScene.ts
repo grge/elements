@@ -68,7 +68,7 @@ export function finiteScene(figure: Figure, coords: ReadonlyMap<string, Point>, 
     arrows.push(...on.values())
   })
 
-  const meta: Scene['meta'] = { lines: [], circles: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], segments: [] } }
+  const meta: Scene['meta'] = { lines: [], circles: [], conics: [], segments: [], arcs: [], fills: [], ticks: [], keys: { lines: [], circles: [], conics: [], segments: [] } }
   const strokes: Stroke[] = []
   for (const [l, { level: lv, facts }] of lines) {
     strokes.push({ kind: 'lines', i: meta.lines.length, level: lv, near: pathOf(strands[l]), far: '', nearLength: Math.max(...strands[l].map(lengthOf)), farLength: 0 })

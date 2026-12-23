@@ -12,7 +12,7 @@
 
 import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
-import type { Curve } from '../substrate'
+import type { Circline } from '../substrate'
 import { abs, abs2, apply, compose, image, inverse, rotation, toOrigin, type Mobius } from '../mobius'
 import { angle, distance, geodesic } from './measure'
 
@@ -26,7 +26,7 @@ function frame(a: Point, b: Point): Mobius {
  * The half of a line from v, setting out towards w: a ray of a diameter, or an arc of a circle from v,
  * turning the way that reaches w first (the planner cuts it at the rim).
  */
-function rayFrom(v: Point, w: Point): Curve | null {
+function rayFrom(v: Point, w: Point): Circline | null {
   const full = geodesic(v, w)
   if (!full) return null
   if (full.kind === 'line') return { kind: 'line', p: v, d: [w[0] - v[0], w[1] - v[1]], ray: true }
@@ -39,14 +39,14 @@ function rayFrom(v: Point, w: Point): Curve | null {
 }
 
 /** The line through v in the direction (at the centre, after moving v there) `dir`. */
-function lineAt(v: Point, dir: Point): Curve | null {
+function lineAt(v: Point, dir: Point): Circline | null {
   const back = inverse(toOrigin(v))
   return image(back, { kind: 'line', p: [0, 0], d: dir })
 }
 
-function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
+function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
   const g = (q: string) => at.get(q)!
-  const one = (c: Curve | null) => c ? [c] : []
+  const one = (c: Circline | null) => c ? [c] : []
   switch (locus.kind) {
     case 'line': return one(geodesic(g(locus.through[0]), g(locus.through[1])))
     case 'circle': {

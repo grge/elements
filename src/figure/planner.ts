@@ -210,6 +210,7 @@ function lociFor(model: ConstructionModel, p: string, placed: readonly string[],
     if (through.length && kept.some(k => pivots(k).some(q => through.includes(q)))) continue
     const hub = centre(l)
     if (hub && kept.some(k => centre(k) === hub)) continue
+    if (kept.some(k => crossed(k, l))) continue
     const round = onCircle(l)
     if (round.length && kept.some(k => onCircle(k).filter(q => round.includes(q)).length >= 2 || tangent(k, l))) continue
     if (kept.some(k => sameLocus(k, l))) continue
@@ -267,6 +268,12 @@ function tangent(k: Locus, l: Locus): boolean {
   return k.kind === 'across' && l.kind === 'across' && one(k.circle, l.circle) && k.through.some(q => l.through.includes(q) && l.circle.includes(q))
 }
 
+/** A conic, and a line through two of its points or a conic through four of them: they meet nowhere else. */
+function crossed(k: Locus, l: Locus): boolean {
+  if (k.kind !== 'through-five') return l.kind === 'through-five' && crossed(l, k)
+  return pivots(l).filter(q => (k.points as readonly string[]).includes(q)).length === 2 || (l.kind === 'through-five' && l.points.filter(q => k.points.includes(q)).length >= 4)
+}
+
 /** The placed point a circular locus is about, when it is about one (null otherwise). */
 export function centre(l: Locus): string | null {
   switch (l.kind) {
@@ -294,7 +301,8 @@ export function locusAlwaysExists(l: Locus): boolean {
     // A difference of quadrances: a line. Otherwise a circle whose radius squared may be negative.
     case 'quadrance': return l.terms.reduce((s, t) => s + t.sign, 0) === 0
     case 'touching': case 'across': return true
-    case 'through': return false
+    // The point of a cross-ratio can be at infinity, and five points can be on two lines.
+    case 'through': case 'cross-ratio': case 'through-five': return false
     default: { const unknown: never = l; return unknown }
   }
 }
@@ -555,6 +563,8 @@ export function describeLocus(l: Locus): string {
     case 'through': return say('locus.through', { points: n(l.points) })
     case 'touching': return say('locus.touching', { point: n([l.through]), circle: n(l.circle), at: n([l.circle[0]]) })
     case 'across': return say('locus.across', { points: n(l.through), circle: n(l.circle) })
+    case 'cross-ratio': return l.like ? say('locus.cross-ratio', { three: n(l.on), four: n(l.like) }) : say('locus.harmonic', { three: n(l.on) })
+    case 'through-five': return say('locus.conic', { points: n(l.points) })
     case 'proportional': return say('locus.proportional', { centre: n([l.center]), first: n(l.over), second: n(l.times[0]), third: n(l.times[1]) })
     case 'apollonius': return say('locus.apollonius', { from: n([l.from]), to: n([l.to]), first: n(l.ratio[0]), second: n(l.ratio[1]) })
     case 'quadrance': {
@@ -692,6 +702,8 @@ export function execute(cp: ConstructionPlan, params: readonly number[], options
       } else {
         const theta = target ? paramOf(curve, target) : params[pi]
         pos = pointAt(curve, theta)
+        // A conic can run out of the plane, or off its canvas.
+        if (Number.isNaN(pos[0]) || (curve.kind === 'path' && !insideRim(pos, plane.domain.rim ?? Infinity))) return fail(say('stuck.locus-outside', { locus: describeLocus(step.locus) }))
         used.push(theta)
       }
       pi += 1
@@ -850,15 +862,16 @@ function spread(coords: Map<string, Point>, plane: Plane = DEFAULT_PLANE): numbe
 }
 
 /** What a figure draws through its points, from depiction's `draw` (figure.ts draws the same). */
-interface Drawn { segments: [string, string][]; lines: string[][]; circles: { center: string | null; through: string[] }[] }
+interface Drawn { segments: [string, string][]; lines: string[][]; circles: { center: string | null; through: string[] }[]; conics: string[][] }
 
 function drawnBy(cp: ConstructionPlan): Drawn {
-  const out: Drawn = { segments: [], lines: [], circles: [] }
+  const out: Drawn = { segments: [], lines: [], circles: [], conics: [] }
   for (const { fact } of cp.checks) depictionOf(fact)?.draw?.(fact.args, {
     line: ps => { out.lines.push([...ps]) },
     segment: (a, c) => { out.segments.push([a, c]) },
     circle: (o, ps) => { out.circles.push({ center: o, through: [...ps] }) },
     circleThrough: ps => { out.circles.push({ center: null, through: [...ps] }) },
+    conic: ps => { out.conics.push([...ps]) },
     angle: (a, b, c) => { out.segments.push([b, a], [b, c]) },
     arms: (a, b, c) => { out.segments.push([b, a], [b, c]) },
     sameLength: () => {},
@@ -875,12 +888,14 @@ function drawnBy(cp: ConstructionPlan): Drawn {
  * equal, parallel or perpendicular without being so: a figure scores low when it looks special, which
  * suggests a relation that is not there. An auxiliary point counts only if something drawn passes
  * through it. A line runs across the page, so a point near it reads less as on it than one near a
- * segment; it counts at half weight.
+ * segment; it counts at half weight. A conic bends as gently as it can, and closes up on the page if it can.
  */
 /** Closer than this (relative to the figure's size), a point is on what it is near. */
 const ON = 1e-9
 /** How a near-equality (a ratio's logarithm, an angle in radians) trades against crowding. */
 const GENERIC = 2
+/** Places along a conic where its bend is taken, and what a figure is worth when one runs off the page. */
+const BENDS = 48, OPEN = 0.5
 
 export function legibility(cp: ConstructionPlan, figure: Map<string, Point>, why?: (what: string, score: number) => void): number {
   // As it will be looked at: a figure on the sphere, from in front of it.
@@ -889,7 +904,7 @@ export function legibility(cp: ConstructionPlan, figure: Map<string, Point>, why
   // The points the figure shows: named ones, and auxiliary ones a drawn line or circle passes through
   // (a right angle's extension point).
   const drawn = drawnBy(cp)
-  const onDrawn = new Set([...drawn.segments.flat(), ...drawn.lines.flat(), ...drawn.circles.flatMap(c => [...(c.center ? [c.center] : []), ...c.through])])
+  const onDrawn = new Set([...drawn.segments.flat(), ...drawn.lines.flat(), ...drawn.conics.flat(), ...drawn.circles.flatMap(c => [...(c.center ? [c.center] : []), ...c.through])])
   const named = [...coords.keys()].filter(p => !isAuxiliary(p) || onDrawn.has(p))
   if (named.length < 2) return 1
   const pairs: [string, number][] = []
@@ -941,7 +956,17 @@ export function legibility(cp: ConstructionPlan, figure: Map<string, Point>, why
     apart(turn, `${pair} nearly parallel`)
     apart(Math.PI / 2 - turn, `${pair} nearly perpendicular`)
   }
-  return worst * (seen?.share ?? 1)
+  let open = false
+  for (const through of drawn.conics) for (const path of cp.plane?.pens.conic?.(through.map(p => figure.get(p)!)) ?? []) {
+    const ps = Array.from({ length: BENDS + 2 }, (_, i) => pointAt(path, 2 * Math.PI * i / BENDS))
+    for (let i = 1; i <= BENDS; i++) {
+      const [p, q, r] = [ps[i - 1], ps[i], ps[i + 1]], bend = circumcircle(p, q, r)
+      if (!(dist(p, q) < diam)) open = true
+      else if (bend && dist(q, r) < diam) near(bend.r, `${through.join('')} bends sharply`)
+    }
+    for (const p of named) if (!through.includes(p)) near(offCurve(at(p), path), `${p} near conic ${through.join('')}`)
+  }
+  return worst * (seen?.share ?? 1) * (open ? OPEN : 1)
 }
 
 export interface Realisation {
@@ -969,7 +994,7 @@ function sampler(cp: ConstructionPlan, seed = 0, toDraw = false): () => number[]
         // Slider values: inside an interval, a little way along a ray, or near the defining points. A
         // perpendicular is measured in the length of the arm it stands on, from half to three times it.
         const k = step.locus.kind
-        out.push(plane.tools.part || k === 'circle' || k === 'thales' || k === 'touching' || k === 'across' || (plane.domain.infinity && k === 'through') ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
+        out.push(plane.tools.part || k === 'circle' || k === 'thales' || k === 'touching' || k === 'across' || k === 'through-five' || (plane.domain.infinity && k === 'through') ? 2 * Math.PI * random() : k === 'perpendicular' ? 0.5 + 2.5 * random() : 0.2 + 0.6 * random())
       }
     }
     return out
@@ -1061,9 +1086,11 @@ export function realise(cp: ConstructionPlan, options: { previous?: Map<string, 
 
   let best: Realisation | null = null
   let bestScore = -Infinity, found = 0
+  // Few conics at random close up on the page.
+  const enough = plane.pens.conic && drawnBy(cp).conics.length ? 150 : 30
   // Of drawings that fail, the best is one carried out to the end that misses the fewest facts: the
   // solver starts from it (useWorkspace's solution), so it should place every point it can.
-  for (let i = 0; i < (options.attempts ?? 400) && found < 30; i++) {
+  for (let i = 0; i < (options.attempts ?? 400) && found < enough; i++) {
     const { drawing, params } = search(cp, start())
     if (!good(drawing)) {
       if (!best || (!best.valid && miss(drawing) < miss(best.drawing))) best = { params, drawing, valid: false }

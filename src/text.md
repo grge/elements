@@ -216,6 +216,10 @@ missing here, and on an entry nothing uses.
   The circle that touches another at a point of it.
 - `tool.across`: crossing circle
   The circle that crosses another at right angles.
+- `tool.cross-ratio`: cross-ratio
+  The fourth point of a cross-ratio, on a line with three.
+- `tool.conic`: conic
+  The conic through five points.
 - `tool.thales`: Thales circle
   The circle on a diameter.
 - `tool.circumcircle`: circumcircle
@@ -347,6 +351,12 @@ missing here, and on an entry nothing uses.
 - `locus.touching`: the circle through {point} that touches the circle {circle} at {at}
   Where a point lies.
 - `locus.across`: the circle through {points} at right angles to the circle {circle}
+  Where a point lies.
+- `locus.cross-ratio`: the point with {three} at the cross-ratio of {four}
+  Where a point lies.
+- `locus.harmonic`: the point harmonic with {three}
+  Where a point lies.
+- `locus.conic`: the conic through {points}
   Where a point lies.
 - `locus.proportional`: the circle about {centre} with radius the fourth proportional to {first}, {second} and {third}
   Where a point lies.

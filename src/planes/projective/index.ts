@@ -12,17 +12,18 @@
 
 import type { Measures, Plane, Tools } from '../plane'
 import { domain, energies, measures as elliptic } from '../elliptic'
+import { withCrossRatios } from '../conics'
 import { tools as ballTools } from '../sphere/tools'
 import { pens } from '../sphere/pens'
 import { flat } from '../sphere/space'
 import { identity } from '../mobius'
 
-const measures: Measures = { size: 1, distance: elliptic.distance, offLine: elliptic.offLine, projective: elliptic.projective }
+const measures: Measures = { size: 1, distance: elliptic.distance, offLine: elliptic.offLine, projective: elliptic.projective, placed: elliptic.placed }
 
 const tools: Tools = { gives: new Set(['line']), curvesOf: ballTools.curvesOf }
 
 export const projective: Plane = {
-  id: 'projective', measures, tools, domain, energies, pens,
+  id: 'projective', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }),
   models: [
     { id: 'disk', label: 'a disk whose opposite rim points are one', map: identity },
     { id: 'flat', label: 'flat, its line at infinity left out', map: identity, straight: flat },

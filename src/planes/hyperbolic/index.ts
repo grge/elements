@@ -10,6 +10,7 @@ import { cayley, identity, toOrigin } from '../mobius'
 import { offLine, along, measures } from './measure'
 import { tools } from './tools'
 import { pens } from './pens'
+import { withCrossRatios } from '../conics'
 
 /** Where sampled points lie: within this much of the rim, so that figures come at every scale but none touches the rim. */
 const REACH = 0.85
@@ -49,4 +50,4 @@ const energies: Energies = {
   },
 }
 
-export const hyperbolic: Plane = { id: 'hyperbolic', measures, tools, domain, energies, pens, models: [{ id: 'disk', label: 'the Poincaré disk', map: identity }, { id: 'half-plane', label: 'the half-plane', map: cayley }] }
+export const hyperbolic: Plane = { id: 'hyperbolic', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }), models: [{ id: 'disk', label: 'the Poincaré disk', map: identity }, { id: 'half-plane', label: 'the half-plane', map: cayley }] }

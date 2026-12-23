@@ -7,7 +7,7 @@
  */
 
 import type { Point } from '../plane'
-import type { Curve } from '../substrate'
+import type { Circline } from '../substrate'
 
 export type V = [number, number, number]
 
@@ -63,7 +63,7 @@ export function middle(vs: readonly V[], tries = 400): V {
 }
 
 /** The circle of the sphere where the plane n·x = h cuts it, on the canvas (n a unit vector). A line of the sphere has h = 0. */
-export function section(n: V, h: number): Curve | null {
+export function section(n: V, h: number): Circline | null {
   if (!(Math.abs(h) < 1)) return null
   const k = n[2] - h
   // n·up(z) = h, with |z|² = s: (n₃ − h)s + 2n₁x + 2n₂y = n₃ + h. Through the top it is straight.
@@ -75,7 +75,7 @@ export function section(n: V, h: number): Curve | null {
 }
 
 /** The part of a circle of the sphere (`whole`, on the canvas) from p to q that passes through m. */
-export function arcThrough(whole: Curve | null, p: V, m: V, q: V): Curve | null {
+export function arcThrough(whole: Circline | null, p: V, m: V, q: V): Circline | null {
   if (!whole) return null
   const from = down(p)
   // A circle through the top is straight on the canvas: a ray from p towards m.

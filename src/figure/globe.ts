@@ -10,7 +10,7 @@
 
 import { add, cross, dot, down, len, middle, sub, times, unit, up, type V } from '../planes/sphere/space'
 import type { Point } from '../planes/plane'
-import { pointAt, type Curve } from '../planes/substrate'
+import { pointAt, type Circline } from '../planes/substrate'
 import type { RenderTransform } from './view'
 
 /** How the ball is turned: a rotation, as the three places of the ball seen right, down and away. */
@@ -125,7 +125,7 @@ export const heading = (a: V, b: V): V => unit(sub(b, times(a, dot(a, b))))
 export const from = (a: V, u: V, θ: number): V => add(times(a, Math.cos(θ)), times(u, Math.sin(θ)))
 
 /** A circle of the canvas, straight ones too, all the way round the ball, ending where it starts. */
-export function round(curve: Curve): V[] {
+export function round(curve: Circline): V[] {
   const [a, b, c] = (curve.kind === 'circle' ? [0, 2, 4] : [-1, 0, 1]).map(u => up(pointAt(curve, u)))
   const n = unit(cross(sub(b, a), sub(c, a))), centre = times(n, dot(n, a)), u = sub(a, centre), w = cross(n, u)
   const steps = Math.ceil(2 * Math.PI / STEP)

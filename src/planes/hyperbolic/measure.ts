@@ -13,7 +13,7 @@
 
 import type { Measures, Point } from '../plane'
 import { abs, abs2, apply, compose, inverse, rotation, toOrigin, type Mobius } from '../mobius'
-import { circumcircle, intersect, type Curve } from '../substrate'
+import { circumcircle, intersect, type Circline } from '../substrate'
 import { offCircle as canvasOffCircle } from '../euclidean/measure'
 
 const atanh = Math.atanh
@@ -65,7 +65,7 @@ export function area(a: Point, b: Point, c: Point): number {
 }
 
 /** The line through a and b, on the canvas: a diameter, or the circle through them meeting the rim at right angles. */
-export function geodesic(a: Point, b: Point): Curve | null {
+export function geodesic(a: Point, b: Point): Circline | null {
   if (abs2([a[0] - b[0], a[1] - b[1]]) < 1e-24) return null
   // The circle through a, b and a's inverse in the rim, a / |a|² (or b's, with a at the centre).
   const [p, q] = abs2(a) > abs2(b) ? [a, b] : [b, a]
@@ -103,6 +103,14 @@ export function projective(p: Point): [number, number, number] {
   return [2 * p[0] / s, 2 * p[1] / s, 1]
 }
 
+/** And back to the disk: none from outside Klein's. */
+export function placed([x, y, z]: [number, number, number]): Point[] {
+  const k = (x * x + y * y) / (z * z)
+  if (!(k < 1)) return []
+  const s = z * (1 + Math.sqrt(1 - k))
+  return [[x / s, y / s]]
+}
+
 /** Are the different points among these all on one line of the plane? */
 function onOneLine(ps: readonly Point[]): boolean {
   const d: Point[] = []
@@ -135,4 +143,4 @@ export function end(a: Point, b: Point): Point {
   return apply(inverse(f), [1, 0])
 }
 
-export const measures: Measures = { distance, length: distance, offLine, along, angle, area, meet, projective, cycle, offCircle, end }
+export const measures: Measures = { distance, length: distance, offLine, along, angle, area, meet, projective, placed, cycle, offCircle, end }

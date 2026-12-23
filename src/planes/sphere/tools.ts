@@ -7,22 +7,22 @@
 
 import { circlesOf } from '../circles'
 import type { Locus, Point, Tools } from '../plane'
-import type { Curve } from '../substrate'
+import type { Circline } from '../substrate'
 import { add, arcThrough, cross, len, lineless, section, sub, times, unit, up, type V } from './space'
 import { angle, distance, planeThrough, towards } from './measure'
 
 /** The line through a and b. */
-export const line = (a: V, b: V): Curve | null => lineless(a, b) ? null : section(unit(cross(a, b)), 0)
+export const line = (a: V, b: V): Circline | null => lineless(a, b) ? null : section(unit(cross(a, b)), 0)
 
 /** The short way from a to b along their line. */
-export const way = (a: V, b: V): Curve | null => lineless(a, b) ? null : arcThrough(line(a, b), a, unit(add(a, b)), b)
+export const way = (a: V, b: V): Circline | null => lineless(a, b) ? null : arcThrough(line(a, b), a, unit(add(a, b)), b)
 
 /** The half of a line from v that sets out in the direction u: as far as the opposite point. */
-const half = (v: V, u: V): Curve | null => arcThrough(section(unit(cross(v, u)), 0), v, u, times(v, -1))
+const half = (v: V, u: V): Circline | null => arcThrough(section(unit(cross(v, u)), 0), v, u, times(v, -1))
 
-function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
+function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] {
   const g = (q: string) => up(at.get(q)!)
-  const one = (c: Curve | null) => c ? [c] : []
+  const one = (c: Circline | null) => c ? [c] : []
   switch (locus.kind) {
     case 'line': return one(line(g(locus.through[0]), g(locus.through[1])))
     case 'circle': {
@@ -67,7 +67,7 @@ function curvesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] {
 }
 
 /** b between a and c is on the short way from one to the other; a is beyond b from c, as far as c's opposite point. */
-function part(a: Point | null, b: Point | null, c: Point | null): Curve | null {
+function part(a: Point | null, b: Point | null, c: Point | null): Circline | null {
   if (!b) return way(up(a!), up(c!))
   return way(up(b), times(up((a ?? c)!), -1))
 }

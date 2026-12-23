@@ -11,8 +11,9 @@ import { energies } from './energy'
 import { tools as euclid } from '../euclidean/tools'
 import { domain } from '../euclidean'
 import { pens } from '../euclidean/pens'
+import { withCrossRatios } from '../conics'
 import { identity } from '../mobius'
 
 const tools: Tools = { gives: new Set(['line', 'parallel', 'area', 'slid', 'halfway']), curvesOf: euclid.curvesOf }
 
-export const affine: Plane = { id: 'affine', measures, tools, domain, energies, pens, models: [{ id: 'affine', label: 'the plane', map: identity }] }
+export const affine: Plane = { id: 'affine', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }), models: [{ id: 'affine', label: 'the plane', map: identity }] }

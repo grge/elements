@@ -7,7 +7,7 @@
  */
 
 import type { Locus, Point } from './plane'
-import type { Curve } from './substrate'
+import type { Circline } from './substrate'
 import { len, section, times, up, dot, type V } from './sphere/space'
 
 type Four = [number, number, number, number]
@@ -21,13 +21,13 @@ function square(a: Four, b: Four, c: Four): Four | null {
   return size < 1e-12 ? null : [...times(n, 1 / size), h / size] as Four
 }
 
-const drawn = (c: Four | null): Curve[] => { const found = c && section([c[0], c[1], c[2]], c[3]); return found ? [found] : [] }
+const drawn = (c: Four | null): Circline[] => { const found = c && section([c[0], c[1], c[2]], c[3]); return found ? [found] : [] }
 
 /** The circle through three points, straight if it goes through infinity. */
-export const through = (a: Point, b: Point, c: Point): Curve | null => drawn(square(place(a), place(b), place(c)))[0] ?? null
+export const through = (a: Point, b: Point, c: Point): Circline | null => drawn(square(place(a), place(b), place(c)))[0] ?? null
 
 /** The curves of a circle locus; null for any other locus. */
-export function circlesOf(locus: Locus, at: ReadonlyMap<string, Point>): Curve[] | null {
+export function circlesOf(locus: Locus, at: ReadonlyMap<string, Point>): Circline[] | null {
   const g = (q: string) => place(at.get(q)!)
   if (locus.kind === 'through') { const [a, b, c] = locus.points.map(g); return drawn(square(a, b, c)) }
   if (locus.kind !== 'touching' && locus.kind !== 'across') return null

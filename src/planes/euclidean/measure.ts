@@ -95,6 +95,8 @@ export function crossing(a: Point, b: Point, c: Point, d: Point): number {
 
 /** The plane's points as they are, homogeneous: its lines are lines. */
 const projective = (p: Point): [number, number, number] => [p[0], p[1], 1]
+/** And back: none where parallels meet. */
+const placed = ([x, y, z]: [number, number, number]): Point[] => Math.abs(z) < 1e-9 * Math.hypot(x, y, z) ? [] : [[x / z, y / z]]
 
 /** The circle through three points, null when they are on a line (or two are one). */
 const cycle = (a: Point, b: Point, c: Point) => circumcircle(a, b, c)
@@ -109,4 +111,4 @@ function invert(p: Point, a: Point, b: Point, c: Point): Point | null {
 }
 
 /** The Euclidean plane's measures. */
-export const measures: Measures = { distance, length: distance, offLine, along, offCircle, angle, area, crossing, turn, turnGap, spread, projective, cycle, invert }
+export const measures: Measures = { distance, length: distance, offLine, along, offCircle, angle, area, crossing, turn, turnGap, spread, projective, placed, cycle, invert }

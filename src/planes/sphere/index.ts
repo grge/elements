@@ -10,6 +10,7 @@ import { offLine, along, measures } from './measure'
 import { dot, down, middle, opposite, up } from './space'
 import { tools } from './tools'
 import { pens } from './pens'
+import { withCrossRatios } from '../conics'
 
 /** The turn of the sphere taking p to the canvas's centre: z ↦ (z − p)/(1 + p̄z). */
 const toCentre = (p: [number, number]): Mobius => ({ a: [1, 0], b: [-p[0], -p[1]], c: [p[0], -p[1]], d: [1, 0] })
@@ -61,7 +62,7 @@ const energies = {
 }
 
 export const sphere: Plane = {
-  id: 'sphere', measures, tools, domain, energies, pens,
+  id: 'sphere', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }),
   models: [
     { id: 'stereographic', label: 'the sphere, seen from its top', map: identity },
     { id: 'globe', label: 'the globe', map: identity, globe: true, first: true },

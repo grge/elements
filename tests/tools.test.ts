@@ -27,8 +27,8 @@ describe('the tools', () => {
     for (const p of Object.values(PLANES)) for (const k of p.tools.gives) expect(kinds, `${p.id}: ${k}`).toContain(k)
   })
 
-  it('are a plane\'s own: the projective has a straightedge, the affine no compass', () => {
-    expect(toolsIn(PLANES.projective)).toEqual(['straightedge'])
+  it('are a plane\'s own: the projective has a straightedge and what cross-ratios give, the affine no compass', () => {
+    expect(toolsIn(PLANES.projective)).toEqual(['straightedge', 'cross-ratio', 'conic'])
     expect(toolsIn(PLANES.affine)).not.toContain('compass')
     expect(toolsIn(PLANES.hyperbolic)).not.toContain('parallel')
   })

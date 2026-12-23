@@ -73,6 +73,9 @@
           <line v-else :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', i)" />
         </template>
         <line v-for="(l, i) in scene.ticks" :key="`gk${i}`" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" :style="look(l[4], 'segments', scene.meta.ticks[i])" />
+        <template v-if="!scene.ball && !scene.diagram">
+          <path v-for="(s, i) in scene.strokes" :key="`gn${i}`" class="curve" :d="s.near" :style="strokeLook(s)" />
+        </template>
         <path v-for="(a, i) in scene.arcs" :key="`ga${i}`" :d="a.d" :style="look(a.level, 'arcs', i)" />
       </g>
 
@@ -344,7 +347,7 @@ const emphasis = computed<Emphasis | null>(() =>
   props.focus && scene.value ? emphasise(scene.value, props.focus.facts, props.focus.points, new Set(props.focus.marks ?? [])) : null)
 
 /** How an element is drawn: its level, and whether the focus brings it forward or lets it recede. */
-function look(level: number | undefined, kind: 'lines' | 'circles' | 'segments' | 'arcs' | 'fills', i: number) {
+function look(level: number | undefined, kind: 'lines' | 'circles' | 'conics' | 'segments' | 'arcs' | 'fills', i: number) {
   const base = weight(level)
   const em = emphasis.value
   if (!em || !focusing.value) return base   // a name alone lights its point, nothing else
@@ -354,10 +357,10 @@ function look(level: number | undefined, kind: 'lines' | 'circles' | 'segments' 
 // On a globe, every stroke is a path: which of the scene's elements it is says how it is drawn.
 const strokeLook = (s: Stroke) => s.kind === 'ticks' ? look(s.level, 'segments', scene.value!.meta.ticks[s.i]) : look(s.level, s.kind, s.i)
 const strokeClass = (s: Stroke) => s.kind === 'ticks' ? 'arc' : s.kind === 'arcs' ? ['arc', s.mark] : 'curve'
-const strokeKey = (s: Stroke) => s.kind === 'lines' || s.kind === 'circles' || s.kind === 'segments' ? keys.value[s.kind][s.i] : `${s.kind}${s.i}`
+const strokeKey = (s: Stroke) => s.kind === 'lines' || s.kind === 'circles' || s.kind === 'conics' || s.kind === 'segments' ? keys.value[s.kind][s.i] : `${s.kind}${s.i}`
 function madeBy(s: Stroke): ElementRef {
   const m = scene.value!.meta
-  return s.kind === 'lines' || s.kind === 'circles' ? { facts: m[s.kind][s.i], mark: null } : s.kind === 'arcs' ? m.arcs[s.i] : m.segments[s.kind === 'ticks' ? m.ticks[s.i] : s.i]
+  return s.kind === 'lines' || s.kind === 'circles' || s.kind === 'conics' ? { facts: m[s.kind][s.i], mark: null } : s.kind === 'arcs' ? m.arcs[s.i] : m.segments[s.kind === 'ticks' ? m.ticks[s.i] : s.i]
 }
 const lit = (name: string) => !!emphasis.value?.points.has(name)
 /** Does the focus pick out elements (facts or marks), not only points? Then the rest recedes. */
@@ -390,6 +393,7 @@ function helpersFor(coords: Map<string, Point>, point = touched.value): Helper[]
       if (!curve) continue
       out.push(curve.kind === 'line'
         ? { point: step.point, kind: 'line', p: curve.p, d: curve.d, ray: curve.ray }
+        : curve.kind === 'path' ? { point: step.point, kind: 'path', path: curve }
         : { point: step.point, kind: 'circle', c: curve.c, r: curve.r })
     }
   }
@@ -450,7 +454,7 @@ const keys = computed(() => {
     return xs.map(x => { const n = seen.get(x) ?? 0; seen.set(x, n + 1); return n ? `${x}#${n}` : x })
   }
   const k = scene.value?.meta.keys
-  return { lines: unique(k?.lines ?? []), circles: unique(k?.circles ?? []), segments: unique(k?.segments ?? []) }
+  return { lines: unique(k?.lines ?? []), circles: unique(k?.circles ?? []), conics: unique(k?.conics ?? []), segments: unique(k?.segments ?? []) }
 })
 /**
  * The lines, cut to the view (with a margin): they run far past it, so that a pen drawing the whole

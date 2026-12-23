@@ -43,6 +43,8 @@ export interface Pen {
   circle(center: string, through: readonly string[]): void
   /** The circle through the points, its centre no point of the figure. */
   circleThrough(points: readonly string[]): void
+  /** The conic through the points. */
+  conic(points: readonly string[]): void
   /** The angle a-b-c with its arms: Byrne's square for a right angle. */
   angle(a: string, b: string, c: string, as: 'square'): void
   /** The two arms of angle a-b-c, with no mark: what an angle is drawn with. */
@@ -90,6 +92,11 @@ const TABLE: Depiction[] = [
   { name: 'parallel', classMark: { as: 'arrows', sign: '∥' }, draw: ([a, b, c, e], pen) => { pen.segment(a, b, [a, b]); pen.segment(c, e, [c, e]) } },
   // Drawn as Byrne draws it, a small square at the vertex, and its definition beneath.
   { name: 'right', arity: 3, drawsBody: true, draw: ([a, b, c], pen) => pen.angle(a, b, c, 'square'), mark: true, propertyOf: 'eq-angle' },
+  // Drawn as the lines their points are on, unmarked.
+  { name: 'eq-cross-ratio', draw: (args, pen) => { pen.line(args.slice(0, 4)); pen.line(args.slice(4)) } },
+  { name: 'separate', draw: (args, pen) => pen.line(args) },
+  // Drawn as the curve.
+  { name: 'conic', draw: (args, pen) => pen.conic(args) },
   // Draws nothing of its own (its mark is undecided).
   { name: 'eq-ratio' },
   // Drawn as the finite line between its points, unmarked: on the sphere, a quarter of its line.

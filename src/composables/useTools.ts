@@ -24,6 +24,8 @@ export const TOOL_LOOKS: Record<ToolId, Glyph> = {
   quarter: { name: say('tool.quarter'), thin: 'M20 5V20', bold: 'M5 20A15 6 0 0 0 35 20', dots: spots([20, 5]) },
   touching: { name: say('tool.touching'), thin: ring(26, 20, 11), bold: ring(9.5, 20, 5.5), dots: spots([15, 20]) },
   across: { name: say('tool.across'), thin: ring(14, 20, 11), bold: ring(28, 20, 8.6) },
+  'cross-ratio': { name: say('tool.cross-ratio'), thin: 'M3 30L37 14', bold: ring(33, 15.9, 3.5), dots: spots([6, 28.6], [14, 24.8], [23, 20.6]) },
+  conic: { name: say('tool.conic'), bold: 'M4 25A17.5 10 -25 1 0 36 15A17.5 10 -25 1 0 4 25', dots: spots([5, 21], [13, 12.6], [28, 9.6], [33, 21], [18, 30]) },
   thales: { name: say('tool.thales'), thin: 'M5 20H35L26.8 6.6L5 20', bold: ring(20, 20, 15), dots: spots([5, 20], [35, 20]) },
   circumcircle: { name: say('tool.circumcircle'), bold: ring(20, 20, 15), dots: spots([7, 12.5], [34.5, 16], [17, 34.7]) },
   area: { name: say('tool.area'), thin: 'M7 34H33L14 11Z', bold: 'M3 11H37', dots: spots([7, 34], [33, 34]) },

@@ -43,7 +43,7 @@ import type { GroundPredicate } from '../logic/inference'
 import type { Measures, OptionalMeasure, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
 import {
-  areaLoci, concyclicLoci, equalAngleLoci, inverseLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
+  areaLoci, concyclicLoci, conicLoci, crossRatioLoci, equalAngleLoci, inverseLoci, orthogonalLoci, parallelLoci, touchLoci, quadranceLoci, quarterLoci, ratioLoci, rightAngleLoci, ownSupplementLoci, supplementLoci, turnLoci,
   type LociOf,
 } from './loci'
 
@@ -464,7 +464,12 @@ const TABLE: Word[] = [
   {
     // a, b, c, d on one line, and e, f, g, h on one, with equal cross-ratios (a, b; c, d) and
     // (e, f; g, h), measured in coordinates in which the plane's lines are lines (`projective`).
-    name: 'eq-cross-ratio', arity: 8,
+    name: 'eq-cross-ratio', arity: 8, equation: true,
+    loci: [{ order: 9, of: crossRatioLoci }],
+    read: (args, r) => {
+      for (const four of [args.slice(0, 4), args.slice(4)]) { r.collinear(four); four.forEach((p, i) => four.slice(i + 1).forEach(q => r.distinct(p, q))) }
+      r.measure('eq-cross-ratio', args)
+    },
     uses: ['projective'],
     ...measured((m, P) => {
       const q = P.map(p => unit3(m.projective!(p)))
@@ -492,7 +497,9 @@ const TABLE: Word[] = [
     // a, b, c, d on one line, a and b separating c and d: to go from c to d along the line, closed
     // up through its point at infinity, you must pass a or b. The cross-ratio (a, b; c, d) is negative.
     name: 'separate', arity: 4,
+    read: (args, r) => { r.collinear(args); args.forEach((p, i) => args.slice(i + 1).forEach(q => r.distinct(p, q))); r.measure('separate', args) },
     uses: ['projective'],
+    residual: (m, P) => { const [n, e] = crossRatio(P.map(p => unit3(m.projective!(p)))); return Math.max(0, n * e / (n * n + e * e + 1e-18) + 0.1) },
     holds: (m, [a, b, c, d], tol) => {
       if (Math.abs(m.offLine!(c, a, b)) > tol || Math.abs(m.offLine!(d, a, b)) > tol) return false
       const [n, e] = crossRatio([a, b, c, d].map(p => unit3(m.projective!(p))))
@@ -502,7 +509,9 @@ const TABLE: Word[] = [
   {
     // Six points on one conic, measured in coordinates in which the plane's lines are lines: the
     // determinant of their conic terms, over the product of its rows' lengths.
-    name: 'conic', arity: 6,
+    name: 'conic', arity: 6, equation: true,
+    loci: [{ order: 9, of: conicLoci }],
+    read: (args, r) => r.measure('conic', args),
     uses: ['projective'],
     ...measured((m, P) => {
       const rows = P.map(p => { const [x, y, z] = unit3(m.projective!(p)); return [x * x, y * y, z * z, x * y, y * z, z * x] })

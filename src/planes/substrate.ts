@@ -2,7 +2,7 @@
  * The substrate: the canvas's own geometry, under every plane (docs/map.md, *Klein's two families, and
  * the canvas*). Its curves are generalised circles: straight lines (and their halves, rays) and circles.
  * Every plane elements plans in has a model whose lines and circles are such curves, so the planner
- * works with these once, for all of them: where two meet, how far a point is from one, where a point
+ * works with these once, for all of them (and with one kind more, a conic, given by its places): where two meet, how far a point is from one, where a point
  * sits along one. The measures here are the canvas's, for drawing (how close two points look, how
  * nearly a figure is special); what a word means is measured by a plane (planes/plane.ts, `Measures`).
  *
@@ -18,9 +18,18 @@ import type { Point } from './plane'
  * A point's place along a curve is a parameter: p + t·d on a line; on a whole circle its angle; on an
  * arc, how far round from its start, 0 to |sweep|.
  */
-export type Curve =
+export type Circline =
   | { kind: 'line'; p: Point; d: Point; ray?: boolean }
   | { kind: 'circle'; c: Point; r: number; arc?: { from: number; sweep: number } }
+
+/**
+ * A closed curve of any shape (a conic, conics.ts): where it is at a parameter from 0 to 2π, which is no
+ * number where it has left the canvas, and which side of it a point is on, by the sign.
+ */
+export interface Path { kind: 'path'; at(t: number): Point; side(p: Point): number }
+
+/** What a locus is, or a figure draws. */
+export type Curve = Circline | Path
 
 const TAU = 2 * Math.PI
 /** How far round an arc a direction from its centre lies, in the arc's own sense, 0 to 2π. */
@@ -34,7 +43,7 @@ function roundFrom(arc: { from: number; sweep: number }, theta: number): number 
  * Euclidean plane, a circular arc in the disk). On a circle it runs anticlockwise from `from` to `to`
  * unless `clockwise`.
  */
-export interface Arc { curve: Curve; from: Point; to: Point; clockwise?: boolean }
+export interface Arc { curve: Circline; from: Point; to: Point; clockwise?: boolean }
 
 /** The direction an arc sets out in from its start: along a straight one, along the tangent of a circular one. */
 export function startDirection(arc: Arc): Point {
@@ -56,6 +65,8 @@ export const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b
 
 /** Where two curves meet: no point, one, two, or 'same' when they are one curve. */
 export function intersect(u: Curve, v: Curve): Point[] | 'same' {
+  if (u.kind === 'path') return along(u, v)
+  if (v.kind === 'path') return along(v, u)
   if (u.kind === 'circle' && v.kind === 'line') return intersect(v, u)
   if (u.kind === 'line' && v.kind === 'line') {
     const den = cross(u.d, v.d)
@@ -83,8 +94,46 @@ export function intersect(u: Curve, v: Curve): Point[] | 'same' {
   return [[m[0] - h * e[1] / d, m[1] + h * e[0] / d], [m[0] + h * e[1] / d, m[1] - h * e[0] / d]]
 }
 
+/** Which side of a curve a point is on, by the sign; 0 on it. */
+function side(p: Point, curve: Curve): number {
+  return curve.kind === 'path' ? curve.side(p) : curve.kind === 'line' ? cross(sub(p, curve.p), curve.d) / Math.hypot(...curve.d) : distance(p, curve.c) - curve.r
+}
+
+/** How many places along a path are tried for where it changes side, or is nearest a point. */
+const TRIED = 120
+
+/** Where a path crosses a curve: between two of its places on different sides of it, halved down to one. */
+function along(path: Path, curve: Curve): Point[] {
+  const out: Point[] = [], s = (t: number) => side(path.at(t), curve)
+  // From a place no curve is likely to cross at, and back to the same one: a crossing there would be lost.
+  const from = 0.0123, first = s(from)
+  let t0 = from, s0 = first
+  for (let i = 1; i <= TRIED; i++) {
+    const t1 = from + TAU * i / TRIED, s1 = i < TRIED ? s(t1) : first
+    if (s0 === 0 || s0 * s1 < 0) {
+      let [lo, hi, below] = [t0, t1, s0]
+      for (let k = 0; k < 52 && s0 !== 0; k++) { const mid = (lo + hi) / 2, m = s(mid); if (below * m > 0) { lo = mid; below = m } else hi = mid }
+      const p = path.at(lo), q = path.at(s0 === 0 ? lo : hi)
+      // Not where it leaves the canvas and comes in again on the other side.
+      if (distance(p, q) < 1e-6 * Math.max(1, Math.hypot(...p))) out.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])
+    }
+    [t0, s0] = [t1, s1]
+  }
+  return out
+}
+
+/** The parameter of a path's place nearest a point. */
+function nearest(path: Path, p: Point): number {
+  const off = (t: number) => { const d = distance(path.at(t), p); return Number.isNaN(d) ? Infinity : d }
+  let best = 0, least = Infinity
+  for (let i = 0; i < TRIED; i++) { const t = TAU * i / TRIED, d = off(t); if (d < least) { least = d; best = t } }
+  for (let step = TAU / TRIED; step > 1e-13; step /= 2) for (const t of [best - step, best + step]) { const d = off(t); if (d < least) { least = d; best = t } }
+  return ((best % TAU) + TAU) % TAU
+}
+
 /** How far a point is from a curve (from a ray's start, behind it; from an arc's nearer end, beyond it). */
 export function offCurve(p: Point, curve: Curve): number {
+  if (curve.kind === 'path') return distance(p, curve.at(nearest(curve, p)))
   if (curve.kind === 'circle') {
     if (curve.arc && roundFrom(curve.arc, Math.atan2(p[1] - curve.c[1], p[0] - curve.c[0])) > Math.abs(curve.arc.sweep)) {
       return Math.min(distance(p, pointAt(curve, 0)), distance(p, pointAt(curve, Math.abs(curve.arc.sweep))))
@@ -97,6 +146,7 @@ export function offCurve(p: Point, curve: Curve): number {
 
 /** Is c on the curve's half, if it is a ray, or on its arc, if it is an arc? (A point of the whole curve, by its direction.) */
 export function onRay(c: Point, curve: Curve, tol: number): boolean {
+  if (curve.kind === 'path') return true
   if (curve.kind === 'circle') {
     if (!curve.arc) return true
     const t = roundFrom(curve.arc, Math.atan2(c[1] - curve.c[1], c[0] - curve.c[0]))
@@ -108,6 +158,7 @@ export function onRay(c: Point, curve: Curve, tol: number): boolean {
 
 /** The point at parameter t along a curve: p + t·d on a line, the angle t round a circle, t round from an arc's start. */
 export function pointAt(curve: Curve, t: number): Point {
+  if (curve.kind === 'path') return curve.at(t)
   if (curve.kind === 'line') return [curve.p[0] + t * curve.d[0], curve.p[1] + t * curve.d[1]]
   const theta = curve.arc ? curve.arc.from + Math.sign(curve.arc.sweep || 1) * t : t
   return [curve.c[0] + curve.r * Math.cos(theta), curve.c[1] + curve.r * Math.sin(theta)]
@@ -115,6 +166,7 @@ export function pointAt(curve: Curve, t: number): Point {
 
 /** The parameter of a point's place along a curve (its foot, on a line): `pointAt`'s inverse. */
 export function paramOf(curve: Curve, q: Point): number {
+  if (curve.kind === 'path') return nearest(curve, q)
   if (curve.kind === 'line') return dot(sub(q, curve.p), curve.d) / dot(curve.d, curve.d)
   const theta = Math.atan2(q[1] - curve.c[1], q[0] - curve.c[0])
   return curve.arc ? roundFrom(curve.arc, theta) : theta
@@ -123,9 +175,11 @@ export function paramOf(curve: Curve, q: Point): number {
 /**
  * A curve within a rim (a circle about the origin: the disk's), and the parameters it runs between
  * there: a line's chord, a circle's arc inside, a ray's or an arc's part from its start to where it
- * first leaves. A whole circle inside is itself, unbounded (`bounds` null); a curve outside, none.
+ * first leaves. A whole circle inside is itself, unbounded (`bounds` null); a curve outside, none. A path
+ * says itself where it is not in the plane.
  */
-export function clipToRim(curve: Curve, rim: number): { curve: Curve; bounds: [number, number] | null } | null {
+export function clipToRim<C extends Curve>(curve: C, rim: number): { curve: C; bounds: [number, number] | null } | null {
+  if (curve.kind === 'path') return { curve, bounds: null }
   const rimCircle: Curve = { kind: 'circle', c: [0, 0], r: rim }
   const inside = (p: Point) => Math.hypot(p[0], p[1]) < rim
   if (curve.kind === 'line') {

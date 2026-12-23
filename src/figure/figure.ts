@@ -17,7 +17,7 @@ import { DEPICTION, depictionOf, type Pen } from './depiction'
 import { UnionFind, mergeLines, segmentKey } from './classes'
 import type { Plane, Point } from '../planes/plane'
 import { DEFAULT_PLANE } from '../planes'
-import type { Curve } from '../planes/substrate'
+import type { Circline } from '../planes/substrate'
 import { equalities, markClasses, provenMarks, type MarkClass } from './marks'
 
 /** Every element says which facts made it, by key (extraction.ts `factKey`). */
@@ -38,6 +38,8 @@ export interface Figure {
    * circle with no centre (`null`) is the circle through its points (`cyclic`).
    */
   circles: ({ center: string | null; points: string[] } & Made)[]
+  /** Conics through their points; two through five of the same points are one. */
+  conics: ({ points: string[] } & Made)[]
   /** Angles drawn as themselves (not as marks of equality): a right angle's square. */
   angles: ({ points: [string, string, string]; as: 'square' } & Made)[]
   /** Classes of equal segments, equal angles (any recognised equivalence): what ticks and arcs mark. */
@@ -109,6 +111,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
   const strokes: Figure['strokes'] = []
   const angles: Figure['angles'] = []
   const onCircles: { center: string | null; through: readonly string[]; depth: number; key: string }[] = []
+  const conics: Figure['conics'] = []
   const radii = new UnionFind()
   for (const f of facts) {
     const key = factKey(f)
@@ -122,6 +125,13 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
       },
       circle: (center, through) => onCircles.push({ center, through, depth, key }),
       circleThrough: points => onCircles.push({ center: null, through: points, depth, key }),
+      conic: points => {
+        const known = conics.find(k => new Set(points.filter(p => k.points.includes(p))).size >= 5)
+        if (!known) { conics.push({ points: [...new Set(points)], depth, facts: [key] }); return }
+        for (const p of points) if (!known.points.includes(p)) known.points.push(p)
+        known.depth = Math.min(known.depth, depth)
+        known.facts.push(key)
+      },
       angle: (a, b, c, as) => angles.push({ points: [a, b, c], as, depth, facts: [key] }),
       arms: (a, b, c) => strokes.push({ ends: [b, a], depth, facts: [key] }, { ends: [b, c], depth, facts: [key] }),
       sameLength: (a, b, c, d) => radii.union(segmentKey(a, b), segmentKey(c, d)),
@@ -147,7 +157,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
     byKey.set(key, circle)
   }
 
-  return { points, lines, strokes, circles: [...byKey.values()], angles, marks, sources, provenBy: new Map() }
+  return { points, lines, strokes, circles: [...byKey.values()], conics, angles, marks, sources, provenBy: new Map() }
 }
 
 /**
@@ -155,7 +165,7 @@ export function figureOf(depicted: readonly (GroundPredicate & { depth?: number;
  * as its points are on average; through its points alone, the circle through three of them not on one
  * line. Null if there is none.
  */
-export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): Curve | null {
+export function circleAt(circle: { center: string | null; points: readonly string[] }, coords: ReadonlyMap<string, Point>, plane: Plane = DEFAULT_PLANE): Circline | null {
   const pts = circle.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
   if (circle.center !== null) {
     const c = coords.get(circle.center)

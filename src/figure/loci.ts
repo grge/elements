@@ -267,3 +267,27 @@ export const inverseLoci: LociOf = ([q, r, a, b, c], { p, placed }) => {
   const [x, y] = [a, b, c].filter(z => z !== p)
   return x !== y && placed(x) && placed(y) && named([q, r, x], placed) ? [{ kind: 'across', through: [x, y], circle: [q, r, x] }] : []
 }
+
+/** Four points of a line and four of another (or the same) with one cross-ratio: the seven others placed, or harmonic points, the three. */
+export const crossRatioLoci: LociOf = (args, { p, placed }) => {
+  if (!args.every(q => q === p || placed(q))) return []
+  const [one, two] = [args.slice(0, 4), args.slice(4)], times = args.filter(q => q === p).length
+  // The cross-ratio is the same with two pairs of its points changed over: so that p comes last.
+  const last = (f: readonly string[]) => { const i = f.indexOf(p); return [[3, 2, 1, 0], [2, 3, 0, 1], [1, 0, 3, 2], [0, 1, 2, 3]][i].map(k => f[k]) }
+  const three = (f: readonly string[]) => new Set(f).size === 4 ? [f[0], f[1], f[2]] as [string, string, string] : null
+  if (times === 1) {
+    const [mine, other] = one.includes(p) ? [one, two] : [two, one], on = three(last(mine))
+    return on && new Set(other).size === 4 ? [{ kind: 'cross-ratio', on, like: other as [string, string, string, string] }] : []
+  }
+  if (times !== 2 || !one.includes(p) || !two.includes(p)) return []
+  // The same four, the first two changed over: a number that is its own inverse, and not 1.
+  const [x, y] = [last(one), last(two)], on = three(x)
+  return on && x[0] === y[1] && x[1] === y[0] && x[2] === y[2] ? [{ kind: 'cross-ratio', on }] : []
+}
+
+/** Six points on one conic: five placed, the sixth on theirs. */
+export const conicLoci: LociOf = (args, { p, placed }) => {
+  const others = args.filter(q => q !== p)
+  return others.length === 5 && new Set(others).size === 5 && others.every(q => placed(q))
+    ? [{ kind: 'through-five', points: others as [string, string, string, string, string] }] : []
+}

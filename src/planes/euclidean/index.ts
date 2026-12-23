@@ -8,6 +8,7 @@ import { measures } from './measure'
 import { tools } from './tools'
 import { energies } from './energy'
 import { pens } from './pens'
+import { withCrossRatios } from '../conics'
 import { identity } from '../mobius'
 
 export const domain: Domain = {
@@ -41,4 +42,4 @@ export const domain: Domain = {
   },
 }
 
-export const euclidean: Plane = { id: 'euclidean', measures, tools, domain, energies, pens, models: [{ id: 'euclidean', label: 'the plane', map: identity }] }
+export const euclidean: Plane = { id: 'euclidean', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }), models: [{ id: 'euclidean', label: 'the plane', map: identity }] }

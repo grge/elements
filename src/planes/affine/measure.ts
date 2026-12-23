@@ -17,5 +17,6 @@ export const measures: Measures = {
   area: euclid.area,
   crossing: euclid.crossing,
   projective: euclid.projective,
+  placed: euclid.placed,
   slide,
 }

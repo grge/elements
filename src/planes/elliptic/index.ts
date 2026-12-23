@@ -14,14 +14,18 @@ import type { Domain, Energies, Measures, Plane, Point, Tools } from '../plane'
 import { energiesOver, term } from '../energy'
 import { identity } from '../mobius'
 import { measures as ball } from '../sphere/measure'
-import { opposite, up } from '../sphere/space'
+import { down, len, opposite, times, up } from '../sphere/space'
 import { tools as ballTools } from '../sphere/tools'
 import { pens } from '../sphere/pens'
+import { withCrossRatios } from '../conics'
 
 /** The short way between them, as either of its places may be nearer. */
 const distance = (a: Point, b: Point) => Math.min(ball.distance(a, b), ball.opposite!(a, b))
 
-export const measures: Measures = { size: 1, distance, offLine: ball.offLine, quarter: ball.quarter, projective: ball.projective }
+export const measures: Measures = {
+  size: 1, distance, offLine: ball.offLine, quarter: ball.quarter, projective: ball.projective,
+  placed: v => [down(times(v, (v[2] > 0 ? -1 : 1) / len(v)))],
+}
 
 const tools: Tools = { gives: new Set(['line', 'quarter']), curvesOf: ballTools.curvesOf }
 
@@ -75,6 +79,6 @@ export const energies: Energies = {
 }
 
 export const elliptic: Plane = {
-  id: 'elliptic', measures, tools, domain, energies, pens,
+  id: 'elliptic', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }),
   models: [{ id: 'disk', label: 'a disk whose opposite rim points are one', map: identity }],
 }

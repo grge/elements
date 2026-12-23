@@ -5,7 +5,7 @@
  */
 
 import type { Point } from './plane'
-import { circumcircle, type Curve } from './substrate'
+import { circumcircle, type Circline } from './substrate'
 
 /** Complex arithmetic on points: [re, im]. */
 export const add = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]]
@@ -67,7 +67,7 @@ export function rotation(t: number): Mobius {
  * The image of a whole line or circle under a Möbius map: through the images of three of its points,
  * none of them the point the map sends to infinity (the rim's point 1, under the Cayley transform).
  */
-export function image(m: Mobius, curve: Curve): Curve | null {
+export function image(m: Mobius, curve: Circline): Circline | null {
   for (const turn of [0.5, 1.3, 2.1]) {
     const pts: Point[] = curve.kind === 'line'
       ? [-1, 0, 1].map(k => [curve.p[0] + (k + turn - 0.5) * curve.d[0], curve.p[1] + (k + turn - 0.5) * curve.d[1]] as Point)

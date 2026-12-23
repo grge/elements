@@ -101,6 +101,16 @@ export function computeRenderTransform(
     ax.push(at.c[0] - at.r, at.c[0] + at.r)
     ay.push(at.c[1] - at.r, at.c[1] + at.r)
   }
+  for (const conic of figure?.conics ?? []) {
+    // A conic that closes up on the page is fitted as a circle is.
+    const at = conic.points.map(p => witness.coords.get(p)).filter((p): p is Point => !!p)
+    for (const path of plane.pens.conic?.(at) ?? []) {
+      const ps = Array.from({ length: 60 }, (_, k) => M(pointAt(path, k * Math.PI / 30))).filter(p => Number.isFinite(p[0] + p[1]))
+      if (!ps.length) continue
+      const [xs, ys] = [0, 1].map(i => ps.map(p => p[i])), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+      if (size <= 1.8 * Math.hypot(Math.max(...px) - Math.min(...px), Math.max(...py) - Math.min(...py))) { ax.push(...xs); ay.push(...ys) }
+    }
+  }
   const [pMinX, pMaxX] = [Math.min(...px), Math.max(...px)]
   const [pMinY, pMaxY] = [Math.min(...py), Math.max(...py)]
   const [aMinX, aMaxX] = [Math.min(...ax), Math.max(...ax)]
