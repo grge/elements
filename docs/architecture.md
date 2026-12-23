@@ -38,9 +38,9 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/figure/words.ts` | The word table: what each word means, over a plane's measures (the first meaning a plane can measure: `meaningOf`), and what the planner reads of it |
 | `src/figure/depiction.ts` | How each word the figure draws as itself is drawn, and marked |
 | `src/planes/plane.ts` | What a plane supplies: measures, tools (the loci its ruler and compass give, and the `Locus` kinds), domain, the solver's energies, pens (the line, finite line and circles the figure draws through points), models |
-| `src/planes/substrate.ts` | The canvas's curves (generalised circles) and arcs of them: where they meet, how far a point is from one, where it sits along one, which way an arc sets out |
+| `src/planes/substrate.ts` | The canvas's curves (generalised circles, and conics as closed paths) and arcs of them: where they meet, how far a point is from one, where it sits along one, which way an arc sets out |
 | `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `pens.ts` (straight lines, the canvas's circles), `index.ts` (its domain, and the plane) |
-| `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk and the half-plane: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
+| `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk, the half-plane and Klein's disk: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
 | `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
 | `src/planes/projective/` | The projective plane, the elliptic plane's disk without its quarter turn: `index.ts` (incidence, cross-ratios and conics; a ruler only; a flat model beside the disk) |
 | `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
@@ -48,6 +48,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/inversive/` | The inversive plane, the canvas and a point at infinity: `index.ts` (its measures, on the ball, and where infinity is) |
 | `src/planes/finite/` | The finite planes, projective and affine of orders 2 to 5: `field.ts` (their numbers), `incidence.ts` (points, lines, cross-ratios, conics, and which points a motion can exchange), `layout.ts` (the picture of each: a place for every point, a path for every line), `index.ts` (the planes; a figure's points are kept as places in the picture) |
 | `src/planes/circles.ts` | The circle tools of every plane whose circles are the canvas's: through three points, touching another, crossing another at right angles |
+| `src/planes/conics.ts` | What cross-ratios and conics give a point, and the conic through five, for every plane that has them, in the coordinates where its lines are straight |
 | `src/planes/energy.ts` | The solver's energies for a plane with a curved metric, over its measures |
 | `src/planes/mobius.ts` | Möbius maps of the canvas: the disk's motions, and the maps between models |
 | `src/planes/index.ts` | The planes, and the default one (the Euclidean) |

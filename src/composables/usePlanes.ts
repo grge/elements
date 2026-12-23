@@ -50,7 +50,7 @@ export const PLANE_LOOKS: readonly PlaneLook[] = TILES.flatMap(p => p.id !== 'pr
 /** The tile a plane is under. */
 export const tileOf = (id: PlaneId): PlaneId => lookOf(id).of ?? id
 
-/** The planes that can be drawn two ways: the setting each choice is kept in, and the models by their ids. */
+/** The planes that can be drawn more ways than one: the setting each choice is kept in, and the models by their ids. */
 export const MODEL_CHOICES = [
   { plane: 'projective', setting: 'projective', models: [
     { id: 'disk', label: say('bar.disk'), icon: ring(12, 12, 9) },
@@ -59,6 +59,7 @@ export const MODEL_CHOICES = [
   { plane: 'hyperbolic', setting: 'model', models: [
     { id: 'disk', label: say('bar.disk'), icon: ring(12, 12, 9) },
     { id: 'half-plane', label: say('bar.half-plane'), icon: 'M2 20H22M6 20A6 6 0 0 1 18 20' },
+    { id: 'klein', label: say('bar.klein'), icon: `${ring(12, 12, 9)}M4.2 16.5L18 5.3M7 4.6L16.5 19.8` },
   ] },
   { plane: 'sphere', setting: 'sphere', models: [
     { id: 'globe', label: say('bar.globe'), icon: `${ring(12, 12, 9)}M3 12A9 3.6 0 0 0 21 12` },

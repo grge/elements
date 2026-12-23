@@ -58,7 +58,6 @@ In no order:
   hyperbolic plane's two parallels through a point be said directly.
 - **Further planes**:
   - lines as objects, for the projective plane's duality.
-- **Conic pens**: for Klein's disk and conics generally (below).
 - **Motions as objects, and ideal points**: the modular group in the half-plane.
 - **The algebraic lens**: measures read as polynomials.
 - **Inequalities**, the second foundational gap: no `<` in the book. They would serve:
@@ -76,8 +75,8 @@ In no order:
   discover them from rules, not a declared linear form. The same question as Ceva and Menelaus: a
   product of three ratios is a 12-place word, a sum of three differences.
 - **Conics.** The parabola is nearest: its definition can be written today, and its first theorems
-  (the tangent bisects focus and foot; the reflection) look within reach. It needs drawing: a conic
-  curve, a locus on it, its meetings with a line. The ellipse and hyperbola need length sums or ratio.
+  (the tangent bisects focus and foot; the reflection) look within reach. A conic through five points
+  is drawn and met; one from its focus and line is not yet. The ellipse and hyperbola need length sums or ratio.
 - **Signed area**: area with a direction, additive and free of sides as turns are, on the same lattice.
   For the deferred sums of areas (II.14, I.48).
 - **The pentagon and fifteen-gon** (IV.10, IV.11): the golden triangle's proof needs III.37 and runs
@@ -90,10 +89,11 @@ In no order:
   side, and Saccheri's quadrilateral, making parallels; and the altitudes meeting. The midline has a
   route through Saccheri's quadrilateral (`scripts/prototypes/midline.ts`), with a hole: the foot of its
   perpendicular may land on one of the midpoints. It is a test case for cases and existence.
-- **Words no plane draws yet** (the drawing checklist): `eq-cross-ratio`,
-  `harmonic`, `separate` and `conic` everywhere they are read, and the disk's `limiting` and `horocycle`.
-  They are measured, so claims about them are checked, but nothing places a point by them. In the
-  affine plane equal angles, turns and ratios are drawn only by the solver.
+- **What the figures still lack** (the drawing checklist): a mark for `eq-ratio`, and for a cross-ratio
+  or a separation, which are drawn as lines alone. A finite plane shows a conic only as its points. In the
+  curved planes equal areas and ratios are placed by the solver, and one statement of Limiting parallels
+  (two angles fix the triangle with a corner at infinity) has no figure. The elliptic plane's hemisphere
+  and the finite planes' tables of points and lines are not built.
 - **`eq-spread`**, a word the planes measure and the book never uses: keep it for a book of rational
   trigonometry, or drop it.
 - **Proofs not explained yet**: six book lemmas are proved whose proof the engine cannot write out,

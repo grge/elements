@@ -26,6 +26,8 @@ angle, though it can say they never come to one.
   arcs that meet the rim at right angles. Angles are as drawn; lengths grow without end towards the rim.
 - `half-plane`: the half-plane, the disk carried onto everything above a line. Its lines are the
   half-circles standing on that line and the lines upright on it.
+- `klein`: Klein's disk. The same rim, each line the straight chord between its ends, so what is true of
+  lines alone looks as it does on paper. Angles are not as drawn, and circles are ellipses.
 
 ## Readings
 

@@ -82,6 +82,8 @@ missing here, and on an entry nothing uses.
   The projective plane drawn flat, with its line at infinity left out.
 - `bar.half-plane`: Half-plane
   The hyperbolic plane drawn above a line.
+- `bar.klein`: Klein
+  The hyperbolic plane drawn in a disk with its lines straight.
 - `bar.globe`: Globe
   A way to draw the sphere, and the inversive plane.
 - `bar.map`: Map

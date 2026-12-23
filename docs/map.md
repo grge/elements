@@ -198,8 +198,10 @@ circles.
   unchanged.
 - The affine plane has no circles, so its lines are drawn straight in the Euclidean model. The projective
   plane has none either, but it is closed, so it is planned on the elliptic plane's disk.
-- Klein's disk and the globe bend circles into ellipses. The globe is a model for display (figure/globe.ts); the disk comes later, as one
-  only, once pens can draw conics.
+- The globe and the models that straighten a plane's lines (Klein's disk, the flat projective plane) bend
+  circles into ellipses. They are models for display only, drawn from places along each curve.
+- A conic is the one curve of the canvas that is not a circle. It is given by its places
+  (`substrate.ts`, `Path`), and the planner meets it with the rest.
 
 **One substrate under every figure:** generalised circles, their arcs and intersections, and the
 Möbius maps between models. Taking the disk to the half-plane is one such map, and so is recentring
@@ -213,7 +215,7 @@ plane asks of the map that no plane before it does.
 | Plane | Measures | Words with meaning | Models | What it tests |
 |---|---|---|---|---|
 | Euclidean | all: distance, angle, side, where lines meet, area, direction, ratio | all but the other planes' own | itself | where the others part from |
-| Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
+| Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane, Klein's disk | a second plane; a word whose kind changes (`parallel`); several models |
 | Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
 | Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | a disk whose opposite rim points are one (plans); flat, without the line at infinity | almost no words; points at infinity like any others; duality |
 | Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
@@ -244,8 +246,10 @@ parallels.
 - **`parallel` changes kind.** In the Euclidean plane it is an equation (same direction), and its
   tool places a point. In the disk it means the lines do not meet. That is a condition, like an
   order fact: it chooses and checks, but removes no freedom.
-- **Its tools are fewer:** the disk has no parallel tool, no Thales circle and no area lines.
-- **Its models** are the disk, which plans, and the half-plane, reached by the Cayley transform.
+- **Its tools are fewer:** the disk has no parallel tool, no Thales circle and no area lines. It has two of
+  its own: the ray to another ray's end, and the horocycle about that end.
+- **Its models** are the disk, which plans; the half-plane, reached by the Cayley transform; and Klein's
+  disk, where its lines are straight.
 
 **Sphere.** Its theory is 26 modules: Euclid's way as far as the exterior angle, then area as excess,
 Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, Desargues and conics.
@@ -451,8 +455,8 @@ can be reopened.
    the content") carried over to planes.
 3. **Words are written over measures,** in one word table, and planes name no word. The alternative
    was a relation table per plane, which repeats each word's meaning in every plane.
-4. **The canvas is an inversive plane.** Models for display only (the globe is built; Klein's disk is not) wait for
-   conic pens.
+4. **The canvas is an inversive plane.** Models for display only (the globe, Klein's
+   disk, the flat projective plane) are drawn from places along each curve.
 5. **A plane is a view on any module whose words it gives meaning to.** The reader chooses the
    plane, and verdicts re-read.
 6. **A ✓ keeps the modules its proof used.** A check in another plane's theory runs on demand.

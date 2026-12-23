@@ -4,7 +4,7 @@
  * half-plane.
  */
 
-import type { Domain, Energies, Plane } from '../plane'
+import type { Domain, Energies, Model, Plane } from '../plane'
 import { energiesOver, term } from '../energy'
 import { cayley, identity, toOrigin } from '../mobius'
 import { offLine, along, measures } from './measure'
@@ -15,8 +15,16 @@ import { withCrossRatios } from '../conics'
 /** Where sampled points lie: within this much of the rim, so that figures come at every scale but none touches the rim. */
 const REACH = 0.85
 
+/** A figure to be drawn: its points this near the middle, for what is near the rim is crowded, more so in Klein's disk; and at least this wide. */
+const NEAR = 0.5, WIDE = 0.8
+
 const domain: Domain = {
   rim: 1,
+  viewed(points) {
+    const out = Math.max(...points.map(p => Math.hypot(...p))), wide = Math.max(...points.flatMap(p => points.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))))
+    const off = Math.hypot(...[0, 1].map(i => points.reduce((s, p) => s + p[i], 0) / points.length))
+    return { points: [...points], share: Math.min(1, wide / WIDE) * Math.exp(-4 * Math.max(0, out - NEAR)) * (1 - off) }
+  },
   sample(random) {
     const r = REACH * Math.sqrt(random()), a = 2 * Math.PI * random()
     return [r * Math.cos(a), r * Math.sin(a)]
@@ -50,4 +58,14 @@ const energies: Energies = {
   },
 }
 
-export const hyperbolic: Plane = { id: 'hyperbolic', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }), models: [{ id: 'disk', label: 'the Poincaré disk', map: identity }, { id: 'half-plane', label: 'the half-plane', map: cayley }] }
+/** Klein's disk: every line of the plane a straight chord of the same rim, and circles ellipses. */
+const klein: NonNullable<Model['straight']> = {
+  to: p => { const s = 2 / (1 + p[0] * p[0] + p[1] * p[1]); return [s * p[0], s * p[1]] },
+  back: p => { const s = 1 / (1 + Math.sqrt(Math.max(0, 1 - p[0] * p[0] - p[1] * p[1]))); return [s * p[0], s * p[1]] },
+}
+
+export const hyperbolic: Plane = { id: 'hyperbolic', measures, domain, energies, ...withCrossRatios({ measures, tools, pens }), models: [
+  { id: 'disk', label: 'the Poincaré disk', map: identity },
+  { id: 'half-plane', label: 'the half-plane', map: cayley },
+  { id: 'klein', label: 'Klein\'s disk', map: identity, straight: klein },
+] }

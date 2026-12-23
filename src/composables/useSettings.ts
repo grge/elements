@@ -12,8 +12,8 @@ export interface Settings {
    * not talk about (figure.ts `lemmasInPlay`). Left off, or drawn faint, receding like scaffolding.
    */
   marksAside: 'off' | 'faint'
-  /** The model the hyperbolic plane is shown in: the Poincaré disk, or the half-plane. */
-  model: 'disk' | 'half-plane'
+  /** The model the hyperbolic plane is shown in: the Poincaré disk, the half-plane, or Klein's disk, its lines straight. */
+  model: 'disk' | 'half-plane' | 'klein'
   /** The model the sphere is shown in: the globe, or its map from the top. */
   sphere: 'globe' | 'stereographic'
   /** The model the inversive plane is shown in: flat, infinity to one side, or a ball. */
@@ -23,7 +23,7 @@ export interface Settings {
 }
 
 /** What each setting can be. */
-export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane'], sphere: ['globe', 'stereographic'], inversive: ['flat', 'ball'], projective: ['disk', 'flat'] }
+export const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = { marksAside: ['off', 'faint'], model: ['disk', 'half-plane', 'klein'], sphere: ['globe', 'stereographic'], inversive: ['flat', 'ball'], projective: ['disk', 'flat'] }
 
 const DEFAULTS: Settings = { marksAside: 'off', model: 'disk', sphere: 'globe', inversive: 'flat', projective: 'disk' }
 const KEY = 'elements.settings'

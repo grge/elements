@@ -309,3 +309,41 @@ describe('the half-plane\'s lines, as drawn', () => {
     })
   }
 })
+
+describe('Klein\'s disk, a third model', () => {
+  const klein = PLANES.hyperbolic.models.find(m => m.id === 'klein')!, { to, back } = klein.straight!
+  const kb = new KnowledgeBase(libraryRules)
+  const scene = (name: string) => {
+    const def = kb.definitionOf(name)!, x = extract(kb, [{ name, args: def.head.args }]), figure = drawFigure(kb, x, [])!
+    const { drawing } = realise(plan(buildModel(x.constraints, def.head.args), { plane: PLANES.hyperbolic }))
+    const t = computeRenderTransform({ coords: drawing.coords, energy: 0 }, 400, 400, 30, figure, 0, 0, PLANES.hyperbolic, klein)!
+    return buildScene(figure, drawing.coords, t, 400, 400, 7, [], PLANES.hyperbolic, klein)
+  }
+
+  it('has the same rim, every line straight, and a way back', () => {
+    for (const z of [a, b, c, d, [0, 0] as Point]) { const p = back(to(z)); close(p[0], z[0]); close(p[1], z[1]) }
+    close(Math.hypot(...to([Math.cos(2), Math.sin(2)])), 1)
+    const line = geodesic(a, b)!, ps = [0.2, 0.5, 0.8].map(k => { const { curve, bounds } = clipToRim(line, 1)!; return to(pointAt(curve, bounds![0] + k * (bounds![1] - bounds![0]))) })
+    close((ps[1][0] - ps[0][0]) * (ps[2][1] - ps[0][1]) - (ps[1][1] - ps[0][1]) * (ps[2][0] - ps[0][0]), 0)
+  })
+  it('draws lines as chords of the rim, and circles as curves inside it', () => {
+    const s = scene('circumcentre'), [cx, cy, r] = s.rim!
+    for (const l of s.lines) { expect(l).toHaveLength(5); close(Math.hypot(l[0] - cx, l[1] - cy), r, 3); close(Math.hypot(l[2] - cx, l[3] - cy), r, 3) }
+    expect(s.segments.every(l => l.length === 5)).toBe(true)
+    const round = scene('circle')
+    expect(round.circles).toEqual([])
+    expect(round.strokes!.filter(k => k.kind === 'circles')).toHaveLength(1)
+  })
+})
+
+describe('a figure to be drawn', () => {
+  it('sits near the middle of the disk, and is not tiny', () => {
+    for (const name of ['midpoint', 'circumcentre', 'perpendicular']) {
+      const def = kbOf().definitionOf(name)!, x = extract(kbOf(), [{ name, args: def.head.args }])
+      const ps = [...realise(plan(buildModel(x.constraints, def.head.args), { plane: PLANES.hyperbolic })).drawing.coords.values()]
+      expect(Math.hypot(...[0, 1].map(i => ps.reduce((s, p) => s + p[i], 0) / ps.length)), name).toBeLessThan(0.45)
+      expect(Math.max(...ps.flatMap(p => ps.map(q => Math.hypot(p[0] - q[0], p[1] - q[1])))), name).toBeGreaterThan(0.5)
+    }
+  })
+})
+const kbOf = () => new KnowledgeBase(libraryRules)
