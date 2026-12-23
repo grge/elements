@@ -1176,13 +1176,17 @@ export function drag(cp: ConstructionPlan, params: readonly number[], point: str
   let next: number[] = []
   const { home, infinity } = (cp.plane ?? DEFAULT_PLANE).domain
   const targets = new Map<string, Point>([[point, home ? home(world) : world]])
-  // Where a circle can be straightened, how far round it a point is says nothing of where: the others
-  // sliding on one stay by where they were.
-  if (infinity && previous) for (const s of cp.steps) if (s.kind === 'on' && s.point !== point && previous.has(s.point)) targets.set(s.point, previous.get(s.point)!)
-  const offset = cp.steps.slice(0, k).reduce((s, st) => s + paramCount(st), 0)
+  // Where a circle can be straightened, how far round it a point is says nothing of where, nor does how
+  // far round a conic: the others sliding on one stay by where they were.
+  const loose = (s: Step) => s.kind === 'on' && s.point !== point && (!!infinity || s.locus.kind === 'through-five') && !!previous?.has(s.point)
+  for (const s of cp.steps) if (loose(s)) targets.set(s.point, previous!.get(s.point)!)
   execute(cp, params, { targets, previous, onParams: p => { next = p } })
   const out = [...params]
   if (infinity && next.length === out.length) return next
-  for (let i = 0; i < paramCount(cp.steps[k]); i++) if (next[offset + i] !== undefined) out[offset + i] = next[offset + i]
+  let offset = 0
+  cp.steps.forEach((s, j) => {
+    for (let i = offset; i < offset + paramCount(s); i++) if ((j === k || loose(s)) && next[i] !== undefined) out[i] = next[i]
+    offset += paramCount(s)
+  })
   return out
 }

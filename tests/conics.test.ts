@@ -5,7 +5,7 @@ import type { Point } from '../src/planes/plane'
 import { clipToRim, intersect, offCurve, paramOf, pointAt, type Path } from '../src/planes/substrate'
 import { holds } from '../src/figure/words'
 import { extract } from '../src/figure/extraction'
-import { buildModel, configurations, plan } from '../src/figure/planner'
+import { buildModel, configurations, drag, execute, plan, realise } from '../src/figure/planner'
 import { drawFigure } from '../src/figure/figure'
 import { KnowledgeBase } from '../src/logic/inference'
 import type { GroundPredicate } from '../src/logic/types'
@@ -56,5 +56,18 @@ describe('a conic', () => {
   it('is drawn once, for facts that share five of its points', () => {
     const x = extract(kb, [fact('conic a b c d e f'), fact('conic a b c d e g'), fact('conic a b c h i j')])
     expect(drawFigure(kb, x, [], [], 'off')!.conics.map(c => c.points.join(''))).toEqual(['abcdefg', 'abchij'])
+  })
+  it.each(['euclidean', 'hyperbolic'])('keeps a point sliding on it near where it was, as another is dragged (%s)', id => {
+    const cp = plan(buildModel(extract(kb, [fact('conic a b c d e f')]).constraints), { plane: PLANES[id] })
+    let { params, drawing: { coords } } = realise(cp)
+    const [x, y] = coords.get('a')!
+    for (let i = 1; i <= 12; i++) {
+      params = drag(cp, params, 'a', [x * (1 - i / 60), y * (1 - i / 60)], coords)
+      const next = execute(cp, params, { previous: coords })
+      expect(next.failure).toBeFalsy()
+      const [p, q] = [coords.get('f')!, next.coords.get('f')!]
+      expect(Math.hypot(p[0] - q[0], p[1] - q[1])).toBeLessThan(0.1)
+      coords = next.coords
+    }
   })
 })
