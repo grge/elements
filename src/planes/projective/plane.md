@@ -17,8 +17,11 @@ that something exists.
 
 ## Models
 
-- `chart`: the Euclidean plane's picture, which leaves out one line, the line at infinity: lines that
-  meet there are drawn parallel.
+- `disk`: all of it, as a disk. Opposite points of its rim are one point: a line that leaves at the rim
+  comes in again across from there, which closes it, and so does a point that is dragged out. The rim is
+  itself a line of the plane, no different from the others.
+- `flat`: the same picture with every line straight, which sends the rim to infinity: that one line is
+  left out, and lines that meet on it are drawn parallel.
 
 ## Readings
 

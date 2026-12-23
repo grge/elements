@@ -196,8 +196,8 @@ circles.
   circles or straight lines of the canvas.
 - The planner's curves and intersections are exactly that today. They serve all of these planes
   unchanged.
-- The affine and projective planes have no circles, so their lines are drawn straight in the
-  Euclidean model.
+- The affine plane has no circles, so its lines are drawn straight in the Euclidean model. The projective
+  plane has none either, but it is closed, so it is planned on the elliptic plane's disk.
 - Klein's disk and the globe bend circles into ellipses. The globe is a model for display (figure/globe.ts); the disk comes later, as one
   only, once pens can draw conics.
 
@@ -215,7 +215,7 @@ plane asks of the map that no plane before it does.
 | Euclidean | all: distance, angle, side, where lines meet, area, direction, ratio | all but the other planes' own | itself | where the others part from |
 | Hyperbolic | distance, angle, side, between, where lines meet, area as defect, ideal ends | all but turns and inversion | the disk (plans), the half-plane; Klein's disk later | a second plane; a word whose kind changes (`parallel`); several models |
 | Affine | on a line, between, side, where lines meet, slides, area up to scale, cross-ratio | all but circles; equal lengths and angles as slides and half turns | the Euclidean model, under shears | words that mean less |
-| Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | the Euclidean model, without the line at infinity; the hemisphere later | almost no words; points off the canvas; duality |
+| Projective | on a line, separation, cross-ratio | `collinear`, `eq-cross-ratio`, `separate`, `conic` | a disk whose opposite rim points are one (plans); flat, without the line at infinity | almost no words; points at infinity like any others; duality |
 | Sphere | distance, angle, side, `between` the short way round, where lines meet, area as excess, a quarter turn | the same as the hyperbolic, without `limiting`; `inverse`, `quarter-apart` | stereographic (plans); the globe | two different points that define no line; lines that close up |
 | Elliptic | whether points are on a line, cross-ratios, a quarter turn | the projective plane's, and `quarter-apart` | a disk whose opposite rim points are one | a line that does not divide the plane; a rim that is walked through |
 | Inversive | on a circle, how two circles cross, inversion | `concyclic`, `off-circle`, `touch`, `orthogonal`, `inverse` | the plane with ∞ in a corner (plans); a ball | ∞ as a point; a plane without lines |
@@ -280,11 +280,12 @@ Curved planes, Poles and Triangles on a sphere, with Miquel's theorem, Pappus, D
 - **A view can apply a random shear** to show what survives.
 
 **Projective.**
-- **Lines always meet, and points at infinity are ordinary points,** though the one model so far, the
-  Euclidean picture, leaves them out.
+- **Lines always meet, and points at infinity are ordinary points.** They are on the rim of the disk it is
+  drawn on, which is the elliptic plane's: opposite rim points are one, so every line closes.
+- **The flat picture** is that disk seen from the ball's middle, which straightens the lines and sends the
+  rim to infinity. No Möbius map does this, so the model carries its own map (`Model.straight`).
 - **Separation replaces `between`,** there is no distance or angle, and the measure is the
   cross-ratio.
-- **A better model** is the hemisphere, which keeps every point on the canvas.
 - **Duality** between points and lines asks for lines as objects of their own (decision 9).
 
 **Inversive.** The canvas's own geometry.

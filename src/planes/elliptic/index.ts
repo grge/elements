@@ -21,7 +21,7 @@ import { pens } from '../sphere/pens'
 /** The short way between them, as either of its places may be nearer. */
 const distance = (a: Point, b: Point) => Math.min(ball.distance(a, b), ball.opposite!(a, b))
 
-const measures: Measures = { size: 1, distance, offLine: ball.offLine, quarter: ball.quarter, projective: ball.projective }
+export const measures: Measures = { size: 1, distance, offLine: ball.offLine, quarter: ball.quarter, projective: ball.projective }
 
 const tools: Tools = { gives: new Set(['line', 'quarter']), curvesOf: ballTools.curvesOf }
 
@@ -37,7 +37,7 @@ const cap = (random: () => number, height: number): Point => {
 /** A figure to be drawn: its points this near the centre, clear of the rim, where one looks like two, and at least this wide. */
 const NEAR = 1.2, WIDE = 0.9
 
-const domain: Domain = {
+export const domain: Domain = {
   rim: 1,
   home,
   sample: random => cap(random, 0.999),
@@ -62,7 +62,7 @@ const domain: Domain = {
 /** Kept inside the rim: a point beyond this is pushed back. */
 const INSIDE = 0.97
 
-const energies: Energies = {
+export const energies: Energies = {
   ...energiesOver({ distance, offLine: ball.offLine!, along: ball.along! }, () => identity),
   // Nothing held still, as on the sphere: its motions carry no figure away.
   gauge: () => 0,

@@ -75,9 +75,11 @@ missing here, and on an entry nothing uses.
 - `bar.real`: ℝ
   Among the orders: the plane with every number, not a finite one.
 - `bar.model`: Model
-  Names the hyperbolic plane's two pictures, for a screen reader.
+  Names a plane's pictures, for a screen reader.
 - `bar.disk`: Disk
-  The hyperbolic plane drawn in a disk.
+  A way to draw the hyperbolic and projective planes.
+- `bar.flat`: Flat
+  The projective plane drawn flat, with its line at infinity left out.
 - `bar.half-plane`: Half-plane
   The hyperbolic plane drawn above a line.
 - `bar.globe`: Globe

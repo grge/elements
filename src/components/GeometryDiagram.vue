@@ -290,7 +290,7 @@ const shownModel = computed<Model>(() => {
   return plane.models.find(m => m.id === props.model) ?? plane.models[0]
 })
 /** A point of the shown model back in the planning model, where the plan is carried out. */
-const toPlanning = (p: Point): Point => isIdentity(shownModel.value.map) ? p : apply(inverse(shownModel.value.map), p)
+const toPlanning = (p: Point): Point => shownModel.value.straight ? shownModel.value.straight.back(p) : isIdentity(shownModel.value.map) ? p : apply(inverse(shownModel.value.map), p)
 
 // ── how each point can be moved ──
 

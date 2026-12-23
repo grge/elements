@@ -34,6 +34,15 @@ export function down([x, y, z]: V): Point {
 /** The opposite point, on the canvas: −1/z̄. */
 export const opposite = (p: Point): Point => down(times(up(p), -1))
 
+/**
+ * The canvas's unit disk, the sphere's lower half, seen from the sphere's middle on the plane it stands on:
+ * lines are straight there, and the rim is at infinity. Opposite places show at one.
+ */
+export const flat = {
+  to: ([x, y]: Point): Point => { const s = 1 - x * x - y * y; return [2 * x / s, 2 * y / s] },
+  back: ([x, y]: Point): Point => { const s = 1 + Math.sqrt(1 + x * x + y * y); return [x / s, y / s] },
+}
+
 /** Two points that define no line: one point, or opposite. */
 export const lineless = (a: V, b: V) => len(cross(a, b)) < 1e-9
 

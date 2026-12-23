@@ -42,7 +42,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/planes/euclidean/` | The Euclidean plane: `measure.ts`, `tools.ts` (each locus as curves), `energy.ts` (the solver's energies), `pens.ts` (straight lines, the canvas's circles), `index.ts` (its domain, and the plane) |
 | `src/planes/hyperbolic/` | The hyperbolic plane in the Poincaré disk and the half-plane: `measure.ts`, `tools.ts`, `pens.ts`, `index.ts` |
 | `src/planes/affine/` | The affine plane, Euclid's picture with no lengths or angles: `measure.ts` (with `slide`, its motions), `energy.ts` (equal segments as slides), `index.ts` (ruler and parallel ruler) |
-| `src/planes/projective/` | The projective plane, Euclid's picture without order, parallels or area: `index.ts` (incidence, cross-ratios and conics; a ruler only) |
+| `src/planes/projective/` | The projective plane, the elliptic plane's disk without its quarter turn: `index.ts` (incidence, cross-ratios and conics; a ruler only; a flat model beside the disk) |
 | `src/planes/sphere/` | The sphere, by stereographic projection: `space.ts` (points as unit vectors, plane sections as circles of the canvas), `measure.ts`, `tools.ts` (with `part`, where on a closed line an order puts a point), `pens.ts`, `index.ts` |
 | `src/planes/elliptic/` | The elliptic plane, the sphere with opposite points made one, in a disk: `index.ts` (the sphere's measures and tools that survive that, and `home`, which brings a place outside the rim in) |
 | `src/planes/inversive/` | The inversive plane, the canvas and a point at infinity: `index.ts` (its measures, on the ball, and where infinity is) |

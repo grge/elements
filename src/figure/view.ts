@@ -5,7 +5,7 @@
 import type { WitnessModel } from './solver'
 import { circleAt, type Figure } from './figure'
 import type { Model, Plane, Point } from '../planes/plane'
-import { atInfinity } from '../planes/substrate'
+import { atInfinity, pointAt } from '../planes/substrate'
 import { apply, image, isIdentity } from '../planes/mobius'
 import { DEFAULT_PLANE } from '../planes'
 
@@ -43,8 +43,8 @@ export function computeRenderTransform(
 ): RenderTransform | null {
   // Fit what is drawn: points only the planner's route uses are not (scene.ts).
   const drawn = figure ? new Set([...figure.points, ...figure.marks.flatMap(m => m.members.flatMap(x => x.points))]) : null
-  const mapped = !isIdentity(model.map)
-  const M = (p: Point): Point => mapped ? apply(model.map, p) : p
+  const { straight } = model, mapped = !isIdentity(model.map)
+  const M = (p: Point): Point => straight ? straight.to(p) : mapped ? apply(model.map, p) : p
   const coords = new Map([...witness.coords].filter(([p, c]) => (!drawn || drawn.has(p)) && !(plane.domain.infinity && atInfinity(c) && !model.globe)).map(([p, c]) => [p, M(c)] as [string, Point]))
   if (!coords.size) return null
 
@@ -66,9 +66,14 @@ export function computeRenderTransform(
 
   // A plane with a rim is shown whole where its model makes the rim a circle (the disk): the rim is
   // fitted as the points are. Where the model makes it a line (the half-plane), the points' feet on it
-  // are, so the edge is in sight.
+  // are, so the edge is in sight. Where it is at infinity, so may points be, and they are left off the page.
   const rim = plane.domain.rim
-  const shownRim = rim === undefined ? null : mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
+  const rimAt = straight && rim !== undefined ? Math.hypot(...M([rim, 0])) : 0, boundless = !(rimAt < 1e6)
+  if (boundless) {
+    const out = [...coords].map(([p, c]) => [p, Math.hypot(...c)] as const).sort((a, b) => a[1] - b[1]), most = 6 * Math.max(0.5, out[Math.floor((out.length - 1) / 2)][1])
+    for (const [p, r] of out) if (r > most) coords.delete(p)
+  }
+  const shownRim = rim === undefined || boundless ? null : straight ? { kind: 'circle' as const, c: [0, 0] as Point, r: rimAt } : mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
   const ends: number[][] = !shownRim ? []
     : shownRim.kind === 'circle' ? [[shownRim.c[0] - shownRim.r, shownRim.c[1] - shownRim.r], [shownRim.c[0] + shownRim.r, shownRim.c[1] + shownRim.r]]
     : [...coords.values()].map(q => { const [p, d] = [shownRim.p, shownRim.d], k = ((q[0] - p[0]) * d[0] + (q[1] - p[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]); return [p[0] + k * d[0], p[1] + k * d[1]] })
@@ -81,6 +86,15 @@ export function computeRenderTransform(
     const planned = circleAt(circle, witness.coords, plane)
     // A straight one, through infinity, crosses the page wherever it is.
     if (planned?.kind === 'line') continue
+    if (straight) {
+      // Not a circle as shown: its places are fitted.
+      for (let k = 0; planned && k < 24; k++) {
+        const p = pointAt(planned, k * Math.PI / 12)
+        if (rim !== undefined && Math.hypot(...p) >= rim) continue
+        const [x, y] = M(p); ax.push(x); ay.push(y)
+      }
+      continue
+    }
     const found = planned && (mapped ? image(model.map, { kind: 'circle', c: planned.c, r: planned.r }) : planned)
     const at = found?.kind === 'circle' ? found : null
     if (!at || at.r > most) continue

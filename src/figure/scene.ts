@@ -30,7 +30,8 @@ type Point = [number, number]
 
 /**
  * What is drawn as a path whatever its kind, on a globe or in a finite plane's diagram: a line, circle or
- * segment, a tick or a mark. On a globe it is in two parts (globe.ts); elsewhere all of it is `near`.
+ * segment, a tick or a mark; and a circle where a model that straightens lines makes something else of it.
+ * On a globe it is in two parts (globe.ts); elsewhere all of it is `near`.
  */
 export interface Stroke extends Seen { kind: 'lines' | 'circles' | 'segments' | 'ticks' | 'arcs'; i: number; level: number; mark?: Scene['arcs'][number]['kind'] }
 
@@ -144,8 +145,8 @@ export function buildScene(
   const ty = (y: number) => t.offsetY + (y - t.minY) * t.scale
   // The model's map from the planning model: points through it; curves through three of their points,
   // which a Möbius map keeps on one generalised circle; directions turned by its derivative.
-  const mapped = !isIdentity(model.map)
-  const M = (p: Point): Point => mapped ? apply(model.map, p) : p
+  const { straight } = model, mapped = !isIdentity(model.map)
+  const M = (p: Point): Point => straight ? straight.to(p) : mapped ? apply(model.map, p) : p
   const turnAt = (z: Point, d: Point): Point => mapped ? mul(derivative(model.map, z), d) : d
   // Infinity has no place on the flat canvas: it is a corner of the picture, and points there stand beside it.
   const spot = plane.domain.infinity && !model.globe ? { x: width - 34, y: 38 } : null
@@ -188,6 +189,18 @@ export function buildScene(
   const lines: number[][] = []
   const circles: number[][] = []
   const rim = plane.domain.rim
+  /** Is the rim out of sight, at infinity? */
+  const boundless = !!straight && rim !== undefined && !(Math.hypot(...M([rim, 0])) < 1e6)
+  /** The places on screen along a curve, where the model makes something else of it than a line or a circle. */
+  const trace = (curve: Curve): Point[] => {
+    const inside = rim === undefined ? { curve, bounds: null } : clipToRim(curve, rim)
+    if (!inside) return []
+    let [lo, hi] = inside.bounds ?? [0, 2 * Math.PI]
+    if (boundless && inside.bounds) [lo, hi] = [lo + 0.005 * (hi - lo), hi - 0.005 * (hi - lo)]
+    return Array.from({ length: TRACED + 1 }, (_, i): Point => { const p = M(pointAt(inside.curve, lo + (hi - lo) * i / TRACED)); return [tx(p[0]), ty(p[1])] })
+  }
+  /** What is drawn through sampled places, for the labels to keep clear of. */
+  const traced: Point[][] = []
   for (const line of figure.lines) {
     const pts = line.points.map(p => coords.get(p)).filter((p): p is Point => !!p)
     if (pts.length < 2) continue
@@ -207,6 +220,14 @@ export function buildScene(
       // Ends on the rim, as the model shows it; an end the model sends to infinity (the rim's point the
       // half-plane has at infinity) is drawn from a little short of it.
       const [lo, hi] = inside.bounds
+      if (boundless) {
+        const [p, q] = [1 / 3, 2 / 3].map(k => M(pointAt(inside.curve, lo + k * (hi - lo)))), far = reach / Math.hypot(q[0] - p[0], q[1] - p[1])
+        const [x, y, ux, uy] = [tx(p[0]), ty(p[1]), (q[0] - p[0]) * far, (q[1] - p[1]) * far]
+        lines.push([x - ux, y - uy, x + ux, y + uy, level(line.depth) + (line.faint ? FAINT : 0)])
+        meta.lines.push(line.facts)
+        meta.keys.lines.push(`line ${line.points.join(' ')}`)
+        continue
+      }
       const end = (u: number, inward: number): Point => {
         for (let k = 0; k < 8; k++) {
           const w = M(pointAt(inside.curve, u + inward * (k ? 10 ** (k - 7) : 0) * (hi - lo)))
@@ -215,7 +236,7 @@ export function buildScene(
         return M(pointAt(inside.curve, u + inward * 0.1 * (hi - lo)))
       }
       const [p, q, mid] = [end(lo, 1), end(hi, -1), M(pointAt(inside.curve, (lo + hi) / 2))]
-      const b = mapped ? bulgeThrough(p, q, mid) * t.scale : inside.curve.kind === 'circle' ? bulge(p, q, mid) * t.scale : 0
+      const b = straight ? 0 : mapped ? bulgeThrough(p, q, mid) * t.scale : inside.curve.kind === 'circle' ? bulge(p, q, mid) * t.scale : 0
       lines.push([tx(p[0]), ty(p[1]), tx(q[0]), ty(q[1]), level(line.depth) + (line.faint ? FAINT : 0), ...(b ? [b] : [])])
       meta.lines.push(line.facts)
       meta.keys.lines.push(`line ${line.points.join(' ')}`)
@@ -257,6 +278,15 @@ export function buildScene(
       meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
       continue
     }
+    if (planned && straight) {
+      const ps = trace(planned)
+      if (!ps.length) continue
+      traced.push(ps)
+      strokes.push({ kind: 'circles', i: meta.circles.length, level: level(circle.depth), ...drawn(ps) })
+      meta.circles.push(circle.facts)
+      meta.keys.circles.push(`circle ${circle.center ?? '-'} ${circle.points.join(' ')}`)
+      continue
+    }
     const at = planned && circleShown(planned)
     if (!at) continue
     const [c, r] = [at.c, at.r]
@@ -274,6 +304,10 @@ export function buildScene(
       route.push({ kind: 'seen', ...globe.path(round(planned.kind === 'circle' ? { kind: 'circle', c: planned.c, r: planned.r } : { kind: 'line', p: planned.p, d: planned.d })) })
       continue
     }
+    if (straight) {
+      route.push({ kind: 'seen', ...drawn(trace(planned.kind === 'circle' ? { kind: 'circle', c: planned.c, r: planned.r } : { kind: 'line', p: planned.p, d: planned.d })) })
+      continue
+    }
     const h = mapped ? shownHelper(planned) : planned
     if (!h) continue
     if (h.kind === 'circle') {
@@ -288,6 +322,14 @@ export function buildScene(
     route.push({ kind: 'line', x1: h.ray ? ax : ax - ux * reach, y1: h.ray ? ay : ay - uy * reach, x2: ax + ux * reach, y2: ay + uy * reach })
   }
 
+  /** How far the plane's finite line between two places stands off the straight one between them, on screen; null if there is no one line. */
+  const bend = (a: Point | undefined, b: Point | undefined): number | null => {
+    const arc = a && b ? plane.pens.segment(a, b) : null
+    if (!arc) return null
+    if (straight || (!mapped && arc.curve.kind === 'line')) return 0
+    const middle = arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point
+    return (mapped ? bulgeThrough(M(arc.from), M(arc.to), M(middle)) : bulge(arc.from, arc.to, middle)) * t.scale
+  }
   // Finite straight lines, one per pair of points however many things draw it; the shallowest wins.
   const segments: number[][] = []
   const segmentAt = new Map<string, number>()
@@ -302,13 +344,9 @@ export function buildScene(
     const [p, q] = [at(a), at(b)]
     if (!p || !q || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return null
     // The plane's finite line between them: straight, or an arc with its bulge.
-    const [wa, wb] = [coords.get(a), coords.get(b)]
-    const arc = wa && wb ? plane.pens.segment(wa, wb) : null
-    if (!arc && plane.domain.twin) return null   // opposite points: no one line between them
+    const off = bend(coords.get(a), coords.get(b))
+    if (off === null && plane.domain.twin) return null   // opposite points: no one line between them
     if (globe) places.segments.push(way(on(a), on(b)))
-    const middle = arc && (arc.curve.kind === 'circle' ? arcMiddle(arc) : [(arc.from[0] + arc.to[0]) / 2, (arc.from[1] + arc.to[1]) / 2] as Point)
-    const off = !arc ? 0 : mapped ? bulgeThrough(M(arc.from), M(arc.to), M(middle!)) * t.scale
-      : arc.curve.kind === 'circle' ? bulge(arc.from, arc.to, middle!) * t.scale : 0
     segments.push([p[0], p[1], q[0], q[1], lv, ...(off ? [off] : [])])
     meta.segments.push({ ends: [a, b], facts: [...facts], mark: null })
     meta.keys.segments.push(`segment ${k}`)
@@ -327,7 +365,7 @@ export function buildScene(
     const of = continued.get(end)
     if (of) return armDirection(vertex, of, at(of)!, v) + Math.PI
     const [wv, we] = [coords.get(vertex), coords.get(end)]
-    const arm = wv && we && !virtual.has(end) ? plane.pens.segment(wv, we) : null
+    const arm = wv && we && !virtual.has(end) && !straight ? plane.pens.segment(wv, we) : null
     if (!arm) return Math.atan2(e[1] - v[1], e[0] - v[0])
     const [dx, dy] = turnAt(wv!, startDirection(arm))
     return Math.atan2(dy * t.scale, dx * t.scale)
@@ -587,7 +625,11 @@ export function buildScene(
         addSegment(a, b, lv, facts); addSegment(b, c, lv, facts); addSegment(c, a, lv, facts)
         const [[x1, y1], [x2, y2], [x3, y3]] = ps as Point[]
         if (globe) { const f = globe.inside(on(a), on(b), on(c)); fills.push({ d: f.near, far: f.far, n, level: lv }) }
-        else fills.push({ d: `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} Z`, n, level: lv })
+        else {
+          // Along the plane's finite lines, straight or not.
+          const [oa, ob, oc] = [[a, b], [b, c], [c, a]].map(([p, q]) => bend(coords.get(p), coords.get(q)) ?? 0)
+          fills.push({ d: `M ${x1} ${y1} ${arcTo([x1, y1, x2, y2, lv, oa])} ${arcTo([x2, y2, x3, y3, lv, ob])} ${arcTo([x3, y3, x1, y1, lv, oc])} Z`, n, level: lv })
+        }
         meta.fills.push({ facts, mark })
         continue
       }
@@ -672,11 +714,11 @@ export function buildScene(
   // What passes through each point: segments and lines along it (both ways where it lies partway
   // along), circles along their tangent.
   if (globe) {
-    const drawn = [
+    const around = [
       ...places.circles.map((ps, i): Stroke => ({ kind: 'circles', i, level: circles[i][3], ...globe.path(ps) })),
       ...places.segments.map((ps, i): Stroke => ({ kind: 'segments', i, level: segments[i][4], ...globe.path(ps) })),
     ]
-    strokes.unshift(...drawn)
+    strokes.unshift(...around)
     // Which ways what is drawn leaves each point: the places along it a little way off, on its side of the ball.
     for (const ps of [...places.circles, ...places.segments]) {
       const seen = ps.map(globe.see)
@@ -703,6 +745,7 @@ export function buildScene(
       const n = Math.atan2(p.y - cy, p.x - cx)
       claim(p.name, n + Math.PI / 2); claim(p.name, n - Math.PI / 2)
     }
+    for (const ps of traced) for (let i = 1; i < ps.length; i++) along(...ps[i - 1], ...ps[i], true)
   }
   const points = placed.map(p => {
     const [ux, uy] = labelDirection(taken.get(p.name) ?? [])
@@ -713,14 +756,14 @@ export function buildScene(
     points.sort((a, b) => Number(b.far) - Number(a.far))
     return { lines: [], circles: [], segments: [], ticks: [], arcs: [], points, fills, route, meta, ball: { c: [t.offsetX, t.offsetY], r: t.scale }, strokes, ...(plane.domain.infinity ? { infinity: topSeen() } : {}) }
   }
-  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...rimShown(), ...(spot ? { infinity: spot } : {}) }
+  return { lines, circles, segments, ticks, points, arcs, fills, route, meta, ...(strokes.length ? { strokes } : {}), ...rimShown(), ...(spot ? { infinity: spot } : {}) }
 
   function topSeen() { const { at: [x, y], far } = globe!.see([0, 0, 1]); return { x, y, far } }
 
   /** The rim as the model shows it: a circle, or a line with the plane's side of the viewport. */
   function rimShown(): Pick<Scene, 'rim' | 'joins' | 'edge'> {
-    if (rim === undefined) return {}
-    const shown = mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
+    if (rim === undefined || boundless) return {}
+    const shown = straight ? { kind: 'circle' as const, c: [0, 0] as Point, r: Math.hypot(...M([rim, 0])) } : mapped ? image(model.map, { kind: 'circle', c: [0, 0], r: rim }) : { kind: 'circle' as const, c: [0, 0] as Point, r: rim }
     if (!shown) return {}
     if (shown.kind === 'circle') {
       const [x, y, r] = [tx(shown.c[0]), ty(shown.c[1]), shown.r * t.scale], s = tick * 0.6
@@ -794,9 +837,23 @@ function arcMiddle(arc: Arc): Point {
  * radius follows from the chord and the bulge; a bulge to the left of the chord's direction (positive)
  * is drawn with SVG's sweep flag 0 (y runs down the screen).
  */
-export function arcPath([x1, y1, x2, y2, , b]: readonly number[]): string {
+export const arcPath = (l: readonly number[]): string => `M ${l[0]} ${l[1]} ${arcTo(l)}`
+
+/** The same from where the pen is, straight or not. */
+function arcTo([x1, y1, x2, y2, , b]: readonly number[]): string {
+  if (!b) return `L ${x2} ${y2}`
   const c = Math.hypot(x2 - x1, y2 - y1), r = (c * c / 4 + b * b) / (2 * Math.abs(b))
-  return `M ${x1} ${y1} A ${r} ${r} 0 ${Math.abs(b) > r ? 1 : 0} ${b > 0 ? 0 : 1} ${x2} ${y2}`
+  return `A ${r} ${r} 0 ${Math.abs(b) > r ? 1 : 0} ${b > 0 ? 0 : 1} ${x2} ${y2}`
+}
+
+/** How many pieces a curve drawn through sampled places is in. */
+const TRACED = 120
+/** Places on screen joined up, as a stroke. */
+function drawn(ps: readonly Point[]): Seen {
+  return {
+    near: ps.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' '), far: '',
+    nearLength: ps.reduce((s, p, i) => i ? s + Math.hypot(p[0] - ps[i - 1][0], p[1] - ps[i - 1][1]) : 0, 0), farLength: 0,
+  }
 }
 
 /** The length on screen of a scene's line or finite line, straight or an arc. */

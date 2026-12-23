@@ -1,6 +1,6 @@
 /**
- * The affine and projective planes (decision register, question 35): Euclidean figures read with fewer
- * words. Their readings (planes/affine, planes/projective; figure/words.ts), and the theories discovery
+ * The affine and projective planes (decision register, question 35): a Euclidean figure read with fewer
+ * words, and the elliptic plane's. Their readings (planes/affine, planes/projective; figure/words.ts), and the theories discovery
  * finds for them, pinned: they are the proposal's lists.
  */
 
@@ -12,7 +12,9 @@ import type { Point } from '../src/planes/plane'
 import { planeTheory } from '../src/standing/theory'
 import { DISCOVERY } from '../src/standing/theory'
 import { extract } from '../src/figure/extraction'
-import { buildModel, configurations, plan } from '../src/figure/planner'
+import { buildModel, configurations, plan, realise } from '../src/figure/planner'
+import { drawFigure } from '../src/figure/figure'
+import { buildScene } from '../src/figure/scene'
 import { numericEvidence } from '../src/standing/evidence'
 import { parseLemmas } from '../src/language/parser'
 import { allRules } from './library'
@@ -87,6 +89,37 @@ describe('the projective plane has no order, parallels, lengths or areas', () =>
     const [l] = parseLemmas('? collinear p q r: triangle a b c, triangle d e f, meet o a d b e, collinear o c f, meet p b c e f, meet q c a f d, meet r a b d e, triangle a d b, triangle b e c, triangle c f a')
     const ev = numericEvidence(l, new KnowledgeBase(allRules), 6, projective, { solve: true })
     expect(ev.kind).toBe('holds')
+  })
+})
+
+describe('the projective plane\'s pictures', () => {
+  const kb = new KnowledgeBase(allRules), [disk, flat] = projective.models
+  const T = { minX: 0, minY: 0, scale: 100, offsetX: 200, offsetY: 200 }
+  const x = extract(kb, [fact('collinear a b c')]), figure = drawFigure(kb, x, [], [], 'off')!
+  const { drawing } = realise(plan(buildModel(x.constraints), { plane: projective }))
+
+  it('are a closed disk first, each line from the rim to the opposite point of it', () => {
+    expect(disk.id).toBe('disk')
+    const s = buildScene(figure, drawing.coords, T, 400, 400, 7, [], projective, disk), [x1, y1, x2, y2] = s.lines[0]
+    expect(s.rim).toBeTruthy(); expect(s.joins).toBeTruthy()
+    expect(x1 + x2).toBeCloseTo(400, 3); expect(y1 + y2).toBeCloseTo(400, 3)
+  })
+  it('and flat, every line straight across the page and the rim nowhere', () => {
+    const s = buildScene(figure, drawing.coords, T, 400, 400, 7, [], projective, flat), l = s.lines[0]
+    expect(s.rim).toBeUndefined()
+    expect(l).toHaveLength(5)
+    for (const p of s.points) expect(Math.abs((p.x - l[0]) * (l[3] - l[1]) - (p.y - l[1]) * (l[2] - l[0])) / Math.hypot(l[2] - l[0], l[3] - l[1]), p.name).toBeLessThan(1e-6)
+  })
+  it('one the other\'s, point for point, a point dragged in the flat one landing under the pointer', () => {
+    for (const p of [[0.3, 0.4], [-0.7, 0.2], [0, 0]] as Point[]) {
+      const back = flat.straight!.back(flat.straight!.to(p))
+      expect(back[0]).toBeCloseTo(p[0], 12); expect(back[1]).toBeCloseTo(p[1], 12)
+    }
+  })
+  it('take a point out through the rim and in across from there, onto the line at infinity on the way', () => {
+    const at: [string, Point][] = [['a', [1, 0]], ['b', [0, 1]], ['c', [Math.SQRT1_2, Math.SQRT1_2]]]
+    expect(holds(fact('collinear a b c'), new Map(at), projective.measures)).toBe(true)
+    expect(projective.measures.distance([1, 0], [-1, 0])).toBeLessThan(1e-12)
   })
 })
 

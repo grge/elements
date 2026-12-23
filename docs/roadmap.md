@@ -15,11 +15,6 @@ globe, the elliptic plane, the inversive plane and the finite planes are done (D
 reorganisation, but for its last step: the engine changes, needs, chapters, plane files and discovery, the
 new library, and the planner's work for it.
 
-### Drawing the planes there are
-
-The projective plane could be shown in the elliptic plane's disk too, which shows that it is closed; it is
-still drawn flat, its line at infinity left out.
-
 ### The interface redesign
 
 Built on the map:

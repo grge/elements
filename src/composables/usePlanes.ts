@@ -52,6 +52,10 @@ export const tileOf = (id: PlaneId): PlaneId => lookOf(id).of ?? id
 
 /** The planes that can be drawn two ways: the setting each choice is kept in, and the models by their ids. */
 export const MODEL_CHOICES = [
+  { plane: 'projective', setting: 'projective', models: [
+    { id: 'disk', label: say('bar.disk'), icon: ring(12, 12, 9) },
+    { id: 'flat', label: say('bar.flat'), icon: 'M3 3H21V21H3ZM3 16L21 7M8 3L17 21' },
+  ] },
   { plane: 'hyperbolic', setting: 'model', models: [
     { id: 'disk', label: say('bar.disk'), icon: ring(12, 12, 9) },
     { id: 'half-plane', label: say('bar.half-plane'), icon: 'M2 20H22M6 20A6 6 0 0 1 18 20' },

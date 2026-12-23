@@ -272,15 +272,18 @@ export interface Pens {
 }
 
 /**
- * A way onto the canvas: a Möbius map from the planning model (the first model) to this one, which
- * keeps generalised circles generalised circles and angles as they are. The planner works in the
- * planning model; a model is how its figures are shown, and a point dragged in it is mapped back.
+ * A way onto the canvas from the planning model (the first model). Most are Möbius maps, which keep
+ * generalised circles generalised circles and angles as they are; some straighten every line of the plane
+ * instead, and there circles are not circles. The planner works in the planning model; a model is how its
+ * figures are shown, and a point dragged in it is mapped back.
  */
 export interface Model {
   id: string
   /** What the reader calls it. */
   label: string
   map: Mobius
+  /** The map that straightens the plane's lines, and its inverse, where that is what the model does (`map` is then the identity). */
+  straight?: { to(p: Point): Point; back(p: Point): Point }
   /** The one the plane is first shown in, when that is not its planning model. */
   first?: boolean
   /** Seen instead as a ball from outside, which can be turned (figure/globe.ts). */
