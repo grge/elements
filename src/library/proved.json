@@ -16,6 +16,7 @@
  ],
  "sphere": [
   "eq-length o m o n: circle o a b, circle o a c, circle o a d, eq-length a b c d, midpoint m a b, midpoint n c d",
+  "distinct c d: eq-cross-ratio a b c d e f g h",
   "collinear p q r: collinear a c e, collinear b d f, hexagon-crossings a b c d e f p q r",
   "collinear p q r: concyclic a b c d, concyclic a b c e, concyclic a b c f, hexagon-crossings a b c d e f p q r"
  ],

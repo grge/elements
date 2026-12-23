@@ -1,23 +1,9 @@
 {
- "collinear a b d: parallel a b c d, collinear a b c": "no figure of the hypotheses in the euclidean plane",
- "collinear c d e: parallel a b c d, parallel a b a c, collinear a b e": "no figure of the hypotheses in the euclidean plane",
  "false : saccheri a b c d, right a d c": "no figure of the hypotheses in the hyperbolic plane",
  "eq-area a b c d e f: eq-angle b a c e d f, eq-angle a b c d e f, eq-angle b c a e f d, triangle a b c": "no figure of the hypotheses in the hyperbolic plane",
  "false : right a b c, circle o a b, midpoint o a c, midpoint o b d": "no figure of the hypotheses in the hyperbolic plane",
  "false : right a b c, right b c d, right x y z, right y z w, collinear a b x, collinear a b y, collinear c d z, collinear c d w": "no figure of the hypotheses in the hyperbolic plane",
- "eq-angle m p u n q v: right p m a, right q n b, limiting p u m a, limiting q v n b, eq-length p m q n": "no figure of the hypotheses in the hyperbolic plane",
  "eq-length p m q n: right p m a, right q n b, limiting p u m a, limiting q v n b, eq-angle m p u n q v": "no figure of the hypotheses in the hyperbolic plane",
- "eq-angle m p u m p v: right p m a, between a m b, limiting p u m a, limiting p v m b": "no figure of the hypotheses in the hyperbolic plane",
- "horocycle a b e f: horocycle a b c d, horocycle c d e f, triangle a b e, triangle a e f": "no figure of the hypotheses in the hyperbolic plane",
- "right n m a: horocycle a b c d, midpoint m a c, limiting m n a b": "no figure of the hypotheses in the hyperbolic plane",
  "equilateral a b c: right a b c, right b c a, right c a b": "no figure of the hypotheses in the sphere plane",
- "eq-area a b c d e f: right a b c, right b c a, right c a b, right d e f, right e f d, right f d e": "no figure of the hypotheses in the sphere plane",
- "distinct c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
- "collinear b c d: eq-cross-ratio a b c d e f g h": "no figure of the hypotheses in the euclidean plane",
- "collinear o d h: eq-cross-ratio a b c d a f g h, triangle a b f, collinear o b f, collinear o c g, triangle o a b, triangle o a f": "no figure of the hypotheses in the euclidean plane",
- "harmonic b a c d: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
- "harmonic a b d c: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
- "harmonic c d a b: harmonic a b c d": "no figure of the hypotheses in the euclidean plane",
- "eq-point d e: harmonic a b c d, harmonic a b c e": "no figure of the hypotheses in the euclidean plane",
- "separate d b c a: separate a c b d": "no figure of the hypotheses in the euclidean plane"
+ "eq-area a b c d e f: right a b c, right b c a, right c a b, right d e f, right e f d, right f d e": "no figure of the hypotheses in the sphere plane"
 }

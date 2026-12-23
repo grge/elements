@@ -39,8 +39,9 @@ describe('discovery: each module\'s verdict in each plane', () => {
     expect(DISCOVERY.hyperbolic['one-parallel'].failing).toEqual(['parallel a b e f: parallel a b c d, parallel c d e f'])
   })
 
-  it('flags a module some of whose statements have no figure: the cross-ratio, eq-cross-ratio having no locus', () => {
-    expect(DISCOVERY.euclidean['cross-ratio']).toEqual({ verdict: 'holds', known: 'sampled', figures: '2/13' })
+  it('flags a module some of whose statements have no figure: limiting parallels, in the disk', () => {
+    expect(DISCOVERY.hyperbolic['limiting-parallels']).toEqual({ verdict: 'holds', known: 'sampled', figures: '17/18' })
+    expect(DISCOVERY.euclidean['cross-ratio']).toEqual({ verdict: 'holds', known: 'sampled' })
     expect(DISCOVERY.euclidean['right-angles']).toEqual({ verdict: 'holds', known: 'sampled' })
   })
 
@@ -63,9 +64,9 @@ describe('the drawing checklist: how each plane draws each word of its theory', 
     }, 20_000)
   }
 
-  it('has the affine plane slide equal segments, and its angles, turns and ratios still for the solver', () => {
+  it('has the affine plane place equal segments, angles, turns and ratios with its own tools, none left for the solver', () => {
     const { words } = record.affine
     expect([words['eq-length'], words.midpoint, words.parallelogram]).toEqual(['tools', 'tools', 'tools'])
-    expect(Object.keys(words).filter(w => words[w] === 'solver')).toEqual(['eq-angle', 'supplementary', 'eq-ratio', 'eq-turn'])
+    expect(Object.keys(words).filter(w => words[w] === 'solver')).toEqual([])
   })
 })

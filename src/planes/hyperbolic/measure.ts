@@ -90,11 +90,13 @@ export function meet(a: Point, b: Point, c: Point, d: Point): Point | 'same' | n
   const f = frame(a, b), back = inverse(f)
   const l = geodesic(apply(f, c), apply(f, d))
   if (!l) return null
-  const found = intersect({ kind: 'line', p: [0, 0], d: [1, 0] }, l)
-  if (found === 'same') return 'same'
-  const inside = found.filter(z => abs2(z) < 1 - 1e-12)
-  if (!inside.length) return null
-  return apply(back, inside[0])
+  if (intersect({ kind: 'line', p: [0, 0], d: [1, 0] }, l) === 'same') return 'same'
+  // Where they cross is found in Klein's disk, where both are straight. In this one, two lines that run
+  // together at the rim touch there, and rounding would have them meet just inside it.
+  const [p, q] = [c, d].map(z => projective(apply(f, z)))
+  const t = (p[0] * q[1] - q[0] * p[1]) / (q[1] - p[1])
+  if (!(1 - t * t > 1e-10)) return null
+  return apply(back, [t / (1 + Math.sqrt(1 - t * t)), 0])
 }
 
 /** The Klein model's point for a point of the disk, homogeneous: there the plane's lines are straight. */

@@ -19,6 +19,11 @@ const at = new Map<string, Point>([['a', [0.1, -0.3]], ['b', [0.4, 0.1]], ['c', 
 const X = m.end!(at.get('a')!, at.get('b')!)
 
 describe('limiting rays', () => {
+  it('never meet, in any figure: they touch at the rim, and rounding must not bring that inside', () => {
+    const figures = configurations(plan(buildModel(extract(kb, facts('limiting a b c d')).constraints), { plane: hyperbolic }), 200)
+    expect(figures.length).toBeGreaterThan(100)
+    expect(figures.filter(f => m.meet!(f.get('a')!, f.get('b')!, f.get('c')!, f.get('d')!) !== null)).toEqual([])
+  })
   it('run from a point to the end of another ray, or away from it', () => {
     for (const away of [false, true]) {
       const [ray] = tools.curvesOf({ kind: 'limiting', from: 'c', like: ['a', 'b'], away }, at), { curve, bounds } = clipToRim(ray, 1)!

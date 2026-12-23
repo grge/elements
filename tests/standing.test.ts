@@ -32,9 +32,8 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
     expect(axioms.length).toBeGreaterThan(200)
   })
 
-  it('has every module holding but the other planes\', and those whose words it cannot draw yet', () => {
-    // unread: no figure of an axiom's body (the sphere's and the disk's words; the
-    // projective words, which the planes read but the planner does not place); mixed: some fail.
+  it('has every module holding but the other planes\'', () => {
+    // unread: no figure of an axiom's body (the sphere's and the disk's words); mixed: some fail.
     expect(Object.fromEntries([...modules].filter(([, v]) => v !== 'holds'))).toEqual({
       'curved-planes': 'fails',
       'poles': 'unread',
@@ -44,9 +43,7 @@ describe('satisfaction in the Euclidean plane (pinned)', () => {
       'diagonals-that-never-meet': 'fails',
       'lines-of-two-points': 'mixed',
       'nine-points': 'fails',
-      'harmonic-points': 'unread',
       'diagonal-line': 'fails',
-      'separation': 'unread',
     })
   })
 
@@ -159,11 +156,9 @@ describe('satisfaction in the disk (pinned)', () => {
       'lines-of-two-points': 'mixed',
       'nine-points': 'fails',
       'inversion': 'unread',
-      'harmonic-points': 'unread',
       'desargues-among-parallels': 'fails',
       'diagonal-line': 'fails',
       'pappus-among-parallels': 'fails',
-      'separation': 'unread',
     })
   })
 

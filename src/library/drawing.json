@@ -64,13 +64,13 @@
    "orthogonal": "tools",
    "inverse": "tools",
    "quadrangle": "tools",
-   "eq-cross-ratio": "measured",
+   "eq-cross-ratio": "tools",
    "projected": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
-   "harmonic": "measured",
+   "harmonic": "tools",
    "perspective": "tools",
-   "separate": "measured"
+   "separate": "tools"
   },
   "modules": {
    "points": [],
@@ -115,32 +115,17 @@
    "inversion": [],
    "miquel-theorem": [],
    "four-points": [],
-   "cross-ratio": [
-    "eq-cross-ratio"
-   ],
+   "cross-ratio": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "seen-from-a-point": [
-    "eq-cross-ratio"
-   ],
-   "conics": [
-    "conic"
-   ],
-   "harmonic-points": [
-    "harmonic",
-    "eq-cross-ratio"
-   ],
-   "circles-are-conics": [
-    "conic"
-   ],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
+   "circles-are-conics": [],
    "desargues": [],
    "desargues-among-parallels": [],
    "pappus-among-parallels": [],
-   "separation": [
-    "separate",
-    "eq-cross-ratio",
-    "harmonic"
-   ]
+   "separation": []
   }
  },
  "hyperbolic": {
@@ -183,18 +168,18 @@
    "incentre": "tools",
    "saccheri": "tools",
    "saccheri-middle": "tools",
-   "limiting": "measured",
-   "horocycle": "measured",
+   "limiting": "tools",
+   "horocycle": "tools",
    "touch": "tools",
    "orthogonal": "tools",
    "quadrangle": "tools",
-   "eq-cross-ratio": "measured",
+   "eq-cross-ratio": "tools",
    "projected": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
-   "harmonic": "measured",
+   "harmonic": "tools",
    "perspective": "tools",
-   "separate": "measured"
+   "separate": "tools"
   },
   "modules": {
    "points": [],
@@ -225,38 +210,20 @@
    "curved-planes": [
     "eq-area"
    ],
-   "limiting-parallels": [
-    "limiting",
-    "horocycle"
-   ],
+   "limiting-parallels": [],
    "circles-that-touch": [],
    "circles-at-right-angles": [],
    "miquel-theorem": [],
    "four-points": [],
-   "cross-ratio": [
-    "eq-cross-ratio"
-   ],
+   "cross-ratio": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "seen-from-a-point": [
-    "eq-cross-ratio"
-   ],
-   "conics": [
-    "conic"
-   ],
-   "harmonic-points": [
-    "harmonic",
-    "eq-cross-ratio"
-   ],
-   "circles-are-conics": [
-    "conic"
-   ],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
+   "circles-are-conics": [],
    "desargues": [],
-   "separation": [
-    "separate",
-    "eq-cross-ratio",
-    "harmonic"
-   ]
+   "separation": []
   }
  },
  "affine": {
@@ -273,8 +240,8 @@
    "other-side": "tools",
    "inside": "tools",
    "eq-length": "tools",
-   "eq-angle": "solver",
-   "supplementary": "solver",
+   "eq-angle": "tools",
+   "supplementary": "tools",
    "midpoint": "tools",
    "double": "tools",
    "equal-steps": "tools",
@@ -283,11 +250,11 @@
    "vesica": "no figure",
    "bisect": "no figure",
    "reflect": "no figure",
-   "eq-ratio": "solver",
+   "eq-ratio": "tools",
    "eq-area": "tools",
    "parallel-through": "tools",
    "angle-sum": "tools",
-   "eq-turn": "solver",
+   "eq-turn": "tools",
    "midline": "tools",
    "varignon": "tools",
    "trisect": "tools",
@@ -295,13 +262,13 @@
    "complements": "tools",
    "drop-corner": "tools",
    "quadrangle": "tools",
-   "eq-cross-ratio": "measured",
+   "eq-cross-ratio": "tools",
    "projected": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
-   "harmonic": "measured",
+   "harmonic": "tools",
    "perspective": "tools",
-   "separate": "measured"
+   "separate": "tools"
   },
   "modules": {
    "points": [],
@@ -314,74 +281,35 @@
    "sides-of-a-line": [],
    "lines-go-on-for-ever": [],
    "length": [],
-   "angle": [
-    "eq-angle",
-    "supplementary"
-   ],
+   "angle": [],
    "midpoints": [],
-   "congruent-triangles": [
-    "eq-angle"
-   ],
+   "congruent-triangles": [],
    "isosceles-triangles": [
     "bisect-angle",
     "vesica",
     "bisect",
-    "reflect",
-    "eq-angle"
+    "reflect"
    ],
-   "ratio": [
-    "eq-ratio"
-   ],
-   "area": [
-    "eq-angle"
-   ],
-   "exterior-angle": [
-    "eq-angle",
-    "supplementary"
-   ],
-   "parallels-and-angles": [
-    "eq-angle",
-    "supplementary"
-   ],
-   "turns": [
-    "eq-turn"
-   ],
-   "parallelograms": [
-    "eq-angle"
-   ],
-   "similar-triangles": [
-    "eq-ratio",
-    "eq-turn",
-    "eq-angle"
-   ],
-   "parallels-and-proportion": [
-    "eq-ratio"
-   ],
+   "ratio": [],
+   "area": [],
+   "exterior-angle": [],
+   "parallels-and-angles": [],
+   "turns": [],
+   "parallelograms": [],
+   "similar-triangles": [],
+   "parallels-and-proportion": [],
    "triangles-between-parallels": [],
    "four-points": [],
-   "cross-ratio": [
-    "eq-cross-ratio"
-   ],
+   "cross-ratio": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "seen-from-a-point": [
-    "eq-cross-ratio"
-   ],
-   "conics": [
-    "conic"
-   ],
-   "harmonic-points": [
-    "harmonic",
-    "eq-cross-ratio"
-   ],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
    "desargues": [],
    "desargues-among-parallels": [],
    "pappus-among-parallels": [],
-   "separation": [
-    "separate",
-    "eq-cross-ratio",
-    "harmonic"
-   ]
+   "separation": []
   }
  },
  "projective": {
@@ -392,13 +320,13 @@
    "meet": "tools",
    "four-points": "tools",
    "quadrangle": "tools",
-   "eq-cross-ratio": "measured",
+   "eq-cross-ratio": "tools",
    "projected": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
-   "harmonic": "measured",
+   "harmonic": "tools",
    "perspective": "tools",
-   "separate": "measured"
+   "separate": "tools"
   },
   "modules": {
    "points": [],
@@ -406,27 +334,14 @@
    "two-lines-meet-once": [],
    "one-line": [],
    "four-points": [],
-   "cross-ratio": [
-    "eq-cross-ratio"
-   ],
+   "cross-ratio": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "seen-from-a-point": [
-    "eq-cross-ratio"
-   ],
-   "conics": [
-    "conic"
-   ],
-   "harmonic-points": [
-    "harmonic",
-    "eq-cross-ratio"
-   ],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
    "desargues": [],
-   "separation": [
-    "separate",
-    "eq-cross-ratio",
-    "harmonic"
-   ]
+   "separation": []
   }
  },
  "sphere": {
@@ -472,7 +387,7 @@
    "orthogonal": "tools",
    "inverse": "tools",
    "quadrangle": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
    "perspective": "tools"
   },
@@ -510,12 +425,8 @@
    "four-points": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "conics": [
-    "conic"
-   ],
-   "circles-are-conics": [
-    "conic"
-   ],
+   "conics": [],
+   "circles-are-conics": [],
    "desargues": []
   }
  },
@@ -530,13 +441,13 @@
    "pole": "tools",
    "polar-triangle": "tools",
    "quadrangle": "tools",
-   "eq-cross-ratio": "measured",
+   "eq-cross-ratio": "tools",
    "projected": "tools",
-   "conic": "measured",
+   "conic": "tools",
    "hexagon-crossings": "tools",
-   "harmonic": "measured",
+   "harmonic": "tools",
    "perspective": "tools",
-   "separate": "measured"
+   "separate": "tools"
   },
   "modules": {
    "points": [],
@@ -545,27 +456,14 @@
    "one-line": [],
    "poles": [],
    "four-points": [],
-   "cross-ratio": [
-    "eq-cross-ratio"
-   ],
+   "cross-ratio": [],
    "diagonal-triangle": [],
    "pappus": [],
-   "seen-from-a-point": [
-    "eq-cross-ratio"
-   ],
-   "conics": [
-    "conic"
-   ],
-   "harmonic-points": [
-    "harmonic",
-    "eq-cross-ratio"
-   ],
+   "seen-from-a-point": [],
+   "conics": [],
+   "harmonic-points": [],
    "desargues": [],
-   "separation": [
-    "separate",
-    "eq-cross-ratio",
-    "harmonic"
-   ]
+   "separation": []
   }
  },
  "inversive": {

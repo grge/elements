@@ -63,8 +63,7 @@
   },
   "area": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "11/12"
+   "known": "sampled"
   },
   "exterior-angle": {
    "verdict": "holds",
@@ -234,8 +233,7 @@
   },
   "cross-ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "2/13"
+   "known": "sampled"
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -247,18 +245,15 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/6"
+   "known": "sampled"
   },
   "circles-are-conics": {
    "verdict": "holds",
@@ -285,8 +280,7 @@
   },
   "separation": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/11"
+   "known": "sampled"
   }
  },
  "hyperbolic": {
@@ -300,8 +294,7 @@
   },
   "parallel-lines": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "7/10"
+   "known": "sampled"
   },
   "two-lines-meet-once": {
    "verdict": "holds",
@@ -438,7 +431,7 @@
   "limiting-parallels": {
    "verdict": "holds",
    "known": "sampled",
-   "figures": "1/18"
+   "figures": "17/18"
   },
   "triangles-on-a-sphere": {
    "verdict": "meaningless",
@@ -549,8 +542,7 @@
   },
   "cross-ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "2/13"
+   "known": "sampled"
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -562,18 +554,15 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/6"
+   "known": "sampled"
   },
   "circles-are-conics": {
    "verdict": "holds",
@@ -607,8 +596,7 @@
   },
   "separation": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/11"
+   "known": "sampled"
   }
  },
  "affine": {
@@ -655,8 +643,7 @@
   },
   "angle": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "13/17"
+   "known": "sampled"
   },
   "midpoints": {
    "verdict": "holds",
@@ -673,18 +660,15 @@
   },
   "ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "14/15"
+   "known": "sampled"
   },
   "area": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "11/12"
+   "known": "sampled"
   },
   "exterior-angle": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "5/6"
+   "known": "sampled"
   },
   "parallels-and-angles": {
    "verdict": "holds",
@@ -706,8 +690,7 @@
   },
   "parallels-and-proportion": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "12/13"
+   "known": "sampled"
   },
   "triangles-between-parallels": {
    "verdict": "holds",
@@ -878,8 +861,7 @@
   },
   "cross-ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "2/13"
+   "known": "sampled"
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -891,18 +873,15 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/6"
+   "known": "sampled"
   },
   "circles-are-conics": {
    "verdict": "meaningless",
@@ -931,8 +910,7 @@
   },
   "separation": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/11"
+   "known": "sampled"
   }
  },
  "projective": {
@@ -1354,8 +1332,7 @@
   },
   "cross-ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "2/13"
+   "known": "sampled"
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -1367,18 +1344,15 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/6"
+   "known": "sampled"
   },
   "circles-are-conics": {
    "verdict": "meaningless",
@@ -1411,8 +1385,7 @@
   },
   "separation": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/11"
+   "known": "sampled"
   }
  },
  "sphere": {
@@ -1430,7 +1403,7 @@
    "failing": [
     "parallel a b a c: collinear a b c, distinct a b, distinct a c"
    ],
-   "figures": "2/10"
+   "figures": "5/10"
   },
   "two-lines-meet-once": {
    "verdict": "fails",
@@ -1688,8 +1661,7 @@
    "known": "sampled",
    "failing": [
     "eq-point d e: eq-cross-ratio a b c d a b c e"
-   ],
-   "figures": "3/13"
+   ]
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -1701,21 +1673,18 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "fails",
    "known": "sampled",
    "failing": [
     "eq-cross-ratio a b c d e f g h: harmonic a b c d, harmonic e f g h"
-   ],
-   "figures": "2/6"
+   ]
   },
   "circles-are-conics": {
    "verdict": "holds",
@@ -1745,8 +1714,7 @@
    "known": "sampled",
    "failing": [
     "separate a b c d: harmonic a b c d"
-   ],
-   "figures": "2/11"
+   ]
   }
  },
  "elliptic": {
@@ -2165,8 +2133,7 @@
   },
   "cross-ratio": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "2/13"
+   "known": "sampled"
   },
   "diagonal-triangle": {
    "verdict": "holds",
@@ -2178,18 +2145,15 @@
   },
   "seen-from-a-point": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/4"
+   "known": "sampled"
   },
   "conics": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "3/7"
+   "known": "sampled"
   },
   "harmonic-points": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/6"
+   "known": "sampled"
   },
   "circles-are-conics": {
    "verdict": "meaningless",
@@ -2222,8 +2186,7 @@
   },
   "separation": {
    "verdict": "holds",
-   "known": "sampled",
-   "figures": "1/11"
+   "known": "sampled"
   }
  },
  "inversive": {
