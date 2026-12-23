@@ -8,32 +8,38 @@ import { PLANE_FILES } from '../src/planes/files'
 import { parsePlaneFile } from '../src/planes/planeFile'
 import { WORDS, meaningOf } from '../src/figure/words'
 import { KnowledgeBase } from '../src/logic/inference'
+import { parseSource } from '../src/language/parser'
+import { extract, inPlane } from '../src/figure/extraction'
+import { buildModel, plan, realise } from '../src/figure/planner'
+import { drawFigure } from '../src/figure/figure'
 import { allRules } from './library'
 
-const defined = new KnowledgeBase(allRules).definitions()
+const kb = new KnowledgeBase(allRules), defined = kb.definitions()
 /** The words a plane reads: those taken as given (not defined, not logic) it has a meaning for. */
 const readBy = (id: string) => [...WORDS.values()]
   .filter(w => w.name !== 'eq-point' && defined.get(w.name)?.kind !== 'definition' && meaningOf(w, PLANES[id].measures))
   .map(w => w.name).sort()
 
 describe('a plane file', () => {
-  const text = '# The plane\n\nProse.\n\n## Models\n\n- `flat`: drawn flat,\n  as it is.\n- `round`: an alternative.\n\n## Readings\n\n- `between a b c`: b is on a-c.\n'
+  const text = '# The plane\n\nProse.\n\n## Figure\n\n- `collinear a b c`: a line.\n\n## Models\n\n- `flat`: drawn flat,\n  as it is.\n- `round`: an alternative.\n\n## Readings\n\n- `between a b c`: b is on a-c.\n'
 
   it('has a title, prose, models, and a sentence for each reading', () => {
     const f = parsePlaneFile(text)
     expect(f.title).toBe('The plane')
     expect(f.prose).toBe('Prose.')
+    expect(f.figure).toEqual({ facts: 'collinear a b c', text: 'a line.' })
     expect(f.models).toEqual([{ id: 'flat', text: 'drawn flat, as it is.' }, { id: 'round', text: 'an alternative.' }])
     expect([...f.readings]).toEqual([['between', { atom: 'between a b c', text: 'b is on a-c.' }]])
   })
 
   it('refuses what it cannot read', () => {
     expect(() => parsePlaneFile('Prose.\n## Models\n- `a`: x\n## Readings\n')).toThrow(/no title/)
-    expect(() => parsePlaneFile('# P\n## Readings\n')).toThrow(/no Models/)
-    expect(() => parsePlaneFile('# P\n## Models\n## Readings\n')).toThrow(/no model/)
-    expect(() => parsePlaneFile('# P\n## Models\n- `a`: x\n## Readings\n- `b x`: y\n- `b z`: w\n')).toThrow(/twice/)
-    expect(() => parsePlaneFile('# P\n## Models\n- `a`: x\n## Readings\n## Modules\n')).toThrow(/no section Modules/)
-    expect(() => parsePlaneFile('# P\n## Models\nloose text\n## Readings\n')).toThrow(/not an item/)
+    expect(() => parsePlaneFile('# P\n## Models\n- `a`: x\n## Readings\n')).toThrow(/no Figure/)
+    expect(() => parsePlaneFile('# P\n## Figure\n- `x`: y\n## Readings\n')).toThrow(/no Models/)
+    expect(() => parsePlaneFile('# P\n## Figure\n- `x`: y\n## Models\n## Readings\n')).toThrow(/no model/)
+    expect(() => parsePlaneFile('# P\n## Figure\n- `x`: y\n## Models\n- `a`: x\n## Readings\n- `b x`: y\n- `b z`: w\n')).toThrow(/twice/)
+    expect(() => parsePlaneFile('# P\n## Figure\n- `x`: y\n## Models\n- `a`: x\n## Readings\n## Modules\n')).toThrow(/no section Modules/)
+    expect(() => parsePlaneFile('# P\n## Figure\n- `x`: y\n## Models\nloose text\n## Readings\n')).toThrow(/not an item/)
   })
 })
 
@@ -47,6 +53,15 @@ describe('each plane\'s file', () => {
       it('lists the models the code draws first, in its order', () => {
         const drawn = PLANES[id].models.map(m => m.id)
         expect(file.models.slice(0, drawn.length).map(m => m.id)).toEqual(drawn)
+      })
+
+      it('has a figure for its front page: of words the plane reads, and constructed', () => {
+        const facts = parseSource(file.figure.facts.replace(/,\s*/g, '\n')).flatMap(i => i.kind === 'goal' ? [{ name: i.pred.name, args: [...i.pred.args] }] : [])
+        const x = inPlane(extract(kb, facts), PLANES[id])
+        expect(facts.length).toBeGreaterThan(0)
+        expect(x.unread).toEqual([])
+        expect(realise(plan(buildModel(x.constraints, facts.flatMap(f => f.args)), { plane: PLANES[id] })).valid).toBe(true)
+        expect(drawFigure(kb, x, [])).not.toBeNull()
       })
 
       it('says what each word it reads means, and nothing of a word it does not', () => {

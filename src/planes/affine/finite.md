@@ -6,10 +6,14 @@ plane has q²: 4, 9, 16 and 25. It is the projective plane of the same order wit
 and the lines that met on it are the parallels. Every figure can be tried, so what is said to hold here
 is certain.
 
-In the book they go: points and lines, parallels, and the straight-edge theorems. Numbers that come round
-again have no greater and less, so no point is between two others, and there are no sides, segments,
-lengths, angles or areas. The numbers tell most on the diagonals of a parallelogram: they meet, on
-paper and in orders 3 and 5, and in orders 2 and 4 they are parallel.
+In the book they go: points and lines, parallels, and, from order 3, the straight-edge theorems. Numbers
+that come round again have no greater and less, so no point is between two others, and there are no
+sides, segments, lengths, angles or areas. The numbers tell most on the diagonals of a parallelogram:
+they meet, on paper and in orders 3 and 5, and in orders 2 and 4 they are parallel.
+
+## Figure
+
+- `parallelogram a b c d`: a parallelogram, among all the points and lines there are.
 
 ## Models
 

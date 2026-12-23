@@ -180,6 +180,11 @@ h2 { margin: 0; font: 900 1rem var(--font-display); text-transform: uppercase; l
   .orders button { width: 40px; height: 40px; }
   .plane-row:has(.orders) .columns { margin-right: 3rem; }
   .columns, .models, .orders { flex: none; }
+  .columns { width: 30px; }
+}
+@media (max-width: 385px) {
+  .plane { width: 23px; }
+  .models button { width: 24px; }
   .close { flex: none; }
 }
 </style>

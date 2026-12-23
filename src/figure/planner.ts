@@ -963,8 +963,9 @@ export function legibility(cp: ConstructionPlan, figure: Map<string, Point>, why
   // A figure should look like any figure of its facts, not a special one: two finite straight lines
   // nearly but not exactly equal, or nearly but not exactly parallel or perpendicular, suggest a
   // relation that is not there (Euclid's triangle should not look isosceles or right-angled).
-  // A line's length is the page's business, so only finite straight lines compare in length.
-  const pieces = [
+  // A line's length is the page's business, so only finite straight lines compare in length. Where a
+  // plane has neither angles nor directions there is no such relation to suggest.
+  const m = (cp.plane ?? DEFAULT_PLANE).measures, pieces = !m.angle && !m.crossing ? [] : [
     ...drawn.segments.map(([a, b]) => ({ a, b, finite: true })),
     ...drawn.lines.map(l => ({ a: l[0], b: l[l.length - 1], finite: false })),
   ].filter(({ a, b }) => shown([a, b]))

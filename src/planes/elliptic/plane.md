@@ -10,13 +10,17 @@ It has everything the projective plane has, and one thing more: which points are
 points can be, a quarter of the way round the ball. So each line has a pole, the one point that far from
 all of it, and each point is the pole of one line. Points and lines change places.
 
-In the book it goes the projective plane's way, through Desargues and Pappus, cross-ratios, harmonic
-points, separation and conics, and then to poles, and the triangle whose corners are the poles of
-another's sides.
+In the book it has poles straight after points and lines, and the triangle whose corners are the poles
+of another's sides. The rest goes the projective plane's way: cross-ratios, Pappus, conics, harmonic
+points, Desargues and separation.
 
 What the book cannot say here: how long a finite line is, and how wide an angle, since two points have
 two finite lines between them, one each way round, and nothing in the language says which is meant; and
 that any two lines meet, which says that something exists.
+
+## Figure
+
+- `polar-triangle a b c p q r`: two triangles, each with its corners at the poles of the other's sides.
 
 ## Models
 

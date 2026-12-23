@@ -1,19 +1,24 @@
 # The affine plane
 
 Euclid's plane with the compass taken away: lines, order and parallels, but no lengths and no angles.
-Its motions are slides and half turns, so two things are equal here when a slide, or a slide and a
-half turn, carries one onto the other. Through a point off a line there is exactly one parallel.
-Areas are measured, and so are ratios of segments that run one way; nothing else about size is.
+Its motions are slides and half turns, so two things are equal here when a slide, or a slide and a half
+turn, carries one onto the other. Through a point off a line there is exactly one parallel. Areas are
+measured, and so are ratios of segments that run one way; nothing else about size is.
 
-In the book it goes: parallels straight after points and lines, long before length; then order,
-length and angle, read as slides; then parallelograms, area and proportion, and the straight-edge
-theorems at the end. The whole theory of parallelograms holds here (I.33, I.34, the midline, Varignon,
-the medians meeting), and so do the areas between parallels (I.35 to I.45). No triangle has two equal
-sides, so isosceles triangles hold of almost nothing, and angles can be compared only when their arms
-run the same ways.
+In the book it goes: parallels straight after points and lines, long before length; then order; length
+and angle, read as slides, and area; then parallelograms and proportion, and the straight-edge theorems
+at the end. The whole theory of parallelograms holds here (I.33, I.34, the midline, Varignon, the
+medians meeting), and so do the areas between parallels (I.35 to I.45). No triangle has two equal sides,
+so isosceles triangles hold of almost nothing, and angles can be compared only when their arms run the
+same ways.
 
 What the book cannot say here: the plane's own motions beyond slides, shears and stretches, are not in
 the language; only what they do to area is.
+
+## Figure
+
+- `triangle a b c, midpoint d b c, midpoint e c a, midpoint f a b, meet g a d b e, collinear c g f`: the
+  three medians of a triangle meet. It takes middles and lines to say so, and no lengths.
 
 ## Models
 

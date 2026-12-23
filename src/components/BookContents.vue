@@ -4,6 +4,12 @@
     <nav class="side" :aria-label="say('contents.chapters')">
       <a class="side-scratch" :href="href({ kind: 'scratch' })">{{ say('masthead.scratch') }}</a>
       <ol>
+        <li v-if="front">
+          <a
+            class="side-chapter" :class="{ current: here === FRONT }" :aria-current="here === FRONT || undefined"
+            :href="href({ kind: 'contents' })" @click.exact.prevent="scrollTo(FRONT, 'smooth')"
+          >{{ lookOf(front.id).name }}</a>
+        </li>
         <li v-for="c in chapters" :key="c.id">
           <a
             class="side-chapter" :class="{ current: c.id === here }" :aria-current="c.id === here || undefined"
@@ -17,6 +23,7 @@
     </nav>
 
     <main class="chapters">
+      <GeometryFront v-if="front" :data-chapter="FRONT" class="chapter" :plane="front" :kb="kb" />
       <section v-for="c in chapters" :key="c.id" :data-chapter="c.id" class="chapter">
         <h2>{{ c.title }}</h2>
         <p v-for="(p, i) in c.prose" :key="i" class="prose">{{ p }}</p>
@@ -65,11 +72,13 @@ export const YOURS = 'yours'
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import FigureThumb from './FigureThumb.vue'
+import GeometryFront from './GeometryFront.vue'
 import { say } from '../text'
 import { useRoute } from '../composables/useRoute'
 import { moduleKey, ofModule, useThumbnails, type Reading, type ThumbnailOf } from '../composables/useThumbnails'
 import { moduleTitle, type PredicateEntry } from '../composables/useKB'
 import type { OrderedChapter } from '../language/chapters'
+import type { KnowledgeBase } from '../logic/inference'
 import { lookOf, PLANE_COLOURS } from '../composables/usePlanes'
 
 const props = defineProps<{
@@ -78,12 +87,17 @@ const props = defineProps<{
   words: readonly PredicateEntry[]
   /** The planes the book is read in, and its figures drawn in. */
   readings: readonly Reading[]
+  /** The library and the reader's rules. */
+  kb: KnowledgeBase
   /** The chapter to open at, if one was asked for; otherwise where the contents were left. */
   at?: string
 }>()
 const emit = defineEmits<{ new: [] }>()
 
 const { href } = useRoute()
+/** Read in one geometry, the contents open with its front page. */
+const FRONT = 'front'
+const front = computed(() => props.readings.length === 1 ? props.readings[0].plane : null)
 const wordsOf = (id: string) => props.words.filter(w => w.namespace === id)
 const yours = computed(() => wordsOf('user'))
 const chapters = computed(() => [
@@ -98,7 +112,7 @@ const chapters = computed(() => [
 // ── the chapter being read: the last whose top has passed the top of the page ──
 
 const root = ref<HTMLElement | null>(null)
-const here = ref(chapters.value[0]?.id)
+const here = ref(front.value ? FRONT : chapters.value[0]?.id)
 const sections = () => [...root.value?.querySelectorAll<HTMLElement>('[data-chapter]') ?? []]
 function onScroll() {
   const el = root.value
@@ -119,6 +133,8 @@ onMounted(() => {
   onScroll()
 })
 watch(() => props.at, at => { if (at) scrollTo(at) }, { flush: 'post' })
+// Other planes have other chapters, and several together no front page.
+watch(chapters, onScroll, { flush: 'post' })
 
 // ── thumbnails: every figure of the contents, those of the chapter being read first ──
 

@@ -10,12 +10,17 @@ opposite.
 In the book it goes Euclid's way for a while: congruent triangles, the isosceles triangle, right angles
 and circles, for a line has two sides here and an angle is an angle. It leaves him at the exterior
 angle, which can be less than the angle across from it, since lines do not go on for ever; and at One
-perpendicular, since every line from a pole meets the equator at right angles. Then it goes its own
-way: triangles with equal angles are equal, area is what a triangle's angles come to beyond a straight
-angle, and a triangle can have two right angles, or three.
+perpendicular, since every line from a pole meets the equator at right angles. Then it goes its own way:
+triangles with equal angles are equal, area is what a triangle's angles come to beyond a straight angle,
+and a triangle can have two right angles, or three.
 
 What the book cannot say here: that any two lines meet, which says that something exists; and that a
 triangle's angles come to more than a straight angle, though it can say they never come to one.
+
+## Figure
+
+- `quarter-apart a b, quarter-apart b c, quarter-apart c a, right a b c, right b c a, right c a b`: a
+  triangle with three right angles, an eighth of the ball.
 
 ## Models
 

@@ -79,7 +79,7 @@ how words, modules, theories and planes fit together is in [map.md](map.md).
 | `src/standing/pageCheck.ts` | Checking a page: a verdict for each of its `?` lines, run by the checking worker on what the reader writes, and by the tests on the library |
 | `src/text.md`, `src/text.ts` | The interface's own text, every entry named, with where it goes; the code shows one by its name (`say`), and a test holds the file to the code (`tests/text.test.ts`) |
 | `src/composables/` | `useKB` (bundled + user clauses), `useWorkspace` (what is open, and its state), `useRoute` (what is open and in which planes, in the address), `usePlanes` (each plane's name, icon and colours), `useTools` (the tools put away, and how each looks), `clauseFigure` (what a clause draws read on its own), `usePlaneFigure` (a page's figure in one plane, from facts to drawing), `useTether` (what the text and a figure light up in each other), `useStandings` (the library's marks), `useVerification` (the marks of the reader's own lines), `useClosure` (the closure worker, its answers remembered across visits), `useThumbnails` (contents miniatures) |
-| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `PlaneBar` (the planes, at the foot), `ToolRow` and `ModuleRow` (beside them on the scratchpad), `CodeEditor` (CodeMirror, with a column of marks per plane), `StatementList` (a word's page), `PlaneFigure` (a page's figure in one plane), `GeometryDiagram` (the drawing itself), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
+| `src/components/` | `BookContents` (the home page: chapters, their modules, their words), `GeometryFront` (above them, the front page of the plane being read), `PlaneBar` (the planes, at the foot), `ToolRow` and `ModuleRow` (beside them on the scratchpad), `CodeEditor` (CodeMirror, with a column of marks per plane), `StatementList` (a word's page), `PlaneFigure` (a page's figure in one plane), `GeometryDiagram` (the drawing itself), `FigureThumb` (a miniature), `WordIndex` (the contents as an index), `WordGraph` and `wordGraphLayout` (the contents as the graph of what each definition rests on) |
 | `src/views/PageView.vue` | The app: masthead, and what is open: the contents, or a page's text and a figure per plane |
 | `src/workers/` | Off the main thread: `lemmaCheckWorker` checks the reader's `?` lines, `standingWorker` tries a library statement on figures, `closureWorker` works out closures |
 | `src/workers/closureWorker.ts` | Saturates a figure's facts off the main thread, for merging its marks |
@@ -638,7 +638,9 @@ drawing's assumption where it matters.
 
 The app opens on the book's contents (`BookContents.vue`): the chapters a plane has modules in, in its
 order, with those modules and the words each is the first to define (`bookOrder`, over the plane's
-theory). A module with no words of its own shows its first figure. The index and the graph are the same
+theory). A module with no words of its own shows its first figure. Read in one plane, they open with that
+plane's front page (`GeometryFront.vue`): the title, prose and figure of its `plane.md`, the figure in the
+model chosen in the bar. The index and the graph are the same
 words another way. What is open is in the address (`useRoute.ts`: `#/module/circles`, `#/word/midpoint`),
 so the browser's back button and links work; `PageView` opens it in the workspace.
 

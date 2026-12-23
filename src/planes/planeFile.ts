@@ -4,6 +4,8 @@
  *
  *   # Title
  *   Prose about the plane.
+ *   ## Figure
+ *   - `facts`: the figure its front page has, as facts of the book, and what it shows.
  *   ## Models
  *   - `id`: what the reader is shown, one model per item: first the ones the code draws, in its order
  *     (the first is the one it plans in), then alternatives, which it does not.
@@ -18,12 +20,14 @@
 export interface PlaneFile {
   title: string
   prose: string
+  /** The figure of its front page: the facts it draws, as written, and what it shows. */
+  figure: { facts: string; text: string }
   models: { id: string; text: string }[]
   /** By word: the atom as written (`between a b c`) and its sentence. */
   readings: Map<string, { atom: string; text: string }>
 }
 
-const SECTIONS = ['Models', 'Readings'] as const
+const SECTIONS = ['Figure', 'Models', 'Readings'] as const
 
 /** The items of a section: `- \`code\`: text`, continuation lines indented. */
 function items(lines: readonly string[], where: string): { code: string; text: string }[] {
@@ -49,6 +53,8 @@ export function parsePlaneFile(source: string, where = 'plane.md'): PlaneFile {
     if (i < 0) throw new Error(`${where} has no ${name} section`)
     return lines.slice(heads[i].at + 1, heads[i + 1]?.at ?? lines.length)
   }
+  const figures = items(section('Figure'), `${where}, Figure`)
+  if (figures.length !== 1) throw new Error(`${where} needs one figure, not ${figures.length}`)
   const models = items(section('Models'), `${where}, Models`).map(({ code, text }) => ({ id: code, text }))
   if (!models.length) throw new Error(`${where} lists no model`)
   const readings = new Map<string, { atom: string; text: string }>()
@@ -58,5 +64,5 @@ export function parsePlaneFile(source: string, where = 'plane.md'): PlaneFile {
     readings.set(word, { atom: code, text })
   }
   const prose = lines.slice(titleAt + 1, heads[0]?.at ?? lines.length).join('\n').trim()
-  return { title: lines[titleAt].replace(/^#\s+/, '').trim(), prose, models, readings }
+  return { title: lines[titleAt].replace(/^#\s+/, '').trim(), prose, figure: { facts: figures[0].code, text: figures[0].text }, models, readings }
 }

@@ -43,7 +43,7 @@
     </template>
 
     <BookContents
-      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :readings="readings"
+      v-if="view === 'contents'" class="contents" :book="ws.contents.value" :words="ws.predicates.value" :readings="readings" :kb="ws.kb.value"
       :at="route.kind === 'chapter' ? route.name : undefined" @new="addUser"
     />
     <main v-else-if="ws.mode.value === 'contents'" class="contents words">

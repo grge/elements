@@ -4,16 +4,20 @@ The plane of Euclid's Elements, and of paper. Through a point off a line there i
 never meets it. Lengths, angles and areas are measured as a ruler and protractor measure them, and every
 line has a direction, so turns between lines can be measured too.
 
-In the book it goes: points and lines, order, equal lengths and angles, then circles, all without a
-word about parallels, which is most of Euclid's first twenty-six propositions. Each step that rests on
-there being only one parallel is a module of its own (One parallel, Parallels and angles,
-Parallelograms), so the fifth postulate enters at a module boundary, and what comes before it is what
-the hyperbolic plane has too. Then area and Pythagoras, ratio, turns and the angles in a circle,
-similar triangles, the centres of a triangle and the regular figures; inversion and the straight-edge
-theorems last.
+In the book it goes: points and lines, order, equal lengths and angles, what one parallel gives, and
+circles; then what only this plane has, rectangles and Pythagoras, the centres of a triangle and the
+regular figures; inversion and the straight-edge theorems last. Each step that rests on there being only
+one parallel is a module of its own (One parallel, Parallels and angles, Parallelograms), so the fifth
+postulate enters at a module boundary. What does without it, most of Euclid's first twenty-six
+propositions, the hyperbolic plane has too.
 
-What the book cannot say here: anything with greater and less (Euclid's I.16 and I.20), and products
-of ratios (Ceva, Menelaus, Ptolemy). Pythagoras is said as equal pieces, not as a sum.
+What the book cannot say here: anything with greater and less (Euclid's I.16 and I.20), and products of
+ratios (Ceva, Menelaus, Ptolemy). Pythagoras is said as equal pieces, not as a sum.
+
+## Figure
+
+- `circle o a b, circle o a c, between a o b, right a c b`: the angle in a half circle is right. That is
+  so only where there is one parallel.
 
 ## Models
 

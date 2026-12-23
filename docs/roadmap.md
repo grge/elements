@@ -33,6 +33,8 @@ offer*). Its first steps, built on 22 December 2026 (how it looks: [design.md](d
 3. **The bar at the foot,** folded away at first: planes, and on the scratchpad tools and modules. Done.
 4. **Marks in each chosen plane,** beside every statement, with the figure where one fails. A word's
    page lists its rules in groups. Done.
+5. **A front page for each geometry,** above its chapters: what the plane is, and a figure of its own. A
+   first version; how a reader gets from one geometry to another is open.
 
 It also takes up:
 - **the points-apart convention, said once,** rather than on each ✓ that needs it;

@@ -1,17 +1,22 @@
 # The finite projective planes
 
 The projective plane with only so many numbers in it: 2, 3, 4 or 5, which is the plane's order. Every
-two points lie on one line and every two lines meet in one point, as in any projective plane, but a
-line of the plane of order q has q + 1 points, and the plane has q² + q + 1 of them: 7, 13, 21 and 31.
-The smallest is the Fano plane. Every figure can be tried, so what is said to hold here is certain.
+two points lie on one line and every two lines meet in one point, as in any projective plane, but a line
+of the plane of order q has q + 1 points, and the plane has q² + q + 1 of them: 7, 13, 21 and 31. The
+smallest is the Fano plane. Every figure can be tried, so what is said to hold here is certain.
 
 In the book they go as the projective plane goes, since they are its axioms with other numbers:
 Desargues, Pappus, the cross-ratio, harmonic points and conics. They part company where the numbers
-tell. Where one and one make nothing, in orders 2 and 4, the three diagonal points of four points are
-on one line, and harmonic points come to nothing; in orders 3 and 5 they are not, as on paper. In order
-2 every line has three points, so much of the rest is about figures there are none of.
+tell. Where one and one make nothing, in orders 2 and 4, the three diagonal points of four points are on
+one line, and harmonic points come to nothing; in orders 3 and 5 they are not, as on paper. In order 2
+every line has three points, so much of the rest is about figures there are none of.
 
 There is nothing here to tell which way round a line four points are, so no point separates others.
+
+## Figure
+
+- `quadrangle a b c d p q r`: four points and the three where their sides cross, among all the points
+  and lines there are.
 
 ## Models
 

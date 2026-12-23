@@ -2,18 +2,23 @@
 
 Points and lines, and nothing else: every two points lie on one line, and every two lines meet in one
 point, so there are no parallels. A line closes up like a circle, so of three points on it none is
-between the others; two pairs of four can only separate each other or not. There are no lengths,
-angles or areas. What is left is what a projection keeps: points on a line, the cross-ratio of four
-of them, and conics.
+between the others; two pairs of four can only separate each other or not. There are no lengths, angles
+or areas. What is left is what a projection keeps: points on a line, the cross-ratio of four of them,
+and conics.
 
-In the book it goes: points, lines and two lines meeting once; then four points and their diagonal
-triangle, Desargues and Pappus, the cross-ratio and projection, harmonic points, separation and
-conics. It is the classical course: Desargues and its converse, the cross-ratio kept by projection,
-Pascal and its converse, five points fixing a conic.
+In the book it goes: points, lines and two lines meeting once; then what a straight edge shows: four
+points and their diagonal triangle, the cross-ratio and projection, Pappus, conics, harmonic points,
+Desargues and separation. It is the classical course: Desargues and its converse, the cross-ratio kept
+by projection, Pascal and its converse, five points fixing a conic.
 
-What the book cannot say here: duality, the heart of the subject (swap point and line in a theorem
-and it is still true), since the language has points only; and that any two lines meet, which says
-that something exists.
+What the book cannot say here: duality, the heart of the subject (swap point and line in a theorem and
+it is still true), since the language has points only; and that any two lines meet, which says that
+something exists.
+
+## Figure
+
+- `quadrangle a b c d p q r`: four points, the six lines through them, and the three points where
+  opposite lines cross. Every two lines cross somewhere.
 
 ## Models
 

@@ -1,24 +1,33 @@
 # The hyperbolic plane
 
 Euclid's plane with the parallel postulate turned round: through a point off a line there are many lines
-that never meet it. Everything Euclid proves before he first uses parallels holds here too. Lengths and
-angles are measured in the plane itself, not on the drawing, and the area of a triangle is its defect,
-what its three angles fall short of a straight angle by. Lines have no direction to share, so turns
-cannot be measured. Three points not on a line need not lie on a circle of the plane, but they always lie
-on a cycle: a circle, a horocycle (a circle whose centre has gone off to infinity) or a curve at a fixed
-distance from a line. What the book says of points on a circle is true of cycles, and Miquel's theorem
-only of cycles, so here points on a circle means on a cycle. Inversion in a cycle is no map of the plane.
+that never meet it. Everything Euclid proves before he first uses parallels holds here too.
 
-In the book it goes Euclid's way as far as One perpendicular, then its own: area, curved planes and
-limiting parallels. Triangles with equal angles are equal; no triangle's angles make a straight line;
-there is no rectangle, so the angle in a half circle is never right, and two lines have one common
-perpendicular at most. Of the many lines through a point that miss a given line, the last to miss it
-on each side are its limiting parallels: the angle they make depends only on the distance, and
-horocycles behave like circles with their centre at infinity.
+Lengths and angles are measured in the plane itself, not on the drawing, and the area of a triangle is
+its defect, what its three angles fall short of a straight angle by. Lines have no direction to share,
+so turns cannot be measured. Three points not on a line need not lie on a circle of the plane, but they
+always lie on a cycle: a circle, a horocycle (a circle whose centre has gone off to infinity) or a curve
+at a fixed distance from a line. What the book says of points on a circle is true of cycles, and
+Miquel's theorem only of cycles, so here points on a circle means on a cycle. Inversion in a cycle is no
+map of the plane.
 
-What the book cannot say here: that there are many parallels through a point, since that says
-something exists (the drawing shows it); and that a triangle's angles come to less than a straight
-angle, though it can say they never come to one.
+In the book it goes Euclid's way through circles and right angles, leaving out what needs one parallel,
+then its own: curved planes and limiting parallels. What it shares with many planes comes last: how
+circles meet, and the straight-edge theorems. Triangles with equal angles are equal; no triangle's
+angles make a straight line; there is no rectangle, so the angle in a half circle is never right, and
+two lines have one common perpendicular at most. Of the many lines through a point that miss a given
+line, the last to miss it on each side are its limiting parallels: the angle they make depends only on
+the distance, and horocycles behave like circles with their centre at infinity.
+
+What the book cannot say here: that there are many parallels through a point, since that says something
+exists (the drawing shows it); and that a triangle's angles come to less than a straight angle, though
+it can say they never come to one.
+
+## Figure
+
+- `right p m a, between a m b, limiting p u m a, limiting p v m b`: the line a-b, and the last lines
+  through p to miss it, one on each side. The lines through p that go between them, as p-m does, meet
+  a-b; all the others miss it.
 
 ## Models
 

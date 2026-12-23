@@ -16,6 +16,11 @@ is, and the straight circles are Euclid's lines.
 What the book cannot say here: anything of lines, lengths, angles or order; and which point is infinity,
 since none is special.
 
+## Figure
+
+- `concyclic a b f e, concyclic b c g f, concyclic c d h g, concyclic d a e h, concyclic e f g h, concyclic a b c d`:
+  Miquel: six circles, each through four of eight points. Any five of them give the sixth.
+
 ## Models
 
 - `flat`: the plane, with infinity kept in a corner of the picture. A point dragged there is at infinity,
