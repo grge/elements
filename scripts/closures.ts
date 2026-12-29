@@ -1,7 +1,9 @@
 /**
  * Two closures of a set of modules, compared: does what the planes say of it agree with what it proves?
  *
- *   npx vite-node scripts/closures.ts [--part=1/4] [--json=file] [module …]      default: every module
+ *   npx vite-node scripts/closures.ts [--planes=euclidean,sphere,…] [--part=1/4] [--json=file] [module …]      default: every module
+ *
+ * With `--planes`, the catalogue is those planes alone, and a module true in none of them is left out.
  *
  * - The logical closure of S: every module whose axioms follow from S's.
  * - The catalogue closure of S: every module that holds in all the planes where all of S holds
@@ -75,7 +77,10 @@ const withNeeds = (s: Iterable<string>) => new Set([...s].flatMap(x => [x, ...ne
 const without = (s: Iterable<string>, m: string) => new Set([...s].filter(x => x !== m && !needs.get(x)!.has(m)))
 const words = new Map(modules.map(m => [m, wordsIn(axioms.get(m)!.flatMap(r => [r.head, ...r.body]))]))
 
-const planes = Object.keys(DISCOVERY)
+const onlyPlanes = process.argv.find(a => a.startsWith('--planes='))?.slice(9).split(',')
+const unknown = onlyPlanes?.filter(p => !DISCOVERY[p])
+if (unknown?.length) throw new Error(`no such plane: ${unknown.join(', ')}`)
+const planes = onlyPlanes ?? Object.keys(DISCOVERY)
 const isTrue = (p: string, m: string) => ['holds', 'empty'].includes(DISCOVERY[p][m].verdict)
 const holdsIn = (s: Iterable<string>) => planes.filter(p => [...s].every(m => isTrue(p, m)))
 
@@ -147,7 +152,7 @@ const args = process.argv.slice(2)
 const [part, parts] = (args.find(a => a.startsWith('--part='))?.slice(7) ?? '1/1').split('/').map(Number)
 const json = args.find(a => a.startsWith('--json='))?.slice(7)
 const named = args.filter(a => !a.startsWith('--'))
-const chosen = (named.length ? named : modules).filter((_, i) => i % parts === part - 1)
+const chosen = (named.length ? named : modules.filter(m => holdsIn([m, ...needs.get(m)!]).length)).filter((_, i) => i % parts === part - 1)
 
 const report: unknown[] = []
 for (const m of chosen) {
